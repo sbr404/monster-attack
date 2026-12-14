@@ -92,7 +92,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private dash: { dir: number; left: number } | null = null;
   private blastTimer = -1;
   /** Inhale super (Ruòqiáng): people in flight to her mouth, the tally, the gust clock. */
-  private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; peel: number; emptied: boolean; swallowed: boolean } | null = null;
+  private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; peel: number; emptied: boolean; chewing: boolean; bite: number; bites: number; swallowed: boolean } | null = null;
   private growTween: Phaser.Tweens.Tween | null = null;
   private passTimer = 0;
   private lastDt = 0;
@@ -1127,10 +1127,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
     if (this.def.superAttack.kind === 'inhale') {
-      this.inhale = { flying: new Map(), count: 0, gust: 0, peel: 0, emptied: false, swallowed: false };
+      this.inhale = { flying: new Map(), count: 0, gust: 0, peel: 0, emptied: false, chewing: false, bite: 0, bites: 0, swallowed: false };
       this.sfx?.play('inhale', { x: this.x });
       // the whole breath gets the cinematic camera
-      this.d.cam.mood(this.facing * -this.T.superTilt, 1, this.T.inhaleTime + 1.2);
+      this.d.cam.mood(this.facing * -this.T.superTilt, 1, this.T.inhaleTime + this.T.inhaleChew + 1.2);
     }
   }
 
@@ -1185,11 +1185,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
       return;
     }
+    // mouth full: chew it all over (crunch, munch, the odd bone)...
+    if (!st.chewing) {
+      st.chewing = true;
+      this.collectInhaled();
+      if (this.scene.anims.exists(`${this.def.anim}_chew`)) this.playAnim('chew', true);
+    }
+    if (t < T.inhaleTime + T.inhaleChew) {
+      st.bite -= this.lastDt;
+      if (st.bite <= 0) this.chewBite(mouth);
+      return;
+    }
+    // ...then one enormous swallow
     if (!st.swallowed) {
       st.swallowed = true;
+      this.playAnim('idle', true);
       this.swallowInhaled(mouth);
     }
-    if (t >= T.inhaleTime + 0.8) {
+    if (t >= T.inhaleTime + T.inhaleChew + 0.8) {
       this.action = 'none';
       this.inhale = null;
     }
@@ -1321,17 +1334,37 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** GULP. Everyone she breathed in, all at once: HP, kills, score. */
-  private swallowInhaled(mouth: { x: number; y: number }) {
+  /** The breath ends: stragglers still in the air are close enough, in they go. */
+  private collectInhaled() {
     const st = this.inhale!;
-    // stragglers still in the air are close enough
     for (const [c, tw] of st.flying) {
       tw.stop();
       st.flying.delete(c);
       st.count++;
       this.d.crowd.kill(c);
     }
+  }
+
+  /** One chomp of the big mouthful: the jaw works (squash pulses), wet crunches, a dribble. */
+  private chewBite(mouth: { x: number; y: number }) {
+    const st = this.inhale!;
+    st.bite = 0.2 + Math.random() * 0.06;
+    st.bites++;
+    const open = st.bites % 2 === 1;
+    // cheeks bulge out on the bite, then the jaw drops
+    this.squash(open ? 1.07 : 0.97, open ? 0.95 : 1.04);
+    this.sfx?.play('chew', { x: this.x, rate: 0.85 + Math.random() * 0.3 });
+    this.d.cam.shake(0.08);
+    if (open) this.d.fx.blood(mouth.x + this.facing * 2, mouth.y + 2, 3 + ((Math.random() * 4) | 0), 50, this.facing * 0.3, 0.3);
+    if (st.bites % 3 === 0) this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mouth.x - this.facing * 16, mouth.y - 10 - Math.random() * 8, P.yellow);
+    if (st.bites % 4 === 0 && st.count > 0) this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
+  }
+
+  private swallowInhaled(mouth: { x: number; y: number }) {
+    const st = this.inhale!;
+    this.collectInhaled();
     const n = st.count;
-    this.sfx?.play('gulp', { x: this.x });
+    this.sfx?.play('swallow', { x: this.x });
     this.squash(1.35, 0.75);
     this.d.hitStop.trigger(6);
     this.d.cam.shake(0.7);

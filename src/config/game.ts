@@ -73,6 +73,8 @@ export const MonsterTuning = {
   inhalePeel: 0.12,
   /** Share of peeled tiles that break right through (holes, damage). */
   inhaleBreak: 0.2,
+  /** Seconds of chewing the mouthful before the big swallow. */
+  inhaleChew: 1.8,
   superTilt: 0.05,
   superMoodTime: 2.4,
   growDamageLevel: 5,

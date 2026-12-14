@@ -231,6 +231,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'ruoqiang_stomp', sheet: 'ruoqiang_walk', frames: ['f2', 'f3', 'f3', 'f1', 'f1', 'f0'], frameRate: 14, repeat: 0 },
   { key: 'ruoqiang_victory', sheet: 'ruoqiang_mouth', frames: ['f0', 'f7', 'f6', 'f7', 'f0', 'f7', 'f6', 'f7'], frameRate: 6, repeat: 0 },
   // a thoughtful hand to the lips now and then
+  // chewing a huge mouthful (after the deep breath): hand at the lips, jaw working
+  { key: 'ruoqiang_chew', sheet: 'ruoqiang_mouth', frames: ['f3', 'f4', 'f5', 'f4'], frameRate: 8, repeat: -1 },
   { key: 'ruoqiang_fidget', sheet: 'ruoqiang_mouth', frames: [...EIGHT], frameRate: 7, repeat: 0 },
   { key: 'jasiri_idle', sheet: 'jasiri_idle', frames: pingPong(12), frameRate: 8, repeat: -1 },
   { key: 'jasiri_walk', sheet: 'jasiri_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },

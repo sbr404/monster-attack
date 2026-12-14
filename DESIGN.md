@@ -90,7 +90,8 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   *Deep Breath* (inhale): a huge breath in. Wind streaks rush to her mouth, everyone on
   screen is yanked off their feet (or out of the windows) and flies into it, gusts burst
   windows and tear storeys off the nearest buildings, cars and buses are flung. Then one
-  GULP: everyone swallowed counts as eaten (HP, kills, score).
+  she chews the mouthful (hand at her lips, jaw working, wet crunches, bones spat out),
+  then one GULP: everyone swallowed counts as eaten (HP, kills, score).
 - **Growth**: G + 1..9 / 0 sets the size level (10 steps up to 2x); `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from

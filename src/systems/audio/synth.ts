@@ -159,6 +159,19 @@ export const RECIPES = {
     { wave: 'noise', at: 0.09, dur: 0.08, vol: 0.8, lp0: 1800, lp1: 400 },
     { wave: 'sine', f0: 160, f1: 80, dur: 0.18, vol: 0.4 },
   ],
+  // a wet, crunchy chew: teeth, gristle, a little bone
+  chew: [
+    { wave: 'noise', dur: 0.1, vol: 0.6, lp0: 1600, lp1: 300, flutter: 35 },
+    { wave: 'noise', at: 0.03, dur: 0.07, vol: 0.45, lp0: 5000, lp1: 1800, crackle: 1 },
+    { wave: 'sine', f0: 140, f1: 70, dur: 0.12, vol: 0.45, curve: 2 },
+  ],
+  // one enormous swallow: a gulp, then it slides all the way down
+  swallow: [
+    { wave: 'sine', f0: 340, f1: 90, dur: 0.32, vol: 0.9, curve: 1.4 },
+    { wave: 'noise', at: 0.05, dur: 0.3, vol: 0.4, lp0: 900, lp1: 200, flutter: 30 },
+    { wave: 'sine', f0: 180, f1: 30, at: 0.3, dur: 0.9, vol: 1, curve: 1.6, vibDepth: 0.15, vibRate: 9 },
+    { wave: 'noise', at: 0.35, dur: 0.8, vol: 0.3, lp0: 400, lp1: 80, flutter: 14 },
+  ],
   glug: [
     { wave: 'sine', f0: 320, f1: 170, dur: 0.09, vol: 0.5, curve: 1 },
     { wave: 'sine', f0: 280, f1: 150, at: 0.12, dur: 0.1, vol: 0.5, curve: 1 },
