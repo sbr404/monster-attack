@@ -20,8 +20,8 @@ Never grim, never realistic.
 | A / D (arrows) | Move; hold Shift to run |
 | Space | Jump (hold for higher); with A/D held it's a leap in that direction. Every landing stomps; dropping onto a roof caves its top storeys in |
 | W / S (Up / Down) | Climb any facade you stand in front of (wriggle placeholder); mantle onto the roof at the top; Space leaps off |
-| Ctrl / J | Punch in the facing direction |
-| S + Ctrl | Low smash in front / smash down into a roof |
+| Alt / J | Punch in the facing direction |
+| S + Alt | Low smash in front / smash down into a roof |
 | E / L | Grab the nearest person or car in front of you (or a part-squished bus) |
 | E holding | Eat a person / squeeze a car / drink a bus (all heal) |
 | R holding | Throw it |
@@ -33,8 +33,9 @@ Never grim, never realistic.
 | Enter | Start / restart |
 | F1 | FPS / particle debug readout |
 
-Browsers can't let a page block Ctrl+W / Ctrl+T / Ctrl+N, so punching while holding W
-can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are blocked.
+Punch is on Alt (Ctrl+W could close the tab). The game blocks the browser's own Alt
+behaviour (menu focus, Alt+Left = Back, Alt+D/E/F) while it runs. Alt+F4 / Alt+Tab
+belong to the OS and can't be blocked; J is an alternative punch key.
 
 ## Systems (Milestone 1)
 - **Buildings** are tile grids (8x8 tiles, 2 rows per floor). Tiles have HP and three

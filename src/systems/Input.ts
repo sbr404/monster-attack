@@ -10,13 +10,18 @@ export class InputMap {
   constructor(scene: Phaser.Scene) {
     const kb = scene.input.keyboard;
     if (!kb) throw new Error('Keyboard input unavailable');
-    // Ctrl is the punch key: stop Ctrl+S / Ctrl+D / Ctrl+E… from opening browser dialogs.
-    // (Phaser only prevents defaults for unmodified keys. Ctrl+W/T/N can't be blocked by any page.)
+    // Alt is the punch key. Phaser only prevents defaults for unmodified keys, so stop the
+    // browser from using Alt itself (tapping it focuses the menu bar) and Alt+game keys
+    // (Alt+Left = Back, Alt+D/E/F = address bar / menus). Ctrl combos too, out of habit.
     const block = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && GAME_CODES.test(e.code)) e.preventDefault();
+      if (e.key === 'Alt' || ((e.altKey || e.ctrlKey || e.metaKey) && GAME_CODES.test(e.code))) e.preventDefault();
     };
     window.addEventListener('keydown', block);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', block));
+    window.addEventListener('keyup', block);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('keydown', block);
+      window.removeEventListener('keyup', block);
+    });
     for (const action of Object.keys(Controls) as Action[]) {
       this.keys.set(
         action,
