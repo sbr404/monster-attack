@@ -64,6 +64,8 @@ src/
   Every `LabTuning.hitsPerBarrel` punches a `Barrel` falls out; pick it up (E), chug it (E) for
   `Monster.startMega` (growth level 10, invulnerable, faster) or throw it (R) to splash goo.
   Lab props live in `art/lab.ts`; goo goes through `fx.goo`.
+- Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
+  neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),

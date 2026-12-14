@@ -122,7 +122,7 @@ export class Building {
           const isTopRow = f === floorCount - 1 && r === 0;
           if (isTopRow) type = 'roof';
           else if (f === 0 && r === 1 && (c === doorCol || c === doorCol + 1)) type = 'door';
-          else if (style === 'office') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
+          else if (style === 'office' || style === 'corp') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
           else if (r === 0 && c % 2 === 1 && c < cols - 1) type = rnd.frac() < 0.3 ? 'windowLit' : 'window';
           else type = 'wall';
           const hp = TILE_HP[type];

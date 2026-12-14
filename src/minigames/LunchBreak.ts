@@ -26,6 +26,8 @@ interface Room {
   y: number;
   desk: number;
   tiny: Tiny | null;
+  /** Back and desk images (hidden behind the glass until it smashes). */
+  imgs: Phaser.GameObjects.Image[];
 }
 
 interface Tiny {
@@ -91,6 +93,8 @@ export class LunchBreak extends MiniGame {
   private misses = 0;
   private won = false;
   private hint: Phaser.GameObjects.BitmapText | null = null;
+  /** The glass has gone (the cursor shows from then on). */
+  private revealed = false;
 
   /** Finale: the squirming handful (offsets from her hand). */
   private handful: { s: Phaser.GameObjects.Sprite; dx: number; dy: number }[] = [];
@@ -124,7 +128,7 @@ export class LunchBreak extends MiniGame {
     const vw = GAME_WIDTH / T.zoom;
     const cols = Math.ceil(vw / TILE) + 2;
     const x0 = this.viewLeft - TILE;
-    this.set = destruction.addStage(x0, cols, T.firstFloor + T.rows + 6, 'office', Math.floor(Math.random() * 1e6), STAGE_DEPTH);
+    this.set = destruction.addStage(x0, cols, T.firstFloor + T.rows + 6, 'corp', Math.floor(Math.random() * 1e6), STAGE_DEPTH);
     for (const b of destruction.buildings) {
       if (b.right <= x0 || b.x >= x0 + cols * TILE) continue;
       for (const f of b.floors) if (f.blitter.visible) this.hideObj(f.blitter);
@@ -142,15 +146,15 @@ export class LunchBreak extends MiniGame {
         const x = this.gridX + c * ROOM_W;
         const y = this.gridY + (T.rows - 1 - r) * ROOM_H;
         const desk = (Math.random() * 3) | 0;
-        this.props.push(scene.add.image(x, y, 'office', Assets.frame('office', `room${(Math.random() * 4) | 0}`)).setOrigin(0).setDepth(D_ROOM));
-        this.props.push(scene.add.image(x, y, 'office', Assets.frame('office', `desk${desk}`)).setOrigin(0).setDepth(D_DESK).setFlipX(false));
-        this.rooms.push({ c, r, x, y, desk, tiny: null });
+        const imgs = [
+          scene.add.image(x, y, 'office', Assets.frame('office', `room${(Math.random() * 4) | 0}`)).setOrigin(0).setDepth(D_ROOM),
+          scene.add.image(x, y, 'office', Assets.frame('office', `desk${desk}`)).setOrigin(0).setDepth(D_DESK),
+        ];
+        for (const i of imgs) this.props.push(i.setVisible(false));
+        this.rooms.push({ c, r, x, y, desk, tiny: null, imgs });
       }
     }
-    // a broken glass edge round the hole
-    for (const sx of [this.gridX - 1, this.gridX + T.cols * ROOM_W]) {
-      this.props.push(scene.add.rectangle(sx, this.gridY, 1, T.rows * ROOM_H, P.glassLight).setOrigin(0).setDepth(D_DESK));
-    }
+    this.smashGlass();
 
     this.face = this.makeFace();
     this.cursorC = Math.floor(T.cols / 2);
@@ -168,6 +172,51 @@ export class LunchBreak extends MiniGame {
       .setTint(P.yellow)
       .setDepth(Depth.popups);
     News.breaking(scene.registry, 'office-start');
+  }
+
+  /**
+   * Every pane of the tower blows in, in a wave from the middle of the grid: the glass
+   * goes (facade peeled, shards flying), the rooms behind are revealed. The real tower
+   * (hidden behind the set) loses its glass too, so it matches back on the street.
+   */
+  private smashGlass() {
+    const { scene, fx, sfx, cam, popups } = this.h;
+    for (const f of this.building.floors) for (const row of f.tiles) for (const t of row) if (t.type === 'window' || t.type === 'windowLit') this.building.peel(t);
+    const set = this.set!;
+    const cx = this.gridX + (T.cols * ROOM_W) / 2;
+    const cy = this.gridY + (T.rows * ROOM_H) / 2;
+    const delay = (x: number, y: number) => (T.smashAt + Math.hypot(x - cx, (y - cy) * 1.4) * T.smashWave) * 1000;
+    for (const f of set.floors) {
+      f.tiles.forEach((row, r) =>
+        row.forEach((t, c) => {
+          if (t.type !== 'window' && t.type !== 'windowLit') return;
+          const x = set.x + c * TILE + TILE / 2;
+          const y = f.y + r * TILE + TILE / 2;
+          scene.time.delayedCall(delay(x, y), () => {
+            if (this.done || !this.set) return;
+            set.peel(t);
+            if (Math.random() < 0.5) fx.glass(x, y, 3, Math.sign(x - cx));
+          });
+        }),
+      );
+    }
+    for (const rm of this.rooms) {
+      const x = rm.x + ROOM_W / 2;
+      const y = rm.y + ROOM_H / 2;
+      scene.time.delayedCall(delay(x, y), () => {
+        if (this.done) return;
+        for (const i of rm.imgs) i.setVisible(true);
+        fx.glass(x, y, 10, Math.sign(x - cx));
+      });
+    }
+    // the crash itself: a shudder, a cascade of tinkling, a word
+    scene.time.delayedCall(T.smashAt * 1000, () => {
+      cam.shake(0.45);
+      cam.lensHit(0.4);
+      popups.text('SMASH!', cx, this.gridY - 4, P.glassLight, 1, 16);
+    });
+    for (let i = 0; i < 7; i++) scene.time.delayedCall((T.smashAt + i * 0.07) * 1000, () => sfx.play('glass', { x: cx, rate: 0.8 + Math.random() * 0.5 }));
+    scene.time.delayedCall((T.smashAt + T.smashWave * 110) * 1000, () => (this.revealed = true));
   }
 
   private hideObj(o: Phaser.GameObjects.GameObject & { setVisible(v: boolean): unknown }) {
@@ -259,7 +308,8 @@ export class LunchBreak extends MiniGame {
     // the reticle licks side to side
     const lick = Math.floor(this.h.scene.time.now / 160) % 2;
     this.reticle.setFrame(Assets.frame('office', lick ? 'tongue1' : 'tongue0'));
-    this.reticle.setVisible(this.tongueState === 'ready' || this.tongueState === 'locked');
+    this.reticle.setVisible(this.revealed && (this.tongueState === 'ready' || this.tongueState === 'locked'));
+    this.cursor.setVisible(this.revealed);
     this.reticle.setAlpha(this.tongueState === 'locked' ? 0.5 : 1);
     if (this.phase === 'lunch' && this.tongueState === 'ready' && input.pressed('mini')) this.shoot();
   }
@@ -504,7 +554,7 @@ export class LunchBreak extends MiniGame {
     this.set = null;
   }
 
-  /** The payoff, back on the street: a hand into the tower, a squirming fistful, one big bite. */
+  /** The payoff, back on the street: a hand into the tower, a squirming fistful, stuffed in, munched, gulped, a burp; then the tower goes. */
   private lunchTime() {
     const { scene, monster, fx, sfx, popups, destruction, events, cam, hitStop } = this.h;
     this.won = true;
@@ -513,16 +563,15 @@ export class LunchBreak extends MiniGame {
     this.strike();
     const b = this.building;
     monster.faceToward(b.x + b.width / 2 + (monster.x === b.x + b.width / 2 ? 1 : 0));
+    let t = T.strike + 0.15;
     const at = (s: number, fn: () => void) => scene.time.delayedCall(s * 1000, () => !monster.dead && fn());
 
-    // reach in through the glass
-    at(T.strike + 0.15, () => {
+    // reach in through the empty window frames
+    at(t, () => {
       monster.scriptPose('reach', 1.1);
       monster.squash(0.9, 1.08);
       const hand = monster.point('hold');
       destruction.hitRect(hand.x - 9, hand.y - 9, 18, 18, 99, monster.facing);
-      fx.glass(hand.x, hand.y, 14, -monster.facing);
-      sfx.play('glass', { x: hand.x });
       sfx.play('punch', { x: hand.x });
       cam.shake(0.3);
       popups.word('snatch', hand.x, hand.y - 14, P.yellow);
@@ -539,42 +588,71 @@ export class LunchBreak extends MiniGame {
       for (let k = 0; k < 3; k++) scene.time.delayedCall(150 + k * 220, () => popups.word('held', hand.x + Phaser.Math.Between(-12, 12), hand.y - 16 - k * 6, P.white));
     });
 
-    // ...and into her mouth
-    at(T.strike + 1.15, () => {
-      monster.scriptPose('eat', 1);
+    // ...up to her mouth
+    t += 1;
+    at(t, () => {
+      monster.scriptPose('eat', 0.5);
       const m = monster.point('mouth');
       if (this.anchor) scene.tweens.add({ targets: this.anchor, x: m.x, y: m.y, duration: 260, ease: 'Quad.In' });
     });
 
-    // ONE BIG BITE
-    at(T.strike + 1.5, () => {
+    // STUFFED IN: all of them at once, and it squirts everywhere
+    t += 0.35;
+    const n = T.handful;
+    at(t, () => {
       const m = monster.point('mouth');
-      const n = this.handful.length;
       for (const h of this.handful) h.s.destroy();
       this.handful = [];
       this.anchor = null;
       sfx.play('chomp', { x: m.x });
       sfx.play('crunch', { x: m.x });
-      sfx.play('swallow', { x: m.x });
-      hitStop.trigger(6);
-      cam.shake(0.8);
-      cam.lensHit(1);
-      monster.squash(1.35, 0.75);
+      hitStop.trigger(5);
+      cam.shake(0.7);
+      cam.lensHit(0.8);
+      monster.squash(1.25, 0.82);
       for (let i = 0; i < 4; i++) fx.bloodFountain(m.x + Phaser.Math.Between(-4, 4), m.y + 2, 700);
       fx.blood(m.x, m.y, 110, 260, monster.facing * 0.4, 1.4);
       fx.blood(m.x, m.y, 60, 200, -monster.facing * 0.6, 1);
       for (let i = 0; i < 6; i++) fx.gibs(m.x, m.y, (Math.random() * 5) | 0, Phaser.Math.FloatBetween(-0.8, 0.8), 220);
-      fx.spitBones(m.x, m.y, monster.facing);
       popups.word('eat', m.x, m.y - 18, P.yellow);
-      popups.text(`${n} IN ONE BITE!`, monster.x, monster.body.y - 24, P.monsterLight, 1, 16);
+      monster.scriptPose(monster.chewAnim, T.munchBites * T.munchGap + 0.2);
+    });
+
+    // munch munch munch
+    for (let k = 1; k <= T.munchBites; k++) at(t + 0.15 + k * T.munchGap, () => monster.munch(k));
+    t += 0.15 + T.munchBites * T.munchGap + 0.3;
+
+    // GULP
+    at(t, () => {
+      const m = monster.point('mouth');
+      monster.scriptPose('idle', 0.6);
+      sfx.play('swallow', { x: m.x });
+      monster.squash(1.35, 0.75);
+      hitStop.trigger(6);
+      cam.shake(0.6);
+      cam.lensHit(0.6);
+      popups.text('GULP!', m.x, m.y - 18, P.yellow, 2, 18);
+      popups.text(`${n} IN ONE MOUTHFUL!`, monster.x, monster.body.y - 24, P.monsterLight, 1, 16);
       events.emitT('kill', n, true);
       events.emitT('score', Score.eat * n, m.x, m.y - 30);
       this.victory(); // full HP, full super
+    });
+
+    // BURP
+    t += 0.8;
+    at(t, () => {
+      const m = monster.point('mouth');
+      sfx.play('burp', { x: m.x });
+      monster.squash(1.12, 0.92);
+      cam.shake(0.25);
+      popups.word('burp', m.x + monster.facing * 6, m.y - 12, P.monsterLight);
+      fx.dust(m.x + monster.facing * 4, m.y, 6, 8, 10);
       monster.say('eat');
     });
 
-    // the gutted tower gives up
-    at(T.strike + 2.1, () => {
+    // ...and only then does the gutted tower give up
+    t += 1;
+    at(t, () => {
       if (b.leveled) return;
       b.doomed = true;
       destruction.levelBuilding(b, 120);
@@ -583,20 +661,11 @@ export class LunchBreak extends MiniGame {
       events.emitT('quake', b.x + b.width / 2, GROUND_Y, 300);
     });
 
-    // BURP
-    at(T.strike + 3.0, () => {
-      const m = monster.point('mouth');
-      sfx.play('burp', { x: m.x });
-      monster.squash(1.12, 0.92);
-      cam.shake(0.25);
-      popups.word('burp', m.x + monster.facing * 6, m.y - 12, P.monsterLight);
-      fx.dust(m.x + monster.facing * 4, m.y, 6, 8, 10);
-    });
-
-    at(T.strike + 3.6, () => monster.victoryPose(T.poseTime));
-    at(T.strike + 3.6 + T.poseTime, () => (this.done = true));
+    t += 0.7;
+    at(t, () => monster.victoryPose(T.poseTime));
+    at(t + T.poseTime, () => (this.done = true));
     // if she somehow dies meanwhile, don't hang
-    scene.time.delayedCall((T.strike + 4 + T.poseTime) * 1000, () => (this.done = true));
+    scene.time.delayedCall((t + T.poseTime + 0.5) * 1000, () => (this.done = true));
   }
 
   private backToWork() {

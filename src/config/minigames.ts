@@ -174,6 +174,12 @@ export const LunchTuning = {
   retractHit: 0.16,
   retractMiss: 0.22,
   missLock: 0.35,
+  /** Entering: the glass blows in this many s after the cut, spreading from the grid's middle (s per px). */
+  smashAt: 0.25,
+  smashWave: 0.006,
+  /** Finale: bites of munching (s apart) before the gulp. */
+  munchBites: 8,
+  munchGap: 0.21,
   /** The face portrait in the lower left corner: inset from the view edge (px). */
   faceInset: 2,
   /** Finale (on the street): how many tinies she pulls out by the handful, extra kills for the tower, score bonus. */

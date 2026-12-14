@@ -1,5 +1,6 @@
 import { Palette as P } from '../../config/palette';
 import type { Pen } from '../Pen';
+import { drawText } from './font';
 
 /**
  * Lunch Break (the cutaway office tower), 24x16 cells: one office room per cell.
@@ -147,4 +148,29 @@ export function drawOffice(pen: Pen, frame: string) {
       pen.px(x, y + dy, P.yellow).px(x, y + 2 * dy, P.yellow).px(x, y + 3 * dy, P.yellow);
     }
   }
+}
+
+/**
+ * The neon sign on the Happy Food Corp. tower roof, 72x16: a dark board on two struts,
+ * pink neon letters. `on` / `food` (FOOD flashes yellow) alternate; `dim` is a flicker.
+ */
+export const CORP_SIGN_FRAMES = ['on', 'food', 'dim'] as const;
+
+export function drawCorpSign(pen: Pen, frame: string) {
+  const text = 'HAPPY FOOD CORP.';
+  const x = 4;
+  pen.vline(12, 10, 6, P.steel).vline(59, 10, 6, P.steel).hline(10, 13, 52, P.steel);
+  pen.rect(1, 1, 70, 9, P.night).hline(1, 1, 70, P.purple).hline(1, 9, 70, P.slate);
+  if (frame === 'dim') {
+    drawText(pen, x, 3, text, P.purple);
+    drawText(pen, x, 3, 'HAPPY', P.pink);
+    drawText(pen, x + 4 * 11, 3, 'CORP.', P.pink);
+  } else {
+    // a soft glow under the tubes, then the tubes
+    drawText(pen, x + 1, 4, text, P.purple);
+    drawText(pen, x, 3, text, P.pink);
+    if (frame === 'food') drawText(pen, x + 4 * 6, 3, 'FOOD', P.yellow);
+    pen.px(x + 1, 3, P.white).px(x + 4 * 11 + 1, 3, P.white);
+  }
+  pen.outline(P.ink);
 }

@@ -287,6 +287,15 @@ export class GameScene extends Phaser.Scene {
       lab.style = 'lab';
       lab.floors = Math.min(lab.floors, 6);
     }
+    // Happy Food Corp.: the tall office tower nearest each Lunch Break target gets the white-and-blue look
+    for (const tx of LunchTuning.targets) {
+      const corp = plan
+        .filter((p) => p.style === 'office' && SubwayTuning.entrances.every((e) => e < p.x - LunchTuning.avoid || e > p.x + p.cols * 8 + LunchTuning.avoid))
+        .sort((a, b) => Math.abs(a.x + a.cols * 4 - tx) - Math.abs(b.x + b.cols * 4 - tx))[0];
+      if (!corp) continue;
+      corp.style = 'corp';
+      corp.floors = Math.max(corp.floors, LunchTuning.minFloors + 1);
+    }
     for (const p of plan) {
       const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
@@ -300,7 +309,7 @@ export class GameScene extends Phaser.Scene {
     const out: RooftopBar[] = [];
     for (const tx of SkyBarTuning.targets) {
       const pick = this.destruction.buildings
-        .filter((b) => !used.has(b) && b !== this.labBuilding && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
+        .filter((b) => !used.has(b) && b !== this.labBuilding && b.style !== 'corp' && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
         .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
@@ -316,7 +325,7 @@ export class GameScene extends Phaser.Scene {
     const out: OfficeTower[] = [];
     for (const tx of LunchTuning.targets) {
       const pick = this.destruction.buildings
-        .filter((b) => !used.has(b) && b !== this.labBuilding && b.style === 'office' && b.floors.length >= LunchTuning.minFloors)
+        .filter((b) => !used.has(b) && b.style === 'corp')
         .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - LunchTuning.avoid || e > b.right + LunchTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
@@ -336,7 +345,7 @@ export class GameScene extends Phaser.Scene {
       k.showPrompt?.(free && !k.spent && Math.abs(k.x - foot.x) < k.reach + foot.r && (k.canTrigger?.(m) ?? true), this.time.now);
     }
     if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
-    if (!this.runner.active) for (const t of this.towers) t.update();
+    for (const t of this.towers) t.update(this.time.now);
     this.lab?.update(this.time.now, this.monster.x);
     for (let i = this.barrels.length - 1; i >= 0; i--) {
       const b = this.barrels[i];

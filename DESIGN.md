@@ -136,14 +136,17 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   too, for show). 12 squished → LAST CALL, F → CLOSING TIME: gore sprayed up the towers, the
   set roof and the real building both come down. 3 escapes (down the gaps) → tab unpaid.
   Then the set fades out while the camera pulls back.
-  **Lunch Break** (`OfficeTower` + `LunchBreak`, art `art/office.ts`): one tall office tower
-  near each of `LunchTuning.targets`. F in front of it cuts to a set: the facade with its
-  glass front gone, a 5x4 grid of office rooms, her face (portrait) in the lower left corner.
+  **Lunch Break** (`OfficeTower` + `LunchBreak`, art `art/office.ts`): the Happy Food Corp.
+  tower (style `corp`: white/silver cladding, pale blue glass, a flickering pink neon sign on
+  the roof), one near each of `LunchTuning.targets`. F in front of it cuts to a set: every
+  pane blows in, in a wave from the middle, revealing a 5x4 grid of office rooms; her face
+  (portrait) in the lower left corner.
   Office workers pop up from behind their desks; arrows/WASD move a tongue reticle room to
   room, F shoots her tongue out of her mouth: the teeth snap shut over the room and the tiny
   is reeled in. Fat guys count double. 14 points → back on the street she reaches into the
-  tower, grabs a squirming handful, bites it all at once (blood everywhere, full HP and
-  super), the tower collapses, she burps. 5 that got away → BACK TO WORK.
+  tower, grabs a squirming handful, stuffs it all in (blood everywhere), munches (the same
+  squash-pulse chew as Ruòqiáng's inhale, `Monster.munch`), gulps (full HP and super), burps;
+  then the tower collapses. 5 that got away → BACK TO WORK (and a facepalm, if she has one).
   Every mini-game uses F only (`controls.mini`) and ends a win with the `victory` jingle
   (`MiniGame.victory()`). Combo shout-outs are muted while one runs.
   New

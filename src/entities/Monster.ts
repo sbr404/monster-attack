@@ -1388,18 +1388,31 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** One chomp of the big mouthful: the jaw works (squash pulses), wet crunches, a dribble. */
-  private chewBite(mouth: { x: number; y: number }) {
+  private chewBite(_mouth: { x: number; y: number }) {
     const st = this.inhale!;
     st.bite = 0.2 + Math.random() * 0.06;
     st.bites++;
-    const open = st.bites % 2 === 1;
-    // cheeks bulge out on the bite, then the jaw drops
+    this.munch(st.bites, st.count > 0);
+  }
+
+  /**
+   * One fake chew (no frames needed): bite `k` of a mouthful bulges the cheeks (odd) or drops
+   * the jaw (even), with a wet crunch, a dribble of blood, the odd word and the odd spat bone.
+   */
+  munch(k: number, bones = true) {
+    const mouth = this.world(this.def.hands.mouth);
+    const open = k % 2 === 1;
     this.squash(open ? 1.07 : 0.97, open ? 0.95 : 1.04);
     this.sfx?.play('chew', { x: this.x, rate: 0.85 + Math.random() * 0.3 });
     this.d.cam.shake(0.08);
     if (open) this.d.fx.blood(mouth.x + this.facing * 2, mouth.y + 2, 3 + ((Math.random() * 4) | 0), 50, this.facing * 0.3, 0.3);
-    if (st.bites % 3 === 0) this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mouth.x - this.facing * 16, mouth.y - 10 - Math.random() * 8, P.yellow);
-    if (st.bites % 4 === 0 && st.count > 0) this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
+    if (k % 3 === 0) this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mouth.x - this.facing * 16, mouth.y - 10 - Math.random() * 8, P.yellow);
+    if (k % 4 === 0 && bones) this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
+  }
+
+  /** Scripted munching: her chewing anim if she has one, else a still face (the squash does the work). */
+  get chewAnim(): string {
+    return this.scene.anims.exists(`${this.def.anim}_chew`) ? 'chew' : 'idle';
   }
 
   private swallowInhaled(mouth: { x: number; y: number }) {
