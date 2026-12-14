@@ -130,3 +130,57 @@ export const SkyBarTuning = {
   /** Seconds the set takes to fade away while the camera pulls back. */
   strike: 0.7,
 };
+
+/** Lunch Break: the cutaway office tower (tongue whack-a-mole), see `minigames/LunchBreak.ts`. */
+export const LunchTuning = {
+  /** Towers go on the tall office buildings nearest these x positions. */
+  targets: [700, 2620],
+  /** Only office buildings with at least this many floors (and still standing that high) qualify. */
+  minFloors: 6,
+  /** Stay this far (px) from subway entrances. */
+  avoid: 70,
+  /** Close-up: zoom, dutch angle, lens. The view is framed on the room grid. */
+  zoom: 2,
+  tilt: 0,
+  lens: 1,
+  /** The room grid: columns × floors (rooms are 24x16 px), starting this many floors up. */
+  cols: 5,
+  rows: 4,
+  firstFloor: 1,
+  /** Phase lengths: title, then the outro on the street after the last tiny. */
+  intro: 1.2,
+  hintTime: 2.4,
+  /** Eat this many points' worth to win (a fat guy counts as fatPoints); this many get away and it's over. */
+  goal: 14,
+  fatPoints: 2,
+  fatChance: 0.2,
+  maxMisses: 5,
+  /** Pop-ups: seconds between them (shrinks ×accel to minGap), seconds a tiny stays up (shrinks to minShow), how many may be up at once (grows to maxUp). */
+  firstGap: 1.1,
+  accel: 0.93,
+  minGap: 0.42,
+  firstShow: 1.7,
+  showAccel: 0.95,
+  minShow: 0.75,
+  maxUp: 3,
+  /** Every this many points another tiny may be up at once. */
+  upEvery: 4,
+  /** Seconds to pop up / duck back down; how far up they jump (px). */
+  popTime: 0.1,
+  duckTime: 0.12,
+  popRise: 5,
+  /** The tongue: seconds to shoot out, seconds to pull back (with / without a tiny), lock after a miss. */
+  shootTime: 0.07,
+  retractHit: 0.16,
+  retractMiss: 0.22,
+  missLock: 0.35,
+  /** The face portrait in the lower left corner: inset from the view edge (px). */
+  faceInset: 2,
+  /** Finale (on the street): how many tinies she pulls out by the handful, extra kills for the tower, score bonus. */
+  handful: 14,
+  baseKills: 60,
+  bonus: 3000,
+  poseTime: 1.6,
+  /** Seconds the set takes to fade while the camera pulls back. */
+  strike: 0.35,
+};

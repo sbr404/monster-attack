@@ -3,7 +3,7 @@ import { Palette } from '../config/palette';
 import { News } from '../systems/News';
 import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, WORLD_WIDTH } from '../config/game';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { SkyBarTuning, SubwayTuning } from '../config/minigames';
+import { LunchTuning, SkyBarTuning, SubwayTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -21,6 +21,7 @@ import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
+import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
 import type { Building } from '../entities/Building';
@@ -47,6 +48,7 @@ export class GameScene extends Phaser.Scene {
   private runner!: MiniGameRunner;
   private entrances: SubwayEntrance[] = [];
   private bars: RooftopBar[] = [];
+  private towers: OfficeTower[] = [];
   /** Radioactive barrels on the street (the giant picks them up from here). */
   readonly barrels: Barrel[] = [];
   lab: ScienceLab | null = null;
@@ -135,7 +137,8 @@ export class GameScene extends Phaser.Scene {
     this.entrances = SubwayTuning.entrances.map((x) => new SubwayEntrance(this, x));
     if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, { fx, destruction: this.destruction, crowd: this.crowd, popups, events }, this.barrels);
     this.bars = this.placeBars();
-    this.interactables = [...this.entrances, ...this.bars];
+    this.towers = this.placeTowers();
+    this.interactables = [...this.entrances, ...this.bars, ...this.towers];
     this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,
@@ -307,6 +310,22 @@ export class GameScene extends Phaser.Scene {
     return out;
   }
 
+  /** A Lunch Break tower on the tall office building nearest each target x (not the bar's, not by the subway). */
+  private placeTowers(): OfficeTower[] {
+    const used = new Set<object>(this.bars.map((b) => b.building));
+    const out: OfficeTower[] = [];
+    for (const tx of LunchTuning.targets) {
+      const pick = this.destruction.buildings
+        .filter((b) => !used.has(b) && b !== this.labBuilding && b.style === 'office' && b.floors.length >= LunchTuning.minFloors)
+        .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - LunchTuning.avoid || e > b.right + LunchTuning.avoid))
+        .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
+      if (!pick) continue;
+      used.add(pick);
+      out.push(new OfficeTower(this, pick));
+    }
+    return out;
+  }
+
   /** Commuters drift up out of the subway now and then. */
   private updateEntrances(dt: number) {
     const camX = this.cameras.main.scrollX;
@@ -317,6 +336,7 @@ export class GameScene extends Phaser.Scene {
       k.showPrompt?.(free && !k.spent && Math.abs(k.x - foot.x) < k.reach + foot.r && (k.canTrigger?.(m) ?? true), this.time.now);
     }
     if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
+    if (!this.runner.active) for (const t of this.towers) t.update();
     this.lab?.update(this.time.now, this.monster.x);
     for (let i = this.barrels.length - 1; i >= 0; i--) {
       const b = this.barrels[i];

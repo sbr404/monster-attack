@@ -172,6 +172,12 @@ export const RECIPES = {
     { wave: 'sine', f0: 180, f1: 30, at: 0.3, dur: 0.9, vol: 1, curve: 1.6, vibDepth: 0.15, vibRate: 9 },
     { wave: 'noise', at: 0.35, dur: 0.8, vol: 0.3, lp0: 400, lp1: 80, flutter: 14 },
   ],
+  // a long, rattling, satisfied belch
+  burp: [
+    { wave: 'saw', f0: 92, f1: 64, dur: 0.85, attack: 0.04, vol: 0.7, lp0: 750, lp1: 280, vibDepth: 0.1, vibRate: 23, flutter: 27, curve: 1.1 },
+    { wave: 'square', f0: 46, f1: 34, dur: 0.8, attack: 0.05, vol: 0.3, lp0: 400, flutter: 19, curve: 1.2 },
+    { wave: 'noise', dur: 0.8, attack: 0.03, vol: 0.25, lp0: 600, lp1: 150, flutter: 31, curve: 1.3 },
+  ],
   glug: [
     { wave: 'sine', f0: 320, f1: 170, dur: 0.09, vol: 0.5, curve: 1 },
     { wave: 'sine', f0: 280, f1: 150, at: 0.12, dur: 0.1, vol: 0.5, curve: 1 },

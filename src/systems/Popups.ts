@@ -17,6 +17,7 @@ const WORDS = {
   glug: ['GLUG!', 'GULP!', 'SLURP!', 'GLUG GLUG!'],
   stomp: ['STOMP!', 'STOMP!!', 'KA-STOMP!'],
   woosh: ['WOOSH', 'FWOOSH'],
+  burp: ['BUUURP!', 'BURP!', 'URRRP!'],
   perfect: ['PERFECT!'],
   good: ['GOOD!'],
   miss: ['MISS!'],

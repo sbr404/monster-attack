@@ -1000,6 +1000,22 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.say('win');
   }
 
+  /** Mini-game scripting (while locked): hold an animation for `seconds`. */
+  scriptPose(anim: string, seconds: number) {
+    this.poseTime = seconds;
+    this.startAction('pose', anim);
+  }
+
+  /** World position of one of her hand / mouth points in the current pose. */
+  point(kind: keyof CharacterDef['hands']): { x: number; y: number } {
+    return this.world(this.def.hands[kind]);
+  }
+
+  /** Turn to face world x. */
+  faceToward(x: number) {
+    this.facing = x < this.x ? -1 : 1;
+  }
+
   /** Visual-only stomp for mini-games: anim, squash, sound, shake. Returns the foot position. */
   minigameStomp(power = 1): { x: number; y: number } {
     this.startAction('stomp');

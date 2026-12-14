@@ -10,6 +10,7 @@ import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font'
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
 import { LAB_FRAMES, drawLab } from './art/lab';
+import { OFFICE_FRAMES, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
 import type { Pen } from './Pen';
@@ -88,6 +89,7 @@ export const SHEETS: SheetAsset[] = [
   },
   { key: 'rubble', frameWidth: 16, frameHeight: 28, frames: RUBBLE_FRAMES, draw: (pen, f, i) => drawRubble(pen, f, i) },
   { key: 'lab', frameWidth: 32, frameHeight: 16, frames: [...LAB_FRAMES], draw: (pen, f) => drawLab(pen, f) },
+  { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
   { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },

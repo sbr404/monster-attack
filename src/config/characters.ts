@@ -108,6 +108,8 @@ export interface CharacterDef {
   face?: string;
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
+  /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
+  faceMouth?: { x: number; y: number };
   /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
   fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
@@ -117,6 +119,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'maxine',
     skin: 'light',
     face: 'sprites/maxine/face.png',
+    faceMouth: { x: 32, y: 51 },
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
     name: 'MAXINE',
     nameColor: Palette.pink,
@@ -158,6 +161,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: { w: 26, h: 114 },
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
+    faceMouth: { x: 33, y: 59 },
     // no fist art of her own yet: borrows Maxine's
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
     hasPickup: false,
@@ -183,6 +187,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
+    faceMouth: { x: 30, y: 51 },
     faceLift: 5,
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
     name: 'JASIRI',
