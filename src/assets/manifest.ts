@@ -7,6 +7,7 @@ import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawStreet } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
+import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
 import type { Pen } from './Pen';
@@ -74,6 +75,8 @@ export const SHEETS: SheetAsset[] = [
     columns: 4,
     draw: (pen, f) => drawCar(pen, f),
   },
+  { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
+  ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
@@ -160,6 +163,7 @@ const civAnims = (i: number): AnimAsset[] => [
   { key: `civ${i}_panic`, sheet: `civ${i}`, frames: ['panic0', 'panic1'], frameRate: 12, repeat: -1 },
   { key: `civ${i}_held`, sheet: `civ${i}`, frames: ['held0', 'held1'], frameRate: 14, repeat: -1 },
   { key: `civ${i}_fall`, sheet: `civ${i}`, frames: ['fall', 'held0'], frameRate: 10, repeat: -1 },
+  { key: `civ${i}_cower`, sheet: `civ${i}`, frames: ['cower0', 'cower1'], frameRate: 14, repeat: -1 },
 ];
 
 export const ANIMS: AnimAsset[] = [

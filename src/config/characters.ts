@@ -1,3 +1,4 @@
+import type { FistTone } from '../assets/art/skybar';
 import { MonsterTuning } from './game';
 import { Palette } from './palette';
 
@@ -74,11 +75,17 @@ export interface CharacterDef {
   tuning: typeof MonsterTuning;
   lines: Record<SayKind, string[]>;
   superAttack: SuperAttack;
+  /** Skin tone of the close-up fist (mini-games). */
+  skin: FistTone;
+  /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
+  face?: string;
 }
 
 export const CHARACTERS: CharacterDef[] = [
   {
     id: 'maxine',
+    skin: 'light',
+    face: 'sprites/maxine/face.png',
     name: 'MAXINE',
     nameColor: Palette.pink,
     frameWidth: 128,
@@ -120,6 +127,7 @@ export const CHARACTERS: CharacterDef[] = [
   },
   {
     id: 'grumblor',
+    skin: 'green',
     name: 'GRUMBLOR',
     nameColor: Palette.monsterLight,
     frameWidth: 48,
@@ -161,6 +169,7 @@ export const CHARACTERS: CharacterDef[] = [
   },
   {
     id: 'jasiri',
+    skin: 'dark',
     name: 'JASIRI',
     nameColor: Palette.orange,
     frameWidth: 59,

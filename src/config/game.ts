@@ -157,6 +157,42 @@ export const SubwayTuning = {
   caveSpacing: 22,
 };
 
+export const SkyBarTuning = {
+  /** Bars go on the buildings nearest these x positions (low enough for her to reach). */
+  targets: [1100, 2250, 3250],
+  /** Only buildings this many floors or fewer get a bar. */
+  maxFloors: 6,
+  /** Stay this far (px) from subway entrances. */
+  avoid: 90,
+  intro: 1.4,
+  windup: 1.2,
+  outro: 4.2,
+  /** Squish this many runners to win; this many escapes and it's over. */
+  goal: 12,
+  maxEscapes: 3,
+  /** Runners: seconds between them (shrinks ×accel to minGap), run speed (grows by speedStep to maxSpeed). */
+  firstGap: 1.6,
+  accel: 0.88,
+  minGap: 0.5,
+  speed: 28,
+  speedStep: 3.5,
+  maxSpeed: 72,
+  /** The fist: hover height above the roof, top speed (px/s), acceleration, hit half-width. */
+  hover: 30,
+  fistSpeed: 160,
+  fistAccel: 1100,
+  hitRadius: 9,
+  /** Seconds the fist needs to come back up after a hit / after punching empty roof. */
+  riseHit: 0.22,
+  riseMiss: 0.6,
+  /** Finale: extra kills on top of the building collapse. */
+  baseKills: 40,
+  bonus: 2500,
+  /** Close-up: dutch angle and lens. */
+  tilt: 0.06,
+  lens: 1,
+};
+
 export const Score = {
   tileDamaged: 5,
   tileDestroyed: 25,

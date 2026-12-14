@@ -4,6 +4,7 @@ import { Pen } from './Pen';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS } from './art/font';
 import type { SheetAsset } from './types';
 import { SHOUT_FONT } from './art/shout';
+import { CHARACTERS } from '../config/characters';
 
 /** name → frame index, per sheet */
 const frameIndex = new Map<string, Map<string, number>>();
@@ -24,6 +25,7 @@ export const Assets = {
     for (const s of SHEETS) {
       if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
+    for (const c of Object.values(CHARACTERS)) if (c.face) scene.load.image(`face_${c.id}`, c.face);
   },
 
   /** Generate placeholders for anything not loaded, then build animations and fonts. */

@@ -20,7 +20,7 @@ const sections: Record<string, string[]> = {};
   }
 }
 
-export type NewsSection = 'subway-start' | 'subway-miss' | 'subway-last' | 'subway-windup' | 'subway-win' | 'subway-fail' | 'super' | 'growth' | 'bus';
+export type NewsSection = 'subway-start' | 'subway-miss' | 'subway-last' | 'subway-windup' | 'subway-win' | 'subway-fail' | 'super' | 'growth' | 'bus' | 'bar-start' | 'bar-escape' | 'bar-last' | 'bar-win' | 'bar-fail';
 
 export interface NewsItem {
   id: number;

@@ -16,6 +16,8 @@ export const CIVILIAN_FRAMES = [
   'held0', 'held1',
   'fall',
   'flat',
+  // appended (keep existing frame indexes stable for real art)
+  'cower0', 'cower1',
 ] as const;
 
 /** Frame is 8x12; figure faces RIGHT, feet on y=10. */
@@ -69,6 +71,18 @@ export function drawCivilian(pen: Pen, frame: string, v: (typeof CIVILIAN_VARIAN
       pen.px(a ? 6 : 7, a ? 5 : 3, skin).px(a ? 7 : 6, a ? 4 : 2, shirt);
       pen.vline(3, 7, 2, pants).px(a ? 2 : 3, 9, pants);
       pen.vline(5, 7, 2, pants).px(a ? 5 : 6, 9, pants);
+      break;
+    }
+    case 'cower0':
+    case 'cower1': {
+      // crouched under a table, hands over the head, shivering (1px side to side)
+      const o = frame === 'cower1' ? 1 : 0;
+      pen.hline(3 + o, 5, 3, hair);
+      pen.rect(3 + o, 6, 3, 1, skin);
+      pen.hline(2 + o, 4, 5, skin); // hands clasped over the head
+      pen.rect(2 + o, 7, 5, 2, shirt);
+      pen.hline(2 + o, 9, 5, pants);
+      pen.px(1 + o, 10, pants).px(6 + o, 10, pants);
       break;
     }
     case 'fall': {

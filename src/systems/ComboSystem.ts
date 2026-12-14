@@ -47,8 +47,11 @@ export class ComboSystem {
     this.timer = C.window;
     while (this.tier < C.tiers.length && this.count >= C.tiers[this.tier].at) {
       const weight = (this.tier + 1) / C.tiers.length;
-      announce(this.registry, C.tiers[this.tier].text, weight);
-      this.sfx.play('fanfare', { rate: 0.9 + weight * 0.3 });
+      // mini-games run their own banners: don't cover them with combo shout-outs
+      if (!this.registry.get('cinematic')) {
+        announce(this.registry, C.tiers[this.tier].text, weight);
+        this.sfx.play('fanfare', { rate: 0.9 + weight * 0.3 });
+      }
       this.tier++;
     }
   }

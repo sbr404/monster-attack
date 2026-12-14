@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, SubwayTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, SkyBarTuning, SubwayTuning, WORLD_WIDTH } from '../config/game';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -16,7 +16,8 @@ import { TrafficSystem } from '../systems/TrafficSystem';
 import { Sfx } from '../systems/audio/Sfx';
 import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
-import { MiniGameRunner } from '../minigames/MiniGame';
+import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
+import { RooftopBar } from '../entities/RooftopBar';
 
 /** The street: one level, three buildings, a crowd and a very hungry monster. */
 export class GameScene extends Phaser.Scene {
@@ -35,6 +36,10 @@ export class GameScene extends Phaser.Scene {
   private combo!: ComboSystem;
   private runner!: MiniGameRunner;
   private entrances: SubwayEntrance[] = [];
+  private bars: RooftopBar[] = [];
+  /** Everything a stomp (F) can start a mini-game from. */
+  private interactables: Interactable[] = [];
+  private fx!: Effects;
 
   constructor() {
     super({
@@ -106,6 +111,9 @@ export class GameScene extends Phaser.Scene {
 
     // subway entrances: commuters come and go; stomp one for Subway Rush
     this.entrances = SubwayTuning.entrances.map((x) => new SubwayEntrance(this, x));
+    this.bars = this.placeBars();
+    this.interactables = [...this.entrances, ...this.bars];
+    this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,
       monster: this.monster,
@@ -122,7 +130,7 @@ export class GameScene extends Phaser.Scene {
     });
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;
-      const e = this.entrances.find((k) => !k.spent && Math.abs(k.x - x) < k.reach + r);
+      const e = this.interactables.find((k) => !k.spent && Math.abs(k.x - x) < k.reach + r && (k.canTrigger?.(this.monster) ?? true));
       if (e) this.runner.start(e.play());
     });
 
@@ -206,13 +214,33 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** A Sky High Bar on the low building nearest each target x (away from the subway). */
+  private placeBars(): RooftopBar[] {
+    const used = new Set<object>();
+    const out: RooftopBar[] = [];
+    for (const tx of SkyBarTuning.targets) {
+      const pick = this.destruction.buildings
+        .filter((b) => !used.has(b) && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
+        .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
+        .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
+      if (!pick) continue;
+      used.add(pick);
+      out.push(new RooftopBar(this, pick));
+    }
+    return out;
+  }
+
   /** Commuters drift up out of the subway now and then. */
   private updateEntrances(dt: number) {
     const camX = this.cameras.main.scrollX;
     const m = this.monster;
     const foot = m.stompReach();
+    const free = !this.runner.active && m.canStomp;
+    for (const k of this.interactables) {
+      k.showPrompt?.(free && !k.spent && Math.abs(k.x - foot.x) < k.reach + foot.r && (k.canTrigger?.(m) ?? true), this.time.now);
+    }
+    if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
     for (const e of this.entrances) {
-      e.showPrompt(!this.runner.active && m.canStomp && Math.abs(e.x - foot.x) < e.reach + foot.r, this.time.now);
       if (e.spent || this.runner.active) continue;
       e.emerge -= dt;
       if (e.emerge > 0) continue;

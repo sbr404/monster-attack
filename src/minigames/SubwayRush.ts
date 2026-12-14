@@ -62,7 +62,7 @@ export class SubwayRush extends MiniGame {
   protected update(dt: number) {
     this.phaseTime += dt;
     const { input } = this.h;
-    const pressed = input.pressed('stomp') || input.pressed('punch') || input.pressed('jump');
+    const pressed = input.pressed('mini');
     this.updateCommuters();
     switch (this.phase) {
       case 'intro':

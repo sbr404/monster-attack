@@ -11,6 +11,8 @@ export const Controls = {
   throw: ['R', 'U'],
   super: ['Q'],
   stomp: ['F', 'L'],
+  /** The one button every mini-game uses. */
+  mini: ['F'],
   grow: ['G'],
   mute: ['M'],
   menu: ['ESC'],

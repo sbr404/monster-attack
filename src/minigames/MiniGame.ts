@@ -77,6 +77,10 @@ export interface Interactable {
   /** Half-width of the trigger zone. */
   reach: number;
   spent: boolean;
+  /** Extra condition on top of range (e.g. the roof must be within reach). */
+  canTrigger?(monster: Monster): boolean;
+  /** Show / hide the "press F" bubble. */
+  showPrompt?(on: boolean, now: number): void;
   /** Build the mini-game this object starts. */
   play(): MiniGame;
 }
