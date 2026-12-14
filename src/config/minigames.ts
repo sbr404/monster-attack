@@ -75,7 +75,7 @@ export const SkyBarTuning = {
   /** Squish this many runners to win; this many escapes and it's over. */
   goal: 8,
   /** Patrons dive out of the door sideways: leap length (px), seconds in the air, apex height (px). Untouchable mid-leap. */
-  leapDist: 38,
+  leapDist: 15,
   /** leapTime: 0.42, */
   leapTime: 0.6,
   leapHeight: 14,
