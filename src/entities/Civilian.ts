@@ -1,0 +1,80 @@
+import * as Phaser from 'phaser';
+import { CivilianTuning, Depth, WORLD_WIDTH } from '../config/game';
+
+export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'dead';
+
+/** A tiny, doomed person. Behaviour is driven by CrowdSystem. */
+export class Civilian extends Phaser.Physics.Arcade.Sprite {
+  declare body: Phaser.Physics.Arcade.Body;
+  mode: CivState = 'walk';
+  readonly variant: number;
+  dir = 1;
+  /** Seconds until the next behaviour decision. */
+  think = 0;
+  panicTime = 0;
+  /** Vertical speed last frame (Arcade zeroes it on landing). */
+  lastVy = 0;
+  /** Thrown civilians remember the thrower's direction for splats. */
+  flightDir = 0;
+
+  constructor(scene: Phaser.Scene, x: number, y: number, variant: number) {
+    super(scene, x, y, `civ${variant}`, 0);
+    this.variant = variant;
+    scene.add.existing(this);
+    scene.physics.add.existing(this);
+    this.setOrigin(0.5, 1);
+    this.setDepth(Depth.civilians);
+    this.body.setSize(4, 10).setOffset(2, 1);
+    this.body.setCollideWorldBounds(true);
+    this.dir = Math.random() < 0.5 ? -1 : 1;
+    this.think = Math.random() * 2;
+    this.play(`civ${variant}_walk`);
+  }
+
+  setAnim(name: 'walk' | 'panic' | 'held' | 'fall') {
+    const key = `civ${this.variant}_${name}`;
+    if (this.anims.currentAnim?.key !== key) this.play(key);
+  }
+
+  panic(fromX: number, seconds = 4 + Math.random() * 4) {
+    if (this.mode === 'walk' || this.mode === 'idle' || this.mode === 'panic') {
+      this.mode = 'panic';
+      this.panicTime = Math.max(this.panicTime, seconds);
+      // run AWAY from the danger, with a small chance of running the wrong way
+      this.dir = this.x < fromX ? -1 : 1;
+      if (Math.random() < 0.08) this.dir *= -1;
+    }
+  }
+
+  /** Per-frame behaviour for free (non-held, non-flying) states. */
+  tick(dt: number) {
+    this.lastVy = this.body.velocity.y;
+    if (this.mode === 'held' || this.mode === 'dead') return;
+    if (this.mode === 'thrown' || this.mode === 'falling') {
+      this.setAnim('fall');
+      return;
+    }
+
+    this.think -= dt;
+    if (this.mode === 'panic') {
+      this.panicTime -= dt;
+      if (this.panicTime <= 0) this.mode = 'walk';
+      this.body.setVelocityX(this.dir * CivilianTuning.panicSpeed * (0.85 + (this.variant % 3) * 0.1));
+      this.setAnim('panic');
+    } else {
+      if (this.think <= 0) {
+        this.think = 1 + Math.random() * 3;
+        if (Math.random() < 0.3) this.mode = this.mode === 'idle' ? 'walk' : 'idle';
+        if (Math.random() < 0.3) this.dir *= -1;
+      }
+      const speed = this.mode === 'idle' ? 0 : CivilianTuning.walkSpeed;
+      this.body.setVelocityX(this.dir * speed);
+      this.setAnim('walk');
+      if (this.mode === 'idle') this.anims.pause();
+      else if (this.anims.isPaused) this.anims.resume();
+      if (this.x < 8) this.dir = 1;
+      if (this.x > WORLD_WIDTH - 8) this.dir = -1;
+    }
+    this.setFlipX(this.dir < 0);
+  }
+}

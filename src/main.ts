@@ -3,6 +3,10 @@ import { GAME_HEIGHT, GAME_WIDTH } from './config/game';
 import { hex, Palette } from './config/palette';
 import { BootScene } from './scenes/BootScene';
 import { ArtPreviewScene } from './scenes/ArtPreviewScene';
+import { TitleScene } from './scenes/TitleScene';
+import { GameScene } from './scenes/GameScene';
+import { UIScene } from './scenes/UIScene';
+import { GameOverScene } from './scenes/GameOverScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -17,11 +21,8 @@ const game = new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
     zoom: Phaser.Scale.MAX_ZOOM,
   },
-  physics: {
-    default: 'arcade',
-    arcade: { gravity: { x: 0, y: 0 }, debug: false },
-  },
-  scene: [BootScene, ArtPreviewScene],
+  // Physics systems are configured per scene (see GameScene).
+  scene: [BootScene, TitleScene, GameScene, UIScene, GameOverScene, ArtPreviewScene],
 });
 
 // Keep an integer zoom that fills the window as it resizes.

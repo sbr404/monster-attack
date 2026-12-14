@@ -172,6 +172,25 @@ export class Effects {
     this.blood(x, y, 45, power * 1.1, dir);
   }
 
+  /** The inedible bits, spat out after a meal. */
+  spitBones(x: number, y: number, dir: number) {
+    const parts: ParticleFrame[] = ['skull', 'bone', 'bone', 'bone'];
+    for (const frame of parts) {
+      this.fx.emit({
+        frame,
+        x,
+        y,
+        vx: dir * rand(40, 120),
+        vy: -rand(60, 150),
+        gravity: 400,
+        bounce: 0.45,
+        life: rand(8, 12),
+        ground: GroundMode.Bounce,
+        anim: Anim.Tumble,
+      });
+    }
+  }
+
   /** Squished flat person decal + blood ring. */
   squish(x: number, y: number) {
     this.decals.emit({ frame: 'flatPerson', x, y, life: 30, ground: GroundMode.None });
