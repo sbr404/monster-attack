@@ -39,7 +39,7 @@ src/
     AssetLoader.ts   loads PNGs with `url`, else generates the procedural placeholder
     art/*.ts         procedural placeholder painters (pixel-by-pixel, palette colours only)
     Pen.ts           tiny pixel drawing helper
-  scenes/            Boot, Title, Game, UI (HUD), GameOver, ArtPreview (dev)
+  scenes/            Boot, Title, Game, UI (HUD), GameOver, LevelWon, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
   minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar)

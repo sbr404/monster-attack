@@ -30,7 +30,7 @@ export function drawRubble(pen: Pen, frame: string, index: number) {
       pen.px(x, y, k < 0.5 ? cols[0] : k < 0.8 ? cols[1] : cols[2]);
     }
   }
-  // chunks, rebar, a window frame, dust in the cracks
+  // chunks, rebar, dust in the cracks
   for (let i = 0; i < 7; i++) {
     const x = Math.floor(r() * 13);
     const y = H - Math.floor(r() * (part === 'left' || part === 'right' ? 6 : 16)) - 3;
@@ -39,7 +39,7 @@ export function drawRubble(pen: Pen, frame: string, index: number) {
   if (part !== 'left' && part !== 'right') {
     const x = 2 + Math.floor(r() * 10);
     pen.line(x, 8 + Math.floor(r() * 3), x + 3, 2 + Math.floor(r() * 3), P.steel);
-    if (r() < 0.6) pen.rect(x + 2, 14, 4, 4, P.glassDark).px(x + 3, 15, P.glassLight).px(x + 2, 14, P.ink);
+    r(); // (was a window frame: keeps the random sequence, so the rest of the heap looks the same)
   }
   for (let i = 0; i < 10; i++) pen.px(Math.floor(r() * 16), H - 4 + Math.floor(r() * 4), P.gray);
   pen.outline(P.ink);

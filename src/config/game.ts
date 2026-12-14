@@ -123,6 +123,13 @@ export const ThrowTuning = {
   personRadius: 6,
 };
 
+/** Levels: the city is won once this share of all its storeys is gone. */
+export const LevelTuning = {
+  winRatio: 0.95,
+  /** Seconds between the last storey falling and the win screen. */
+  winDelay: 1.6,
+};
+
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */
 export const LabTuning = {
   /** The lab stands somewhere past this x (not right at the start). */

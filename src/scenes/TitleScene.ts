@@ -76,6 +76,6 @@ export class TitleScene extends Phaser.Scene {
       this.index = (this.index + (this.input2.pressed('left') ? n - 1 : 1)) % n;
       this.showCharacter();
     }
-    if (this.input2.pressed('start')) this.scene.start('Game');
+    if (this.input2.pressed('start')) this.scene.start('Game', { level: 1 });
   }
 }

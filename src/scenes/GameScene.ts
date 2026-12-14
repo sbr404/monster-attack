@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, WORLD_WIDTH } from '../config/game';
 import type { BuildingStyle } from '../assets/art/tiles';
 import { SkyBarTuning, SubwayTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
@@ -39,6 +39,10 @@ export class GameScene extends Phaser.Scene {
   private skylineFar!: Phaser.GameObjects.TileSprite;
   private skylineNear!: Phaser.GameObjects.TileSprite;
   private gameOver = false;
+  private won = false;
+  private level = 1;
+  /** Storeys standing when the city was built (win = most of them gone). */
+  private storeys = 1;
   private combo!: ComboSystem;
   private runner!: MiniGameRunner;
   private entrances: SubwayEntrance[] = [];
@@ -62,12 +66,19 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  create() {
+  create(data?: { level?: number }) {
     this.gameOver = false;
     this.frozen = false;
-    this.registry.set('score', 0);
-    this.registry.set('kills', 0);
-    this.registry.set('eaten', 0);
+    this.won = false;
+    this.level = data?.level ?? 1;
+    this.registry.set('level', this.level);
+    // a new game starts from zero; the next city keeps the running totals
+    if (this.level === 1) {
+      this.registry.set('score', 0);
+      this.registry.set('kills', 0);
+      this.registry.set('eaten', 0);
+    }
+    this.registry.set('cityDestroyed', 0);
     this.registry.set('hp', MonsterTuning.maxHp);
     this.registry.set('cinematic', false);
 
@@ -156,6 +167,7 @@ export class GameScene extends Phaser.Scene {
     // Esc: back to the title screen
     this.input.keyboard?.on('keydown-ESC', () => {
       this.scene.stop('GameOver');
+      this.scene.stop('LevelWon');
       this.scene.start('Title');
     });
     // G + 1..9, 0: growth level (1 = normal size, 0 = level 10 = twice the size)
@@ -227,6 +239,20 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('superMax', this.monster.def.superAttack.kills);
     this.registry.set('particles', this.fxLayer.alive + this.decalLayer.alive);
 
+    // the city falls: 95% of its storeys gone wins the level
+    const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
+    const gone = 1 - standing / this.storeys;
+    this.registry.set('cityDestroyed', gone);
+    if (gone >= LevelTuning.winRatio && !this.won && !this.monster.dead && !this.runner.active) {
+      this.won = true;
+      this.monster.god = true; // no starving on the victory lap
+      this.time.delayedCall(LevelTuning.winDelay * 1000, () => {
+        Sfx.of(this).play('victory', { vol: 0.9 });
+        this.monster.victoryPose(3);
+        this.scene.launch('LevelWon', { score: this.registry.get('score'), name: this.monster.def.name, level: this.level });
+      });
+    }
+
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
       this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name }));
@@ -235,7 +261,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Lay out the street: a row of buildings of random size and style with gaps between. */
   private buildCity() {
-    const rnd = new Phaser.Math.RandomDataGenerator(['grumblor-street']);
+    // every level is a different street (level 1 is the classic layout)
+    const rnd = new Phaser.Math.RandomDataGenerator([this.level === 1 ? 'grumblor-street' : `street-${this.level}`]);
     const styles = ['brick', 'concrete', 'office'] as const;
     let x = 190;
     let seed = 1;
@@ -258,9 +285,10 @@ export class GameScene extends Phaser.Scene {
       lab.floors = Math.min(lab.floors, 6);
     }
     for (const p of plan) {
-      const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++);
+      const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
     }
+    this.storeys = Math.max(1, plan.reduce((n, p) => n + p.floors, 0));
   }
 
   /** A Sky High Bar on the low building nearest each target x (away from the subway). */

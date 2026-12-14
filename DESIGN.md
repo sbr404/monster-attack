@@ -96,6 +96,10 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from
   G8 she levels every building she passes (`growDamageLevel` / `growLevelLevel`).
+- **Winning a city**: once 95% of the street's storeys are gone (`LevelTuning.winRatio`),
+  the victory riff plays and a CITY FLATTENED! screen shows the score; Enter starts the next
+  city (a new street layout; score and kill counts carry over). The HUD shows
+  `CITY n: x% WRECKED`. Dying starts again from city 1.
 - **Science lab**: one building per street is a white lab (green-glowing porthole windows,
   hazard-striped roof, LAB sign). Every 3 punches a radioactive barrel falls out onto the
   street (up to 3 per lab; a levelled lab coughs one up). Pick it up (E) and chug it (E):

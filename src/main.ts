@@ -7,6 +7,7 @@ import { TitleScene } from './scenes/TitleScene';
 import { GameScene } from './scenes/GameScene';
 import { UIScene } from './scenes/UIScene';
 import { GameOverScene } from './scenes/GameOverScene';
+import { LevelWonScene } from './scenes/LevelWonScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -22,7 +23,7 @@ const game = new Phaser.Game({
     zoom: Phaser.Scale.MAX_ZOOM,
   },
   // Physics systems are configured per scene (see GameScene).
-  scene: [BootScene, TitleScene, GameScene, UIScene, GameOverScene, ArtPreviewScene],
+  scene: [BootScene, TitleScene, GameScene, UIScene, GameOverScene, LevelWonScene, ArtPreviewScene],
 });
 
 // Keep an integer zoom that fills the window as it resizes.

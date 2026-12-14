@@ -27,7 +27,7 @@ export class GameOverScene extends Phaser.Scene {
   update() {
     if (this.ready && this.input2.pressed('start')) {
       this.scene.stop();
-      this.scene.get('Game').scene.restart();
+      this.scene.get('Game').scene.restart({ level: 1 });
     }
   }
 }
