@@ -72,6 +72,12 @@ export const MonsterTuning = {
   /** Growth levels 1..9 interpolate from size 1 to the size where the body is this tall (px). */
   growMaxHeight: 186,
   /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
+  /** Down in mid-air: slam straight down at this speed; the landing hits harder and wider. */
+  slamSpeed: 430,
+  slamDamage: 3,
+  slamRadiusMul: 1.8,
+  /** People out to this far (px, ×size) beyond the slam's squish radius are flung. */
+  slamFling: 60,
   landRadius: 16,
   landDamage: 2,
 };

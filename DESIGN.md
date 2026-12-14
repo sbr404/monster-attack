@@ -19,11 +19,12 @@ Never grim, never realistic.
 | --- | --- |
 | A / D (arrows) | Move; hold Shift to run |
 | Space | Jump (hold for higher); with A/D held it's a leap in that direction. Every landing stomps; dropping onto a roof caves its top storeys in |
+| S in mid-air | Ground slam: drop straight down; the landing hits harder and wider and flings people |
 | W / S (Up / Down) | Climb any facade you stand in front of (wriggle placeholder); mantle onto the roof at the top; Space leaps off |
 | Alt / K | Punch in the facing direction |
 | S + Alt (or K) | Low smash in front / smash down into a roof |
 | E / J | Grab the nearest person or car in front of you (or a part-squished bus) |
-| E / J holding | Eat a person / squeeze a car / drink a bus (all heal) |
+| E / J holding | Eat a person / squeeze a car / drink a bus (all heal); a squeezed-out wreck is dropped |
 | R / U holding | Throw it |
 | F / L | Stomp: WHOOSH, STOMP!, people underfoot flattened, the rest flung away |
 | Q (when charged) | Super attack (per character) |

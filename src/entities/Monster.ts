@@ -268,7 +268,14 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.d.fx.dust(this.x, this.y, 8, 10, 10);
       }
       // variable jump height
-      if (this.loco === 'air' && b.velocity.y < 0 && !input.down('jump')) b.velocity.y *= 0.88;
+      if (this.loco === 'air' && b.velocity.y < 0 && !input.down('jump') && !this.slamming) b.velocity.y *= 0.88;
+
+      // Down in mid-air: slam straight down
+      if (!this.locked && this.loco === 'air' && !this.slamming && !rooted && input.pressed('down')) this.startSlam();
+      if (this.slamming) {
+        b.setVelocityX(0);
+        b.setVelocityY(T.slamSpeed);
+      }
 
       // W / Up in front of a facade: grab on and climb (from the street or mid-jump)
       if (this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) this.startClimb();
@@ -283,8 +290,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       } else if (input.pressed('super') && this.superReady && grounded && this.loco !== 'climb') {
         this.startSuper();
       } else if (input.pressed('eat')) {
-        if (this.holding instanceof Vehicle && this.holding.isBus && this.holding.passengers > 0) this.startDrink();
-        else if (this.holding instanceof Vehicle) this.startAction('squeeze');
+        const v = this.holding instanceof Vehicle ? this.holding : null;
+        if (v && v.isBus && v.passengers > 0) this.startDrink();
+        else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
+        else if (v) this.startAction('squeeze');
         else if (this.holding) this.startAction('eat');
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
@@ -350,11 +359,25 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  private slamming = false;
+
+  private startSlam() {
+    this.slamming = true;
+    this.leapVx = 0;
+    this.squash(0.8, 1.25);
+    this.sfx?.play('woosh', { x: this.x, rate: 0.8 });
+    this.d.popups.word('woosh', this.x, this.body.y - 6, P.white);
+    this.d.cam.shake(0.1);
+  }
+
   private onLand() {
     this.loco = 'ground';
     this.leapVx = 0;
+    const slam = this.slamming;
+    this.slamming = false;
     const impact = this.lastVy;
     if (impact < 120) return;
+    if (slam) this.slamImpact();
     this.sfx?.play('land', { x: this.x, vol: Math.min(1, impact / 250) });
     const heavy = impact > 220;
     this.landTime = heavy ? 0.22 : 0.12;
@@ -364,18 +387,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.fx.dustWave(this.x, this.y, this.def.body.w * this.size, heavy ? 30 : 16);
     this.d.events.emitT('quake', this.x, this.y, heavy ? 200 : 140);
     // Every jump lands as a stomp: squish & flatten everything close, crack the buildings around.
-    const r = Math.round((this.def.body.w / 2 + this.T.landRadius) * this.size);
+    const r = Math.round((this.def.body.w / 2 + this.T.landRadius) * this.size * (slam ? this.T.slamRadiusMul : 1));
     const x0 = this.x - r;
     const feet = this.body.bottom;
     for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
     for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2);
-    const dmg = this.T.landDamage + (heavy ? 1 : 0);
+    const dmg = this.T.landDamage + (heavy ? 1 : 0) + (slam ? this.T.slamDamage : 0);
     if (this.onRoof) {
       this.d.destruction.hitRect(this.body.x, feet, this.body.width, 8, dmg, 0);
       // a giant dropping onto a roof caves the top storeys in (and falls through)
       const bld = this.d.destruction.buildingAt(this.x);
       if (bld && impact > this.T.roofCaveSpeed) {
-        const n = (impact > this.T.heavyLand ? 2 : 1) + (this.size >= 1.5 ? 1 : 0);
+        const n = (impact > this.T.heavyLand ? 2 : 1) + (this.size >= 1.5 ? 1 : 0) + (slam ? 1 : 0);
         for (let i = 0; i < n; i++) {
           this.scene.time.delayedCall(i * 110, () => {
             if (bld.floors.length) this.d.destruction.collapseFloor(bld, bld.floors.length - 1);
@@ -385,6 +408,31 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
     }
     this.d.destruction.hitRect(x0, feet - 24, r * 2, 24, dmg, 0);
+  }
+
+  /** The extra punch of a ground slam, on top of the normal landing stomp. */
+  private slamImpact() {
+    const k = this.size;
+    const feet = this.body.bottom;
+    const squishR = (this.def.body.w / 2 + this.T.landRadius) * k * this.T.slamRadiusMul;
+    const flingR = squishR + this.T.slamFling * k;
+    this.squash(1.4, 0.7);
+    this.sfx?.play('stomp', { x: this.x });
+    this.sfx?.play('boom', { x: this.x, vol: 0.7 });
+    this.d.cam.shake(0.85);
+    this.d.cam.lensHit(0.5);
+    this.d.hitStop.trigger(4);
+    this.d.popups.word('stomp', this.x, feet - 26 * k, P.yellow);
+    this.d.fx.dustWave(this.x, feet, flingR * 1.5, 44);
+    this.d.events.emitT('stomp', this.x, feet, squishR);
+    // everyone just outside the crater is thrown clear
+    for (const c of this.d.crowd.inRect(this.x - flingR, feet - 40, flingR * 2, 42, false)) {
+      const dx = c.x - this.x;
+      if (Math.abs(dx) > squishR) this.d.crowd.throw(c, Math.sign(dx || 1) * (140 + Math.random() * 120), -160 - Math.random() * 120);
+    }
+    for (const v of this.d.traffic.inRect(this.x - flingR, feet - 16, flingR * 2, 18, ['drive', 'wreck'])) {
+      if (!v.isBus && Math.abs(v.x - this.x) > squishR) this.d.traffic.punch(v, Math.sign(v.x - this.x) || 1, this.x);
+    }
   }
 
   /** Is there facade to cling to around this point? Samples a small grid so a single hole doesn't drop you. */
@@ -516,6 +564,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.heldScream > 0) return;
     this.heldScream = 0.55 + Math.random() * 0.6;
     this.d.popups.word('held', h.x + (Math.random() - 0.5) * 10, h.y - (h instanceof Vehicle ? 16 : 14), P.white);
+  }
+
+  /** Let go of a squeezed-out wreck: it just falls from her hand. */
+  private dropHeld() {
+    const h = this.holding;
+    if (!(h instanceof Vehicle)) return;
+    this.holding = null;
+    this.d.traffic.throw(h, this.facing * 30, 40);
+    this.sfx?.play('woosh', { x: this.x, rate: 1.5, vol: 0.4 });
+    this.squash(1.04, 0.97);
   }
 
   private throwHeld() {
