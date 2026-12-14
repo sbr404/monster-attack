@@ -158,10 +158,10 @@ export const LunchTuning = {
   /** Pop-ups: seconds between them (shrinks ×accel to minGap), seconds a tiny stays up (shrinks to minShow), how many may be up at once (grows to maxUp). */
   firstGap: 1.1,
   accel: 0.93,
-  minGap: 0.42,
+  minGap: 0.6,
   firstShow: 1.7,
   showAccel: 0.95,
-  minShow: 1.05,
+  minShow: 1.5,
   maxUp: 2,
   /** Every this many points another tiny may be up at once. */
   upEvery: 4,
