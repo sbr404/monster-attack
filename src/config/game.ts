@@ -10,7 +10,7 @@ export const FLOOR_HEIGHT = TILE * ROWS_PER_FLOOR;
 
 /** Y of the street surface: feet stand here. */
 export const GROUND_Y = 196;
-export const WORLD_WIDTH = 1280;
+export const WORLD_WIDTH = 2400;
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
 export const FLOOR_COLLAPSE_RATIO = 0.5;
@@ -41,7 +41,12 @@ export const MonsterTuning = {
 };
 
 export const CivilianTuning = {
-  maxAlive: 40,
+  maxAlive: 85,
+  initial: 60,
+  /** Chance a destroyed tile reveals a person standing in the hole. */
+  insiderChance: 0.3,
+  /** Chance (instead) that someone tumbles out of a destroyed window. */
+  ejectChance: 0.2,
   walkSpeed: 14,
   panicSpeed: 46,
   panicRadius: 110,

@@ -35,6 +35,12 @@ Never grim, never realistic.
 - **Monster**: walk, variable jump, punch, climb any intact facade, mantle onto roofs,
   heavy landings stomp roofs and squash nearby people, anything under his feet is
   squished. Hunger drains HP; eating heals.
+- **Interiors & wall blood**: every facade tile has a room behind it (wallpaper, lamps,
+  couches, TVs, plants) that shows through holes and crumbling tiles. Blood flying in
+  front of a building sticks to the facade as stains, which fall with their storey.
+- **People in holes**: a destroyed tile sometimes reveals someone standing in the hole,
+  waving and screaming. Punching (or grabbing) them snatches them out; other people
+  in the hole get mashed into the wallpaper. They may also leap out.
 - **Civilians** wander, spot the monster and panic (run away, scream), fall out of
   smashed windows (a long fall is fatal), escape off the edges of the world. They can be
   squished, punched into gibs, grabbed, eaten, thrown and used as bowling balls.
@@ -43,6 +49,9 @@ Never grim, never realistic.
 - **HUD**: HP bar (flashes when low) and rolling score. Start screen lists controls.
 
 ## Milestones
+- [x] **M1.1 — Bigger city**: ~15 procedurally laid-out buildings on a 2400 px street,
+  ~60–85 civilians (some walk out of front doors), building interiors, blood stains on
+  facades, people in punched holes that can be snatched.
 - [x] **M1 — Prototype rampage**: procedural placeholder art + asset-loading layer for
   later Aseprite sheets; monster (walk, jump, punch L/R, climb); one street with 3+
   tile-grid buildings with per-tile HP, 3 damage states and floor-by-floor collapse;

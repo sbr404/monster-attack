@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../../assets/AssetLoader';
 import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
 import { Building, type TileHit } from '../../entities/Building';
-import { Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH } from '../../config/game';
+import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH } from '../../config/game';
 import type { CameraFx } from '../CameraFx';
 import type { GameEvents } from '../GameEvents';
 import type { HitStop } from '../HitStop';
@@ -115,13 +115,39 @@ export class DestructionSystem {
       this.fx.debris(cx, cy, colors, 10, 140, dir);
       this.fx.dust(cx, cy, 6, 4, 30);
       this.events.emitT('score', Score.tileDestroyed, cx, cy);
-      // Someone was standing at that window...
-      if (isGlass && b.occupants > 0 && Math.random() < 0.45) {
+      // Someone was in there...
+      const roll = Math.random();
+      if (b.occupants > 0 && roll < CivilianTuning.insiderChance) {
+        b.occupants--;
+        this.openHole(hit);
+        this.events.emitT('insider', b, hit.floor, hit.col);
+      } else if (isGlass && b.occupants > 0 && roll < CivilianTuning.insiderChance + CivilianTuning.ejectChance) {
         b.occupants--;
         this.events.emitT('eject', cx, cy, dir || (Math.random() < 0.5 ? -1 : 1));
       }
       this.checkFloor(b, b.floors.indexOf(hit.floor));
     }
+  }
+
+  /** Knock out the whole column of a storey so a person fits in the hole. */
+  private openHole(hit: TileHit) {
+    const { building: b, floor, col } = hit;
+    for (let r = 0; r < floor.tiles.length; r++) {
+      const t = floor.tiles[r][col];
+      if (t.state >= 3) continue;
+      t.hp = 0;
+      t.state = 3;
+      b.refreshTile(t);
+      this.fx.debris(b.x + col * 8 + 4, floor.y + r * 8 + 4, STYLE_DEBRIS[b.style], 6, 110);
+    }
+  }
+
+  /** Blood (or anything sticky) hitting a facade leaves a stain. Used as the particle wall test. */
+  stainAt(x: number, y: number, tint: number): boolean {
+    const hit = this.tileAt(x, y);
+    if (!hit) return false;
+    hit.building.addStain(hit, x, y, tint);
+    return true;
   }
 
   private checkFloor(b: Building, index: number) {

@@ -61,10 +61,9 @@ export class GameScene extends Phaser.Scene {
     const popups = new Popups(this);
     this.destruction = new DestructionSystem(this, fx, this.camFx, this.hitStop, popups, events);
 
-    this.destruction.addBuilding(220, 10, 6, 'brick', 1);
-    this.destruction.addBuilding(470, 8, 8, 'concrete', 2);
-    this.destruction.addBuilding(700, 12, 7, 'office', 3);
-    this.destruction.addBuilding(1000, 9, 5, 'brick', 4);
+    this.buildCity();
+    // blood (and other sticky particles) splatter onto facades
+    this.fxLayer.wallHit = (x, y, tint) => this.destruction.stainAt(x, y, tint);
 
     this.crowd = new CrowdSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction);
 
@@ -114,6 +113,22 @@ export class GameScene extends Phaser.Scene {
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
       this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score') }));
+    }
+  }
+
+  /** Lay out the street: a row of buildings of random size and style with gaps between. */
+  private buildCity() {
+    const rnd = new Phaser.Math.RandomDataGenerator(['grumblor-street']);
+    const styles = ['brick', 'concrete', 'office'] as const;
+    let x = 210;
+    let seed = 1;
+    while (true) {
+      const style = styles[rnd.between(0, 2)];
+      const cols = style === 'office' ? rnd.between(9, 13) : rnd.between(6, 11);
+      const floors = style === 'office' ? rnd.between(6, 9) : rnd.between(4, 8);
+      if (x + cols * 8 > WORLD_WIDTH - 120) break;
+      this.destruction.addBuilding(x, cols, floors, style, seed++);
+      x += cols * 8 + rnd.between(24, 70);
     }
   }
 

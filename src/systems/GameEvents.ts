@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import type { Building, Floor } from '../entities/Building';
 
 /** Typed gameplay event bus shared by systems & entities within GameScene. */
 export interface GameEventMap {
@@ -8,6 +9,8 @@ export interface GameEventMap {
   quake: [x: number, y: number, radius: number];
   /** A person falls out of a broken window / collapsing floor. */
   eject: [x: number, y: number, dir: number];
+  /** Someone appears in a freshly punched hole (building, storey, column). */
+  insider: [building: Building, floor: Floor, col: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

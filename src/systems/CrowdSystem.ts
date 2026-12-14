@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { Civilian } from '../entities/Civilian';
-import { CivilianTuning, GROUND_Y, Score, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, WORLD_WIDTH } from '../config/game';
+import type { Building, Floor } from '../entities/Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { DestructionSystem } from './destruction/DestructionSystem';
@@ -28,7 +29,8 @@ export class CrowdSystem {
     this.group = scene.physics.add.group({ runChildUpdate: false, collideWorldBounds: true });
     events.onT('quake', (x, _y, r) => this.panicAround(x, r));
     events.onT('eject', (x, y, dir) => this.eject(x, y, dir));
-    for (let i = 0; i < 24; i++) this.spawn(40 + Math.random() * (WORLD_WIDTH - 80));
+    events.onT('insider', (b, floor, col) => this.spawnInsider(b, floor, col));
+    for (let i = 0; i < CivilianTuning.initial; i++) this.spawn(40 + Math.random() * (WORLD_WIDTH - 80));
   }
 
   get all(): Civilian[] {
@@ -49,6 +51,51 @@ export class CrowdSystem {
     this.scream(c);
   }
 
+  /** A person standing in a hole punched in a building, waving for help. */
+  spawnInsider(building: Building, floor: Floor, col: number) {
+    if (this.all.some((c) => c.mode === 'inside' && c.home?.floor === floor && c.home.col === col)) return;
+    const c = this.spawn(building.x + col * 8 + 4, floor.y + FLOOR_HEIGHT);
+    c.mode = 'inside';
+    c.home = { building, floor, col };
+    c.body.setEnable(false);
+    c.think = 2 + Math.random() * 5;
+    c.setDepth(Depth.civilians);
+    this.placeInsider(c);
+    this.scream(c, true);
+  }
+
+  private placeInsider(c: Civilian) {
+    const h = c.home!;
+    c.setPosition(h.building.x + h.col * 8 + 4, Math.round(h.floor.y) + FLOOR_HEIGHT);
+  }
+
+  /** Leave the hole: jump (or get dropped) out into the street. */
+  private leaveHole(c: Civilian, dir: number) {
+    c.home = null;
+    c.mode = 'falling';
+    c.body.setEnable(true);
+    c.body.reset(c.x, c.y);
+    c.body.setVelocity(dir * (20 + Math.random() * 40), -40 - Math.random() * 60);
+    this.scream(c, true);
+  }
+
+  private updateInsider(c: Civilian, dt: number, monsterX: number) {
+    const h = c.home!;
+    if (!h.building.floors.includes(h.floor)) {
+      // the storey collapsed under them
+      this.leaveHole(c, Math.random() < 0.5 ? -1 : 1);
+      return;
+    }
+    this.placeInsider(c);
+    c.setFlipX(monsterX < c.x);
+    c.think -= dt;
+    if (c.think <= 0) {
+      c.think = 2 + Math.random() * 4;
+      if (Math.random() < 0.3) this.leaveHole(c, monsterX < c.x ? 1 : -1); // leap of faith!
+      else this.scream(c);
+    }
+  }
+
   panicAround(x: number, radius: number) {
     for (const c of this.all) if (Math.abs(c.x - x) < radius) c.panic(x);
   }
@@ -61,14 +108,23 @@ export class CrowdSystem {
 
   // ------------------------------------------------------------ queries & verbs
 
-  /** Free civilians whose bodies overlap a rect. */
-  inRect(x: number, y: number, w: number, h: number, includeFlying = true): Civilian[] {
+  /**
+   * Free civilians overlapping a rect. `includeFlying` = thrown/falling people,
+   * `includeInside` = people standing in building holes.
+   */
+  inRect(x: number, y: number, w: number, h: number, includeFlying = true, includeInside = includeFlying): Civilian[] {
     return this.all.filter((c) => {
       if (c.mode === 'held' || c.mode === 'dead') return false;
       if (!includeFlying && (c.mode === 'thrown' || c.mode === 'falling')) return false;
-      const b = c.body;
-      return b.right > x && b.x < x + w && b.bottom > y && b.y < y + h;
+      if (!includeInside && c.mode === 'inside') return false;
+      const b = c.bounds();
+      return b.x + b.w > x && b.x < x + w && b.y + b.h > y && b.y < y + h;
     });
+  }
+
+  /** People standing in building holes that overlap a rect. */
+  insidersInRect(x: number, y: number, w: number, h: number): Civilian[] {
+    return this.inRect(x, y, w, h, false, true).filter((c) => c.mode === 'inside');
   }
 
   nearestInRect(x: number, y: number, w: number, h: number, fromX: number): Civilian | null {
@@ -98,6 +154,7 @@ export class CrowdSystem {
   /** Explode into gibs (punched, thrown, fell too far). */
   splat(c: Civilian, dir = 0, power = 130) {
     if (c.mode === 'dead') return;
+    if (c.mode === 'inside') this.fx.wallSplat(c.x, c.y - 6, 18, 9); // paint the room
     this.fx.gibs(c.x, c.y - 5, c.variant, dir, power);
     this.popups.word('squish', c.x, c.y - 12, P.bloodLight);
     this.cam.shake(0.12);
@@ -111,6 +168,7 @@ export class CrowdSystem {
   }
 
   grab(c: Civilian) {
+    c.home = null;
     c.mode = 'held';
     c.body.setEnable(false);
     c.setAnim('held');
@@ -135,6 +193,10 @@ export class CrowdSystem {
     for (const c of [...this.all]) {
       if (c.mode === 'dead') continue;
       c.tick(dt);
+      if (c.mode === 'inside') {
+        this.updateInsider(c, dt, monsterX);
+        continue;
+      }
 
       // Spot the monster.
       if ((c.mode === 'walk' || c.mode === 'idle') && Math.abs(c.x - monsterX) < CivilianTuning.panicRadius) {
@@ -163,15 +225,31 @@ export class CrowdSystem {
     // Keep the street populated: new people wander in from off-screen edges.
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = 0.6 + Math.random() * 0.8;
+      this.spawnTimer = 0.3 + Math.random() * 0.5;
       if (this.all.length < CivilianTuning.maxAlive) {
         const camX = this.scene.cameras.main.scrollX;
-        const left = Math.random() < 0.5;
-        const x = left ? Math.max(4, camX - 20) : Math.min(WORLD_WIDTH - 4, camX + this.scene.scale.width + 20);
-        const c = this.spawn(x);
-        c.dir = left ? 1 : -1;
+        const door = Math.random() < 0.5 ? this.pickDoor(camX) : null;
+        if (door !== null) {
+          // someone steps out of a front door
+          const c = this.spawn(door);
+          c.dir = Math.random() < 0.5 ? -1 : 1;
+        } else {
+          const left = Math.random() < 0.5;
+          const x = left ? Math.max(4, camX - 20) : Math.min(WORLD_WIDTH - 4, camX + this.scene.scale.width + 20);
+          const c = this.spawn(x);
+          c.dir = left ? 1 : -1;
+        }
       }
     }
+  }
+
+  /** X of an intact front door near the screen, or null. */
+  private pickDoor(camX: number): number | null {
+    const doors = this.destruction.buildings
+      .filter((b) => b.doorX > camX - 60 && b.doorX < camX + this.scene.scale.width + 60 && b.occupants > 0)
+      .filter((b) => this.destruction.tileAt(b.doorX - 4, GROUND_Y - 4) !== null)
+      .map((b) => b.doorX);
+    return doors.length ? doors[(Math.random() * doors.length) | 0] : null;
   }
 
   private updateThrown(c: Civilian) {
@@ -181,6 +259,7 @@ export class CrowdSystem {
     if (tile && Math.abs(b.velocity.x) > 60 && Math.random() < 0.25) {
       this.destruction.damageTile(tile, 2, c.flightDir);
       this.hitStop.trigger(2);
+      this.fx.wallSplat(c.x, c.y - 5, 16, 8);
       this.splat(c, -c.flightDir, 80);
       this.events.emitT('score', Score.throwKill, c.x, c.y - 20);
       return;

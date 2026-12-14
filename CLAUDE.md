@@ -44,7 +44,11 @@ src/
   systems/           particles/, destruction/, CameraFx, HitStop, Popups, CrowdSystem, Input, GameEvents
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
-- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `hp`).
+- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `hp`).
+- Each building storey is ONE Blitter: interior bobs first, then facade bobs, then
+  blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
+- Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →
+  `DestructionSystem.stainAt` to leave stains on facades.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
   not by emitting raw particles from gameplay code.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.
@@ -67,7 +71,7 @@ Particle sheet frames in the "tintable" group must be drawn white (they're tinte
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 is implemented (see DESIGN.md). Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city) is implemented (see DESIGN.md). Don't build beyond the current milestone
 unless asked.
 
 ## Testing

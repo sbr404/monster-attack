@@ -13,9 +13,58 @@ export const TILE_DAMAGE_STATES = 3;
 /** Frame name for a tile. */
 export const tileFrame = (style: BuildingStyle, type: TileType, state: number) => `${style}_${type}_${state}`;
 
-export const TILE_FRAMES: string[] = BUILDING_STYLES.flatMap((s) =>
-  TILE_TYPES.flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d))),
-);
+/** Interior (room) tiles shown behind the facade: upper and lower half of a storey. */
+export const INTERIOR_UPPER_VARIANTS = 3;
+export const INTERIOR_LOWER_VARIANTS = 4;
+export const interiorFrame = (style: BuildingStyle, row: number, variant: number) =>
+  `${style}_int${row === 0 ? 'Up' : 'Low'}_${variant}`;
+
+/** Blood stains stuck to the facade (drawn white, tinted at runtime). */
+export const STAIN_FRAMES = ['stain0', 'stain1', 'stain2', 'stain3'] as const;
+
+// NOTE: append new frames at the END so existing frame indexes stay stable for real art.
+export const TILE_FRAMES: string[] = [
+  ...BUILDING_STYLES.flatMap((s) => TILE_TYPES.flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d)))),
+  ...BUILDING_STYLES.flatMap((s) => [
+    ...Array.from({ length: INTERIOR_UPPER_VARIANTS }, (_, k) => interiorFrame(s, 0, k)),
+    ...Array.from({ length: INTERIOR_LOWER_VARIANTS }, (_, k) => interiorFrame(s, 1, k)),
+  ]),
+  ...STAIN_FRAMES,
+];
+
+const INTERIOR_COLORS: Record<BuildingStyle, { wall: number; stripe: number; floor: number }> = {
+  brick: { wall: P.purple, stripe: P.dusk, floor: P.skinDark },
+  concrete: { wall: P.concreteDark, stripe: P.steel, floor: P.brickDark },
+  office: { wall: P.slate, stripe: P.night, floor: P.steel },
+};
+
+function drawInterior(pen: Pen, style: BuildingStyle, upper: boolean, v: number) {
+  const c = INTERIOR_COLORS[style];
+  pen.rect(0, 0, 8, 8, c.wall);
+  for (let x = 1; x < 8; x += 3) pen.vline(x, 0, 8, c.stripe);
+  if (upper) {
+    pen.hline(0, 0, 8, P.ink); // ceiling
+    if (v === 0) pen.rect(2, 2, 4, 3, P.sand).rect(3, 3, 2, 1, P.glass); // framed picture
+    if (v === 1) pen.vline(4, 1, 3, P.ink).rect(3, 4, 3, 1, P.yellow).px(4, 5, P.white); // hanging lamp
+    if (v === 2) pen.hline(1, 5, 6, P.skinDark).px(2, 4, P.bloodLight).px(4, 4, P.glass).px(5, 3, P.monsterLight); // shelf
+  } else {
+    pen.rect(0, 6, 8, 2, c.floor).hline(0, 6, 8, P.ink);
+    if (v === 0) pen.rect(1, 3, 6, 3, P.bloodLight).hline(1, 3, 6, P.peach).px(1, 2, P.bloodLight).px(6, 2, P.bloodLight); // couch
+    if (v === 1) pen.hline(1, 3, 6, P.skinMid).vline(2, 4, 2, P.skinDark).vline(5, 4, 2, P.skinDark).px(4, 2, P.white); // table + mug
+    if (v === 2) pen.rect(3, 4, 2, 2, P.orange).ellipse(4, 2, 2, 1.6, P.monster).px(3, 1, P.monsterLight); // plant
+    if (v === 3) pen.rect(1, 1, 5, 4, P.ink).rect(2, 2, 3, 2, P.glassLight).vline(3, 5, 1, P.ink); // tv
+  }
+}
+
+function drawStain(pen: Pen, frame: string) {
+  const W = P.white;
+  switch (frame) {
+    case 'stain0': pen.rect(3, 3, 2, 2, W).px(2, 3, W).px(5, 4, W).px(4, 2, W).px(1, 2, W).px(6, 5, W); break;
+    case 'stain1': pen.rect(2, 2, 3, 2, W).vline(3, 4, 3, W).vline(2, 4, 1, W).px(5, 1, W).px(1, 4, W); break;
+    case 'stain2': pen.rect(2, 2, 4, 3, W).px(1, 3, W).px(6, 2, W).px(3, 1, W).vline(4, 5, 2, W).px(0, 1, W).px(7, 5, W); break;
+    default: pen.px(3, 3, W).px(4, 4, W).px(2, 5, W); break;
+  }
+}
 
 const STYLE_COLORS: Record<BuildingStyle, { base: number; dark: number; light: number; trim: number }> = {
   brick: { base: P.brick, dark: P.brickDark, light: P.brickLight, trim: P.sand },
@@ -77,7 +126,9 @@ function cracks(pen: Pen, seed: number, heavy: boolean) {
 }
 
 export function drawTile(pen: Pen, frame: string, index: number) {
+  if (frame.startsWith('stain')) return drawStain(pen, frame);
   const [style, type, stateStr] = frame.split('_') as [BuildingStyle, TileType, string];
+  if (type.startsWith('int')) return drawInterior(pen, style, type === ('intUp' as TileType), Number(stateStr));
   const state = Number(stateStr);
   const c = STYLE_COLORS[style];
 

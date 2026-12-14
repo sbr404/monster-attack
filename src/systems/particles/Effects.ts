@@ -132,7 +132,19 @@ export class Effects {
         life: 4,
         ground: GroundMode.Splat,
         fade: false,
+        stick: 5,
       });
+    }
+  }
+
+  /** A big wet smear of blood straight onto whatever wall is at (x, y). */
+  wallSplat(x: number, y: number, count = 10, radius = 7) {
+    const hit = this.fx.wallHit;
+    if (!hit) return;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * radius;
+      hit(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, pick(BLOOD));
     }
   }
 

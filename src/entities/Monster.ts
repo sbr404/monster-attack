@@ -354,10 +354,29 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       rx = f > 0 ? b.right - 6 : b.x - rw + 6;
       ry = b.y + 6;
     }
+    // People standing in building holes: an empty hand snatches one instead of punching
+    // (queried BEFORE the tiles break, so people revealed by this punch aren't grabbed yet).
+    const insiders = this.d.crowd.insidersInRect(rx, ry - 8, rw, rh + 18);
+    let snatched = false;
+    if (insiders.length && !this.holding) {
+      insiders.sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x));
+      const c = insiders.shift()!;
+      this.d.crowd.grab(c);
+      this.holding = c;
+      snatched = true;
+      this.d.popups.word('grab', c.x, c.y - 14, P.yellow);
+    }
+    // ...anyone else in there gets mashed into the wallpaper
+    for (const c of insiders) {
+      this.d.crowd.splat(c, f, 160);
+      this.d.events.emitT('score', Score.squish, c.x, c.y - 20);
+    }
+
     const tiles = this.d.destruction.hitRect(rx, ry, rw, rh, T.punchDamage, downward ? 0 : f);
 
     // people get punched into next week (and the punch reaches lower to hit them)
-    const people = this.d.crowd.inRect(rx, ry, rw, downward ? rh : b.bottom - ry);
+    const people = this.d.crowd.inRect(rx, ry, rw, downward ? rh : b.bottom - ry, true, false);
+    if (snatched) this.squash(1.1, 0.92);
     for (const c of people) {
       this.d.crowd.splat(c, f, 220);
       this.d.events.emitT('score', Score.squish, c.x, c.y - 20);

@@ -1,9 +1,19 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import { tileFrame, type BuildingStyle, type TileType } from '../assets/art/tiles';
+import {
+  INTERIOR_LOWER_VARIANTS,
+  INTERIOR_UPPER_VARIANTS,
+  STAIN_FRAMES,
+  interiorFrame,
+  tileFrame,
+  type BuildingStyle,
+  type TileType,
+} from '../assets/art/tiles';
 import { Depth, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, TILE } from '../config/game';
 
 const TILE_HP: Record<TileType, number> = { wall: 6, window: 3, windowLit: 3, door: 4, roof: 7 };
+/** Max blood stains kept per facade tile (oldest is recycled). */
+const MAX_STAINS_PER_TILE = 4;
 
 export interface Tile {
   type: TileType;
@@ -11,7 +21,15 @@ export interface Tile {
   maxHp: number;
   /** 0 intact, 1 cracked, 2 crumbling, 3 destroyed. */
   state: number;
+  /** Facade bob. */
   bob: Phaser.GameObjects.Bob;
+  /** Room behind the facade, revealed by holes. */
+  interior: Phaser.GameObjects.Bob;
+  /** Blood stuck to the facade (drawn above it). */
+  stains: Phaser.GameObjects.Bob[];
+  /** Tile position inside its floor's blitter. */
+  lx: number;
+  ly: number;
 }
 
 /** One storey: ROWS_PER_FLOOR rows of tiles, drawn by its own Blitter so it can drop as a unit. */
@@ -63,6 +81,8 @@ export class Building {
   readonly width: number;
   /** Panicked people still inside (spill out when floors break). */
   occupants: number;
+  /** World X of the front door (people walk out of it). */
+  readonly doorX: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -73,12 +93,22 @@ export class Building {
     seed: number,
   ) {
     this.width = cols * TILE;
-    this.occupants = floorCount * 3;
+    this.occupants = floorCount * 4;
     const rnd = new Phaser.Math.RandomDataGenerator([String(seed)]);
     const doorCol = rnd.between(1, cols - 2);
+    this.doorX = x + (doorCol + 1) * TILE;
 
     for (let f = 0; f < floorCount; f++) {
       const floor = new Floor(scene, x, GROUND_Y - (f + 1) * FLOOR_HEIGHT);
+      // Interiors first: Blitter draws in creation order, so rooms sit behind the facade.
+      const interiors: Phaser.GameObjects.Bob[][] = [];
+      for (let r = 0; r < ROWS_PER_FLOOR; r++) {
+        interiors.push([]);
+        for (let c = 0; c < cols; c++) {
+          const variant = rnd.between(0, (r === 0 ? INTERIOR_UPPER_VARIANTS : INTERIOR_LOWER_VARIANTS) - 1);
+          interiors[r].push(floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', interiorFrame(style, r, variant))));
+        }
+      }
       for (let r = 0; r < ROWS_PER_FLOOR; r++) {
         const row: Tile[] = [];
         for (let c = 0; c < cols; c++) {
@@ -91,7 +121,7 @@ export class Building {
           else type = 'wall';
           const hp = TILE_HP[type];
           const bob = floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', tileFrame(style, type, 0)));
-          row.push({ type, hp, maxHp: hp, state: 0, bob });
+          row.push({ type, hp, maxHp: hp, state: 0, bob, interior: interiors[r][c], stains: [], lx: c * TILE, ly: r * TILE });
         }
         floor.tiles.push(row);
       }
@@ -111,9 +141,34 @@ export class Building {
   refreshTile(t: Tile) {
     if (t.state >= 3) {
       t.bob.setVisible(false);
+      for (const st of t.stains) st.setVisible(false);
       return;
     }
     t.bob.setFrame(Assets.frame('tiles', tileFrame(this.style, t.type, t.state)));
+  }
+
+  /**
+   * Stick a blood stain to an intact facade tile, near world point (wx, wy).
+   * Stains live in the floor's blitter, so they drop and vanish with it.
+   */
+  addStain(hit: TileHit, wx: number, wy: number, tint: number) {
+    const { tile, floor } = hit;
+    if (tile.state >= 3) return;
+    const lx = Phaser.Math.Clamp(Math.round(wx - this.x) - 4, tile.lx - 3, tile.lx + 3);
+    const ly = Phaser.Math.Clamp(Math.round(wy - floor.y) - 4, tile.ly - 3, tile.ly + 3);
+    const frame = Assets.frame('tiles', STAIN_FRAMES[(Math.random() * STAIN_FRAMES.length) | 0]);
+    let bob: Phaser.GameObjects.Bob;
+    if (tile.stains.length >= MAX_STAINS_PER_TILE) {
+      bob = tile.stains.shift()!;
+      bob.setFrame(frame);
+      bob.x = lx;
+      bob.y = ly;
+    } else {
+      bob = floor.blitter.create(lx, ly, frame);
+    }
+    bob.setTint(tint);
+    bob.flipX = Math.random() < 0.5;
+    tile.stains.push(bob);
   }
 
   /** The intact tile covering a world point, if any. */

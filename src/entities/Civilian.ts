@@ -1,7 +1,15 @@
 import * as Phaser from 'phaser';
 import { CivilianTuning, Depth, WORLD_WIDTH } from '../config/game';
+import type { Building, Floor } from './Building';
 
-export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'dead';
+export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'dead';
+
+/** Where an 'inside' civilian is standing: a hole in a building storey. */
+export interface Home {
+  building: Building;
+  floor: Floor;
+  col: number;
+}
 
 /** A tiny, doomed person. Behaviour is driven by CrowdSystem. */
 export class Civilian extends Phaser.Physics.Arcade.Sprite {
@@ -16,6 +24,8 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   lastVy = 0;
   /** Thrown civilians remember the thrower's direction for splats. */
   flightDir = 0;
+  /** Set while standing in a hole in a building. */
+  home: Home | null = null;
 
   constructor(scene: Phaser.Scene, x: number, y: number, variant: number) {
     super(scene, x, y, `civ${variant}`, 0);
@@ -36,6 +46,12 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
     if (this.anims.currentAnim?.key !== key) this.play(key);
   }
 
+  /** World-space bounds (works while the body is disabled, e.g. inside a building). */
+  bounds(): { x: number; y: number; w: number; h: number } {
+    if (this.body.enable) return { x: this.body.x, y: this.body.y, w: this.body.width, h: this.body.height };
+    return { x: this.x - 2, y: this.y - 10, w: 4, h: 10 };
+  }
+
   panic(fromX: number, seconds = 4 + Math.random() * 4) {
     if (this.mode === 'walk' || this.mode === 'idle' || this.mode === 'panic') {
       this.mode = 'panic';
@@ -50,6 +66,10 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   tick(dt: number) {
     this.lastVy = this.body.velocity.y;
     if (this.mode === 'held' || this.mode === 'dead') return;
+    if (this.mode === 'inside') {
+      this.setAnim('panic');
+      return;
+    }
     if (this.mode === 'thrown' || this.mode === 'falling') {
       this.setAnim('fall');
       return;

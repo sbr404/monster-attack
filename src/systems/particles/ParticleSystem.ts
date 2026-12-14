@@ -49,11 +49,20 @@ export interface EmitConfig {
   alpha?: number;
   /** Colour of the decal left by GroundMode.Splat. Defaults to `tint`. */
   splatTint?: number;
+  /**
+   * Chance per second (0..∞, e.g. 4 = very likely) that this particle sticks
+   * to a building facade it flies in front of (see `wallHit`). Blood uses this.
+   */
+  stick?: number;
 }
+
+/** Return true if (x, y) is over a wall and a stain was left there. */
+export type WallHitFn = (x: number, y: number, tint: number) => boolean;
 
 const FLAG_ALIVE = 1;
 const FLAG_FADE = 2;
 const FLAG_RESTING = 4;
+const FLAG_STICKY = 8;
 
 const DUST_FRAMES: ParticleFrame[] = ['dust3', 'dust5', 'dust7', 'dust9'];
 const SPLAT_FRAMES: ParticleFrame[] = ['splatS', 'splatM', 'splatM', 'splatL'];
@@ -70,6 +79,8 @@ export class ParticleSystem {
   readonly blitter: Phaser.GameObjects.Blitter;
   /** Where blood (GroundMode.Splat) leaves its decals. Defaults to itself. */
   splatTarget: ParticleSystem = this;
+  /** Facade test for sticky particles (set by the game scene). */
+  wallHit: WallHitFn | null = null;
 
   private x: Float32Array;
   private y: Float32Array;
@@ -84,6 +95,7 @@ export class ParticleSystem {
   private baseAlpha: Float32Array;
   private tint: Uint32Array;
   private splatTint: Uint32Array;
+  private stick: Float32Array;
   private flags: Uint8Array;
   private ground: Uint8Array;
   private anim: Uint8Array;
@@ -110,6 +122,7 @@ export class ParticleSystem {
     this.baseAlpha = new Float32Array(capacity);
     this.tint = new Uint32Array(capacity);
     this.splatTint = new Uint32Array(capacity);
+    this.stick = new Float32Array(capacity);
     this.flags = new Uint8Array(capacity);
     this.ground = new Uint8Array(capacity);
     this.anim = new Uint8Array(capacity);
@@ -158,7 +171,8 @@ export class ParticleSystem {
     this.baseAlpha[i] = c.alpha ?? 1;
     this.tint[i] = c.tint ?? 0xffffff;
     this.splatTint[i] = c.splatTint ?? this.tint[i];
-    this.flags[i] = FLAG_ALIVE | (c.fade === false ? 0 : FLAG_FADE);
+    this.stick[i] = c.stick ?? 0;
+    this.flags[i] = FLAG_ALIVE | (c.fade === false ? 0 : FLAG_FADE) | (c.stick ? FLAG_STICKY : 0);
     this.ground[i] = c.ground ?? GroundMode.None;
     this.anim[i] = c.anim ?? Anim.None;
 
@@ -204,6 +218,14 @@ export class ParticleSystem {
         vy[i] += this.gravity[i] * dt;
         x[i] += vx[i] * dt;
         y[i] += vy[i] * dt;
+
+        // splat against a building facade
+        if (f & FLAG_STICKY && this.wallHit && Math.random() < this.stick[i] * dt) {
+          if (this.wallHit(x[i], y[i], this.splatTint[i])) {
+            this.kill(i);
+            continue;
+          }
+        }
 
         const gm = this.ground[i];
         if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i]) {
