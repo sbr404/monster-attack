@@ -25,9 +25,11 @@ export interface SuperAttack {
   /**
    * stomp: level the building in front. dash: sprint a screen-length in the facing
    * direction, levelling everything in the way. blast: wind up, then a shock wave from
-   * the body flattens everything on screen.
+   * the body flattens everything on screen. inhale: a huge breath sucks every person on
+   * screen (and some out of the windows) into her mouth, the wind wrecking buildings and
+   * flinging cars; she swallows them all for HP and kills.
    */
-  kind: 'stomp' | 'dash' | 'blast';
+  kind: 'stomp' | 'dash' | 'blast' | 'inhale';
   /** Shouted in the speech bubble. */
   name: string;
   /** Kills needed to charge it (counted from the last use). */
@@ -165,11 +167,11 @@ export const CHARACTERS: CharacterDef[] = [
       drink: ['AAAH!', 'REFRESHING!', 'BOTTOMS UP!'],
       throw: ['FLY!', 'CATCH!', 'GOODBYE!'],
       bus: ['WRONG STOP!', 'HA!', 'OOPS!'],
-      super: ['IRON BLOSSOM!'],
+      super: ['DEEP BREATH!'],
       die: ['NOT... YET...'],
       win: ['TOO EASY!', 'NEXT!', 'IS THAT ALL?'],
     },
-    superAttack: { kind: 'stomp', name: 'IRON BLOSSOM!', kills: 250, anim: 'punch', reach: 80 },
+    superAttack: { kind: 'inhale', name: 'DEEP BREATH!', kills: 250, anim: 'idle', reach: 80 },
   },
   {
     id: 'jasiri',

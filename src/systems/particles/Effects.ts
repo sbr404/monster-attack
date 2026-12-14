@@ -345,6 +345,41 @@ export class Effects {
     this.decals.release(x0, y0, x1, y1, fadeS, keep);
   }
 
+  /** Something torn loose and pulled in a straight line into (tx, ty), gone on arrival. */
+  suck(x: number, y: number, tx: number, ty: number, frame: ParticleFrame, tint: number | undefined, speed: number, tumble = false) {
+    const d = Math.max(1, Math.hypot(tx - x, ty - y));
+    this.fx.emit({
+      frame,
+      x,
+      y,
+      vx: ((tx - x) / d) * speed,
+      vy: ((ty - y) / d) * speed,
+      tint,
+      life: d / speed,
+      fade: false,
+      anim: tumble ? Anim.Tumble : Anim.None,
+    });
+  }
+
+  /** Wind streaks across the view, all rushing into (tx, ty). */
+  wind(tx: number, ty: number, view: { x: number; y: number; w: number; h: number }, n: number, speed: number) {
+    for (let i = 0; i < n; i++) {
+      const x = view.x + Math.random() * view.w;
+      const y = view.y + Math.random() * view.h;
+      const d = Math.max(1, Math.hypot(tx - x, ty - y));
+      this.fx.emit({
+        frame: 'px1',
+        x,
+        y,
+        vx: ((tx - x) / d) * speed,
+        vy: ((ty - y) / d) * speed,
+        tint: pick([P.white, P.silver, P.glassLight]),
+        alpha: 0.6,
+        life: Math.min(0.5, d / speed),
+      });
+    }
+  }
+
   /** Squished flat person decal + blood ring. */
   squish(x: number, y: number) {
     this.sfx?.play('squish', { x });

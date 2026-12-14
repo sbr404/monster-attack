@@ -56,7 +56,7 @@ Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows it.
 Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
 - [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
-  climb, jump/fall/land, hurt, stomp, victory, super "Iron Blossom"
+  climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 - [ ] close-up face + fist/arm for the mini-games (`face`, `fist` in `characters.ts`)
 
 ## People & vehicles

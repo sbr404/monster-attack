@@ -62,6 +62,15 @@ export const MonsterTuning = {
   blastWindup: 1.1,
   /** Growth: from this level, walking through buildings damages them; from `growLevelLevel`, levels them. */
   /** Super attacks tilt the camera this much (radians) with the lens effect, for this long (s). */
+  /** Inhale super: seconds of suction, how fast the pull builds, people caught per second (×strength), flight speed (px/s). */
+  inhaleTime: 3.2,
+  inhaleRamp: 0.8,
+  inhaleRate: 1.6,
+  inhaleSpeed: 260,
+  /** Seconds between gusts that tear windows out (and pull people from them). */
+  inhaleGust: 0.07,
+  /** Seconds between storeys ripped off the tops of nearby buildings (once the pull is at full strength). */
+  inhaleRip: 0.7,
   superTilt: 0.05,
   superMoodTime: 2.4,
   growDamageLevel: 5,

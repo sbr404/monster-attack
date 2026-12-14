@@ -87,7 +87,10 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   Maxine *Titan Stampede* (dash): sprints a screen-length, levelling every building she
   runs through. Jasiri *Power Surge* (blast): laughs while swelling up, then a shock wave
   radiates from her body and flattens everything on screen as it passes. Ruòqiáng
-  *Iron Blossom* (stomp): levels the building in front.
+  *Deep Breath* (inhale): a huge breath in. Wind streaks rush to her mouth, everyone on
+  screen is yanked off their feet (or out of the windows) and flies into it, gusts burst
+  windows and tear storeys off the nearest buildings, cars and buses are flung. Then one
+  GULP: everyone swallowed counts as eaten (HP, kills, score).
 - **Growth**: G + 1..9 sets the size level; `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from

@@ -184,6 +184,17 @@ export const RECIPES = {
   perfect: notes('square', [880, 1320], 0.06, 0.08, 0.2),
   good: notes('square', [660, 880], 0.06, 0.07, 0.18),
   miss: [{ wave: 'square', f0: 160, f1: 95, dur: 0.25, vol: 0.22, lp0: 1200, curve: 1 }],
+  // a huge breath in: roaring wind that rises and rises
+  inhale: [
+    { wave: 'noise', dur: 3.3, attack: 2.6, vol: 0.75, lp0: 250, lp1: 4200, curve: 0.5 },
+    { wave: 'saw', f0: 55, f1: 160, dur: 3.3, attack: 2.4, vol: 0.18, lp0: 300, lp1: 900, curve: 0.6, vibDepth: 0.06, vibRate: 7 },
+  ],
+  // ...and one enormous swallow
+  gulp: [
+    { wave: 'sine', f0: 320, f1: 70, dur: 0.35, vol: 0.9, curve: 1.6 },
+    { wave: 'sine', f0: 140, f1: 40, at: 0.22, dur: 0.6, vol: 1, curve: 2 },
+    { wave: 'noise', at: 0.2, dur: 0.4, vol: 0.4, lp0: 700, lp1: 120, crackle: 0.6 },
+  ],
   fanfare: notes('square', [523, 659, 784, 1047], 0.08, 0.09, 0.22),
   // mini-game won: pickup run, a strut, and a big held chord with a little vibrato on top
   victory: [

@@ -74,6 +74,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Super attack in progress: dash (Maxine) or blast wind-up (Jasiri). */
   private dash: { dir: number; left: number } | null = null;
   private blastTimer = -1;
+  /** Inhale super (Ruòqiáng): people in flight to her mouth, the tally, the gust clock. */
+  private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; rip: number; swallowed: boolean } | null = null;
   private growTween: Phaser.Tweens.Tween | null = null;
   private passTimer = 0;
   private lastDt = 0;
@@ -645,6 +647,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           if (t >= 0.7) this.action = 'none';
         } else if (kind === 'blast') {
           this.updateBlastWindup(t);
+        } else if (kind === 'inhale') {
+          this.updateInhale(t, this.lastDt);
         }
         // dash: ends in updateDash
         break;
@@ -972,6 +976,169 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.d.hitStop.trigger(3);
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
+    if (this.def.superAttack.kind === 'inhale') {
+      this.inhale = { flying: new Map(), count: 0, gust: 0, rip: this.T.inhaleRip, swallowed: false };
+      this.sfx?.play('inhale', { x: this.x });
+      // the whole breath gets the cinematic camera
+      this.d.cam.mood(this.facing * -this.T.superTilt, 1, this.T.inhaleTime + 1.2);
+    }
+  }
+
+  /**
+   * Ruòqiáng's deep breath: everybody on screen (and some out of the windows) is pulled
+   * into her mouth, the wind tears up the facades and flings the traffic; then one gulp.
+   */
+  private updateInhale(t: number, dt: number) {
+    const st = this.inhale;
+    if (!st) return;
+    const T = this.T;
+    const mouth = this.world(this.def.hands.mouth);
+    const view = this.scene.cameras.main.worldView;
+    if (t < T.inhaleTime) {
+      const k = Math.min(1, t / T.inhaleRamp);
+      // chest swells, she leans into it
+      const swell = 1 + 0.12 * k + Math.sin(t * 30) * 0.015 * k;
+      this.squash(1 / Math.sqrt(swell), swell);
+      this.d.cam.shake(0.08 + 0.22 * k);
+      this.d.fx.wind(mouth.x, mouth.y, { x: view.x, y: view.y, w: view.width, h: view.height }, Math.round(3 + 9 * k), 330);
+      if (Math.random() < dt * 1.2) this.d.popups.word('woosh', view.x + Math.random() * view.width, view.y + 30 + Math.random() * (view.height - 60), P.white);
+
+      // people: caught at random, faster as the pull builds; everyone left goes near the end
+      const sweep = t > T.inhaleTime - 0.7;
+      for (const c of this.d.crowd.inRect(view.x - 8, view.y - 40, view.width + 16, view.height + 60, true)) {
+        if (c.mode === 'held' || st.flying.has(c)) continue;
+        if (sweep || Math.random() < dt * T.inhaleRate * k) this.suckIn(c, mouth);
+      }
+      // gusts: windows burst, walls peel, a few people come out with them
+      st.gust -= dt;
+      if (k > 0.3 && st.gust <= 0) {
+        st.gust = T.inhaleGust;
+        this.gust(mouth, view);
+        this.gust(mouth, view);
+      }
+      // the big gusts tear whole storeys off the tops of the buildings around her
+      st.rip -= dt;
+      if (k >= 1 && st.rip <= 0) {
+        st.rip = T.inhaleRip;
+        this.ripStorey(mouth, view);
+      }
+      // cars and buses go flying
+      for (const v of this.d.traffic.inRect(view.x - 10, view.y, view.width + 20, view.height + 40, ['drive', 'wreck'])) {
+        if (Math.random() > dt * 1.4 * k) continue;
+        const dir = Math.sign(this.x - v.x) || 1;
+        this.d.traffic.throw(v, dir * (160 + Math.random() * 120), -(160 + Math.random() * 140));
+      }
+      return;
+    }
+    if (!st.swallowed) {
+      st.swallowed = true;
+      this.swallowInhaled(mouth);
+    }
+    if (t >= T.inhaleTime + 0.8) {
+      this.action = 'none';
+      this.inhale = null;
+    }
+  }
+
+  /** One person yanked off their feet (or out of a building) and into her mouth. */
+  private suckIn(c: Civilian, mouth: { x: number; y: number }) {
+    const st = this.inhale!;
+    const inside = c.mode === 'inside';
+    this.d.crowd.grab(c);
+    c.setDepth(Depth.held);
+    if (inside) this.d.fx.glass(c.x, c.y - 4, 6);
+    const d = Math.hypot(mouth.x - c.x, mouth.y - c.y);
+    const tw = this.scene.tweens.add({
+      targets: c,
+      x: mouth.x,
+      y: mouth.y + 4,
+      angle: (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 360),
+      scale: 0.6,
+      duration: Math.max(180, (d / this.T.inhaleSpeed) * 1000),
+      ease: 'Quad.In',
+      onComplete: () => this.gulpOne(c),
+    });
+    st.flying.set(c, tw);
+  }
+
+  private gulpOne(c: Civilian) {
+    const st = this.inhale;
+    if (!st || !st.flying.has(c)) return;
+    st.flying.delete(c);
+    st.count++;
+    this.d.crowd.kill(c);
+    if (Math.random() < 0.25) this.sfx?.play('scream', { x: this.x, rate: 1.3 });
+  }
+
+  /** A gust rips a window (or a bit of wall) out of a building on screen. */
+  private gust(mouth: { x: number; y: number }, view: Phaser.Geom.Rectangle) {
+    const st = this.inhale!;
+    const blds = this.d.destruction.buildings.filter((b) => b.floors.length && b.right > view.x && b.x < view.right);
+    if (!blds.length) return;
+    const b = blds[(Math.random() * blds.length) | 0];
+    const x = Phaser.Math.Between(Math.max(b.x, view.x) + 2, Math.min(b.right, view.right) - 2);
+    const y = Phaser.Math.Between(Math.max(b.topY(), view.y) + 2, GROUND_Y - 4);
+    const hit = this.d.destruction.tileAt(x, y);
+    if (!hit) return;
+    const dir = Math.sign(this.x - x) || 1;
+    const glass = hit.tile.type === 'window' || hit.tile.type === 'windowLit';
+    this.d.destruction.damageTile(hit, glass ? 99 : 2, dir);
+    // the bits fly to her too
+    for (let i = 0; i < 4; i++) this.d.fx.suck(hit.cx, hit.cy, mouth.x, mouth.y, Math.random() < 0.5 ? 'px2' : 'chunk3', undefined, this.T.inhaleSpeed * 1.3, true);
+    if (glass && Math.random() < 0.6) {
+      const n = 1 + ((Math.random() * 3) | 0);
+      for (let i = 0; i < n; i++) {
+        this.d.fx.suck(hit.cx + Phaser.Math.Between(-3, 3), hit.cy, mouth.x, mouth.y, `tiny${(Math.random() * 5) | 0}` as 'tiny0', undefined, this.T.inhaleSpeed * (0.9 + Math.random() * 0.3), true);
+      }
+      st.count += n;
+      if (Math.random() < 0.3) this.d.popups.word('scream', hit.cx, hit.cy - 8, P.white);
+    }
+  }
+
+  /** A storey torn off the top of a building on screen (nearest first), its pieces sucked her way. */
+  private ripStorey(mouth: { x: number; y: number }, view: Phaser.Geom.Rectangle) {
+    const blds = this.d.destruction.buildings
+      .filter((b) => b.floors.length > 1 && !b.doomed && b.right > view.x && b.x < view.right)
+      .sort((a, b) => Math.abs(a.x + a.width / 2 - this.x) - Math.abs(b.x + b.width / 2 - this.x));
+    const b = blds[Math.random() < 0.7 ? 0 : (Math.random() * blds.length) | 0];
+    if (!b) return;
+    const top = b.topY();
+    this.d.destruction.collapseFloor(b, b.floors.length - 1, true);
+    for (let i = 0; i < 14; i++) {
+      const x = b.x + Math.random() * b.width;
+      this.d.fx.suck(x, top + Math.random() * 14, mouth.x, mouth.y, Math.random() < 0.5 ? 'chunk4' : 'chunk3', undefined, this.T.inhaleSpeed * (1 + Math.random() * 0.5), true);
+    }
+    this.d.popups.word('collapse', b.x + b.width / 2, top - 6, P.yellow);
+  }
+
+  /** GULP. Everyone she breathed in, all at once: HP, kills, score. */
+  private swallowInhaled(mouth: { x: number; y: number }) {
+    const st = this.inhale!;
+    // stragglers still in the air are close enough
+    for (const [c, tw] of st.flying) {
+      tw.stop();
+      st.flying.delete(c);
+      st.count++;
+      this.d.crowd.kill(c);
+    }
+    const n = st.count;
+    this.sfx?.play('gulp', { x: this.x });
+    this.squash(1.35, 0.75);
+    this.d.hitStop.trigger(6);
+    this.d.cam.shake(0.7);
+    this.d.cam.lensHit(0.8);
+    this.d.popups.text('GULP!', mouth.x, mouth.y - 18, P.yellow, 2, 18);
+    if (n > 0) {
+      const hp = this.T.eatHeal * n;
+      this.heal(hp);
+      this.d.events.emitT('kill', n, true);
+      this.d.events.emitT('score', Score.eat * n, mouth.x, mouth.y - 30);
+      this.d.popups.text(`${n} SWALLOWED!  +${hp} HP`, this.x, this.body.y - 24, P.monsterLight, 1, 16);
+      this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
+      this.say('eat');
+    } else {
+      this.d.popups.text('...JUST AIR?', this.x, this.body.y - 20, P.silver);
+    }
   }
 
   /** Maxine's stampede: a screen-length sprint that flattens every building she runs through. */
