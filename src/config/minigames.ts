@@ -151,7 +151,7 @@ export const LunchTuning = {
   intro: 1.2,
   hintTime: 2.4,
   /** Eat this many points' worth to win (a fat guy counts as fatPoints); this many get away and it's over. */
-  goal: 14,
+  goal: 8,
   fatPoints: 2,
   fatChance: 0.2,
   maxMisses: 5,
