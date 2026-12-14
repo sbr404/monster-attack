@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { News } from '../systems/News';
 import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, SubwayTuning, WORLD_WIDTH } from '../config/game';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
@@ -129,6 +130,7 @@ export class GameScene extends Phaser.Scene {
       this.registry.inc(eaten ? 'eaten' : 'kills', n);
       this.monster.addCharge(n);
     });
+    events.onT('busted', () => News.breaking(this.registry, 'bus'));
     events.onT('busted', () => this.time.delayedCall(350, () => !this.monster.dead && this.monster.say('bus')));
 
     // Esc: back to the title screen

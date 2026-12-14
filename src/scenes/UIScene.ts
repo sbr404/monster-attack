@@ -2,11 +2,16 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { getCharacter } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
+/** News ticker: bar height (px) and crawl speed (px/s). */
+const TICKER_H = 9;
+const TICKER_SPEED = 42;
+
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
   private score!: Phaser.GameObjects.BitmapText;
@@ -41,11 +46,15 @@ export class UIScene extends Phaser.Scene {
       this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 18).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
     }
     this.registry.events.on('changedata-announce', this.onAnnounce, this);
-    this.registry.events.on('changedata-commentary', this.onComment, this);
+    // seed the key so the first breaking item arrives as a change, not a first set
+    if (!this.registry.has('news')) this.registry.set('news', null);
+    if (!this.registry.has('announce')) this.registry.set('announce', null);
+    this.registry.events.on('changedata-news', this.onNews, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
-      this.registry.events.off('changedata-commentary', this.onComment, this);
+      this.registry.events.off('changedata-news', this.onNews, this);
     });
+    this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
       const muted = Sfx.of(this).toggleMute();
       const t = this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', muted ? 'SOUND OFF' : 'SOUND ON').setOrigin(0.5).setLetterSpacing(-1);
@@ -55,7 +64,8 @@ export class UIScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-F1', () => (this.showDebug = !this.showDebug));
   }
 
-  update() {
+  update(_t: number, delta: number) {
+    this.updateTicker(delta / 1000);
     const hp = Phaser.Math.Clamp(this.registry.get('hp') ?? 0, 0, this.maxHp);
     const ratio = hp / this.maxHp;
     const low = ratio < 0.3;
@@ -87,35 +97,56 @@ export class UIScene extends Phaser.Scene {
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }
 
-  private commentLine: Phaser.GameObjects.BitmapText | null = null;
+  // ---------------------------------------------------------------- news ticker
+  private tickerText!: Phaser.GameObjects.BitmapText;
+  private tickerTag!: Phaser.GameObjects.BitmapText;
+  private tickerTagBg!: Phaser.GameObjects.Image;
+  private tickerX = 0;
+  private tickerBreaking = false;
+  private headlineDeck: string[] = [];
 
-  /** Live commentary: a shaky line in the lower letterbox bar, replaced by the next one. */
-  private onComment(_parent: unknown, a: Announcement) {
-    if (!a) return;
-    this.commentLine?.destroy();
-    const y = GAME_HEIGHT - 9;
-    const t = this.add
-      .bitmapText(GAME_WIDTH / 2, y, 'font', a.text)
-      .setOrigin(0.5)
-      .setLetterSpacing(-1)
-      .setScale(a.weight >= 0.75 ? 2 : 1)
-      .setTint(a.weight >= 0.75 ? P.yellow : P.white)
-      .setDepth(1);
-    this.commentLine = t;
-    const shake = a.weight * 2;
-    const jitter = this.time.addEvent({
-      delay: 50,
-      loop: true,
-      callback: () => {
-        t.x = GAME_WIDTH / 2 + Math.round((Math.random() * 2 - 1) * shake);
-        t.y = y + Math.round((Math.random() * 2 - 1) * shake * 0.5);
-      },
-    });
-    this.time.delayedCall(1600, () => {
-      jitter.remove();
-      if (this.commentLine === t) this.commentLine = null;
-      t.destroy();
-    });
+  /** TV-news crawl along the bottom of the screen, all game long. */
+  private createTicker() {
+    const y = GAME_HEIGHT - TICKER_H;
+    const bar = (x: number, w: number, h: number, c: number) =>
+      this.add.image(x, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(w, h).setTint(c).setTintMode(Phaser.TintModes.FILL);
+    bar(0, GAME_WIDTH, TICKER_H, P.ink).setDepth(1);
+    bar(0, GAME_WIDTH, 1, P.bloodLight).setDepth(1);
+    this.tickerText = this.add.bitmapText(GAME_WIDTH, y + 2, 'font', '').setLetterSpacing(-1).setDepth(2);
+    this.tickerTagBg = bar(0, 1, TICKER_H, P.blood).setDepth(3);
+    this.tickerTag = this.add.bitmapText(3, y + 2, 'font', 'NEWS').setLetterSpacing(-1).setDepth(4);
+    this.setTag(false);
+    this.nextHeadline();
+  }
+
+  private setTag(breaking: boolean) {
+    this.tickerBreaking = breaking;
+    this.tickerTag.setText(breaking ? 'BREAKING' : 'NEWS');
+    this.tickerTagBg.setDisplaySize(this.tickerTag.width + 6, TICKER_H);
+  }
+
+  private nextHeadline() {
+    if (!this.headlineDeck.length) this.headlineDeck = Phaser.Utils.Array.Shuffle([...News.headlines()]);
+    this.showTicker(this.headlineDeck.pop()!, false);
+  }
+
+  private showTicker(text: string, breaking: boolean) {
+    this.setTag(breaking);
+    this.tickerText.setText(text).setTint(breaking ? P.yellow : P.white);
+    this.tickerX = GAME_WIDTH;
+  }
+
+  /** Breaking news cuts into the crawl straight away. */
+  private onNews(_parent: unknown, n: NewsItem) {
+    if (n) this.showTicker(n.text, true);
+  }
+
+  private updateTicker(dt: number) {
+    this.tickerX -= TICKER_SPEED * dt;
+    this.tickerText.x = Math.round(this.tickerX);
+    if (this.tickerBreaking) this.tickerTagBg.setVisible(Math.floor(this.time.now / 300) % 3 !== 0);
+    else this.tickerTagBg.setVisible(true);
+    if (this.tickerX + this.tickerText.width < this.tickerTagBg.displayWidth) this.nextHeadline();
   }
 
   /** Commentator banner: slams in big, wobbles, fades. */

@@ -32,6 +32,10 @@ export class CameraFx {
   /** Extra one-off lens kick (decays): impacts make the colours split. */
   private lensKick = 0;
   private chroma: ChromaFilter | null = null;
+  /** A timed cinematic mood outside close-ups (super attacks). */
+  private moodTilt = 0;
+  private moodLens = 0;
+  private moodTime = 0;
   private vignette: Phaser.Filters.Vignette | null = null;
 
   constructor(private cam: Phaser.Cameras.Scene2D.Camera) {
@@ -42,6 +46,13 @@ export class CameraFx {
       this.chroma.active = false;
       this.vignette.active = false;
     }
+  }
+
+  /** Dutch angle + lens for `seconds` while following normally (eases in and out). */
+  mood(tilt: number, lens: number, seconds: number) {
+    this.moodTilt = tilt;
+    this.moodLens = lens;
+    this.moodTime = seconds;
   }
 
   /** A burst of colour fringing (0..1), e.g. on a big impact. */
@@ -70,7 +81,11 @@ export class CameraFx {
   /** `topY` = world Y of the top of the giant's head. */
   update(dt: number, targetX: number, facing: number, topY = 0) {
     // zoom: ease towards the target, then lock onto the exact integer (crisp pixels)
-    const zTarget = this.focusOn?.zoom ?? 1;
+    this.moodTime = Math.max(0, this.moodTime - dt);
+    const mood = this.moodTime > 0;
+    // tilted at zoom 1 the corners would show past the world: zoom in just enough to cover them
+    const a = Math.abs(this.moodTilt);
+    const zTarget = this.focusOn?.zoom ?? (mood ? Math.cos(a) + (GAME_WIDTH / GAME_HEIGHT) * Math.sin(a) + 0.01 : 1);
     this.zoom += (zTarget - this.zoom) * Math.min(1, dt * 8);
     if (Math.abs(zTarget - this.zoom) < 0.02) this.zoom = zTarget;
     this.cam.setZoom(this.zoom);
@@ -96,10 +111,11 @@ export class CameraFx {
 
   private updateLens(dt: number) {
     const k = Math.min(1, dt * 5);
-    this.tilt += ((this.focusOn?.tilt ?? 0) - this.tilt) * k;
+    const mood = !this.focusOn && this.moodTime > 0;
+    this.tilt += ((this.focusOn ? (this.focusOn.tilt ?? 0) : mood ? this.moodTilt : 0) - this.tilt) * k;
     if (Math.abs(this.tilt) < 0.001) this.tilt = 0;
     this.cam.setRotation(this.tilt);
-    this.lens += ((this.focusOn?.lens ?? 0) - this.lens) * k;
+    this.lens += ((this.focusOn ? (this.focusOn.lens ?? 0) : mood ? this.moodLens : 0) - this.lens) * k;
     this.lensKick = Math.max(0, this.lensKick - dt * 2.5);
     const l = Math.min(1.5, this.lens + this.lensKick * 1.5);
     if (this.chroma && this.vignette) {

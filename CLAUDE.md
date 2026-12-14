@@ -63,6 +63,8 @@ src/
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox.
+- Ticker text lives in `src/content/news.txt` (user-editable); push events with
+  `News.breaking(registry, section)`.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.
 
 ### Replacing placeholder art with Aseprite sprites

@@ -107,9 +107,12 @@ can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are
   either foot, faster and faster: stomp each one (a whiff only costs a short stumble).
   A miss lets a crowd flood out unharmed; two misses = DERAILED. Survive and the final
   stomp implodes the line: huge banner, seconds of rumble, geysers of blood, bones and
-  rubble, live commentary in the letterbox, then the camera pulls back for a victory pose.
+  rubble, breaking news, then the camera pulls back for a victory pose.
   New
   mini-game = a `MiniGame` subclass + an `Interactable` that returns it.
+- **News ticker**: a TV-news crawl along the bottom all game. Headlines and BREAKING
+  items (subway, supers, growth, bus) live in `src/content/news.txt`: edit freely.
+- **Super camera**: supers tilt the camera (dutch angle) with the lens effect for ~2.4 s.
 - **City**: 3600 px street, ~33 buildings, ~170–200 people, up to 12 cars, 3 subway entrances.
 - **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start
   screen: character select + controls. Game over shows the totals.

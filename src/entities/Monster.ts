@@ -13,6 +13,7 @@ import type { Popups } from '../systems/Popups';
 import type { TrafficSystem } from '../systems/TrafficSystem';
 import { Civilian } from './Civilian';
 import { Vehicle } from './Vehicle';
+import { News } from '../systems/News';
 
 export interface MonsterDeps {
   input: InputMap;
@@ -198,6 +199,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   growLevel(level: number) {
     const max = Math.max(1, this.T.growMaxHeight / this.def.body.h);
     const n = Phaser.Math.Clamp(level, 1, 9);
+    if (n >= 5 && n > this.growth) News.breaking(this.scene.registry, 'growth');
     this.growth = n;
     this.grow(1 + ((n - 1) / 8) * (max - 1));
     this.d.popups.text(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14, P.yellow, 1, 20);
@@ -901,6 +903,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sayText(this.def.superAttack.name, 1600);
     this.startAction('super', this.def.superAttack.anim);
     this.squash(0.85, 1.2);
+    // cinematic camera: dutch angle + lens fringing for the whole attack
+    this.d.cam.mood(this.facing * -this.T.superTilt, 1, this.T.superMoodTime);
+    News.breaking(this.scene.registry, 'super');
     this.d.cam.shake(0.3);
     this.sfx?.play('power', { x: this.x });
     if (this.def.superAttack.kind === 'dash') {

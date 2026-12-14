@@ -19,11 +19,6 @@ export function announce(registry: Phaser.Data.DataManager, text: string, weight
   registry.set('announce', { id: ++announceId, text, weight, big } satisfies Announcement);
 }
 
-/** One line of live commentary in the lower letterbox bar (UIScene shows registry 'commentary'). */
-export function comment(registry: Phaser.Data.DataManager, text: string, hype = 0.5) {
-  registry.set('commentary', { id: ++announceId, text, weight: hype } satisfies Announcement);
-}
-
 /**
  * Kills in quick succession build a combo. Each tier gets a commentator call;
  * when the combo runs out it pays a bonus. HUD reads registry 'combo' / 'comboT'.

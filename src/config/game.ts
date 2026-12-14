@@ -61,6 +61,9 @@ export const MonsterTuning = {
   blastSpeed: 420,
   blastWindup: 1.1,
   /** Growth: from this level, walking through buildings damages them; from `growLevelLevel`, levels them. */
+  /** Super attacks tilt the camera this much (radians) with the lens effect, for this long (s). */
+  superTilt: 0.05,
+  superMoodTime: 2.4,
   growDamageLevel: 5,
   growLevelLevel: 8,
   /** Stomp (F): instant squish radius around the foot, and fling radius (px, at size 1). */
@@ -126,7 +129,7 @@ export const SubwayTuning = {
   intro: 1.3,
   windup: 0.9,
   outro: 4.2,
-  track: { beats: 16, firstGap: 1.0, accel: 0.91, minGap: 0.36, window: 0.8, minWindow: 0.26, perfect: 0.45, lives: 2, lead: 0.3, whiffLock: 0.35 },
+  track: { beats: 16, firstGap: 1.0, accel: 0.91, minGap: 0.44, window: 0.9, minWindow: 0.32, perfect: 0.45, lives: 2, lead: 0.3, whiffLock: 0.35 },
   /** During the close-up nobody else may stand within this many px of the entrance. */
   clearRadius: 130,
   /** Commuters run out from the stairs this far (px, ×size) before they're under a foot. */

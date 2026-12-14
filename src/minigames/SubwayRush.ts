@@ -4,8 +4,8 @@ import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { Depth, GAME_HEIGHT, GROUND_Y, Score, SubwayTuning as T } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { SubwayEntrance } from '../entities/SubwayEntrance';
-import { comment } from '../systems/ComboSystem';
 import type { CamFocus } from '../systems/CameraFx';
+import { News } from '../systems/News';
 import { BeatTrack, type Beat, type Judgement } from './BeatTrack';
 import { MiniGame } from './MiniGame';
 
@@ -21,17 +21,6 @@ interface Commuter {
 
 /** Above the giant's legs, so the commuters running out between them stay visible. */
 const FRONT = Depth.held + 1;
-
-const HYPE = [
-  'UNBELIEVABLE!!',
-  'WHAT A STOMP!',
-  'THE WHOLE LINE IS GONE!',
-  'SOMEBODY STOP HER!!',
-  "I CAN'T LOOK! I CAN'T LOOK AWAY!",
-  'HISTORY! WE ARE WITNESSING HISTORY!',
-  'OH THE HUMANITY!!!',
-];
-
 /**
  * Rush hour at the subway. The giant straddles the stairs; commuters dash out towards
  * one foot or the other, faster and faster: stomp each one. A miss lets a whole crowd
@@ -67,7 +56,7 @@ export class SubwayRush extends MiniGame {
     this.track.onBeat = (b) => this.popUp(b);
     this.track.onJudge = (b, j) => this.judge(b, j);
     this.track.onWhiff = () => this.whiff();
-    comment(scene.registry, "IT'S RUSH HOUR, FOLKS... AND SHE KNOWS IT!", 0.4);
+    News.breaking(scene.registry, 'subway-start');
   }
 
   protected update(dt: number) {
@@ -95,7 +84,7 @@ export class SubwayRush extends MiniGame {
         this.h.cam.shake(0.05 + 0.15 * k);
         if (this.phaseTime === dt) {
           this.banner('FINISH IT!', 0.7);
-          comment(this.h.scene.registry, "SHE'S RAISING THE FOOT... OH NO... OH YES!", 0.7);
+          News.breaking(this.h.scene.registry, 'subway-windup');
           this.h.sfx.play('power', { x: this.entrance.x });
         }
         if (pressed || this.phaseTime > T.windup + 1.2) this.go('finale');
@@ -175,7 +164,7 @@ export class SubwayRush extends MiniGame {
       this.flood();
       const last = this.track.misses === T.track.lives - 1;
       if (last) this.banner('LAST CHANCE!', 0.6);
-      comment(scene.registry, last ? "THEY'RE FLOODING OUT! ONE MORE AND IT'S OVER!" : 'A WHOLE TRAIN-LOAD GETS AWAY!', 0.5);
+      News.breaking(scene.registry, last ? 'subway-last' : 'subway-miss');
       return;
     }
     // squish: the foot on their side comes down on them
@@ -236,7 +225,7 @@ export class SubwayRush extends MiniGame {
     events.emitT('kill', T.failKills + t.perfects * 5, false);
     events.emitT('score', Math.floor(T.bonus / 5), ex, GROUND_Y - 70);
     this.banner('DERAILED...', 0.3);
-    comment(scene.registry, 'AND THEY GOT AWAY! WHAT A COLLAPSE... OF CONFIDENCE.', 0.3);
+    News.breaking(scene.registry, 'subway-fail');
   }
 
   /** The payoff: one thunderous stomp and the whole line implodes under the street. */
@@ -298,9 +287,8 @@ export class SubwayRush extends MiniGame {
       popups.text(`${n} COMMUTERS FLATTENED!`, ex, GROUND_Y - 62, P.yellow, 1, 16);
       popups.text(`${t.perfects} PERFECT  ${t.goods} GOOD`, ex, GROUND_Y - 52, P.white, 1, 16);
     });
-    // the commentator loses it
-    const lines = Phaser.Utils.Array.Shuffle([...HYPE]).slice(0, 5);
-    lines.forEach((l, i) => scene.time.delayedCall(250 + i * 600, () => comment(reg, l, i === 0 ? 1 : 0.8)));
+    // the newsroom loses it
+    scene.time.delayedCall(250, () => News.breaking(reg, 'subway-win'));
     // the camera pulls back and she strikes a pose in the dust
     scene.time.delayedCall(900, () => {
       cam.focus({ x: ex, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.4 });

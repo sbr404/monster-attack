@@ -6,7 +6,8 @@ import { Depth } from '../config/game';
 export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead';
 
 /** How far below the street line vehicles are drawn (they drive on the road, in front of the sidewalk). */
-const ROAD_DROP = 3;
+/** The art hangs this far below the body: cars drive on the road, below the sidewalk line. */
+const ROAD_DROP = 8;
 
 /** A car or bus full of soon-to-be-juice. Behaviour lives in TrafficSystem. */
 export class Vehicle extends Phaser.Physics.Arcade.Sprite {
