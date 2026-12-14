@@ -1,0 +1,21 @@
+import * as Phaser from 'phaser';
+import { Assets } from '../assets/AssetLoader';
+
+/** Loads real spritesheets (if any), generates placeholders, builds anims/fonts. */
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super('Boot');
+  }
+
+  preload() {
+    Assets.preload(this);
+  }
+
+  create() {
+    Assets.create(this);
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('art')) this.scene.start('ArtPreview');
+    else if (params.has('play')) this.scene.start('Game');
+    else this.scene.start('Title');
+  }
+}

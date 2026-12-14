@@ -1,0 +1,59 @@
+/** Core resolution & world constants. Everything is in game pixels. */
+export const GAME_WIDTH = 384;
+export const GAME_HEIGHT = 216;
+
+/** Building tile size. */
+export const TILE = 8;
+/** Tile rows per building floor. */
+export const ROWS_PER_FLOOR = 2;
+export const FLOOR_HEIGHT = TILE * ROWS_PER_FLOOR;
+
+/** Y of the street surface: feet stand here. */
+export const GROUND_Y = 196;
+export const WORLD_WIDTH = 1280;
+
+/** Fraction of a floor's tiles that must be destroyed before it gives way. */
+export const FLOOR_COLLAPSE_RATIO = 0.55;
+
+export const Depth = {
+  sky: 0,
+  skyline: 1,
+  buildings: 10,
+  decals: 15,
+  debris: 18,
+  civilians: 20,
+  monster: 30,
+  held: 31,
+  particles: 40,
+  popups: 50,
+} as const;
+
+export const MonsterTuning = {
+  maxHp: 100,
+  hungerPerSecond: 1.2,
+  walkSpeed: 70,
+  jumpVelocity: -230,
+  gravity: 520,
+  climbSpeed: 50,
+  punchDamage: 2,
+  punchCooldownMs: 260,
+  eatHeal: 18,
+};
+
+export const CivilianTuning = {
+  maxAlive: 40,
+  walkSpeed: 14,
+  panicSpeed: 46,
+  panicRadius: 110,
+  fatalFallSpeed: 190,
+};
+
+export const Score = {
+  tileDamaged: 5,
+  tileDestroyed: 25,
+  floorCollapsed: 250,
+  buildingLeveled: 1500,
+  squish: 50,
+  eat: 100,
+  throwKill: 75,
+};
