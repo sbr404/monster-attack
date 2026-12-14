@@ -5,8 +5,9 @@ import { defineConfig } from 'vite';
 // Override with VITE_BASE (e.g. "/" for a custom domain).
 const REPO_BASE = '/monster-attack/';
 
-export default defineConfig(({ command }) => ({
-  base: process.env.VITE_BASE ?? (command === 'build' ? REPO_BASE : '/'),
+export default defineConfig(({ command, isPreview }) => ({
+  // dev server uses '/', build + preview use the Pages sub-path
+  base: process.env.VITE_BASE ?? (command === 'serve' && !isPreview ? '/' : REPO_BASE),
   build: {
     target: 'es2022',
     // Phaser alone is ~1.5 MB minified; that's expected.
