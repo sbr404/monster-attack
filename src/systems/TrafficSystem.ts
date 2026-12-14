@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { Assets } from '../assets/AssetLoader';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
 import { Depth, GROUND_Y, Score, ThrowTuning, TrafficTuning as T, WORLD_WIDTH } from '../config/game';
@@ -76,7 +77,7 @@ export class TrafficSystem {
    * only loses the parts under the foot and needs all three squished to pop.
    */
   stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999): void {
-    if (!v.isBus) return this.flatten(v);
+    if (!v.isBus || v.wrung) return this.flatten(v);
     let parts = v.busPartsIn(x0, x1);
     if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
     for (const i of parts) this.squashBusPart(v, i);
@@ -85,12 +86,15 @@ export class TrafficSystem {
   /** Stepped on: pancake. (The bus goes through stomp, part by part.) */
   flatten(v: Vehicle): void {
     if (v.mode === 'flat' || v.mode === 'dead') return;
-    if (v.isBus) return this.stomp(v);
+    if (v.isBus && !v.wrung) return this.stomp(v);
     const colors = this.colors(v);
+    this.scene.tweens.killTweensOf(v);
     v.mode = 'flat';
     v.angle = 0;
     v.body.setEnable(false);
-    v.setFrameName('flat');
+    // the wrung-out bus has its own pancake frame
+    if (v.wrung) v.setTexture('bus_wrung', Assets.frame('bus_wrung', 'flat'));
+    else v.setFrameName('flat');
     v.setDepth(Depth.wrecks);
     v.age = 0;
     const y = GROUND_Y - 2;

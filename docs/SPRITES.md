@@ -62,8 +62,8 @@ The bus squishes in 3 parts. Each row is one combination of flattened parts: `m0
 intact, `m1` rear, `m2` middle, `m3` rear+middle, `m4` front, `m5` rear+front,
 `m6` middle+front, `m7` all three flat (see `docs/sprite-guides/bus.png`).
 
-### `bus_bent.png` (44x22) and `bus_wrung.png` (27x23)
-Single images: the bus crumpled in her fist on pick-up, then wrung out while she drinks.
+### `bus_bent.png` (44x22) and `bus_wrung.png` (2 frames of 27x23: `main`, then `flat`, the wreck stepped flat)
+The bus crumpled in her fist on pick-up, then wrung out while she drinks (`bus_wrung` frame 2: that wreck flattened underfoot, feet on the bottom row like frame 1).
 For `bus_wrung`, the lower-left corner is the bit that goes in her mouth.
 
 ## Props: `public/sprites/props/`
