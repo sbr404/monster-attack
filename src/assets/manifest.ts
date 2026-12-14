@@ -79,7 +79,7 @@ export const SHEETS: SheetAsset[] = [
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
   { key: 'bus_bent', url: 'sprites/vehicles/bus_bent.png', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },
   { key: 'bus_wrung', url: 'sprites/vehicles/bus_wrung.png', frameWidth: 27, frameHeight: 23, frames: ['main'], draw: (pen) => pen.rect(4, 6, 19, 11, P.white).outline(P.ink) },
-  { key: 'bus', url: 'sprites/vehicles/bus.png', frameWidth: 72, frameHeight: 24, frames: BUS_FRAMES, columns: 2, draw: (pen, f) => drawBus(pen, f) },
+  { key: 'bus', url: 'sprites/vehicles/bus.png', frameWidth: 72, frameHeight: 24, frames: BUS_FRAMES, columns: 1, draw: (pen, f) => drawBus(pen, f) },
   {
     key: 'tiles',
     url: 'sprites/buildings/tiles.png',

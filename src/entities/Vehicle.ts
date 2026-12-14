@@ -84,7 +84,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   /** Set a frame by state name (drive0, drive1, flat, crumpled). */
   setFrameName(state: string) {
     if (this.wrung || this.bent) return;
-    if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}_0` : `m${this.busMask}_${state === 'drive1' ? 1 : 0}`));
+    if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
     else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
   }
 

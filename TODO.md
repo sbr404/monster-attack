@@ -64,8 +64,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **civilians** `civ0`…`civN`, 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat`
 - [ ] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame, for each of `sedan compact pickup taxi`:
   `drive0 drive1 flat crumpled`
-- [ ] **bus** `public/sprites/vehicles/bus.png`, 72x24: three parts (rear/middle/front) each intact or squished →
-  8 masks × 2 drive frames (`m0_0 m0_1 … m7_1`)
+- [x] **bus** `public/sprites/vehicles/bus.png`, 72x24: 8 rows, one per squished-parts combination (`m0` … `m7`)
 - [ ] **bent bus** `public/sprites/vehicles/bus_bent.png`, 44x22 (picked-up state)
 - [x] **wrung bus** `public/sprites/vehicles/bus_wrung.png`, 27x23
 

@@ -12,7 +12,8 @@ export const CAR_FRAMES: string[] = CAR_MODELS.flatMap((m) => CAR_STATES.map((s)
 /** The bus squishes in 3 parts (rear, middle, front, in frame space). Bit i of the mask = part i flattened. */
 export const BUS_PARTS = 3;
 export const BUS_PART_W = 24;
-export const BUS_FRAMES = Array.from({ length: 1 << BUS_PARTS }, (_, m) => [`m${m}_0`, `m${m}_1`]).flat();
+/** One frame per combination of flattened parts (bit i = part i squished). */
+export const BUS_FRAMES = Array.from({ length: 1 << BUS_PARTS }, (_, m) => `m${m}`);
 
 /** Body colour per model: also used to tint the metal debris. */
 export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; light: number }> = {
@@ -99,9 +100,8 @@ export function drawCar(pen: Pen, frame: string) {
 
 /** Bus frame is 72x24, faces RIGHT, wheels touch y=23. PACKED with people. */
 export function drawBus(pen: Pen, frame: string) {
-  const [, m, ph] = /m(\d+)_(\d)/.exec(frame)!;
-  const mask = Number(m);
-  drawBusIntact(pen, Number(ph));
+  const mask = Number(/m(\d+)/.exec(frame)![1]);
+  drawBusIntact(pen, 0);
   // flattened parts: wipe that slice of the bus and leave a blood-soaked pancake
   const c = VEHICLE_COLORS.bus;
   for (let i = 0; i < BUS_PARTS; i++) {

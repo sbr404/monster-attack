@@ -52,10 +52,10 @@ Columns: `drive0`, `drive1` (wheel animation), `flat` (stepped on), `crumpled` (
 squeezed or thrown). Cars face **right**; they're flipped when driving left.
 Passengers are painted into the car.
 
-### `bus.png`: 72x24 cells, 2 columns
-The bus squishes in 3 parts. Each row is one combination of flattened parts (`m0` = all
-intact … `m7` = all three flat; see `docs/sprite-guides/bus.png`); the two columns are
-the drive frames.
+### `bus.png`: 72x24 cells, 1 column (8 rows)
+The bus squishes in 3 parts. Each row is one combination of flattened parts: `m0` all
+intact, `m1` rear, `m2` middle, `m3` rear+middle, `m4` front, `m5` rear+front,
+`m6` middle+front, `m7` all three flat (see `docs/sprite-guides/bus.png`).
 
 ### `bus_bent.png` (44x22) and `bus_wrung.png` (27x23)
 Single images: the bus crumpled in her fist on pick-up, then wrung out while she drinks.
