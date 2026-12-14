@@ -1,0 +1,213 @@
+import type * as Phaser from 'phaser';
+import type { ParticleFrame } from '../../assets/art/particles';
+import { CIVILIAN_VARIANTS } from '../../assets/art/civilian';
+import { Palette as P } from '../../config/palette';
+import { Anim, GroundMode, type ParticleSystem } from './ParticleSystem';
+
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const pick = <T>(arr: readonly T[]): T => arr[(Math.random() * arr.length) | 0];
+
+const BLOOD = [P.blood, P.blood, P.bloodLight, P.bloodDark];
+const DUST = [P.silver, P.concrete, P.gray, P.sand];
+
+/**
+ * Named effect recipes built on the particle pools. Game code calls these
+ * rather than emitting raw particles, so the feel can be tuned in one place.
+ */
+export class Effects {
+  constructor(
+    private scene: Phaser.Scene,
+    /** Main front layer: debris, blood drops, sparks, dust. */
+    readonly fx: ParticleSystem,
+    /** Ground layer: splats, rubble at rest, flattened people. */
+    readonly decals: ParticleSystem,
+  ) {
+    fx.splatTarget = decals;
+  }
+
+  /** Brick/concrete chunks flying out. `dir` biases horizontal direction (-1..1). */
+  debris(x: number, y: number, colors: readonly number[], count: number, power = 120, dir = 0) {
+    for (let i = 0; i < count; i++) {
+      const frame: ParticleFrame = pick(['px1', 'px2', 'px2', 'chunk3', 'chunk4']);
+      this.fx.emit({
+        frame,
+        x: x + rand(-3, 3),
+        y: y + rand(-3, 3),
+        vx: rand(-1, 1) * power * 0.7 + dir * power * 0.6,
+        vy: rand(-1.1, 0.1) * power,
+        gravity: 420,
+        bounce: 0.35,
+        tint: pick(colors),
+        life: rand(2.5, 6),
+        ground: GroundMode.Bounce,
+        anim: frame === 'chunk3' || frame === 'chunk4' ? Anim.Tumble : Anim.None,
+      });
+    }
+  }
+
+  glass(x: number, y: number, count: number, dir = 0) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'shard', 'shard']),
+        x: x + rand(-3, 3),
+        y: y + rand(-2, 2),
+        vx: rand(-60, 60) + dir * 80,
+        vy: rand(-110, 10),
+        gravity: 380,
+        bounce: 0.25,
+        tint: pick([P.glassLight, P.glass, P.white]),
+        life: rand(1, 2.5),
+        ground: GroundMode.Bounce,
+        anim: Anim.Tumble,
+      });
+    }
+  }
+
+  dust(x: number, y: number, count: number, spreadX = 6, rise = 20) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: 'dust3',
+        x: x + rand(-spreadX, spreadX),
+        y: y + rand(-3, 3),
+        vx: rand(-25, 25),
+        vy: rand(-rise, -rise * 0.2),
+        drag: 1.8,
+        gravity: -6,
+        tint: pick(DUST),
+        life: rand(0.6, 1.4),
+        anim: Anim.DustGrow,
+        alpha: 0.9,
+      });
+    }
+  }
+
+  /** Low rolling dust wave, e.g. from a landing stomp or a collapsing floor. */
+  dustWave(x: number, y: number, width: number, count: number) {
+    for (let i = 0; i < count; i++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      this.fx.emit({
+        frame: 'dust5',
+        x: x + rand(-width / 2, width / 2),
+        y: y + rand(-4, 2),
+        vx: side * rand(30, 110),
+        vy: rand(-30, -4),
+        drag: 2.2,
+        tint: pick(DUST),
+        life: rand(0.8, 1.8),
+        anim: Anim.DustGrow,
+        alpha: 0.85,
+      });
+    }
+  }
+
+  sparks(x: number, y: number, count: number) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: Math.random() < 0.3 ? 'spark' : 'px1',
+        x,
+        y,
+        vx: rand(-140, 140),
+        vy: rand(-140, 60),
+        drag: 4,
+        gravity: 200,
+        tint: pick([P.yellow, P.white, P.orange]),
+        life: rand(0.15, 0.4),
+        anim: Anim.Flicker,
+        fade: false,
+      });
+    }
+  }
+
+  /** An EXCESSIVE spray of cartoon blood. `dir` biases the spray sideways. */
+  blood(x: number, y: number, count: number, power = 140, dir = 0, upBias = 1) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'px1', 'px2', 'drop']),
+        x: x + rand(-2, 2),
+        y: y + rand(-2, 2),
+        vx: rand(-0.8, 0.8) * power + dir * power * 0.7,
+        vy: -rand(0.2, 1.2) * power * upBias,
+        gravity: 400,
+        tint: pick(BLOOD),
+        life: 4,
+        ground: GroundMode.Splat,
+        fade: false,
+      });
+    }
+  }
+
+  /** Fountain of blood that keeps spurting for a while. */
+  bloodFountain(x: number, y: number, durationMs = 700) {
+    const ev = this.scene.time.addEvent({
+      delay: 40,
+      repeat: Math.floor(durationMs / 40),
+      callback: () => {
+        this.blood(x, y, 4, 110, 0, 1.4);
+      },
+    });
+    return ev;
+  }
+
+  /** Body parts, bones and a skull flying out of a former person. */
+  gibs(x: number, y: number, variant = 0, dir = 0, power = 130) {
+    const parts: ParticleFrame[] = ['gibHead', 'gibArm', 'gibArm', 'gibLeg', 'gibLeg', 'gibTorso', 'bone', 'bone', 'eyeball'];
+    if (Math.random() < 0.5) parts.push('skull');
+    for (const frame of parts) {
+      this.fx.emit({
+        frame,
+        x,
+        y,
+        vx: rand(-0.8, 0.8) * power + dir * power * 0.6,
+        vy: -rand(0.5, 1.3) * power,
+        gravity: 420,
+        bounce: 0.4,
+        life: rand(6, 10),
+        ground: GroundMode.Bounce,
+        anim: Anim.Tumble,
+      });
+    }
+    // shirt scraps
+    const v = CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
+    this.debris(x, y, [v.shirt, v.pants], 5, power * 0.8, dir);
+    this.blood(x, y, 45, power * 1.1, dir);
+  }
+
+  /** Squished flat person decal + blood ring. */
+  squish(x: number, y: number) {
+    this.decals.emit({ frame: 'flatPerson', x, y, life: 30, ground: GroundMode.None });
+    for (let i = 0; i < 26; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'px2']),
+        x,
+        y: y - 1,
+        vx: rand(-150, 150),
+        vy: rand(-90, -20),
+        gravity: 500,
+        tint: pick(BLOOD),
+        life: 3,
+        ground: GroundMode.Splat,
+        floorY: y + rand(-1, 3),
+        fade: false,
+      });
+    }
+  }
+
+  /** Tiny pixel people flung out (e.g. from a collapsing floor). */
+  tinyPeople(x: number, y: number, count: number, spreadX = 10) {
+    for (let i = 0; i < count; i++) {
+      const frame = `tiny${(Math.random() * 5) | 0}` as ParticleFrame;
+      this.fx.emit({
+        frame,
+        x: x + rand(-spreadX, spreadX),
+        y,
+        vx: rand(-90, 90),
+        vy: rand(-150, -40),
+        gravity: 380,
+        life: 5,
+        ground: GroundMode.Splat,
+        splatTint: P.blood,
+        anim: Anim.Tumble,
+      });
+    }
+  }
+}
