@@ -285,6 +285,34 @@ export class ParticleSystem {
     });
   }
 
+  /**
+   * Whatever lies still inside the rect lost what it was lying on (a roof came down, a
+   * set was struck): resting bits fall to the street, flat decals fade out over `fadeS`.
+   * `keep(x, y)` spares the ones that are still supported.
+   */
+  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean) {
+    const { x, y, vx, vy, flags } = this;
+    for (let i = 0; i < this.capacity; i++) {
+      const f = flags[i];
+      if (!(f & FLAG_ALIVE) || x[i] < x0 || x[i] > x1 || y[i] < y0 || y[i] > y1) continue;
+      const resting = (f & FLAG_RESTING) !== 0;
+      const decal = !resting && vx[i] === 0 && vy[i] === 0 && this.gravity[i] === 0;
+      if (!resting && !decal) continue;
+      if (keep?.(x[i], y[i])) continue;
+      if (resting) {
+        flags[i] = f & ~FLAG_RESTING;
+        vy[i] = 10;
+        if (this.gravity[i] === 0) this.gravity[i] = 420;
+        this.floorY[i] = GROUND_Y + Math.random() * 16;
+        if (this.ground[i] === GroundMode.None) this.ground[i] = GroundMode.Bounce;
+      } else {
+        this.maxLife[i] = fadeS / 0.3;
+        this.life[i] = Math.min(this.life[i], fadeS);
+        flags[i] = f | FLAG_FADE;
+      }
+    }
+  }
+
   clear() {
     for (let i = 0; i < this.capacity; i++) if (this.flags[i] & FLAG_ALIVE) this.kill(i);
   }

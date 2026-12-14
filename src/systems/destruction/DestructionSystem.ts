@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../../assets/AssetLoader';
 import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
+import { RUBBLE_PARTS, rubbleFrame } from '../../assets/art/rubble';
 import { Building, type TileHit } from '../../entities/Building';
 import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH, BuildingTuning } from '../../config/game';
 import type { CameraFx } from '../CameraFx';
@@ -30,6 +31,8 @@ interface BuildingState {
  */
 export class DestructionSystem {
   readonly buildings: Building[] = [];
+  /** Mini-game scenery buildings: hit, stained and collapsed like real ones, but nobody else sees them. */
+  readonly stage: Building[] = [];
   readonly chunks: Chunk[] = [];
   private state = new Map<Building, BuildingState>();
 
@@ -53,9 +56,37 @@ export class DestructionSystem {
     return b;
   }
 
+  /** A fake building for a mini-game set (drawn at `depth`, in front of the real street). */
+  addStage(x: number, cols: number, floors: number, style: BuildingStyle, seed: number, depth: number) {
+    const b = new Building(this.scene, x, cols, floors, style, seed);
+    b.fake = true;
+    b.occupants = 0;
+    for (const f of b.floors) f.blitter.setDepth(depth);
+    this.stage.push(b);
+    this.state.set(b, { busy: false });
+    return b;
+  }
+
+  /** Strike a set building (whatever is left of it). */
+  removeStage(b: Building) {
+    const i = this.stage.indexOf(b);
+    if (i >= 0) this.stage.splice(i, 1);
+    for (const f of b.floors) f.blitter.destroy();
+    b.floors.length = 0;
+  }
+
+  private has(b: Building) {
+    return this.buildings.includes(b) || this.stage.includes(b);
+  }
+
   // ---------------------------------------------------------------- queries
 
   tileAt(x: number, y: number): TileHit | null {
+    // set pieces first: they stand in front of the real street
+    for (const b of this.stage) {
+      const h = b.tileAt(x, y);
+      if (h) return h;
+    }
     for (const b of this.buildings) {
       const h = b.tileAt(x, y);
       if (h) return h;
@@ -84,7 +115,8 @@ export class DestructionSystem {
    */
   hitRect(x: number, y: number, w: number, h: number, damage: number, dir: number): number {
     const hits: TileHit[] = [];
-    for (const b of this.buildings) b.tilesInRect(x, y, w, h, hits);
+    for (const b of this.stage) b.tilesInRect(x, y, w, h, hits);
+    if (!hits.length) for (const b of this.buildings) b.tilesInRect(x, y, w, h, hits);
     if (!hits.length) return 0;
     const cx = x + w / 2;
     const cy = y + h / 2;
@@ -162,7 +194,7 @@ export class DestructionSystem {
   /** Super attack: bring a whole building down, storey after storey from the top. */
   levelBuilding(b: Building, intervalMs = 140) {
     const next = () => {
-      if (!b.floors.length || !this.buildings.includes(b)) return;
+      if (!b.floors.length || !this.has(b)) return;
       this.collapseFloor(b, b.floors.length - 1, true);
       if (b.floors.length) this.scene.time.delayedCall(intervalMs, next);
     };
@@ -192,17 +224,19 @@ export class DestructionSystem {
     this.fx.dustWave(b.x + b.width / 2, midY + 6, b.width, 40);
     this.fx.dust(b.x + b.width / 2, midY, 24, b.width / 2, 35);
 
-    // Occupants: a few tiny pixel people flung out, and one or two real ones.
-    const spill = Math.min(b.occupants, 3);
-    b.occupants -= spill;
-    // ...and everybody else in there is crushed between the slabs
-    const dead = BuildingTuning.floorKillsMin + Math.floor(Math.random() * (BuildingTuning.floorKillsMax - BuildingTuning.floorKillsMin + 1));
-    this.fx.tinyPeople(b.x + b.width / 2, midY, Math.min(24, 6 + Math.floor(dead / 3)), b.width / 2);
-    this.fx.blood(b.x + b.width / 2, midY + 4, 40 + dead, 160, 0, 0.9);
-    this.events.emitT('kill', dead, false);
-    this.events.emitT('score', Score.squish * dead, b.x + b.width / 2, midY - 20);
-    for (let i = 0; i < spill; i++) {
-      this.events.emitT('eject', b.x + 4 + Math.random() * (b.width - 8), midY, Math.random() < 0.5 ? -1 : 1);
+    if (!b.fake) {
+      // Occupants: a few tiny pixel people flung out, and one or two real ones.
+      const spill = Math.min(b.occupants, 3);
+      b.occupants -= spill;
+      // ...and everybody else in there is crushed between the slabs
+      const dead = BuildingTuning.floorKillsMin + Math.floor(Math.random() * (BuildingTuning.floorKillsMax - BuildingTuning.floorKillsMin + 1));
+      this.fx.tinyPeople(b.x + b.width / 2, midY, Math.min(24, 6 + Math.floor(dead / 3)), b.width / 2);
+      this.fx.blood(b.x + b.width / 2, midY + 4, 40 + dead, 160, 0, 0.9);
+      this.events.emitT('kill', dead, false);
+      this.events.emitT('score', Score.squish * dead, b.x + b.width / 2, midY - 20);
+      for (let i = 0; i < spill; i++) {
+        this.events.emitT('eject', b.x + 4 + Math.random() * (b.width - 8), midY, Math.random() < 0.5 ? -1 : 1);
+      }
     }
 
     // A couple of big Matter chunks.
@@ -210,15 +244,18 @@ export class DestructionSystem {
 
     floor.blitter.destroy();
     b.floors.splice(index, 1);
+    // gore and splats lying on the roof lose their footing
+    // (floors above this one drop a storey, so the roof ends up one storey lower either way)
+    this.fx.release(b.x - 2, -1000, b.right + 2, GROUND_Y - b.floors.length * FLOOR_HEIGHT - 3);
 
     this.cam.shake(0.45);
     if (!quiet) this.hitStop.trigger(3);
     this.popups.word('collapse', b.x + b.width / 2, midY - 10, 0xf8d940);
-    this.events.emitT('score', Score.floorCollapsed, b.x + b.width / 2, midY);
+    if (!b.fake) this.events.emitT('score', Score.floorCollapsed, b.x + b.width / 2, midY);
     this.events.emitT('quake', b.x + b.width / 2, GROUND_Y, 220);
 
     if (b.leveled) {
-      this.onLeveled(b);
+      if (!b.fake) this.onLeveled(b);
       return;
     }
 
@@ -302,6 +339,23 @@ export class DestructionSystem {
     this.hitStop.trigger(4);
     this.popups.text('LEVELED!', cx, GROUND_Y - 60, 0xee3d3d, 2, 20);
     this.events.emitT('score', Score.buildingLeveled, cx, GROUND_Y - 40);
+    this.rubblePile(b);
+  }
+
+  /** What's left standing: a heap of the building's own rubble, pushed up out of the dust. */
+  private rubblePile(b: Building) {
+    const x0 = b.x - 4;
+    const n = Math.max(2, Math.ceil((b.width + 8) / 16));
+    const step = (b.width + 8 - 16) / (n - 1);
+    for (let i = 0; i < n; i++) {
+      const part = i === 0 ? 'left' : i === n - 1 ? 'right' : RUBBLE_PARTS[1 + ((i * 7 + b.cols) % 3)];
+      const img = this.scene.add
+        .image(Math.round(x0 + i * step), GROUND_Y + 30, 'rubble', Assets.frame('rubble', rubbleFrame(b.style, part)))
+        .setOrigin(0, 1)
+        .setDepth(Depth.buildings)
+        .setFlipX(i > 0 && i < n - 1 && (i & 1) === 1);
+      this.scene.tweens.add({ targets: img, y: GROUND_Y + 3, duration: 380, delay: 60 + Math.random() * 120, ease: 'Back.Out' });
+    }
   }
 
   // ---------------------------------------------------------------- matter chunks

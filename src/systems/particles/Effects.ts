@@ -339,6 +339,12 @@ export class Effects {
     });
   }
 
+  /** Let go of gore/decals left lying in a rect whose floor is gone (see ParticleSystem.release). */
+  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean) {
+    this.fx.release(x0, y0, x1, y1, fadeS, keep);
+    this.decals.release(x0, y0, x1, y1, fadeS, keep);
+  }
+
   /** Squished flat person decal + blood ring. */
   squish(x: number, y: number) {
     this.sfx?.play('squish', { x });

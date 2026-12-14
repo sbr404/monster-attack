@@ -79,6 +79,8 @@ export interface TileHit {
 export class Building {
   /** Already being brought down by a super attack. */
   doomed = false;
+  /** Mini-game scenery: takes stains and collapses, but holds nobody and scores nothing. */
+  fake = false;
   floors: Floor[] = [];
   readonly width: number;
   /** Panicked people still inside (spill out when floors break). */

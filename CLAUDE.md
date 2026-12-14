@@ -57,6 +57,11 @@ src/
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
 - Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →
   `DestructionSystem.stainAt` to leave stains on facades.
+- When a roof goes away, `Effects.release(rect)` drops resting gore and fades decals there
+  (collapses do this already), so nothing is left floating.
+- Leveled buildings leave a rubble pile (`rubble` sheet, `art/rubble.ts`).
+- Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
+  no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
   not by emitting raw particles from gameplay code.
 - Sounds: `Sfx.of(scene).play(key, { x })`; recipes live in `systems/audio/synth.ts`.

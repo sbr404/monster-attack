@@ -45,7 +45,10 @@ export function drawFist(pen: Pen, frame: string, tone: FistTone) {
 }
 
 /** Pieces of the Sky High Bar, each bottom-aligned on the roof line (y = 23). 32x24 cells. */
-export const SKYBAR_FRAMES = ['counter', 'counterBroken', 'table', 'tableBroken', 'sign', 'signBroken', 'door', 'lights'] as const;
+export const SKYBAR_FRAMES = [
+  'counter', 'counterBroken', 'table', 'tableBroken', 'sign', 'signBroken', 'door', 'lights',
+  'chair', 'chairBroken', 'lounger', 'loungerBroken', 'plant', 'plantBroken', 'bucket', 'bucketBroken',
+] as const;
 
 export function drawSkybar(pen: Pen, frame: string) {
   const r = seeded(frame.length * 7 + 3);
@@ -103,6 +106,52 @@ export function drawSkybar(pen: Pen, frame: string) {
       // stairwell hut
       pen.rect(9, 7, 15, 16, P.concreteDark).hline(8, 6, 17, P.concrete).hline(8, 7, 17, P.steel);
       pen.rect(13, 12, 7, 11, P.night).px(18, 17, P.yellow).rect(14, 13, 5, 3, P.glassDark);
+      break;
+    }
+    case 'chair': {
+      // bistro chair, back to the left
+      pen.vline(12, 10, 13, P.steel).rect(12, 16, 9, 2, P.orange).hline(12, 16, 9, P.yellow);
+      pen.vline(19, 18, 5, P.steel).vline(13, 18, 5, P.steel);
+      for (let y = 10; y < 16; y += 2) pen.hline(12, y, 3, P.orange);
+      break;
+    }
+    case 'chairBroken': {
+      pen.line(9, 22, 22, 20, P.orange).line(12, 23, 15, 17, P.steel).hline(18, 22, 5, P.steel);
+      pen.hline(8, 23, 16, P.blood);
+      break;
+    }
+    case 'lounger': {
+      // sun lounger with a towel, head end raised
+      pen.line(3, 14, 9, 19, P.white, 2).hline(9, 19, 20, P.white).hline(9, 20, 20, P.glassLight);
+      for (let x = 11; x < 28; x += 4) pen.px(x, 19, P.pink);
+      pen.vline(10, 21, 2, P.steel).vline(27, 21, 2, P.steel);
+      break;
+    }
+    case 'loungerBroken': {
+      pen.line(3, 22, 14, 19, P.white, 2).line(16, 22, 29, 21, P.glassLight).px(20, 21, P.pink);
+      pen.hline(2, 23, 28, P.blood);
+      break;
+    }
+    case 'plant': {
+      // potted palm
+      pen.rect(12, 17, 8, 6, P.brick).hline(11, 17, 10, P.brickLight);
+      pen.vline(16, 9, 8, P.brickDark);
+      pen.line(16, 9, 9, 12, P.monster, 2).line(16, 9, 23, 12, P.monster, 2).line(16, 8, 12, 4, P.monsterLight, 2).line(16, 8, 21, 4, P.monsterLight, 2);
+      break;
+    }
+    case 'plantBroken': {
+      pen.rect(10, 20, 4, 3, P.brick).rect(17, 21, 5, 2, P.brick).line(13, 22, 24, 18, P.monster, 2);
+      pen.hline(8, 23, 16, P.brickDark);
+      break;
+    }
+    case 'bucket': {
+      // champagne bucket on a stand
+      pen.rect(12, 9, 8, 6, P.silver).hline(12, 9, 8, P.white).px(14, 7, P.monster).px(14, 8, P.monster).px(17, 6, P.monsterDark).vline(17, 7, 2, P.monsterDark);
+      pen.vline(16, 15, 8, P.steel).hline(13, 22, 7, P.steel);
+      break;
+    }
+    case 'bucketBroken': {
+      pen.rect(10, 20, 8, 3, P.silver).px(20, 22, P.monster).px(22, 21, P.glassLight).hline(12, 22, 9, P.steel);
       break;
     }
     case 'lights': {

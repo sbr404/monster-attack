@@ -111,12 +111,17 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   A miss lets a crowd flood out unharmed; two misses = DERAILED. Survive and the final
   stomp implodes the line: huge banner, seconds of rumble, geysers of blood, bones and
   rubble, breaking news, then the camera pulls back for a victory pose.
-  **Sky High Bar** (`RooftopBar` + `BarBrawl`): a rooftop bar on 3 short buildings she can
-  reach from the street. F zooms in: her face looms behind the roof (portrait
-  `face_<id>` from `CharacterDef.face`, else a crop of her idle frame), her fist hovers
-  over the bar, patrons cower under tables. One at a time they bolt for the edge, faster
-  and faster: A/D aims the fist, F smashes. 12 squished → LAST CALL, F → CLOSING TIME:
-  the roof and the whole building are flattened. 3 escapes → the bar is wrecked, tab unpaid.
+  **Sky High Bar** (`RooftopBar` + `BarBrawl` + `SkyBarStage`): a rooftop bar on 3 short
+  buildings she can reach from the street. F zooms in on a *set*: a fake roof spanning the
+  close-up, flanked by two taller towers (fake `Building`s in `DestructionSystem.stage`: they
+  take stains, cracks and collapses but hold nobody and score nothing); the real street
+  behind is hidden. Her face looms behind the roof (portrait `face_<id>` from
+  `CharacterDef.face`, else a crop of her idle frame), her fist hovers over random furniture
+  with extras cowering under it. Runners burst out of the door in the middle, left or right,
+  faster and faster: A/D aims, F smashes (extras and furniture under the fist get flattened
+  too, for show). 12 squished → LAST CALL, F → CLOSING TIME: gore sprayed up the towers, the
+  set roof and the real building both come down. 3 escapes (down the gaps) → tab unpaid.
+  Then the set fades out while the camera pulls back.
   Every mini-game uses F only (`controls.mini`). Combo shout-outs are muted while one runs.
   New
   mini-game = a `MiniGame` subclass + an `Interactable` that returns it.

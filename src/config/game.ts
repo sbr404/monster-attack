@@ -182,8 +182,6 @@ export const SkyBarTuning = {
   fistSpeed: 160,
   fistAccel: 1100,
   hitRadius: 9,
-  /** a runner needs at least this share of the roof to cross, else it runs the other way */
-  minRun: 0.45,
   /** Seconds the fist needs to come back up after a hit / after punching empty roof. */
   riseHit: 0.22,
   riseMiss: 0.6,
@@ -193,6 +191,16 @@ export const SkyBarTuning = {
   /** Close-up: dutch angle and lens. */
   tilt: 0.06,
   lens: 1,
+  /**
+   * The set: a fake roof `stageCols` tiles wide (spans most of the close-up), a `gap` (px) on
+   * each side to fall into, and two towers `towerCols` wide and `towerExtra` floors taller.
+   */
+  stageCols: 18,
+  gap: 6,
+  towerCols: 6,
+  towerExtra: 8,
+  /** Seconds the set takes to fade away while the camera pulls back. */
+  strike: 0.7,
 };
 
 export const Score = {
