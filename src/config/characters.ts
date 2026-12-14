@@ -170,6 +170,7 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: 'jasiri',
     skin: 'dark',
+    face: 'sprites/jasiri/face.png',
     name: 'JASIRI',
     nameColor: Palette.orange,
     frameWidth: 59,

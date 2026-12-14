@@ -88,7 +88,7 @@ export class BarBrawl extends MiniGame {
     let img: Phaser.GameObjects.Image;
     if (scene.textures.exists(portrait)) {
       // portrait: chin just behind the counter, hair at the top of the close-up
-      return scene.add.image(this.bar.x, this.bar.roofY + 14, portrait).setOrigin(0.5, 1).setDepth(Depth.buildings - 1);
+      return scene.add.image(this.bar.x, this.bar.roofY - 4, portrait).setOrigin(0.5, 1).setDepth(Depth.buildings - 1);
     } else {
       const first = scene.anims.get(`${def.anim}_idle`)!.frames[0]!.frame!;
       img = scene.add.image(this.bar.x, y, first.texture.key, first.name).setOrigin(0.5, 0);
@@ -259,7 +259,10 @@ export class BarBrawl extends MiniGame {
       sprite = scene.add.sprite(this.bar.left + 12, this.bar.roofY, `civ${v}`).setOrigin(0.5, 1);
     }
     const key = sprite.texture.key;
-    const dir = sprite.x < this.fistX ? -1 : 1; // away from the fist
+    // away from the fist, unless that edge is too close for a fair chance: then under it
+    let dir = sprite.x < this.fistX ? -1 : 1;
+    const run = dir < 0 ? sprite.x - this.bar.left : this.bar.right - sprite.x;
+    if (run < (this.bar.right - this.bar.left) * T.minRun) dir = -dir;
     sprite.setDepth(Depth.props + 3).setFlipX(dir < 0).play(`${key}_panic`);
     // a little hop out of hiding
     scene.tweens.add({ targets: sprite, y: this.bar.roofY - 5, duration: 110, yoyo: true });

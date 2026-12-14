@@ -182,6 +182,8 @@ export const SkyBarTuning = {
   fistSpeed: 160,
   fistAccel: 1100,
   hitRadius: 9,
+  /** a runner needs at least this share of the roof to cross, else it runs the other way */
+  minRun: 0.45,
   /** Seconds the fist needs to come back up after a hit / after punching empty roof. */
   riseHit: 0.22,
   riseMiss: 0.6,
