@@ -161,8 +161,8 @@ export const LunchTuning = {
   minGap: 0.42,
   firstShow: 1.7,
   showAccel: 0.95,
-  minShow: 0.75,
-  maxUp: 3,
+  minShow: 1.05,
+  maxUp: 2,
   /** Every this many points another tiny may be up at once. */
   upEvery: 4,
   /** Seconds to pop up / duck back down; how far up they jump (px). */
