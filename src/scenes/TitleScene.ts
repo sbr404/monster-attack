@@ -66,7 +66,7 @@ export class TitleScene extends Phaser.Scene {
     this.registry.set('character', def.id);
     // small sprites are doubled so every giant looks giant on the title
     const scale = def.frameHeight <= 64 ? 2 : 1;
-    this.hero.setOrigin(0.5, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
+    this.hero.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
     this.heroName.setText(def.name).setTint(def.nameColor);
   }
 

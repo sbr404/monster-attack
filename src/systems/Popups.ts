@@ -12,6 +12,7 @@ const WORDS = {
   throw: ['WHEEE!', 'AAAAH!'],
   crunch: ['CRUNCH!', 'SQUELCH!', 'KRUNK!', 'SCRUNCH!', 'SPLORCH!'],
   snatch: ['SNATCH!', 'YOINK!'],
+  glug: ['GLUG!', 'GULP!', 'SLURP!', 'GLUG GLUG!'],
   /** People held in a giant fist. */
   held: ['AAH!', 'PUT ME DOWN!', 'HELP!', 'NOOO!', 'MOMMY!', 'LET GO!', 'WAAAH!', 'PLEASE!', 'NOT LIKE THIS!', 'MY BACK!'],
 };

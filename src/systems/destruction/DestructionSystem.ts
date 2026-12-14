@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../../assets/AssetLoader';
 import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
 import { Building, type TileHit } from '../../entities/Building';
-import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH } from '../../config/game';
+import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH, BuildingTuning } from '../../config/game';
 import type { CameraFx } from '../CameraFx';
 import type { GameEvents } from '../GameEvents';
 import type { HitStop } from '../HitStop';
@@ -194,9 +194,12 @@ export class DestructionSystem {
     // Occupants: a few tiny pixel people flung out, and one or two real ones.
     const spill = Math.min(b.occupants, 3);
     b.occupants -= spill;
-    const tiny = 4 + spill * 2;
-    this.fx.tinyPeople(b.x + b.width / 2, midY, tiny, b.width / 2);
-    this.events.emitT('kill', tiny, false);
+    // ...and everybody else in there is crushed between the slabs
+    const dead = BuildingTuning.floorKillsMin + Math.floor(Math.random() * (BuildingTuning.floorKillsMax - BuildingTuning.floorKillsMin + 1));
+    this.fx.tinyPeople(b.x + b.width / 2, midY, Math.min(24, 6 + Math.floor(dead / 3)), b.width / 2);
+    this.fx.blood(b.x + b.width / 2, midY + 4, 40 + dead, 160, 0, 0.9);
+    this.events.emitT('kill', dead, false);
+    this.events.emitT('score', Score.squish * dead, b.x + b.width / 2, midY - 20);
     for (let i = 0; i < spill; i++) {
       this.events.emitT('eject', b.x + 4 + Math.random() * (b.width - 8), midY, Math.random() < 0.5 ? -1 : 1);
     }

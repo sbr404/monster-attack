@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { Civilian } from '../entities/Civilian';
-import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, ThrowTuning, WORLD_WIDTH } from '../config/game';
 import type { Building, Floor } from '../entities/Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
@@ -259,7 +259,8 @@ export class CrowdSystem {
     // Smack into a building facade → splat and damage it.
     const tile = this.destruction.tileAt(c.x, c.y - 5);
     if (tile && Math.abs(b.velocity.x) > 60 && Math.random() < 0.25) {
-      this.destruction.damageTile(tile, 2, c.flightDir);
+      const r = ThrowTuning.personRadius;
+      this.destruction.hitRect(c.x - r, c.y - 5 - r, r * 2, r * 2, ThrowTuning.personDamage, c.flightDir);
       this.hitStop.trigger(2);
       this.fx.wallSplat(c.x, c.y - 5, 16, 8);
       this.splat(c, -c.flightDir, 80);

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
-import { Depth, GROUND_Y, Score, TrafficTuning as T, WORLD_WIDTH } from '../config/game';
+import { Depth, GROUND_Y, Score, ThrowTuning, TrafficTuning as T, WORLD_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { CrowdSystem } from './CrowdSystem';
@@ -62,7 +62,8 @@ export class TrafficSystem {
   nearestPickable(x: number, y: number, w: number, h: number, fromX: number): Vehicle | null {
     let best: Vehicle | null = null;
     for (const v of this.inRect(x, y, w, h, ['drive', 'wreck'])) {
-      if (v.isBus) continue;
+      // the bus only once it's been stepped on (and isn't flat yet): then it fits in a fist
+      if (v.isBus && (v.busMask === 0 || v.busFlat)) continue;
       if (!best || Math.abs(v.x - fromX) < Math.abs(best.x - fromX)) best = v;
     }
     return best;
@@ -152,6 +153,24 @@ export class TrafficSystem {
     this.events.emitT('quake', v.x, y, 400);
     this.events.emitT('busted', v.busTotal, v.x);
     this.trimWrecks();
+  }
+
+  /**
+   * Squeeze a (part-squished, held) bus like a juice box. Visuals only: returns how
+   * many passengers were still aboard; the caller decides what happens to them.
+   */
+  wringBus(v: Vehicle, hx: number, hy: number): number {
+    const n = v.passengers;
+    v.passengers = 0;
+    v.busMask = 7;
+    v.mode = 'held';
+    v.setFrameName('flat');
+    v.crumpled = true;
+    this.fx.metal(hx, hy, this.colors(v), 24, 110, 1);
+    this.cam.shake(0.4);
+    this.hitStop.trigger(4);
+    this.popups.word('crunch', hx, hy - 18, P.white);
+    return n;
   }
 
   /** A driving vehicle ran into the (standing) giant's feet: slam on the brakes and back off. */
@@ -333,7 +352,9 @@ export class TrafficSystem {
     // smash into a building
     const hit = this.destruction.tileAt(v.x, v.y - b.height / 2);
     if (hit && Math.abs(b.velocity.x) > 50) {
-      this.destruction.hitRect(v.x - 8, v.y - b.height - 4, 16, b.height + 8, 3, v.flightDir);
+      const r = ThrowTuning.carRadius;
+      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage, v.flightDir);
+      this.hitStop.trigger(4);
       if (v.passengers > 0) this.fx.wallSplat(v.x, v.y - 6, 16, 9);
       b.setVelocityX(-b.velocity.x * 0.25);
       this.crash(v);

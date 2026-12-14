@@ -42,6 +42,11 @@ export const MonsterTuning = {
   eatHeal: 18,
   /** HP per passenger juiced in a squeezed car. */
   squeezeHealPerPassenger: 7,
+  /** Drinking a squeezed bus: heals like eating this many people; the action lasts this long (s). */
+  busDrinkPeople: 100,
+  drinkTime: 2.4,
+  /** After a super attack, kills don't charge the next one for this long (s). */
+  superLockTime: 6,
   /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
   landRadius: 16,
   landDamage: 2,
@@ -58,6 +63,20 @@ export const CivilianTuning = {
   panicSpeed: 46,
   panicRadius: 110,
   fatalFallSpeed: 190,
+};
+
+export const BuildingTuning = {
+  /** People killed inside every storey that collapses. */
+  floorKillsMin: 30,
+  floorKillsMax: 50,
+};
+
+/** Damage thrown things do to the building tiles they hit. */
+export const ThrowTuning = {
+  carDamage: 7,
+  carRadius: 12,
+  personDamage: 4,
+  personRadius: 6,
 };
 
 export const Score = {

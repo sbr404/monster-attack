@@ -2,7 +2,8 @@
 
 ## Concept
 You are a giant, picked on the title screen (Left/Right): **Maxine**, a 50-foot
-bodybuilder with a pink undercut (default), or **Grumblor**, a lumpy, underbitten
+bodybuilder with a pink undercut (default), **Jasiri**, a 50-foot powerlifter with an
+afro, or **Grumblor**, a lumpy, underbitten
 swamp-lizard the size of an apartment block. Either way you are *hungry*. Stomp down one city street, punch buildings into rubble, climb
 them, flatten traffic and snack on the tiny screaming citizens. Your hunger never stops
 draining your HP: the only cure is eating people. Score comes from destruction and
@@ -65,6 +66,12 @@ Never grim, never realistic.
   blood wave, BUS-TED! and the full tally happen. Cars can be
   punched flying, picked up, squeezed in the fist and thrown; thrown wrecks smash
   facades, people and other cars. Wrecks fade after a while.
+- **Bus juice**: once one part of the bus is squished it can be picked up. E then wrings
+  it out over her mouth (a long squeeze with the fist at the face): a jet of blood into
+  her mouth, GLUG!, every remaining passenger counts as eaten and she heals like eating
+  100 people.
+- **Buildings**: every collapsing storey kills 30–50 people inside. Thrown cars and
+  people hit facades much harder (`ThrowTuning`).
 - **Dialogue vs effects**: things the giant says (per-character `lines`) appear in a
   white speech bubble that follows her mouth (`Popups.say`); sound-effect words
   (SPLAT!, CRUNCH!) stay as free comic text. People held in the fist keep screaming.
@@ -100,3 +107,21 @@ Never grim, never realistic.
   water towers), level goals (destroy X% of the city), end-of-level tally.
 - [ ] **M6 — Polish**: gamepad, combo meter, rage special attack, settings, title attract
   mode.
+
+## Art still needed (sprite sheets)
+Per giant, facing right, same frame size as the character's other sheets. Current
+stand-ins are listed in `src/assets/manifest.ts` (`maxine_*`, `jasiri_*` anims).
+- **punch** (3–4 frames), **throw** (3–4), **death** (6–8, ends lying down)
+- **jump** (take-off + rising), **fall**, **land** (1–2 each)
+- **low smash** (down + punch, 4–6), **hurt** (1–2)
+- **hold** (standing, arm out with something in the fist) and **walk while holding** (8)
+- **reach** (grab at chest height, e.g. snatching people from building holes, 2–3)
+- **squeeze** (fist clenching a car, 3–4) and **drink** (fist at the mouth, 4–6, loops)
+- **super attack** (6–10), **climb** (later, 4–6)
+- Maxine only: a proper **eat** sheet (she currently uses the arm-flex frames)
+
+Effects that can get sprites (particle sheet `particles`, 8x8 cells; tintable frames
+must be white): debris chunks, glass shards, dust puffs, sparks, blood drop/splats
+(S/M/L), gibs (head, arm, leg, torso), bone, skull, eyeball, 5 tiny people,
+flattened-person decal, wheel, car panel, tread. Comic words (SPLAT!, SQUISH!,
+CRUNCH!, …) are bitmap-font text today; a word sheet would replace `Popups.word`.

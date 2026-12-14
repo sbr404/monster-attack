@@ -10,7 +10,13 @@ import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font'
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawCar } from './art/vehicles';
 import type { Pen } from './Pen';
 
+const frames = (n: number) => Array.from({ length: n }, (_, i) => `f${i}`);
 const EIGHT = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'] as const;
+/** Play forward, hold the last frame, then back (for idles whose first & last frames differ). */
+const pingPong = (n: number, hold = 2) => {
+  const f = frames(n);
+  return [...f, ...Array(hold).fill(f[n - 1]), ...f.slice(1, -1).reverse(), ...Array(hold).fill(f[0])];
+};
 
 /** Fallback painter for loaded character sheets: a plain silhouette if the PNG is missing. */
 function silhouette(pen: Pen) {
@@ -52,6 +58,12 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_flex', url: 'sprites/maxine/flex.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
+  // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
+  { key: 'jasiri_idle', url: 'sprites/jasiri/idle.png', frameWidth: 59, frameHeight: 117, frames: frames(12), draw: silhouette },
+  { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 59, frameHeight: 117, frames: frames(16), draw: silhouette },
+  { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
+  { key: 'jasiri_eat', url: 'sprites/jasiri/eat.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
+  { key: 'jasiri_pickup', url: 'sprites/jasiri/pickup.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
   {
     key: 'vehicles',
     frameWidth: 32,
@@ -156,7 +168,7 @@ export const ANIMS: AnimAsset[] = [
 
   // Maxine. Her sheets have walk / idle / flex / pick-up only; the other actions borrow
   // the closest existing frames until dedicated sheets exist (see CLAUDE.md).
-  { key: 'maxine_idle', sheet: 'maxine_idle', frames: [...EIGHT, 'f7', 'f7', 'f6', 'f5', 'f4', 'f3', 'f2', 'f1', 'f0', 'f0'], frameRate: 8, repeat: -1 },
+  { key: 'maxine_idle', sheet: 'maxine_idle', frames: pingPong(8), frameRate: 8, repeat: -1 },
   { key: 'maxine_walk', sheet: 'maxine_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
   { key: 'maxine_jump', sheet: 'maxine_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'maxine_fall', sheet: 'maxine_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
@@ -170,5 +182,25 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_squeeze', sheet: 'maxine_flex', frames: ['f6', 'f7', 'f6', 'f7', 'f6', 'f7'], frameRate: 14, repeat: 0 },
   { key: 'maxine_hurt', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'maxine_climb', sheet: 'maxine_flex', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
+  { key: 'maxine_drink', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f5'], frameRate: 6, repeat: 0 },
+
+  // Jasiri: idle / taunt (laugh, then guard with fists at the face) / walk / eat / pick-up.
+  { key: 'jasiri_idle', sheet: 'jasiri_idle', frames: pingPong(12), frameRate: 8, repeat: -1 },
+  { key: 'jasiri_walk', sheet: 'jasiri_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
+  { key: 'jasiri_jump', sheet: 'jasiri_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_fall', sheet: 'jasiri_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_land', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_punch', sheet: 'jasiri_idle', frames: ['f2', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
+  { key: 'jasiri_smash', sheet: 'jasiri_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
+  { key: 'jasiri_pickup', sheet: 'jasiri_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'jasiri_reach', sheet: 'jasiri_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_hold', sheet: 'jasiri_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_eat', sheet: 'jasiri_eat', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
+  { key: 'jasiri_squeeze', sheet: 'jasiri_taunt', frames: ['f11', 'f12', 'f13', 'f12', 'f13', 'f12'], frameRate: 14, repeat: 0 },
+  { key: 'jasiri_drink', sheet: 'jasiri_taunt', frames: ['f9', 'f10', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f14'], frameRate: 6, repeat: 0 },
+  { key: 'jasiri_taunt', sheet: 'jasiri_taunt', frames: frames(9), frameRate: 20, repeat: 0 },
+  { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_climb', sheet: 'jasiri_eat', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
+  { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

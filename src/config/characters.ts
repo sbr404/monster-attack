@@ -17,7 +17,7 @@ export interface ReachBox {
 }
 
 /** Things a giant says out loud (shown in a white speech bubble). */
-export type SayKind = 'grab' | 'grabCar' | 'eat' | 'squeeze' | 'throw' | 'bus' | 'super' | 'die';
+export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -42,8 +42,10 @@ export interface CharacterDef {
   nameColor: number;
   frameWidth: number;
   frameHeight: number;
-  /** Frame-space Y of the bottom of the feet. */
+  /** Frame-space Y the street line is drawn at (bottom of the feet, minus a px so they plant). */
   feetY: number;
+  /** Frame-space X of the body's centre line: the sprite flips around it. */
+  centerX: number;
   body: { w: number; h: number };
   /** Animation key prefix: `${prefix}_idle`, `_walk`, `_jump`, … */
   anim: string;
@@ -75,8 +77,9 @@ export const CHARACTERS: CharacterDef[] = [
     nameColor: Palette.pink,
     frameWidth: 128,
     frameHeight: 128,
-    feetY: 126,
-    body: { w: 28, h: 116 },
+    feetY: 124,
+    centerX: 61,
+    body: { w: 28, h: 114 },
     anim: 'maxine',
     hasPickup: true,
     pickupGrabAt: 0.27,
@@ -97,14 +100,16 @@ export const CHARACTERS: CharacterDef[] = [
     lines: {
       grab: ['GOTCHA!', "C'MERE, CUTIE!", 'MINE!', 'SNACK TIME!', 'HELLO, TINY!'],
       grabCar: ['NICE RIDE!', 'BEEP BEEP!', 'TAKEOUT!', 'TO GO, PLEASE!'],
+      grabBus: ['JUICE BOX!', 'FAMILY SIZE!', 'SIX-PACK!'],
       eat: ['YUM!', 'DELISH!', 'CRUNCHY!', 'MORE!', 'MMM, SALTY!'],
       squeeze: ['FRESH JUICE!', 'SQUEEZE!', 'JUICY!', 'POP!'],
+      drink: ['AAAH, REFRESHING!', 'BOTTOMS UP!', 'HITS THE SPOT!'],
       throw: ['YEET!', 'CATCH!', 'BYE BYE!', 'FETCH!'],
       bus: ['OOPS!', 'LAST STOP!', 'MIND THE GAP!', 'TICKETS PLEASE!'],
       super: ['TITAN STOMP!'],
       die: ['SO... HUNGRY...'],
     },
-    superAttack: { name: 'TITAN STOMP!', kills: 150, anim: 'smash', reach: 90 },
+    superAttack: { name: 'TITAN STOMP!', kills: 300, anim: 'smash', reach: 90 },
   },
   {
     id: 'grumblor',
@@ -113,6 +118,7 @@ export const CHARACTERS: CharacterDef[] = [
     frameWidth: 48,
     frameHeight: 48,
     feetY: 48,
+    centerX: 24,
     body: { w: 22, h: 34 },
     anim: 'monster',
     hasPickup: false,
@@ -134,14 +140,56 @@ export const CHARACTERS: CharacterDef[] = [
     lines: {
       grab: ['GRAAH!', 'SNACK!', 'MINE!'],
       grabCar: ['SHINY!', 'CRUNCHY CAN!'],
+      grabBus: ['SNACK BOX!'],
       eat: ['NOM!', 'URP!', 'MORE!'],
       squeeze: ['SQUISHY!', 'GRRRK!'],
+      drink: ['BRRRP!', 'SLURRRP!'],
       throw: ['HRAAH!', 'BEGONE!'],
       bus: ['BIG SNACK BOX!', 'HEH HEH!'],
       super: ['SWAMP QUAKE!'],
       die: ['BLEURGH...'],
     },
-    superAttack: { name: 'SWAMP QUAKE!', kills: 120, anim: 'punch', reach: 70 },
+    superAttack: { name: 'SWAMP QUAKE!', kills: 250, anim: 'punch', reach: 70 },
+  },
+  {
+    id: 'jasiri',
+    name: 'JASIRI',
+    nameColor: Palette.orange,
+    frameWidth: 59,
+    frameHeight: 117,
+    feetY: 115,
+    centerX: 28,
+    body: { w: 26, h: 112 },
+    anim: 'jasiri',
+    hasPickup: true,
+    pickupGrabAt: 0.22,
+    lowSmash: { dx: 2, w: 30, low: -2, high: 40 },
+    canClimb: false,
+    hands: {
+      hold: { x: 53, y: 37 },
+      walk: { x: 50, y: 58 },
+      mouth: { x: 31, y: 24 },
+      squeeze: { x: 36, y: 31 },
+      ground: { x: 32, y: 106 },
+    },
+    punch: { dx: 6, w: 30, low: 52, high: 98 },
+    grabGround: { dx: 0, w: 32, low: -4, high: 30 },
+    deathLift: 26,
+    portrait: { key: 'jasiri_idle', frame: 0 },
+    tuning: { ...MonsterTuning, walkSpeed: 62, jumpVelocity: -260, punchDamage: 4 },
+    lines: {
+      grab: ['HEY THERE, SHORTY!', 'GOT YOU!', 'HELLO, SNACK!', 'NO RUNNING!'],
+      grabCar: ['PARKING TICKET!', 'NICE WHEELS!', 'MINE NOW!'],
+      grabBus: ['ALL ABOARD!', 'FAMILY PACK!'],
+      eat: ['MMM-HMM!', 'TASTY!', 'PROTEIN!', 'GAINS!'],
+      squeeze: ['SQUEEZE!', 'GRIP STRENGTH!', 'FRESH PRESSED!'],
+      drink: ['POST-WORKOUT SHAKE!', 'AAAH!', 'BOTTOMS UP!'],
+      throw: ['HEADS UP!', 'CATCH!', 'SHOT PUT!'],
+      bus: ['MISSED YOUR STOP?', 'HA HA HA!', 'OOPSIE!'],
+      super: ['THUNDER STOMP!'],
+      die: ['NEED... PROTEIN...'],
+    },
+    superAttack: { name: 'THUNDER STOMP!', kills: 300, anim: 'taunt', reach: 90 },
   },
 ];
 

@@ -27,7 +27,7 @@ export interface MonsterDeps {
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'super';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'super';
 type Holdable = Civilian | Vehicle;
 
 /**
@@ -60,6 +60,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private lastVy = 0;
   private onRoof = false;
   private heldScream = 0;
+  private superLock = 0;
+  private drinkFx: Phaser.Time.TimerEvent | null = null;
+  private drinkCount = 0;
   private sx = 1;
   private sy = 1;
 
@@ -69,8 +72,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = def.tuning.maxHp;
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setOrigin(0.5, def.feetY / def.frameHeight).setDepth(Depth.monster);
-    this.body.setSize(def.body.w, def.body.h).setOffset((def.frameWidth - def.body.w) / 2, def.feetY - def.body.h);
+    this.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setDepth(Depth.monster);
+    this.body.setSize(def.body.w, def.body.h).setOffset(def.centerX - def.body.w / 2, def.feetY - def.body.h);
     this.body.setCollideWorldBounds(true);
     this.body.setMaxVelocityY(420);
     this.lastBottom = this.body.bottom;
@@ -89,7 +92,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Frame-space point → world (respects facing). */
   private world(p: FramePoint): { x: number; y: number } {
     return {
-      x: Math.round(this.x + this.facing * (p.x - this.def.frameWidth / 2) * this.size),
+      x: Math.round(this.x + this.facing * (p.x - this.def.centerX) * this.size),
       y: Math.round(this.y - (this.def.feetY - p.y) * this.size),
     };
   }
@@ -138,7 +141,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Bank kills towards the super attack. */
   addCharge(kills: number) {
-    if (this.dead) return;
+    if (this.dead || this.superLock > 0) return;
     const need = this.def.superAttack.kills;
     const was = this.superCharge >= need;
     this.superCharge = Math.min(need, this.superCharge + kills);
@@ -172,6 +175,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
 
     this.punchCooldown -= dt;
+    this.superLock -= dt;
     this.landTime -= dt;
     this.hurtTime -= dt;
     this.actionTime += dt;
@@ -217,7 +221,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (input.pressed('super') && this.superReady && grounded) {
         this.startSuper();
       } else if (input.pressed('eat')) {
-        if (this.holding instanceof Vehicle) this.startAction('squeeze');
+        if (this.holding instanceof Vehicle && this.holding.isBus && this.holding.passengers > 0) this.startDrink();
+        else if (this.holding instanceof Vehicle) this.startAction('squeeze');
         else if (this.holding) this.startAction('eat');
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
@@ -407,7 +412,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.holding = t;
     this.heldScream = 0.4;
     this.squash(1.08, 0.94);
-    this.say(t instanceof Vehicle ? 'grabCar' : 'grab');
+    this.say(t instanceof Vehicle ? (t.isBus ? 'grabBus' : 'grabCar') : 'grab');
   }
 
   /** Whoever is in her hand never stops screaming (cars: only while someone's still inside). */
@@ -464,6 +469,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       case 'squeeze':
         if (fire(0.18)) this.crushHeld();
         if (t >= 0.45) this.action = 'none';
+        break;
+      case 'drink':
+        if (fire(0.3)) this.beginPour();
+        if (t >= this.T.drinkTime) this.finishDrink();
         break;
       case 'super':
         if (fire(0.25)) this.unleashSuper();
@@ -579,7 +588,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const hands = this.def.hands;
     let p: FramePoint;
     if (this.action === 'eat') p = hands.mouth;
-    else if (this.action === 'squeeze') p = hands.squeeze;
+    else if (this.action === 'squeeze' || this.action === 'drink') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
       const k = Phaser.Math.Clamp((this.actionTime - this.def.pickupGrabAt) / (0.5 - this.def.pickupGrabAt), 0, 1);
@@ -617,10 +626,63 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.playAnim(this.holding ? 'hold' : 'idle');
   }
 
+  // ----------------------------------------------------------------- bus juice
+
+  /** Holding a part-squished bus: wring it out over her mouth like a juice box. */
+  private startDrink() {
+    this.startAction('drink');
+    this.squash(1.05, 0.97);
+  }
+
+  private beginPour() {
+    const v = this.holding;
+    if (!(v instanceof Vehicle)) return;
+    const h = this.world(this.def.hands.squeeze);
+    this.drinkCount = this.d.traffic.wringBus(v, h.x, h.y);
+    const fist = () => ({ x: this.holding ? this.holding.x : h.x, y: (this.holding ? this.holding.y : h.y) - 10 });
+    const mouth = () => this.world(this.def.hands.mouth);
+    this.drinkFx = this.d.fx.pourInto(fist, mouth, (this.T.drinkTime - 0.5) * 1000);
+    this.d.fx.juice(h.x, h.y - 6, (this.T.drinkTime - 0.4) * 1000);
+    // glugging noises while it goes down
+    this.scene.time.addEvent({
+      delay: 420,
+      repeat: 3,
+      callback: () => {
+        if (this.action !== 'drink') return;
+        const m = this.world(this.def.hands.mouth);
+        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6, P.bloodLight);
+        this.d.cam.shake(0.08);
+      },
+    });
+  }
+
+  private finishDrink() {
+    this.action = 'none';
+    this.drinkFx?.remove();
+    this.drinkFx = null;
+    const n = this.drinkCount;
+    this.drinkCount = 0;
+    if (n > 0) {
+      const m = this.world(this.def.hands.mouth);
+      const hp = this.T.eatHeal * this.T.busDrinkPeople;
+      this.heal(hp);
+      this.d.events.emitT('kill', n, true);
+      this.d.events.emitT('score', Score.eat * n, m.x, m.y - 30);
+      this.d.popups.text(`${n} SLURPED!`, this.x, this.body.y - 22, P.yellow, 2, 20);
+      this.d.popups.text('HP FULL!', this.x, this.body.y - 8, P.monsterLight, 1, 18);
+      this.d.fx.spitBones(m.x, m.y, this.facing);
+      this.d.hitStop.trigger(4);
+      this.d.cam.shake(0.4);
+      this.squash(1.15, 0.9);
+      this.say('drink');
+    }
+  }
+
   // ----------------------------------------------------------------- super
 
   private startSuper() {
     this.superCharge = 0;
+    this.superLock = this.T.superLockTime;
     this.sayText(this.def.superAttack.name, 1600);
     this.startAction('super', this.def.superAttack.anim);
     this.squash(0.85, 1.2);

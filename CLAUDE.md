@@ -1,7 +1,7 @@
 # Monster Attack — notes for Claude sessions
 
-2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, a 50-foot
-woman, or Grumblor, a swamp-lizard) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
+2D pixel-art side-scrolling destruction game: a selectable giant (Maxine or Jasiri,
+50-foot women, or Grumblor, a swamp-lizard) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
 never reference existing monsters, games or franchises.
 
 ## Stack
@@ -68,7 +68,8 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle). User-supplied character sprites
-(`public/sprites/maxine/`) keep their own colours; the palette rule covers our art.
+(`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours; measure each
+sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
 
 ## Design pillars (keep every change consistent with these)

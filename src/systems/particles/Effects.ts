@@ -235,6 +235,40 @@ export class Effects {
     });
   }
 
+  /**
+   * A jet of blood squeezed from a fist straight into a mouth: arcs from (x0,y0)
+   * to (x1,y1) and vanishes there, with a little spilling down the chin.
+   */
+  pourInto(x0: () => { x: number; y: number }, x1: () => { x: number; y: number }, durationMs = 2000) {
+    const t = 0.22;
+    const g = 400;
+    return this.scene.time.addEvent({
+      delay: 35,
+      repeat: Math.floor(durationMs / 35),
+      callback: () => {
+        const a = x0();
+        const b = x1();
+        for (let i = 0; i < 5; i++) {
+          const tt = t * rand(0.85, 1.1);
+          this.fx.emit({
+            frame: pick(['px1', 'px2', 'drop']),
+            x: a.x + rand(-2, 2),
+            y: a.y + rand(-2, 2),
+            vx: (b.x - a.x) / tt + rand(-8, 8),
+            vy: (b.y - a.y) / tt - 0.5 * g * tt,
+            gravity: g,
+            tint: pick(BLOOD),
+            life: tt,
+            ground: GroundMode.None,
+            fade: false,
+          });
+        }
+        if (Math.random() < 0.35) this.blood(b.x, b.y + 2, 2, 40, 0, 0.2); // dribbles
+        if (Math.random() < 0.3) this.blood(a.x, a.y + 2, 2, 40, 0, 0.2);
+      },
+    });
+  }
+
   /** A whole busload: a tidal wave of blood rolling out along the wreck. */
   bloodWave(x0: number, x1: number, y: number, durationMs = 1400) {
     this.blood((x0 + x1) / 2, y, 200, 260, 0, 1.4);
