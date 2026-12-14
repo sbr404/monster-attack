@@ -163,13 +163,14 @@ export class DestructionSystem {
   levelBuilding(b: Building, intervalMs = 140) {
     const next = () => {
       if (!b.floors.length || !this.buildings.includes(b)) return;
-      this.collapseFloor(b, b.floors.length - 1);
+      this.collapseFloor(b, b.floors.length - 1, true);
       if (b.floors.length) this.scene.time.delayedCall(intervalMs, next);
     };
     next();
   }
 
-  collapseFloor(b: Building, index: number) {
+  /** `quiet`: part of a big cascade (super attacks) — no hit-stop, so it doesn't turn to slow motion. */
+  collapseFloor(b: Building, index: number, quiet = false) {
     const floor = b.floors[index];
     if (!floor) return;
     const st = this.state.get(b)!;
@@ -211,7 +212,7 @@ export class DestructionSystem {
     b.floors.splice(index, 1);
 
     this.cam.shake(0.45);
-    this.hitStop.trigger(3);
+    if (!quiet) this.hitStop.trigger(3);
     this.popups.word('collapse', b.x + b.width / 2, midY - 10, 0xf8d940);
     this.events.emitT('score', Score.floorCollapsed, b.x + b.width / 2, midY);
     this.events.emitT('quake', b.x + b.width / 2, GROUND_Y, 220);

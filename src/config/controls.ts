@@ -4,13 +4,13 @@ export const Controls = {
   right: ['RIGHT', 'D'],
   up: ['UP', 'W'],
   down: ['DOWN', 'S'],
-  jump: ['W', 'UP', 'K'],
-  /** Jump off a wall while climbing (W/Up climb, so they can't double as this). */
-  leap: ['K'],
-  punch: ['SPACE', 'J'],
+  jump: ['SPACE', 'K'],
+  punch: ['CTRL', 'J'],
+  sprint: ['SHIFT'],
   eat: ['E', 'L'],
   throw: ['R'],
   super: ['Q'],
+  grow: ['G'],
   menu: ['ESC'],
   start: ['ENTER', 'SPACE'],
 } as const;
@@ -19,13 +19,13 @@ export type Action = keyof typeof Controls;
 
 /** Human-readable lines for the start screen. */
 export const CONTROL_HELP: ReadonlyArray<[string, string]> = [
-  ['A / D', 'MOVE'],
-  ['W', 'JUMP  (STOMPS ON LANDING)'],
-  ['SPACE', 'PUNCH'],
-  ['S + SPACE', 'SMASH LOW'],
-  ['E', 'GRAB PERSON / CAR'],
-  ['E (HOLDING)', 'EAT / SQUEEZE  (HEALS)'],
-  ['R (HOLDING)', 'THROW'],
-  ['Q (CHARGED)', 'SUPER ATTACK'],
+  ['A / D', 'MOVE   (+SHIFT: RUN)'],
+  ['SPACE', 'JUMP   (+A/D: LEAP)'],
+  ['W / S', 'CLIMB A BUILDING'],
+  ['CTRL', 'PUNCH  (S+CTRL: LOW)'],
+  ['E', 'GRAB / EAT / SQUEEZE'],
+  ['R', 'THROW'],
+  ['Q', 'SUPER ATTACK'],
+  ['G + 1..9', 'GROW'],
   ['ESC', 'BACK TO MENU'],
 ];

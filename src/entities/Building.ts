@@ -77,6 +77,8 @@ export interface TileHit {
  * class only knows geometry and tile state.
  */
 export class Building {
+  /** Already being brought down by a super attack. */
+  doomed = false;
   floors: Floor[] = [];
   readonly width: number;
   /** Panicked people still inside (spill out when floors break). */

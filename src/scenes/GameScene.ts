@@ -99,10 +99,11 @@ export class GameScene extends Phaser.Scene {
       this.scene.stop('GameOver');
       this.scene.start('Title');
     });
-    // dev only: G grows the giant (hook for the future growth mechanic)
-    if (import.meta.env.DEV) {
-      this.input.keyboard?.on('keydown-G', () => this.monster.grow(this.monster.size >= 1.4 ? 1 : this.monster.size + 0.1));
-    }
+    // G + 1..9: growth level (1 = normal size)
+    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+      if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]));
+    });
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
       if (points >= 50) popups.score(points, x, y);
@@ -118,10 +119,14 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50) / 1000;
     this.setFrozen(this.hitStop.tick());
-    this.camFx.update(dt, this.monster.x, this.monster.facing);
+    this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.body.y);
     const sx = this.cameras.main.scrollX;
     this.skylineFar.tilePositionX = Math.round(sx * 0.15);
     this.skylineNear.tilePositionX = Math.round(sx * 0.35);
+    // when the camera rises, the skyline sinks a little (parallax)
+    const sy = this.camFx.scrollY;
+    this.skylineFar.y = GROUND_Y - 110 + 4 - Math.round(sy * 0.15);
+    this.skylineNear.y = GROUND_Y - 110 + 14 - Math.round(sy * 0.3);
     if (this.frozen) return;
 
     this.monster.update(dt);
@@ -147,7 +152,7 @@ export class GameScene extends Phaser.Scene {
   private buildCity() {
     const rnd = new Phaser.Math.RandomDataGenerator(['grumblor-street']);
     const styles = ['brick', 'concrete', 'office'] as const;
-    let x = 210;
+    let x = 190;
     let seed = 1;
     while (true) {
       const style = styles[rnd.between(0, 2)];
@@ -155,7 +160,7 @@ export class GameScene extends Phaser.Scene {
       const floors = style === 'office' ? rnd.between(6, 9) : rnd.between(4, 8);
       if (x + cols * 8 > WORLD_WIDTH - 120) break;
       this.destruction.addBuilding(x, cols, floors, style, seed++);
-      x += cols * 8 + rnd.between(24, 70);
+      x += cols * 8 + rnd.between(10, 36);
     }
   }
 

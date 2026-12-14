@@ -17,19 +17,22 @@ Never grim, never realistic.
 ## Controls
 | Key | Action |
 | --- | --- |
-| A / D (arrows) | Move |
-| W / Up | Jump. Every landing stomps: squishes people, flattens cars, cracks nearby buildings. Grumblor: hold Up mid-jump against a facade to climb (K leaps off) |
-| Space / J | Punch in the facing direction |
-| S + Space | Low smash in front (Maxine) / smash down into a roof |
-| E / L | Grab the nearest person or car in front of you |
-| E holding a person | Eat them (heals HP) |
-| E holding a car | Squeeze it: passengers become juice (heals HP per passenger), the car a crumpled ball |
-| R holding | Throw it (people splat, cars wreck whatever they hit) |
-| Q (when charged) | Super attack: levels the building in front |
+| A / D (arrows) | Move; hold Shift to run |
+| Space | Jump (hold for higher); with A/D held it's a leap in that direction. Every landing stomps; dropping onto a roof caves its top storeys in |
+| W / S (Up / Down) | Climb any facade you stand in front of (wriggle placeholder); mantle onto the roof at the top; Space leaps off |
+| Ctrl / J | Punch in the facing direction |
+| S + Ctrl | Low smash in front / smash down into a roof |
+| E / L | Grab the nearest person or car in front of you (or a part-squished bus) |
+| E holding | Eat a person / squeeze a car / drink a bus (all heal) |
+| R holding | Throw it |
+| Q (when charged) | Super attack (per character) |
+| G + 1..9 | Growth level (1 = normal, 9 = as tall as the screen allows) |
 | Esc | Back to the title screen |
 | Enter | Start / restart |
 | F1 | FPS / particle debug readout |
-| G (dev builds) | Grow the giant (test hook) |
+
+Browsers can't let a page block Ctrl+W / Ctrl+T / Ctrl+N, so punching while holding W
+can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are blocked.
 
 ## Systems (Milestone 1)
 - **Buildings** are tile grids (8x8 tiles, 2 rows per floor). Tiles have HP and three
@@ -75,11 +78,14 @@ Never grim, never realistic.
 - **Dialogue vs effects**: things the giant says (per-character `lines`) appear in a
   white speech bubble that follows her mouth (`Popups.say`); sound-effect words
   (SPLAT!, CRUNCH!) stay as free comic text. People held in the fist keep screaming.
-- **Super attack** (groundwork): each character has a `superAttack` (name, kills to
-  charge, anim, reach). Kills fill the meter under the HP bar; Q levels the nearest
-  building in front (`DestructionSystem.levelBuilding`) and squishes everything around.
-- **Growth** (groundwork): `Monster.size` scales the sprite, body, hands and reach boxes;
-  `Monster.grow(size)` is the hook. Not triggered by gameplay yet (dev builds: G).
+- **Super attacks** (`superAttack.kind` per character, charged by kills, Q):
+  Maxine *Titan Stampede* (dash): sprints a screen-length, levelling every building she
+  runs through. Jasiri *Power Surge* (blast): laughs while swelling up, then a shock wave
+  radiates from her body and flattens everything on screen as it passes. Grumblor
+  *Swamp Quake* (stomp): levels the building in front.
+- **Growth**: G + 1..9 sets the size level; `Monster.size` scales sprite, body, hands and
+  reach boxes. The camera rises to keep the head on screen (also when climbing high).
+- **City**: 3600 px street, ~33 buildings, ~170–200 people, up to 12 cars.
 - **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start
   screen: character select + controls. Game over shows the totals.
 

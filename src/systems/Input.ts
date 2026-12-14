@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import { Controls, type Action } from '../config/controls';
 
+const GAME_CODES = /^(Key[ADSEKLJRQG]|Space|Arrow\w+|Digit\d|Numpad\d)$/;
+
 /** Maps the keyboard to game actions (see config/controls.ts). */
 export class InputMap {
   private keys = new Map<Action, Phaser.Input.Keyboard.Key[]>();
@@ -8,6 +10,13 @@ export class InputMap {
   constructor(scene: Phaser.Scene) {
     const kb = scene.input.keyboard;
     if (!kb) throw new Error('Keyboard input unavailable');
+    // Ctrl is the punch key: stop Ctrl+S / Ctrl+D / Ctrl+E… from opening browser dialogs.
+    // (Phaser only prevents defaults for unmodified keys. Ctrl+W/T/N can't be blocked by any page.)
+    const block = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && GAME_CODES.test(e.code)) e.preventDefault();
+    };
+    window.addEventListener('keydown', block);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', block));
     for (const action of Object.keys(Controls) as Action[]) {
       this.keys.set(
         action,

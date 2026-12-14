@@ -7,8 +7,8 @@ never reference existing monsters, games or franchises.
 ## Stack
 - **Phaser 4** (4.3+) + **TypeScript** (strict) + **Vite**, npm.
 - Internal resolution **384x216**, integer-scaled (`Scale.NONE` + `MAX_ZOOM`, recomputed
-  on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll and
-  always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
+  on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
+  rises to keep the giant's head in view) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
 - **Arcade physics**: monster, civilians, vehicles (and future enemies).
 - **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
 - **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one
@@ -83,7 +83,7 @@ Particle sheet frames in the "tintable" group must be drawn white (they're tinte
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic) is implemented (see DESIGN.md). Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing) is implemented (see DESIGN.md). Don't build beyond the current milestone
 unless asked.
 
 ## Testing

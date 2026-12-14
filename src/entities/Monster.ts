@@ -61,6 +61,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private onRoof = false;
   private heldScream = 0;
   private superLock = 0;
+  /** Running (Shift). */
+  private sprinting = false;
+  /** Sideways speed of the current leap (Space + direction), 0 for a straight jump. */
+  private leapVx = 0;
+  private climbTime = 0;
+  /** Super attack in progress: dash (Maxine) or blast wind-up (Jasiri). */
+  private dash: { dir: number; left: number } | null = null;
+  private blastTimer = -1;
+  private growTween: Phaser.Tweens.Tween | null = null;
   private drinkFx: Phaser.Time.TimerEvent | null = null;
   private drinkCount = 0;
   private sx = 1;
@@ -156,8 +165,31 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Grow (or shrink) to a new size multiplier. Hook for future growth mechanics. */
   grow(to: number) {
-    this.size = Phaser.Math.Clamp(to, 0.5, 2);
-    this.d.cam.shake(0.3);
+    this.growTween?.stop();
+    const from = this.size;
+    to = Phaser.Math.Clamp(to, 0.5, 6);
+    if (Math.abs(to - from) < 0.01) return;
+    // grow in a few visible spurts rather than a smooth slide
+    this.growTween = this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 500,
+      ease: 'Stepped',
+      easeParams: [5],
+      onUpdate: (tw) => (this.size = Phaser.Math.Linear(from, to, tw.getValue() ?? 1)),
+    });
+    this.d.cam.shake(to > from ? 0.5 : 0.2);
+    this.d.hitStop.trigger(3);
+    this.d.fx.dustWave(this.x, this.y, this.def.body.w * to, 30);
+    this.d.events.emitT('quake', this.x, this.y, 200);
+  }
+
+  /** Growth level 1..9: 1 = normal, 9 = as tall as fits on screen (GROW_MAX_HEIGHT). */
+  growLevel(level: number) {
+    const max = Math.max(1, this.T.growMaxHeight / this.def.body.h);
+    const n = Phaser.Math.Clamp(level, 1, 9);
+    this.grow(1 + ((n - 1) / 8) * (max - 1));
+    this.d.popups.text(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14, P.yellow, 1, 20);
   }
 
   // ----------------------------------------------------------------- update
@@ -197,13 +229,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (ax !== 0 && this.action === 'none') this.facing = ax;
 
     // ---- locomotion
-    if (this.loco === 'climb') this.updateClimb(ax, ay);
+    this.sprinting = false;
+    if (this.loco === 'climb') this.updateClimb(ax, ay, dt);
+    else if (this.dash) this.updateDash(dt);
     else {
-      const speed = rooted ? 0 : this.action === 'punch' ? T.walkSpeed * 0.35 : T.walkSpeed;
-      b.setVelocityX(ax * speed * (this.loco === 'air' ? 0.9 : 1));
+      const sprint = input.down('sprint') && ax !== 0 && !rooted;
+      const base = T.walkSpeed * (sprint ? T.sprintMul : 1);
+      const speed = rooted ? 0 : this.action === 'punch' ? base * 0.35 : base;
+      if (this.loco === 'air') {
+        // a leap keeps its sideways speed (with a little steering); a straight jump drifts
+        b.setVelocityX(this.leapVx !== 0 ? this.leapVx + ax * 12 : ax * T.walkSpeed * 0.6);
+      } else {
+        b.setVelocityX(ax * speed);
+        this.sprinting = sprint;
+      }
 
       if (input.pressed('jump') && grounded && !rooted) {
         b.setVelocityY(T.jumpVelocity);
+        this.leapVx = ax !== 0 ? ax * Math.max(T.leapSpeed, Math.abs(b.velocity.x)) : 0;
         this.loco = 'air';
         this.onRoof = false;
         this.squash(0.8, 1.22);
@@ -212,13 +255,13 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       // variable jump height
       if (this.loco === 'air' && b.velocity.y < 0 && !input.down('jump')) b.velocity.y *= 0.88;
 
-      // climbers jump at a facade and keep holding Up to cling on
-      if (this.def.canClimb && this.loco === 'air' && ay < 0 && !rooted && this.canClimbAt(this.x, b.y + 10)) this.startClimb();
+      // W / Up in front of a facade: grab on and climb (from the street or mid-jump)
+      if (this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) this.startClimb();
     }
 
     // ---- actions
     if (this.action === 'none') {
-      if (input.pressed('super') && this.superReady && grounded) {
+      if (input.pressed('super') && this.superReady && grounded && this.loco !== 'climb') {
         this.startSuper();
       } else if (input.pressed('eat')) {
         if (this.holding instanceof Vehicle && this.holding.isBus && this.holding.passengers > 0) this.startDrink();
@@ -288,6 +331,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private onLand() {
     this.loco = 'ground';
+    this.leapVx = 0;
     const impact = this.lastVy;
     if (impact < 120) return;
     const heavy = impact > 220;
@@ -304,7 +348,20 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
     for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2);
     const dmg = this.T.landDamage + (heavy ? 1 : 0);
-    if (this.onRoof) this.d.destruction.hitRect(this.body.x, feet, this.body.width, 8, dmg, 0);
+    if (this.onRoof) {
+      this.d.destruction.hitRect(this.body.x, feet, this.body.width, 8, dmg, 0);
+      // a giant dropping onto a roof caves the top storeys in (and falls through)
+      const bld = this.d.destruction.buildingAt(this.x);
+      if (bld && impact > this.T.roofCaveSpeed) {
+        const n = (impact > this.T.heavyLand ? 2 : 1) + (this.size >= 1.5 ? 1 : 0);
+        for (let i = 0; i < n; i++) {
+          this.scene.time.delayedCall(i * 110, () => {
+            if (bld.floors.length) this.d.destruction.collapseFloor(bld, bld.floors.length - 1);
+          });
+        }
+        this.onRoof = false;
+      }
+    }
     this.d.destruction.hitRect(x0, feet - 24, r * 2, 24, dmg, 0);
   }
 
@@ -315,8 +372,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return false;
   }
 
+  /** Where the hands grip a facade while climbing. */
+  private chestY(): number {
+    return this.body.y + Math.min(14, this.body.height * 0.3);
+  }
+
   private startClimb() {
     this.loco = 'climb';
+    this.leapVx = 0;
+    this.climbTime = 0;
     this.onRoof = false;
     this.body.setAllowGravity(false);
     this.body.setVelocity(0, 0);
@@ -324,18 +388,25 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private stopClimb(next: Locomotion) {
     this.loco = next;
+    this.angle = 0;
     this.body.setAllowGravity(true);
   }
 
-  private updateClimb(ax: number, ay: number) {
+  private updateClimb(ax: number, ay: number, dt: number) {
     const b = this.body;
     const { destruction, input } = this.d;
     const busy = this.action !== 'none';
     b.setVelocity(busy ? 0 : ax * this.T.climbSpeed * 0.7, busy ? 0 : ay * this.T.climbSpeed);
 
-    if (input.pressed('leap')) {
+    // no climbing sheet yet: wriggle up the wall
+    const moving = !busy && (ax !== 0 || ay !== 0);
+    if (moving) this.climbTime += dt;
+    this.angle = moving ? Math.round(Math.sin(this.climbTime * 16) * 5) : 0;
+
+    if (input.pressed('jump')) {
       this.stopClimb('air');
       b.setVelocity(ax * this.T.walkSpeed, this.T.jumpVelocity * 0.8);
+      this.leapVx = ax * this.T.leapSpeed;
       this.squash(0.8, 1.2);
       return;
     }
@@ -344,8 +415,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       return;
     }
 
-    const chestY = b.y + 10;
-    if (!this.canClimbAt(this.x, chestY)) {
+    if (!this.canClimbAt(this.x, this.chestY())) {
       // Head poked above the roofline? Mantle up onto it.
       const surface = destruction.surfaceUnder(b.x + 4, b.right - 4);
       if (surface !== null && surface > b.y - 4 && surface < b.bottom) {
@@ -474,10 +544,17 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (fire(0.3)) this.beginPour();
         if (t >= this.T.drinkTime) this.finishDrink();
         break;
-      case 'super':
-        if (fire(0.25)) this.unleashSuper();
-        if (t >= 0.7) this.action = 'none';
+      case 'super': {
+        const kind = this.def.superAttack.kind;
+        if (kind === 'stomp') {
+          if (fire(0.25)) this.unleashSuper();
+          if (t >= 0.7) this.action = 'none';
+        } else if (kind === 'blast') {
+          this.updateBlastWindup(t);
+        }
+        // dash: ends in updateDash
         break;
+      }
     }
   }
 
@@ -597,7 +674,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else p = hands.hold;
     const w = this.world(p);
     if (h instanceof Vehicle) {
-      h.setPosition(w.x, w.y + (h.crumpled ? 6 : 8));
+      h.setPosition(w.x, w.y + h.holdDrop);
       h.setFlipX(this.facing < 0);
     } else {
       // wriggling in the fist
@@ -610,6 +687,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   // ----------------------------------------------------------------- anim
 
   private updateAnimation(ax: number, ay: number) {
+    this.anims.timeScale = this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) : 1;
+    if (this.dash) return this.playAnim('walk');
     if (this.action !== 'none' && this.action !== 'reach') return; // one-shots already playing
     if (this.action === 'reach') return this.playAnim('reach');
     if (this.hurtTime > 0.3) return this.playAnim('hurt');
@@ -687,6 +766,94 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.startAction('super', this.def.superAttack.anim);
     this.squash(0.85, 1.2);
     this.d.cam.shake(0.3);
+    if (this.def.superAttack.kind === 'dash') {
+      this.dash = { dir: this.facing, left: this.T.dashDistance };
+      this.d.hitStop.trigger(3);
+    }
+    if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
+  }
+
+  /** Maxine's stampede: a screen-length sprint that flattens every building she runs through. */
+  private updateDash(dt: number) {
+    const dash = this.dash!;
+    const b = this.body;
+    b.setVelocityX(dash.dir * this.T.dashSpeed);
+    dash.left -= this.T.dashSpeed * dt;
+    this.sprinting = true;
+    const x0 = b.x - 4;
+    const x1 = b.right + 4;
+    for (const bld of this.d.destruction.buildings) {
+      if (bld.floors.length && !bld.doomed && bld.right > x0 && bld.x < x1) {
+        bld.doomed = true;
+        this.d.destruction.levelBuilding(bld, 70);
+        this.d.popups.word('punch', bld.x + bld.width / 2, GROUND_Y - 50);
+      }
+    }
+    for (const c of this.d.crowd.inRect(x0, b.y, x1 - x0, b.height + 2, true)) this.d.crowd.splat(c, dash.dir, 260);
+    for (const v of this.d.traffic.inRect(x0, b.y, x1 - x0, b.height + 2, ['drive', 'wreck'])) {
+      if (v.isBus) this.d.traffic.stomp(v);
+      else this.d.traffic.punch(v, dash.dir, v.x);
+    }
+    if (Math.random() < 0.5) this.d.fx.dust(this.x - dash.dir * 10, this.y, 3, 6, 12);
+    this.d.cam.shake(0.25);
+    const blocked = (dash.dir < 0 && b.blocked.left) || (dash.dir > 0 && b.blocked.right);
+    if (dash.left <= 0 || blocked) {
+      this.dash = null;
+      this.action = 'none';
+      b.setVelocityX(0);
+      this.squash(1.2, 0.85);
+      this.d.cam.shake(0.6);
+      this.d.fx.dustWave(this.x, this.y, 60, 30);
+    }
+  }
+
+  /** Jasiri's power surge: laugh while swelling up, then a shock wave levels the screen. */
+  private updateBlastWindup(t: number) {
+    const w = this.T.blastWindup;
+    if (t < w) {
+      // swelling with power
+      const k = t / w;
+      const pulse = 1 + k * 0.14 + Math.sin(t * 40) * 0.02 * k;
+      this.squash(pulse, pulse);
+      this.d.cam.shake(0.1 + k * 0.25);
+      return;
+    }
+    if (this.blastTimer >= 0) {
+      this.blastTimer = -1;
+      this.unleashBlast();
+    }
+    if (t >= w + 0.5) this.action = 'none';
+  }
+
+  private unleashBlast() {
+    const cam = this.scene.cameras.main;
+    const cx = this.x;
+    const cy = this.y - (this.def.body.h * this.size) / 2;
+    const speed = this.T.blastSpeed;
+    const reach = Math.max(cx - cam.scrollX, cam.scrollX + cam.width - cx) + 40;
+    this.squash(1.4, 0.7);
+    this.d.cam.shake(1);
+    this.d.hitStop.trigger(6);
+    this.d.fx.shockRing(cx, cy, speed, reach);
+    this.d.events.emitT('quake', cx, cy, 600);
+    const delay = (x: number, y: number) => (Math.hypot(x - cx, y - cy) / speed) * 1000;
+    const left = cam.scrollX - 20;
+    const right = cam.scrollX + cam.width + 20;
+    for (const bld of this.d.destruction.buildings) {
+      if (!bld.floors.length || bld.doomed || bld.right < left || bld.x > right) continue;
+      bld.doomed = true;
+      const near = Phaser.Math.Clamp(cx, bld.x, bld.right);
+      this.scene.time.delayedCall(delay(near, GROUND_Y - 20), () => this.d.destruction.levelBuilding(bld, 60));
+    }
+    for (const c of this.d.crowd.inRect(left, -200, right - left, 600, true)) {
+      this.scene.time.delayedCall(delay(c.x, c.y), () => c.mode !== 'dead' && this.d.crowd.splat(c, Math.sign(c.x - cx) || 1, 260));
+    }
+    for (const v of this.d.traffic.inRect(left, -200, right - left, 600, ['drive', 'wreck', 'flat'])) {
+      this.scene.time.delayedCall(delay(v.x, v.y), () => {
+        if (v.isBus) this.d.traffic.stomp(v);
+        else if (v.mode === 'drive' || v.mode === 'wreck') this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);
+      });
+    }
   }
 
   /** Level the nearest building in front (or around) and squish everything close. */

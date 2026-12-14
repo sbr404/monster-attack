@@ -21,6 +21,12 @@ export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drin
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
+  /**
+   * stomp: level the building in front. dash: sprint a screen-length in the facing
+   * direction, levelling everything in the way. blast: wind up, then a shock wave from
+   * the body flattens everything on screen.
+   */
+  kind: 'stomp' | 'dash' | 'blast';
   /** Shouted in the speech bubble. */
   name: string;
   /** Kills needed to charge it (counted from the last use). */
@@ -84,7 +90,7 @@ export const CHARACTERS: CharacterDef[] = [
     hasPickup: true,
     pickupGrabAt: 0.27,
     lowSmash: { dx: 4, w: 30, low: -2, high: 40 },
-    canClimb: false,
+    canClimb: true,
     hands: {
       hold: { x: 92, y: 38 },
       walk: { x: 92, y: 60 },
@@ -106,10 +112,10 @@ export const CHARACTERS: CharacterDef[] = [
       drink: ['AAAH, REFRESHING!', 'BOTTOMS UP!', 'HITS THE SPOT!'],
       throw: ['YEET!', 'CATCH!', 'BYE BYE!', 'FETCH!'],
       bus: ['OOPS!', 'LAST STOP!', 'MIND THE GAP!', 'TICKETS PLEASE!'],
-      super: ['TITAN STOMP!'],
+      super: ['TITAN STAMPEDE!'],
       die: ['SO... HUNGRY...'],
     },
-    superAttack: { name: 'TITAN STOMP!', kills: 300, anim: 'smash', reach: 90 },
+    superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
   {
     id: 'grumblor',
@@ -149,7 +155,7 @@ export const CHARACTERS: CharacterDef[] = [
       super: ['SWAMP QUAKE!'],
       die: ['BLEURGH...'],
     },
-    superAttack: { name: 'SWAMP QUAKE!', kills: 250, anim: 'punch', reach: 70 },
+    superAttack: { kind: 'stomp', name: 'SWAMP QUAKE!', kills: 250, anim: 'punch', reach: 70 },
   },
   {
     id: 'jasiri',
@@ -164,7 +170,7 @@ export const CHARACTERS: CharacterDef[] = [
     hasPickup: true,
     pickupGrabAt: 0.22,
     lowSmash: { dx: 2, w: 30, low: -2, high: 40 },
-    canClimb: false,
+    canClimb: true,
     hands: {
       hold: { x: 53, y: 37 },
       walk: { x: 50, y: 58 },
@@ -186,10 +192,10 @@ export const CHARACTERS: CharacterDef[] = [
       drink: ['POST-WORKOUT SHAKE!', 'AAAH!', 'BOTTOMS UP!'],
       throw: ['HEADS UP!', 'CATCH!', 'SHOT PUT!'],
       bus: ['MISSED YOUR STOP?', 'HA HA HA!', 'OOPSIE!'],
-      super: ['THUNDER STOMP!'],
+      super: ['POWER SURGE!'],
       die: ['NEED... PROTEIN...'],
     },
-    superAttack: { name: 'THUNDER STOMP!', kills: 300, anim: 'taunt', reach: 90 },
+    superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
   },
 ];
 

@@ -164,8 +164,7 @@ export class TrafficSystem {
     v.passengers = 0;
     v.busMask = 7;
     v.mode = 'held';
-    v.setFrameName('flat');
-    v.crumpled = true;
+    v.wring();
     this.fx.metal(hx, hy, this.colors(v), 24, 110, 1);
     this.cam.shake(0.4);
     this.hitStop.trigger(4);

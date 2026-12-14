@@ -53,8 +53,26 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(dir < 0);
   }
 
+  /** Bus only: wrung out in a fist (own sprite, `bus_wrung`). */
+  wrung = false;
+
+  /** Turn the bus into the wrung-out wreck sprite. */
+  wring() {
+    this.wrung = true;
+    this.crumpled = true;
+    this.setTexture('bus_wrung', 0);
+    this.body.setSize(20, 12).setOffset(3, 8);
+  }
+
+  /** How far below the fist point the sprite's origin (bottom centre) sits when held. */
+  get holdDrop(): number {
+    if (this.wrung) return 13;
+    return this.crumpled ? 6 : 8;
+  }
+
   /** Set a frame by state name (drive0, drive1, flat, crumpled). */
   setFrameName(state: string) {
+    if (this.wrung) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}_0` : `m${this.busMask}_${state === 'drive1' ? 1 : 0}`));
     else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
   }

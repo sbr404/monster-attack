@@ -72,6 +72,8 @@ export const SHEETS: SheetAsset[] = [
     columns: 4,
     draw: (pen, f) => drawCar(pen, f),
   },
+  // a wrung-out bus, held in a fist (drawn diagonally)
+  { key: 'bus_wrung', url: 'sprites/vehicles/bus_wrung.png', frameWidth: 27, frameHeight: 23, frames: ['main'], draw: (pen) => pen.rect(4, 6, 19, 11, P.white).outline(P.ink) },
   { key: 'bus', frameWidth: 72, frameHeight: 24, frames: BUS_FRAMES, draw: (pen, f) => drawBus(pen, f) },
   {
     key: 'tiles',
@@ -181,7 +183,7 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_eat', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
   { key: 'maxine_squeeze', sheet: 'maxine_flex', frames: ['f6', 'f7', 'f6', 'f7', 'f6', 'f7'], frameRate: 14, repeat: 0 },
   { key: 'maxine_hurt', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_climb', sheet: 'maxine_flex', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
+  { key: 'maxine_climb', sheet: 'maxine_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'maxine_drink', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f5'], frameRate: 6, repeat: 0 },
 
   // Jasiri: idle / taunt (laugh, then guard with fists at the face) / walk / eat / pick-up.
@@ -199,8 +201,10 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_squeeze', sheet: 'jasiri_taunt', frames: ['f11', 'f12', 'f13', 'f12', 'f13', 'f12'], frameRate: 14, repeat: 0 },
   { key: 'jasiri_drink', sheet: 'jasiri_taunt', frames: ['f9', 'f10', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f14'], frameRate: 6, repeat: 0 },
   { key: 'jasiri_taunt', sheet: 'jasiri_taunt', frames: frames(9), frameRate: 20, repeat: 0 },
+  // laughing pose held for the super-attack wind-up (to be replaced with a flex)
+  { key: 'jasiri_laugh', sheet: 'jasiri_taunt', frames: ['f2', 'f3', 'f4', 'f5', 'f4', 'f3'], frameRate: 10, repeat: -1 },
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
-  { key: 'jasiri_climb', sheet: 'jasiri_eat', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
+  { key: 'jasiri_climb', sheet: 'jasiri_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

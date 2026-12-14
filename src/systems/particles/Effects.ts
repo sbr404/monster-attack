@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { ParticleFrame } from '../../assets/art/particles';
 import { CIVILIAN_VARIANTS } from '../../assets/art/civilian';
+import { GROUND_Y } from '../../config/game';
 import { Palette as P } from '../../config/palette';
 import { Anim, GroundMode, type ParticleSystem } from './ParticleSystem';
 
@@ -265,6 +266,47 @@ export class Effects {
         }
         if (Math.random() < 0.35) this.blood(b.x, b.y + 2, 2, 40, 0, 0.2); // dribbles
         if (Math.random() < 0.3) this.blood(a.x, a.y + 2, 2, 40, 0, 0.2);
+      },
+    });
+  }
+
+  /**
+   * Shock wave: a bright ring racing outward from (x, y) at `speed` px/s until it
+   * has covered `reach`, plus a white flash. Purely visual; callers time the damage.
+   */
+  shockRing(x: number, y: number, speed: number, reach: number) {
+    const cam = this.scene.cameras.main;
+    const w = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
+    const [r, g, b] = w(P.white);
+    cam.flash(140, r, g, b);
+    const step = 25;
+    let t = 0;
+    this.scene.time.addEvent({
+      delay: step,
+      repeat: Math.ceil(((reach / speed) * 1000) / step),
+      callback: () => {
+        t += step / 1000;
+        const rad = speed * t;
+        const n = Math.min(90, 16 + Math.floor(rad / 3));
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + rand(-0.03, 0.03);
+          const px = x + Math.cos(a) * rad;
+          const py = y + Math.sin(a) * rad * 0.8;
+          if (py > GROUND_Y + 6 || py < -20) continue;
+          this.fx.emit({
+            frame: pick(['dust5', 'dust7', 'dust3']),
+            x: px,
+            y: py,
+            vx: Math.cos(a) * 40,
+            vy: Math.sin(a) * 30,
+            tint: pick([P.white, P.white, P.yellow, P.peach]),
+            life: rand(0.08, 0.16),
+            ground: GroundMode.None,
+          });
+        }
+        // the street erupts under the wave front
+        this.dust(x - rad, GROUND_Y, 2, 4, 25);
+        this.dust(x + rad, GROUND_Y, 2, 4, 25);
       },
     });
   }

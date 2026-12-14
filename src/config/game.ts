@@ -10,7 +10,7 @@ export const FLOOR_HEIGHT = TILE * ROWS_PER_FLOOR;
 
 /** Y of the street surface: feet stand here. */
 export const GROUND_Y = 196;
-export const WORLD_WIDTH = 2400;
+export const WORLD_WIDTH = 3600;
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
 export const FLOOR_COLLAPSE_RATIO = 0.5;
@@ -47,14 +47,28 @@ export const MonsterTuning = {
   drinkTime: 2.4,
   /** After a super attack, kills don't charge the next one for this long (s). */
   superLockTime: 6,
+  /** Shift: run this many times faster (the walk cycle plays faster too). */
+  sprintMul: 1.9,
+  /** Space + direction: sideways speed of a leap (kept through the air). */
+  leapSpeed: 95,
+  /** Landing on a roof faster than this (px/s) caves in the top storey; past `heavyLand`, two. */
+  roofCaveSpeed: 165,
+  heavyLand: 220,
+  /** Super attacks. dash: speed (px/s) and distance (px). blast: ring speed (px/s), wind-up (s). */
+  dashSpeed: 300,
+  dashDistance: 384,
+  blastSpeed: 420,
+  blastWindup: 1.1,
+  /** Growth levels 1..9 interpolate from size 1 to the size where the body is this tall (px). */
+  growMaxHeight: 186,
   /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
   landRadius: 16,
   landDamage: 2,
 };
 
 export const CivilianTuning = {
-  maxAlive: 150,
-  initial: 120,
+  maxAlive: 200,
+  initial: 170,
   /** Chance a destroyed tile reveals a person standing in the hole. */
   insiderChance: 0.3,
   /** Chance (instead) that someone tumbles out of a destroyed window. */
@@ -93,8 +107,8 @@ export const Score = {
 };
 
 export const TrafficTuning = {
-  maxCars: 9,
-  initialCars: 6,
+  maxCars: 12,
+  initialCars: 9,
   spawnMin: 1.4,
   spawnMax: 3.2,
   /** Chance a spawn is the bus (only one bus at a time). */
