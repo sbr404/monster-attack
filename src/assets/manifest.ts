@@ -7,6 +7,16 @@ import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawStreet } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
+import { BUS_FRAMES, CAR_FRAMES, drawBus, drawCar } from './art/vehicles';
+import type { Pen } from './Pen';
+
+const EIGHT = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'] as const;
+
+/** Fallback painter for loaded character sheets: a plain silhouette if the PNG is missing. */
+function silhouette(pen: Pen) {
+  pen.ellipse(64, 20, 9, 11, P.skinMid).rect(52, 32, 24, 44, P.skinMid).rect(54, 76, 8, 50, P.skinMid).rect(66, 76, 8, 50, P.skinMid);
+  pen.outline(P.ink);
+}
 
 /**
  * EVERY texture in the game is declared here.
@@ -36,6 +46,20 @@ export const SHEETS: SheetAsset[] = [
       draw: (pen, f) => drawCivilian(pen, f, v),
     }),
   ),
+  // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
+  { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'maxine_idle', url: 'sprites/maxine/idle.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
+  {
+    key: 'vehicles',
+    frameWidth: 32,
+    frameHeight: 16,
+    frames: CAR_FRAMES,
+    columns: 4,
+    draw: (pen, f) => drawCar(pen, f),
+  },
+  { key: 'bus', frameWidth: 72, frameHeight: 24, frames: BUS_FRAMES, draw: (pen, f) => drawBus(pen, f) },
   {
     key: 'tiles',
     frameWidth: 8,
@@ -107,5 +131,23 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monster_eat', sheet: 'monster', frames: ['eat0', 'eat0', 'eat1', 'eat0', 'eat1', 'eat1'], frameRate: 12, repeat: 0 },
   { key: 'monster_hurt', sheet: 'monster', frames: ['hurt'], frameRate: 1, repeat: 0 },
   { key: 'monster_land', sheet: 'monster', frames: ['land'], frameRate: 1, repeat: 0 },
+  { key: 'monster_squeeze', sheet: 'monster', frames: ['hold', 'punch0', 'hold', 'punch0', 'hold'], frameRate: 14, repeat: 0 },
+
+  // Maxine. Her sheets have walk / idle / pick-up only; the other actions borrow
+  // the closest existing frames until dedicated sheets exist (see CLAUDE.md).
+  { key: 'maxine_idle', sheet: 'maxine_idle', frames: [...EIGHT], frameRate: 7, repeat: -1 },
+  { key: 'maxine_walk', sheet: 'maxine_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
+  { key: 'maxine_jump', sheet: 'maxine_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_fall', sheet: 'maxine_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_land', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_punch', sheet: 'maxine_idle', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
+  { key: 'maxine_smash', sheet: 'maxine_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
+  { key: 'maxine_pickup', sheet: 'maxine_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'maxine_reach', sheet: 'maxine_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_hold', sheet: 'maxine_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_eat', sheet: 'maxine_idle', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
+  { key: 'maxine_squeeze', sheet: 'maxine_idle', frames: ['f6', 'f7', 'f6', 'f7', 'f6', 'f7'], frameRate: 14, repeat: 0 },
+  { key: 'maxine_hurt', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_climb', sheet: 'maxine_idle', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

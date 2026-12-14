@@ -1,0 +1,127 @@
+import { Palette as P } from '../../config/palette';
+import { seeded, type Pen } from '../Pen';
+import { CIVILIAN_VARIANTS } from './civilian';
+
+export const CAR_MODELS = ['sedan', 'compact', 'pickup', 'taxi'] as const;
+export type CarModel = (typeof CAR_MODELS)[number];
+export type VehicleModel = CarModel | 'bus';
+
+/** Frames per car model. drive0/1 animate the wheels. */
+export const CAR_STATES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
+export const CAR_FRAMES: string[] = CAR_MODELS.flatMap((m) => CAR_STATES.map((s) => `${m}_${s}`));
+export const BUS_FRAMES = ['drive0', 'drive1', 'flat'] as const;
+
+/** Body colour per model: also used to tint the metal debris. */
+export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; light: number }> = {
+  sedan: { body: P.glass, dark: P.glassDark, light: P.glassLight },
+  compact: { body: P.pink, dark: P.purple, light: P.peach },
+  pickup: { body: P.monster, dark: P.monsterDark, light: P.monsterLight },
+  taxi: { body: P.yellow, dark: P.orange, light: P.white },
+  bus: { body: P.white, dark: P.silver, light: P.white },
+};
+
+function wheel(pen: Pen, x: number, y: number, phase: number) {
+  pen.ellipse(x, y, 1.6, 1.6, P.ink);
+  pen.px(x + (phase ? 1 : -1), y - (phase ? 0 : 1), P.silver);
+}
+
+/** A few heads in the windows (passengers!). */
+function heads(pen: Pen, x0: number, x1: number, y: number, step: number, seed: number) {
+  const r = seeded(seed);
+  for (let x = x0; x <= x1; x += step) {
+    const v = CIVILIAN_VARIANTS[Math.floor(r() * CIVILIAN_VARIANTS.length)];
+    pen.px(x, y, v.hair).px(x, y + 1, v.skin);
+  }
+}
+
+/** Car frame is 32x16, car faces RIGHT, wheels touch y=15. */
+export function drawCar(pen: Pen, frame: string) {
+  const [model, state] = frame.split('_') as [CarModel, (typeof CAR_STATES)[number]];
+  const c = VEHICLE_COLORS[model];
+  const phase = state === 'drive1' ? 1 : 0;
+
+  if (state === 'flat') {
+    // pancake: a smear of metal, glass, rubber and people
+    pen.rect(2, 13, 28, 2, c.body).hline(2, 13, 28, c.light).hline(3, 15, 26, c.dark);
+    pen.hline(6, 12, 14, c.dark).px(9, 12, P.glassLight).px(15, 12, P.glassLight);
+    pen.rect(1, 14, 3, 2, P.ink).rect(27, 14, 3, 2, P.ink); // squashed tyres
+    pen.px(12, 14, P.bloodLight).px(18, 14, P.blood).hline(0, 15, 3, P.blood).hline(29, 15, 3, P.blood);
+    pen.outline(P.ink);
+    pen.px(8, 13, P.blood).px(20, 13, P.bloodLight).px(14, 15, P.blood);
+    return;
+  }
+  if (state === 'crumpled') {
+    // squeezed into a fist-sized ball of scrap, dripping
+    pen.ellipse(16, 10, 6, 4.5, c.body);
+    pen.line(11, 8, 15, 12, c.dark).line(17, 7, 20, 11, c.dark).px(13, 7, c.light).px(19, 13, c.light);
+    pen.px(15, 9, P.glassLight).px(12, 12, P.ink).rect(20, 8, 2, 2, P.ink);
+    pen.outline(P.ink);
+    pen.px(14, 14, P.blood).px(15, 15, P.bloodLight).px(18, 14, P.blood).px(10, 11, P.blood);
+    return;
+  }
+
+  // ---- intact
+  if (model === 'pickup') {
+    pen.rect(3, 9, 26, 4, c.body); // body
+    pen.rect(17, 5, 9, 4, c.body); // cab at the front
+    pen.rect(18, 6, 7, 2, P.glassLight);
+    heads(pen, 20, 23, 6, 3, 3);
+    pen.rect(4, 7, 12, 2, c.dark); // bed rim
+    pen.hline(3, 9, 26, c.light);
+  } else if (model === 'compact') {
+    pen.rect(6, 9, 20, 4, c.body);
+    pen.rect(9, 5, 13, 4, c.body);
+    pen.rect(10, 6, 5, 2, P.glassLight).rect(16, 6, 5, 2, P.glassLight);
+    heads(pen, 12, 18, 6, 6, 5);
+    pen.hline(6, 9, 20, c.light);
+  } else {
+    pen.rect(3, 9, 26, 4, c.body);
+    pen.rect(8, 5, 15, 4, c.body);
+    pen.rect(9, 6, 6, 2, P.glassLight).rect(16, 6, 6, 2, P.glassLight);
+    heads(pen, 11, 19, 6, 4, model === 'taxi' ? 7 : 9);
+    pen.hline(3, 9, 26, c.light);
+    if (model === 'taxi') {
+      pen.rect(13, 3, 5, 2, P.white).px(14, 3, P.ink).px(16, 3, P.ink); // roof sign
+      for (let x = 4; x < 28; x += 2) pen.px(x, 11, P.ink); // checker stripe
+    }
+  }
+  const front = model === 'compact' ? 25 : 28;
+  const back = model === 'compact' ? 6 : 3;
+  pen.px(front, 10, P.yellow).px(back, 10, P.bloodLight); // headlight / tail light
+  pen.hline(back, 12, front - back + 1, c.dark);
+  wheel(pen, back + 5, 13, phase);
+  wheel(pen, front - 5, 13, phase);
+  pen.outline(P.ink);
+}
+
+/** Bus frame is 72x24, faces RIGHT, wheels touch y=23. PACKED with people. */
+export function drawBus(pen: Pen, frame: string) {
+  const c = VEHICLE_COLORS.bus;
+  if (frame === 'flat') {
+    pen.rect(2, 20, 68, 3, c.body).hline(2, 20, 68, P.bloodLight).hline(3, 22, 66, c.dark);
+    for (let x = 4; x < 68; x += 5) pen.px(x, 21, P.glassLight).px(x + 2, 21, P.skinLight);
+    for (const x of [8, 22, 50, 62]) pen.rect(x, 22, 4, 2, P.ink);
+    pen.outline(P.ink);
+    for (let x = 1; x < 70; x += 3) pen.px(x, 23, P.blood);
+    return;
+  }
+  const phase = frame === 'drive1' ? 1 : 0;
+  pen.rect(3, 4, 66, 17, c.body);
+  pen.hline(3, 4, 66, c.light);
+  pen.rect(3, 15, 66, 2, P.bloodLight); // livery stripe
+  pen.rect(3, 19, 66, 2, c.dark);
+  // windows packed with heads, standing room only
+  for (let x = 6; x < 60; x += 7) {
+    pen.rect(x, 7, 6, 6, P.glassLight);
+    heads(pen, x, x + 5, 8, 1, x);
+    heads(pen, x + 1, x + 4, 10, 2, x * 3);
+  }
+  pen.rect(61, 6, 6, 9, P.glassLight).px(64, 9, P.skinMid).px(64, 8, P.ink); // windscreen + driver
+  pen.rect(50, 13, 5, 6, P.slate); // door
+  pen.px(68, 17, P.yellow).px(3, 17, P.bloodLight);
+  pen.rect(57, 1, 9, 3, P.ink).hline(58, 2, 7, P.yellow); // route sign
+  wheel(pen, 12, 21, phase);
+  wheel(pen, 19, 21, phase);
+  wheel(pen, 57, 21, phase);
+  pen.outline(P.ink);
+}

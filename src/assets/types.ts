@@ -26,7 +26,7 @@ export interface SheetAsset {
 export interface AnimAsset {
   key: string;
   sheet: string;
-  /** Frame names from the sheet. */
+  /** Frame names from the sheet, or 'otherSheet:frame' to borrow from another sheet. */
   frames: readonly string[];
   frameRate: number;
   repeat: number; // -1 = loop

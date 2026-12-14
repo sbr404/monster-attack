@@ -33,7 +33,11 @@ export const Assets = {
       if (scene.anims.exists(a.key)) continue;
       scene.anims.create({
         key: a.key,
-        frames: a.frames.map((f) => ({ key: a.sheet, frame: Assets.frame(a.sheet, f) })),
+        frames: a.frames.map((f) => {
+          // 'sheet:frame' picks a frame from another sheet (anims may mix sheets)
+          const [sheet, name] = f.includes(':') ? f.split(':') : [a.sheet, f];
+          return { key: sheet, frame: Assets.frame(sheet, name) };
+        }),
         frameRate: a.frameRate,
         repeat: a.repeat,
       });
