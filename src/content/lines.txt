@@ -80,36 +80,37 @@ GAINS!!!
 CAUGHT YOU!
 TOO SLOW!
 HELLO, LITTLE ONE!
-COME HERE!
+ARENT YOU THE CUTEST!
 
 [ruoqiang.grabCar]
 NICE AND SHINY!
-TOY CAR!
+SO TINY!
 MINE NOW!
 
 [ruoqiang.grabBus]
 LUNCH BOX!
 EVERYONE INSIDE?
+MMMHMM!
 
 [ruoqiang.eat]
 CRISPY!
-MMM!
+TASTE'S LIKE CHICKEN!
 ANOTHER!
 NOT BAD!
 
 [ruoqiang.squeeze]
-POP!
+OOPS!
 SQUEEZE!
 SO FRAGILE!
 
 [ruoqiang.drink]
 AAAH!
 REFRESHING!
-BOTTOMS UP!
+GANBEI!
 
 [ruoqiang.throw]
 FLY!
-CATCH!
+HAHA!
 GOODBYE!
 
 [ruoqiang.bus]
@@ -125,7 +126,7 @@ NOT... YET...
 
 [ruoqiang.win]
 TOO EASY!
-NEXT!
+THANKS FOR PLAYING!
 IS THAT ALL?
 
 [ruoqiang.barrel]
@@ -143,16 +144,17 @@ DELICIOUS!
 HEY THERE, SHORTY!
 GOT YOU!
 HELLO, SNACK!
-NO RUNNING!
+YOU'RE MINE NOW!
 
 [jasiri.grabCar]
-PARKING TICKET!
+PATHETIC!
 NICE WHEELS!
-MINE NOW!
+I OWN YOU!
 
 [jasiri.grabBus]
 ALL ABOARD!
 FAMILY PACK!
+SMOOTHIE FOR ME!
 
 [jasiri.eat]
 MMM-HMM!
@@ -161,8 +163,8 @@ PROTEIN!
 GAINS!
 
 [jasiri.squeeze]
-SQUEEZE!
-GRIP STRENGTH!
+AAAND POP!
+PATHETIC!
 FRESH PRESSED!
 
 [jasiri.drink]
@@ -176,7 +178,7 @@ CATCH!
 SHOT PUT!
 
 [jasiri.bus]
-MISSED YOUR STOP?
+LIKE ANTS?
 HA HA HA!
 OOPSIE!
 
