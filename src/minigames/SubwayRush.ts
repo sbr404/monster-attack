@@ -293,6 +293,7 @@ export class SubwayRush extends MiniGame {
     scene.time.delayedCall(900, () => {
       cam.focus({ x: ex, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.4 });
       monster.victoryPose(1.8);
+      this.victory();
     });
   }
 

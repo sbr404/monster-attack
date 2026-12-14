@@ -105,6 +105,13 @@ function renderLayer(out: Float32Array, sr: number, l: Layer) {
 const notes = (wave: Wave, freqs: number[], step: number, dur: number, vol = 0.3): Recipe =>
   freqs.map((f, i) => ({ wave, f0: f, at: i * step, dur: i === freqs.length - 1 ? dur * 2.5 : dur, vol, curve: 1.5, lp0: 3500 }));
 
+/** A tune: [Hz, start, length] notes on a lead voice, doubled an octave down on a soft bass. */
+const tune = (lead: Wave, ns: [number, number, number][], vol = 0.2): Recipe =>
+  ns.flatMap(([f, at, dur]) => [
+    { wave: lead, f0: f, at, dur, vol, curve: 1.2, lp0: 3200, attack: 0.01 },
+    { wave: 'triangle' as Wave, f0: f / 2, at, dur, vol: vol * 0.9, curve: 1.2 },
+  ]);
+
 /** Every sound in the game. Keys are what game code passes to `Sfx.play`. */
 export const RECIPES = {
   // --- giant
@@ -178,6 +185,19 @@ export const RECIPES = {
   good: notes('square', [660, 880], 0.06, 0.07, 0.18),
   miss: [{ wave: 'square', f0: 160, f1: 95, dur: 0.25, vol: 0.22, lp0: 1200, curve: 1 }],
   fanfare: notes('square', [523, 659, 784, 1047], 0.08, 0.09, 0.22),
+  // mini-game won: pickup run, a strut, and a big held chord with a little vibrato on top
+  victory: [
+    ...tune('square', [
+      [392, 0, 0.09], [523, 0.09, 0.09], [659, 0.18, 0.09], [784, 0.27, 0.34],
+      [698, 0.66, 0.12], [659, 0.8, 0.12], [587, 0.94, 0.12],
+      [659, 1.1, 0.14], [784, 1.26, 0.14],
+    ]),
+    { wave: 'square', f0: 1047, at: 1.44, dur: 1.2, vol: 0.2, curve: 1.4, lp0: 3200, vibDepth: 0.012, vibRate: 6 },
+    { wave: 'square', f0: 784, at: 1.44, dur: 1.2, vol: 0.14, curve: 1.4, lp0: 2600 },
+    { wave: 'square', f0: 659, at: 1.44, dur: 1.2, vol: 0.12, curve: 1.4, lp0: 2400 },
+    { wave: 'triangle', f0: 131, at: 1.44, dur: 1.3, vol: 0.3, curve: 1.3 },
+    { wave: 'noise', at: 1.44, dur: 0.5, vol: 0.18, lp0: 6000, lp1: 1500, curve: 2 },
+  ],
   select: [{ wave: 'square', f0: 620, dur: 0.05, vol: 0.2, lp0: 3000 }],
 } satisfies Record<string, Recipe>;
 

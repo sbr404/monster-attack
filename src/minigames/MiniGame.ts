@@ -62,6 +62,11 @@ export abstract class MiniGame {
   /** Clean-up (called once after `done`). */
   finish(): void {}
 
+  /** Won: the victory jingle (every mini-game plays it as the camera pulls back on a success). */
+  protected victory() {
+    this.h.sfx.play('victory', { vol: 0.9 });
+  }
+
   /** Commentator banner on the HUD. */
   protected banner(text: string, weight = 0.5, big = false) {
     announce(this.h.scene.registry, text, weight, big);

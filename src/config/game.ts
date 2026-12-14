@@ -202,6 +202,8 @@ export const SkyBarTuning = {
   gap: 6,
   towerCols: 6,
   towerExtra: 8,
+  /** Face portrait: its bottom edge sits this far below the roof line (behind the set), eyes just under the hovering fist. */
+  faceDrop: 12,
   /** Furniture and people on the set roof are drawn at this scale (smaller = the giant looks bigger). */
   setScale: 0.7,
   /** Seconds the set takes to fade away while the camera pulls back. */

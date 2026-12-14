@@ -122,7 +122,8 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   too, for show). 12 squished → LAST CALL, F → CLOSING TIME: gore sprayed up the towers, the
   set roof and the real building both come down. 3 escapes (down the gaps) → tab unpaid.
   Then the set fades out while the camera pulls back.
-  Every mini-game uses F only (`controls.mini`). Combo shout-outs are muted while one runs.
+  Every mini-game uses F only (`controls.mini`) and ends a win with the `victory` jingle
+  (`MiniGame.victory()`). Combo shout-outs are muted while one runs.
   New
   mini-game = a `MiniGame` subclass + an `Interactable` that returns it.
 - **News ticker**: a TV-news crawl along the bottom all game. Headlines and BREAKING

@@ -124,7 +124,7 @@ export class BarBrawl extends MiniGame {
     const portrait = `face_${def.id}`;
     if (scene.textures.exists(portrait)) {
       // chin just behind the roof, hair at the top of the close-up
-      return scene.add.image(this.bar.x, this.roofY - 4, portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
+      return scene.add.image(this.bar.x, this.roofY + T.faceDrop, portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
     }
     const y = this.roofY - 66;
     const first = scene.anims.get(`${def.anim}_idle`)!.frames[0]!.frame!;
@@ -434,7 +434,10 @@ export class BarBrawl extends MiniGame {
       else this.bar.wreck(null);
       cam.focus({ x: this.bar.x, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: this.won ? 0.4 : 0 });
       monster.setVisible(true);
-      if (this.won) monster.victoryPose(1.8);
+      if (this.won) {
+        monster.victoryPose(1.8);
+        this.victory();
+      }
     });
   }
 
