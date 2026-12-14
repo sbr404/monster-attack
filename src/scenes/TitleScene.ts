@@ -64,20 +64,18 @@ export class TitleScene extends Phaser.Scene {
     if (CHARACTERS.length > 1) {
       this.arrow(COL_X + 8, plateY, '<', -1);
       this.arrow(COL_X + COL_W - 8, plateY, '>', 1);
-      this.add.bitmapText(COL_CX, plateY + 14, 'font', 'CHOOSE YOUR GIANT').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
     }
     this.showCharacter();
 
     // the pitch
-    const blurb = ['HUNGER DRAINS YOU.', 'EAT TO SURVIVE.', 'LEVEL THE CITY.'];
+    const blurb = ['HUNGER DRAINS YOU. EAT TO SURVIVE.', 'LEVEL THE CITY.'];
     blurb.forEach((line, i) =>
-      this.add.bitmapText(COL_CX, 110 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 2 ? P.yellow : P.peach),
+      this.add.bitmapText(COL_CX, 104 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 1 ? P.yellow : P.peach),
     );
 
     // buttons
-    const crush = this.add.image(COL_CX, 141, makeShout(this, 'CRUSH THEM!', { size: 24, depth: 2 })).setOrigin(0.5, 0);
+    const crush = this.add.image(COL_CX, 134, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
     this.button(crush, () => this.start());
-    this.add.bitmapText(COL_CX, crush.y + crush.height + 1, 'font', 'ENTER').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
     const ctrlBg = this.add.rectangle(COL_CX, GAME_HEIGHT - 14, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
     const ctrlText = this.add.bitmapText(COL_CX, GAME_HEIGHT - 18, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
     this.button(ctrlBg, () => this.toggleControls(), ctrlText);

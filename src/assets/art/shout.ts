@@ -9,6 +9,8 @@ export interface ShoutStyle {
   size: number;
   /** Depth of the 3D drop under the letters (px). */
   depth: number;
+  /** Letter colour: orange (default) or red. */
+  tone?: 'orange' | 'red';
 }
 
 const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
@@ -20,7 +22,8 @@ const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
  * Returns the texture key (cached per text + style).
  */
 export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle): string {
-  const key = `shout:${style.size}:${style.depth}:${text}`;
+  const red = style.tone === 'red';
+  const key = `shout:${style.size}:${style.depth}:${red ? 'r:' : ''}${text}`;
   if (scene.textures.exists(key)) return key;
 
   // 1) letters → a hard 1-bit mask
@@ -102,12 +105,12 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
       if (px <= 0 || py <= 0 || px >= W - 1 || py >= H - 3) continue;
       if (letter(x, y)) {
         const k = y / lh;
-        put(px, py, k < 0.18 ? P.sand : k < 0.55 ? P.skinLight : P.peach);
+        put(px, py, red ? (k < 0.18 ? P.pink : k < 0.55 ? P.bloodLight : P.blood) : k < 0.18 ? P.sand : k < 0.55 ? P.skinLight : P.peach);
         continue;
       }
       let drop = -1;
       for (let k = 1; k <= d; k++) if (letter(x - k, y - k)) { drop = k; break; }
-      if (drop > 0) { put(px, py, drop === d ? P.skinMid : P.orange); continue; }
+      if (drop > 0) { put(px, py, red ? (drop === d ? P.ink : P.bloodDark) : drop === d ? P.skinMid : P.orange); continue; }
       // ink rim round letters + drop, for contrast on the glass
       if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) put(px, py, P.ink);
     }
