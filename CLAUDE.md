@@ -1,0 +1,77 @@
+# Monster Attack — notes for Claude sessions
+
+2D pixel-art side-scrolling destruction game: a giant monster (Grumblor) rampages
+through a city street. Comical, destructive, cartoonishly violent. Original IP only:
+never reference existing monsters, games or franchises.
+
+## Stack
+- **Phaser 4** (4.3+) + **TypeScript** (strict) + **Vite**, npm.
+- Internal resolution **384x216**, integer-scaled (`Scale.NONE` + `MAX_ZOOM`, recomputed
+  on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll and
+  always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
+- **Arcade physics**: monster, civilians (and future enemies).
+- **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
+- **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one
+  Blitter per layer, no physics engine. All bricks, glass, dust, sparks, blood, gibs,
+  bones, tiny people and vehicle parts go through it. Never use Phaser's ParticleEmitter.
+- Phaser 4 differences that matter here: `setTintFill` is gone → `setTint(c).setTintMode(Phaser.TintModes.FILL)`;
+  `Graphics`/`Shapes` render as SDF (soft edges) — prefer textures for pixel art.
+
+## Commands
+```bash
+npm install
+npm run dev        # http://localhost:5173  (?play skips title, ?art shows every sheet)
+npm run build      # tsc --noEmit + vite build → dist/
+npm run typecheck
+npm run preview
+```
+Deploy: `.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages on
+every push to `main`. Vite `base` is `/monster-attack/` for builds (CI passes
+`VITE_BASE=/<repo>/`).
+
+## Folder conventions
+```
+src/
+  main.ts            game config + scene list
+  config/            palette.ts (THE 32 colours), game.ts (sizes, tuning, scores, depths), controls.ts
+  assets/            asset-loading layer
+    manifest.ts      every spritesheet + animation; frames are referenced BY NAME
+    AssetLoader.ts   loads PNGs with `url`, else generates the procedural placeholder
+    art/*.ts         procedural placeholder painters (pixel-by-pixel, palette colours only)
+    Pen.ts           tiny pixel drawing helper
+  scenes/            Boot, Title, Game, UI (HUD), GameOver, ArtPreview (dev)
+  entities/          Monster, Civilian, Building (tile grid, floors)
+  systems/           particles/, destruction/, CameraFx, HitStop, Popups, CrowdSystem, Input, GameEvents
+```
+- Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
+- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `hp`).
+- Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
+  not by emitting raw particles from gameplay code.
+- Every colour comes from `Palette`. Don't introduce hex literals elsewhere.
+
+### Replacing placeholder art with Aseprite sprites
+1. Export a fixed-grid sheet (no trim) with frames in the order of that sheet's `frames`
+   array in `src/assets/manifest.ts`.
+2. Put it in `public/sprites/` and set `url: 'sprites/<name>.png'` on the sheet entry.
+3. Nothing else changes: code uses `Assets.frame(sheet, name)` and anim keys.
+Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
+
+## Design pillars (keep every change consistent with these)
+1. **Destruction must feel juicy**: hit-stop (2–4 frames, `HitStop.trigger`), screen shake
+   (`CameraFx.shake`, trauma 0..1), squash-and-stretch (`Monster.squash`), lots of particles.
+2. **Comical, not grim**: cartoon splats, an excessive amount of cartoony blood, bones,
+   squished tiny people, panicking civilians, exaggerated reactions, comic-book word popups.
+   Interactions with the tinies: squash underfoot, pick up, eat, throw, squish; stomp
+   vehicles; punch buildings.
+3. **Readable at low resolution**: strong silhouettes (ink outlines), limited 32-colour
+   palette (`src/config/palette.ts`), integer pixels everywhere.
+
+## Scope
+Milestone 1 is implemented (see DESIGN.md). Don't build beyond the current milestone
+unless asked.
+
+## Testing
+No unit-test suite yet. Verify with `npm run build`, then play `npm run dev`. In dev
+builds `window.game` is exposed, which makes Playwright playtests easy
+(`game.scene.getScene('Game').monster`, `.destruction`, `.crowd`). F1 toggles an FPS /
+particle-count readout.
