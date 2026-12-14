@@ -1,0 +1,297 @@
+import * as Phaser from 'phaser';
+import { Assets } from '../../assets/AssetLoader';
+import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
+import { Building, type TileHit } from '../../entities/Building';
+import { Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH } from '../../config/game';
+import type { CameraFx } from '../CameraFx';
+import type { GameEvents } from '../GameEvents';
+import type { HitStop } from '../HitStop';
+import type { Effects } from '../particles/Effects';
+import type { Popups } from '../Popups';
+
+const MAX_CHUNKS = 10;
+const CHUNK_LIFE_MS = 7000;
+
+interface Chunk {
+  img: Phaser.Physics.Matter.Image;
+  born: number;
+}
+
+interface BuildingState {
+  /** Floors are mid-drop; collapse checks wait until they land. */
+  busy: boolean;
+}
+
+/**
+ * Applies damage to building tiles and runs the floor-by-floor collapse:
+ * tile damage states → floor gives way → floors above drop one storey →
+ * impact (dust, shake, hit-stop, jolt damage that may chain).
+ * Also owns the few big Matter.js debris chunks.
+ */
+export class DestructionSystem {
+  readonly buildings: Building[] = [];
+  readonly chunks: Chunk[] = [];
+  private state = new Map<Building, BuildingState>();
+
+  constructor(
+    private scene: Phaser.Scene,
+    private fx: Effects,
+    private cam: CameraFx,
+    private hitStop: HitStop,
+    private popups: Popups,
+    private events: GameEvents,
+  ) {
+    // Matter world: only a ground slab. Chunks never interact with Arcade bodies.
+    scene.matter.world.setGravity(0, 0.55);
+    scene.matter.add.rectangle(WORLD_WIDTH / 2, GROUND_Y + 14, WORLD_WIDTH * 3, 20, { isStatic: true, friction: 0.9 });
+  }
+
+  addBuilding(x: number, cols: number, floors: number, style: BuildingStyle, seed: number) {
+    const b = new Building(this.scene, x, cols, floors, style, seed);
+    this.buildings.push(b);
+    this.state.set(b, { busy: false });
+    return b;
+  }
+
+  // ---------------------------------------------------------------- queries
+
+  tileAt(x: number, y: number): TileHit | null {
+    for (const b of this.buildings) {
+      const h = b.tileAt(x, y);
+      if (h) return h;
+    }
+    return null;
+  }
+
+  surfaceUnder(x0: number, x1: number): number | null {
+    let best: number | null = null;
+    for (const b of this.buildings) {
+      const s = b.surfaceUnder(x0, x1);
+      if (s !== null && (best === null || s < best)) best = s;
+    }
+    return best;
+  }
+
+  buildingAt(x: number): Building | null {
+    return this.buildings.find((b) => !b.leveled && x >= b.x && x < b.right) ?? null;
+  }
+
+  // ---------------------------------------------------------------- damage
+
+  /**
+   * Hit everything in a rectangle. The tile nearest the rect centre takes
+   * `damage`, the rest take 1. Returns the number of tiles hit.
+   */
+  hitRect(x: number, y: number, w: number, h: number, damage: number, dir: number): number {
+    const hits: TileHit[] = [];
+    for (const b of this.buildings) b.tilesInRect(x, y, w, h, hits);
+    if (!hits.length) return 0;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    hits.sort((a, b) => Math.hypot(a.cx - cx, a.cy - cy) - Math.hypot(b.cx - cx, b.cy - cy));
+    hits.forEach((hit, i) => this.damageTile(hit, i === 0 ? damage : 1, dir));
+    return hits.length;
+  }
+
+  damageTile(hit: TileHit, amount: number, dir: number) {
+    const { building: b, tile, cx, cy } = hit;
+    if (tile.state >= 3) return;
+    const colors = STYLE_DEBRIS[b.style];
+    const isGlass = tile.type === 'window' || tile.type === 'windowLit';
+
+    tile.hp -= amount;
+    const prevState = tile.state;
+    if (tile.hp <= 0) tile.state = 3;
+    else tile.state = tile.hp > tile.maxHp * 0.66 ? 0 : tile.hp > tile.maxHp * 0.33 ? 1 : 2;
+    b.refreshTile(tile);
+
+    this.fx.debris(cx, cy, colors, 4 + amount * 2, 90, dir);
+    this.fx.dust(cx, cy, 3);
+    if (isGlass && tile.state > prevState) this.fx.glass(cx, cy, 8, dir);
+    this.events.emitT('score', Score.tileDamaged, cx, cy);
+
+    if (tile.state === 3) {
+      this.fx.debris(cx, cy, colors, 10, 140, dir);
+      this.fx.dust(cx, cy, 6, 4, 30);
+      this.events.emitT('score', Score.tileDestroyed, cx, cy);
+      // Someone was standing at that window...
+      if (isGlass && b.occupants > 0 && Math.random() < 0.45) {
+        b.occupants--;
+        this.events.emitT('eject', cx, cy, dir || (Math.random() < 0.5 ? -1 : 1));
+      }
+      this.checkFloor(b, hit.floorIndex);
+    }
+  }
+
+  private checkFloor(b: Building, index: number) {
+    const st = this.state.get(b)!;
+    if (st.busy) return; // re-checked after landing
+    const floor = b.floors[index];
+    if (floor && floor.destroyedRatio() >= FLOOR_COLLAPSE_RATIO) this.collapseFloor(b, index);
+  }
+
+  // ---------------------------------------------------------------- collapse
+
+  collapseFloor(b: Building, index: number) {
+    const floor = b.floors[index];
+    if (!floor) return;
+    const st = this.state.get(b)!;
+    const colors = STYLE_DEBRIS[b.style];
+    const top = floor.y;
+    const midY = top + FLOOR_HEIGHT / 2;
+
+    // Burst every remaining tile of the storey.
+    for (let r = 0; r < ROWS_PER_FLOOR; r++) {
+      for (let c = 0; c < b.cols; c++) {
+        const t = floor.tiles[r][c];
+        if (t.state >= 3) continue;
+        const tx = b.x + c * 8 + 4;
+        const ty = top + r * 8 + 4;
+        this.fx.debris(tx, ty, colors, 3, 110);
+        if (t.type === 'window' || t.type === 'windowLit') this.fx.glass(tx, ty, 3);
+      }
+    }
+    this.fx.dustWave(b.x + b.width / 2, midY + 6, b.width, 40);
+    this.fx.dust(b.x + b.width / 2, midY, 24, b.width / 2, 35);
+
+    // Occupants: a few tiny pixel people flung out, and one or two real ones.
+    const spill = Math.min(b.occupants, 3);
+    b.occupants -= spill;
+    this.fx.tinyPeople(b.x + b.width / 2, midY, 4 + spill * 2, b.width / 2);
+    for (let i = 0; i < spill; i++) {
+      this.events.emitT('eject', b.x + 4 + Math.random() * (b.width - 8), midY, Math.random() < 0.5 ? -1 : 1);
+    }
+
+    // A couple of big Matter chunks.
+    for (let i = 0; i < 2; i++) this.spawnChunk(b.x + Math.random() * b.width, midY, b.style);
+
+    floor.blitter.destroy();
+    b.floors.splice(index, 1);
+
+    this.cam.shake(0.45);
+    this.hitStop.trigger(3);
+    this.popups.word('collapse', b.x + b.width / 2, midY - 10, 0xf8d940);
+    this.events.emitT('score', Score.floorCollapsed, b.x + b.width / 2, midY);
+    this.events.emitT('quake', b.x + b.width / 2, GROUND_Y, 220);
+
+    if (b.leveled) {
+      this.onLeveled(b);
+      return;
+    }
+
+    // Everything above drops one storey.
+    const above = b.floors.slice(index);
+    if (!above.length) {
+      this.scene.time.delayedCall(160, () => this.recheck(b));
+      return;
+    }
+    st.busy = true;
+    const duration = 260;
+    above.forEach((f, k) => {
+      f.dropping = true;
+      const targetY = GROUND_Y - (index + k + 1) * FLOOR_HEIGHT;
+      this.scene.tweens.add({
+        targets: f.blitter,
+        y: targetY,
+        duration,
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          f.dropping = false;
+          f.blitter.y = targetY;
+          if (k === 0) this.onFloorsLanded(b, index);
+        },
+      });
+    });
+  }
+
+  private onFloorsLanded(b: Building, index: number) {
+    const st = this.state.get(b)!;
+    const landed = b.floors[index];
+    if (!landed) {
+      st.busy = false;
+      return;
+    }
+    const bottom = landed.y + FLOOR_HEIGHT;
+    this.fx.dustWave(b.x + b.width / 2, bottom, b.width + 16, 36);
+    this.fx.debris(b.x + b.width / 2, bottom, STYLE_DEBRIS[b.style], 16, 120);
+    this.cam.shake(0.5);
+    this.hitStop.trigger(4);
+    this.events.emitT('quake', b.x + b.width / 2, GROUND_Y, 200);
+
+    // The jolt cracks the floors at the seam; this can chain into another collapse.
+    for (const fi of [index, index - 1]) {
+      const f = b.floors[fi];
+      if (!f) continue;
+      for (const row of f.tiles) {
+        for (const t of row) {
+          if (t.state >= 3 || Math.random() > 0.3) continue;
+          t.hp -= 1 + (Math.random() < 0.3 ? 1 : 0);
+          if (t.hp <= 0) {
+            t.state = 3;
+          } else {
+            t.state = t.hp > t.maxHp * 0.66 ? 0 : t.hp > t.maxHp * 0.33 ? 1 : 2;
+          }
+          b.refreshTile(t);
+        }
+      }
+    }
+    st.busy = false;
+    // Check after a beat so chains read as separate thumps.
+    this.scene.time.delayedCall(160, () => this.recheck(b));
+  }
+
+  /** Collapse the lowest storey that is past the threshold, if any. */
+  private recheck(b: Building) {
+    if (this.state.get(b)!.busy) return;
+    for (let i = 0; i < b.floors.length; i++) {
+      if (b.floors[i].destroyedRatio() >= FLOOR_COLLAPSE_RATIO) {
+        this.collapseFloor(b, i);
+        return;
+      }
+    }
+  }
+
+  private onLeveled(b: Building) {
+    const cx = b.x + b.width / 2;
+    this.fx.dustWave(cx, GROUND_Y, b.width + 30, 70);
+    this.fx.debris(cx, GROUND_Y - 6, STYLE_DEBRIS[b.style], 40, 160);
+    this.cam.shake(0.8);
+    this.hitStop.trigger(4);
+    this.popups.text('LEVELED!', cx, GROUND_Y - 60, 0xee3d3d, 2, 20);
+    this.events.emitT('score', Score.buildingLeveled, cx, GROUND_Y - 40);
+  }
+
+  // ---------------------------------------------------------------- matter chunks
+
+  spawnChunk(x: number, y: number, style: BuildingStyle) {
+    if (this.chunks.length >= MAX_CHUNKS) {
+      const old = this.chunks.shift();
+      old?.img.destroy();
+    }
+    const frame = Assets.frame('debris', `${style}${Math.random() < 0.5 ? 0 : 1}`);
+    const img = this.scene.matter.add.image(x, y, 'debris', frame, {
+      restitution: 0.25,
+      friction: 0.7,
+      density: 0.004,
+      chamfer: { radius: 3 },
+    });
+    img.setDepth(Depth.debris);
+    img.setVelocity((Math.random() - 0.5) * 4, -1 - Math.random() * 2.5);
+    img.setAngularVelocity((Math.random() - 0.5) * 0.3);
+    this.chunks.push({ img, born: this.scene.time.now });
+  }
+
+  update(now: number) {
+    for (let i = this.chunks.length - 1; i >= 0; i--) {
+      const c = this.chunks[i];
+      const age = now - c.born;
+      if (age > CHUNK_LIFE_MS) {
+        c.img.setAlpha(1 - (age - CHUNK_LIFE_MS) / 600);
+        if (age > CHUNK_LIFE_MS + 600) {
+          c.img.destroy();
+          this.chunks.splice(i, 1);
+        }
+      }
+    }
+  }
+}
