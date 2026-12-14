@@ -151,23 +151,23 @@ export const LunchTuning = {
   intro: 1.2,
   hintTime: 2.4,
   /** Eat this many points' worth to win (a fat guy counts as fatPoints); this many get away and it's over. */
-  goal: 14,
+  goal: 2,
   fatPoints: 2,
   fatChance: 0.2,
   maxMisses: 5,
   /** Pop-ups: seconds between them (shrinks ×accel to minGap), seconds a tiny stays up (shrinks to minShow), how many may be up at once (grows to maxUp). */
   firstGap: 1.1,
-  accel: 0.93,
-  minGap: 0.42,
+  accel: 1.5,
+  minGap: 0.6,
   firstShow: 1.7,
   showAccel: 0.95,
-  minShow: 0.75,
-  maxUp: 3,
+  minShow: 1.5,
+  maxUp: 2,
   /** Every this many points another tiny may be up at once. */
   upEvery: 4,
   /** Seconds to pop up / duck back down; how far up they jump (px). */
-  popTime: 0.1,
-  duckTime: 0.12,
+  popTime: 0.3,
+  duckTime: 0.2,
   popRise: 5,
   /** The tongue: seconds to shoot out, seconds to pull back (with / without a tiny), lock after a miss. */
   shootTime: 0.07,
@@ -186,7 +186,7 @@ export const LunchTuning = {
   handful: 14,
   baseKills: 60,
   bonus: 3000,
-  poseTime: 1.6,
+  poseTime: 5,
   /** Seconds the set takes to fade while the camera pulls back. */
   strike: 0.35,
 };
