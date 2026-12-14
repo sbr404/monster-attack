@@ -9,6 +9,7 @@ const WORDS = {
   scream: ['AAH!', 'EEK!', 'HELP!', 'NOO!', 'MOMMY!', 'WAAH!', 'RUN!'],
   collapse: ['KABOOM!', 'CRASH!', 'RUMBLE!'],
   throw: ['YEET!', 'WHEEE!'],
+  crunch: ['CRUNCH!', 'SQUELCH!', 'KRUNK!', 'SCRUNCH!', 'SPLORCH!'],
   grab: ['GOTCHA!', "C'MERE!", 'MINE!', 'SNATCH!'],
 };
 export type PopupKind = keyof typeof WORDS;

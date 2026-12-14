@@ -93,7 +93,7 @@ export class Building {
     seed: number,
   ) {
     this.width = cols * TILE;
-    this.occupants = floorCount * 4;
+    this.occupants = floorCount * 6;
     const rnd = new Phaser.Math.RandomDataGenerator([String(seed)]);
     const doorCol = rnd.between(1, cols - 2);
     this.doorX = x + (doorCol + 1) * TILE;

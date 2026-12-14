@@ -203,6 +203,53 @@ export class Effects {
     }
   }
 
+  /** Crunched vehicle: metal bits in its colours, glass, bouncing wheels. */
+  metal(x: number, y: number, colors: readonly number[], count = 18, power = 140, wheels = 2) {
+    this.debris(x, y, [...colors, P.ink], count, power);
+    this.glass(x, y, 10);
+    this.sparks(x, y, 10);
+    for (let i = 0; i < wheels; i++) {
+      this.fx.emit({
+        frame: 'wheel',
+        x: x + rand(-8, 8),
+        y,
+        vx: rand(-120, 120),
+        vy: -rand(80, 200),
+        gravity: 420,
+        bounce: 0.55,
+        life: rand(8, 12),
+        ground: GroundMode.Bounce,
+      });
+    }
+  }
+
+  /** Juice squeezed out of a fist: drips and spurts for a while. */
+  juice(x: number, y: number, durationMs = 1000) {
+    this.blood(x, y, 50, 150, 0, 0.8);
+    this.scene.time.addEvent({
+      delay: 50,
+      repeat: Math.floor(durationMs / 50),
+      callback: () => {
+        this.blood(x + rand(-3, 3), y + rand(-2, 3), 5, 70, 0, 0.3);
+      },
+    });
+  }
+
+  /** A whole busload: a tidal wave of blood rolling out along the wreck. */
+  bloodWave(x0: number, x1: number, y: number, durationMs = 1400) {
+    this.blood((x0 + x1) / 2, y, 200, 260, 0, 1.4);
+    for (let i = 0; i < 6; i++) this.gibs(rand(x0, x1), y - 4, (Math.random() * 5) | 0, rand(-1, 1), 200);
+    this.tinyPeople((x0 + x1) / 2, y - 6, 16, (x1 - x0) / 2);
+    this.scene.time.addEvent({
+      delay: 45,
+      repeat: Math.floor(durationMs / 45),
+      callback: () => {
+        const x = rand(x0, x1);
+        this.blood(x, y - 3, 16, 240, x < (x0 + x1) / 2 ? -0.8 : 0.8, 1.1);
+      },
+    });
+  }
+
   /** Squished flat person decal + blood ring. */
   squish(x: number, y: number) {
     this.decals.emit({ frame: 'flatPerson', x, y, life: 30, ground: GroundMode.None });

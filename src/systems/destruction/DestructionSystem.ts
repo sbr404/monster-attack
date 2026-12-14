@@ -184,7 +184,9 @@ export class DestructionSystem {
     // Occupants: a few tiny pixel people flung out, and one or two real ones.
     const spill = Math.min(b.occupants, 3);
     b.occupants -= spill;
-    this.fx.tinyPeople(b.x + b.width / 2, midY, 4 + spill * 2, b.width / 2);
+    const tiny = 4 + spill * 2;
+    this.fx.tinyPeople(b.x + b.width / 2, midY, tiny, b.width / 2);
+    this.events.emitT('kill', tiny, false);
     for (let i = 0; i < spill; i++) {
       this.events.emitT('eject', b.x + 4 + Math.random() * (b.width - 8), midY, Math.random() < 0.5 ? -1 : 1);
     }

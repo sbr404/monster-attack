@@ -147,6 +147,7 @@ export class CrowdSystem {
     if (Math.random() < 0.5) this.fx.blood(c.x, c.y - 2, 20, 100);
     this.popups.word('squish', c.x, c.y - 12, P.bloodLight);
     this.events.emitT('score', Score.squish, c.x, c.y - 20);
+    this.events.emitT('kill', 1, false);
     this.cam.shake(0.08);
     this.kill(c);
   }
@@ -157,6 +158,7 @@ export class CrowdSystem {
     if (c.mode === 'inside') this.fx.wallSplat(c.x, c.y - 6, 18, 9); // paint the room
     this.fx.gibs(c.x, c.y - 5, c.variant, dir, power);
     this.popups.word('squish', c.x, c.y - 12, P.bloodLight);
+    this.events.emitT('kill', 1, false);
     this.cam.shake(0.12);
     this.kill(c);
   }
@@ -225,7 +227,7 @@ export class CrowdSystem {
     // Keep the street populated: new people wander in from off-screen edges.
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnTimer = 0.3 + Math.random() * 0.5;
+      this.spawnTimer = 0.15 + Math.random() * 0.25;
       if (this.all.length < CivilianTuning.maxAlive) {
         const camX = this.scene.cameras.main.scrollX;
         const door = Math.random() < 0.5 ? this.pickDoor(camX) : null;

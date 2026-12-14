@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
 import { CrowdSystem } from '../systems/CrowdSystem';
@@ -10,11 +11,13 @@ import { InputMap } from '../systems/Input';
 import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
 import { Popups } from '../systems/Popups';
+import { TrafficSystem } from '../systems/TrafficSystem';
 
 /** The street: one level, three buildings, a crowd and a very hungry monster. */
 export class GameScene extends Phaser.Scene {
   private monster!: Monster;
   private crowd!: CrowdSystem;
+  private traffic!: TrafficSystem;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -40,6 +43,8 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.frozen = false;
     this.registry.set('score', 0);
+    this.registry.set('kills', 0);
+    this.registry.set('eaten', 0);
     this.registry.set('hp', MonsterTuning.maxHp);
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
@@ -67,10 +72,14 @@ export class GameScene extends Phaser.Scene {
 
     this.crowd = new CrowdSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction);
 
-    this.monster = new Monster(this, 100, GROUND_Y - 60, {
+    this.traffic = new TrafficSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction, this.crowd);
+
+    const character = getCharacter(this.registry.get('character'));
+    this.monster = new Monster(this, 100, GROUND_Y - 10, character, {
       input,
       destruction: this.destruction,
       crowd: this.crowd,
+      traffic: this.traffic,
       fx,
       cam: this.camFx,
       hitStop: this.hitStop,
@@ -79,6 +88,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.camFx.snapTo(this.monster.x);
 
+    events.onT('kill', (n, eaten) => this.registry.inc(eaten ? 'eaten' : 'kills', n));
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
       if (points >= 50) popups.score(points, x, y);
@@ -102,6 +112,7 @@ export class GameScene extends Phaser.Scene {
 
     this.monster.update(dt);
     this.crowd.update(dt, this.monster.x);
+    this.traffic.update(dt, this.monster.x);
     this.destruction.update(this.time.now);
     this.decalLayer.update(dt);
     this.fxLayer.update(dt);
@@ -112,7 +123,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
-      this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score') }));
+      this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name }));
     }
   }
 
@@ -138,6 +149,7 @@ export class GameScene extends Phaser.Scene {
       const body = img.body as MatterJS.BodyType;
       if (body.speed < 1.5) continue;
       for (const c of this.crowd.inRect(img.x - 7, img.y - 7, 14, 14, false)) this.crowd.squish(c);
+      for (const v of this.traffic.inRect(img.x - 7, img.y - 7, 14, 14, ['drive'])) this.traffic.flatten(v);
       const mb = this.monster.body;
       if (body.velocity.y > 1.5 && img.x > mb.x && img.x < mb.right && img.y > mb.y && img.y < mb.bottom) {
         this.monster.takeDamage(6, img.x);

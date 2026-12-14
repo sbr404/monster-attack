@@ -21,7 +21,9 @@ export const Depth = {
   buildings: 10,
   decals: 15,
   debris: 18,
+  wrecks: 16,
   civilians: 20,
+  vehicles: 22,
   monster: 30,
   held: 31,
   particles: 40,
@@ -41,8 +43,8 @@ export const MonsterTuning = {
 };
 
 export const CivilianTuning = {
-  maxAlive: 85,
-  initial: 60,
+  maxAlive: 150,
+  initial: 120,
   /** Chance a destroyed tile reveals a person standing in the hole. */
   insiderChance: 0.3,
   /** Chance (instead) that someone tumbles out of a destroyed window. */
@@ -61,4 +63,20 @@ export const Score = {
   squish: 50,
   eat: 100,
   throwKill: 75,
+  carCrush: 150,
+  passenger: 40,
+  busCrush: 2500,
+};
+
+export const TrafficTuning = {
+  maxCars: 9,
+  initialCars: 6,
+  spawnMin: 1.4,
+  spawnMax: 3.2,
+  /** Chance a spawn is the bus (only one bus at a time). */
+  busChance: 0.18,
+  busCooldown: 14,
+  /** Wrecks & pancakes fade after this many seconds. */
+  wreckLife: 45,
+  maxWrecks: 24,
 };

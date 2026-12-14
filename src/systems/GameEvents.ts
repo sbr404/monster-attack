@@ -11,6 +11,8 @@ export interface GameEventMap {
   eject: [x: number, y: number, dir: number];
   /** Someone appears in a freshly punched hole (building, storey, column). */
   insider: [building: Building, floor: Floor, col: number];
+  /** People died. `eaten` = they were eaten rather than squished/splatted/crushed. */
+  kill: [count: number, eaten: boolean];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }
