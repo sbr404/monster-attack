@@ -3,6 +3,7 @@ import { ANIMS, SHEETS } from './manifest';
 import { Pen } from './Pen';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS } from './art/font';
 import type { SheetAsset } from './types';
+import { SHOUT_FONT } from './art/shout';
 
 /** name → frame index, per sheet */
 const frameIndex = new Map<string, Map<string, number>>();
@@ -19,6 +20,7 @@ for (const sheet of SHEETS) {
 export const Assets = {
   /** Queue real spritesheets (those with a `url`). */
   preload(scene: Phaser.Scene) {
+    scene.load.font(SHOUT_FONT, 'fonts/Anton-Regular.ttf', 'truetype');
     for (const s of SHEETS) {
       if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }

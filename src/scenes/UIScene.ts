@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
+import { makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
@@ -97,6 +98,8 @@ export class UIScene extends Phaser.Scene {
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }
 
+  private shout: Phaser.GameObjects.Image | null = null;
+
   // ---------------------------------------------------------------- news ticker
   private tickerText!: Phaser.GameObjects.BitmapText;
   private tickerTag!: Phaser.GameObjects.BitmapText;
@@ -153,20 +156,20 @@ export class UIScene extends Phaser.Scene {
   private onAnnounce(_parent: unknown, a: Announcement) {
     if (!a) return;
     if (a.big) return this.bigBanner(a);
-    const big = a.weight >= 0.5 ? 3 : 2;
-    const t = this.add
-      .bitmapText(GAME_WIDTH / 2, 62, 'font', a.text)
-      .setOrigin(0.5)
-      .setLetterSpacing(-1)
-      .setScale(big + 2)
-      .setTint(a.weight >= 0.75 ? P.bloodLight : a.weight >= 0.4 ? P.orange : P.yellow);
-    // slam in: integer scale steps
-    this.time.delayedCall(50, () => t.setScale(big + 1));
-    this.time.delayedCall(100, () => t.setScale(big));
-    const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => (t.y = 62 + (t.y === 62 ? -1 : 0)) });
+    // a glass plate with chunky 3D letters (bigger for bigger deals); replaces the last one
+    this.shout?.destroy();
+    const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? 32 : a.weight >= 0.4 ? 28 : 25, depth: a.weight >= 0.75 ? 3 : 2 });
+    const y = 64;
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2);
+    this.shout = t;
+    // slam in: integer scale steps, a jolt, then a 1px wobble
+    this.time.delayedCall(50, () => t.active && t.setScale(1).setY(y + 3));
+    this.time.delayedCall(90, () => t.active && t.setY(y));
+    const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => t.active && (t.y = y + (t.y === y ? -1 : 0)) });
     this.time.delayedCall(900 + a.weight * 900, () => {
       wobble.remove();
-      this.tweens.add({ targets: t, alpha: 0, y: 52, duration: 250, onComplete: () => t.destroy() });
+      if (!t.active) return;
+      this.tweens.add({ targets: t, alpha: 0, y: y - 10, duration: 250, onComplete: () => t.destroy() });
     });
   }
 
