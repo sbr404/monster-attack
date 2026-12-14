@@ -123,10 +123,19 @@ export const ComboTuning = {
 export const SubwayTuning = {
   /** Where the entrances are on the street (world x). */
   entrances: [560, 1660, 2820],
-  intro: 1.1,
+  intro: 1.3,
   windup: 0.9,
-  outro: 2.4,
-  track: { beats: 16, firstGap: 1.0, accel: 0.91, minGap: 0.36, window: 0.8, minWindow: 0.26, perfect: 0.45, lives: 3, lead: 0.3 },
+  outro: 4.2,
+  track: { beats: 16, firstGap: 1.0, accel: 0.91, minGap: 0.36, window: 0.8, minWindow: 0.26, perfect: 0.45, lives: 2, lead: 0.3, whiffLock: 0.35 },
+  /** During the close-up nobody else may stand within this many px of the entrance. */
+  clearRadius: 130,
+  /** Commuters run out from the stairs this far (px, ×size) before they're under a foot. */
+  runOut: 12,
+  /** Dutch angle (radians) and lens effect strength during the close-up. */
+  tilt: -0.07,
+  lens: 1,
+  /** A miss: this many commuters flood out and escape. */
+  floodCount: 14,
   /** Finale: kills = base + per PERFECT + per GOOD (fail: failKills). */
   baseKills: 80,
   perfectKills: 20,

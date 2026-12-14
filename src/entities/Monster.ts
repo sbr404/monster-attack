@@ -27,7 +27,7 @@ export interface MonsterDeps {
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'stomp' | 'super';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'stomp' | 'super' | 'pose';
 type Holdable = Civilian | Vehicle;
 
 /**
@@ -566,8 +566,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (fire(0.3)) this.beginPour();
         if (t >= this.T.drinkTime) this.finishDrink();
         break;
+      case 'pose':
+        if (t >= this.poseTime) this.action = 'none';
+        break;
       case 'stomp':
-        if (t >= 0.06 && t - this.lastDt < 0.06) {
+        if (t >= 0.06 && t - this.lastDt < 0.06 && !this.locked) {
           this.sfx?.play('woosh', { x: this.x, rate: 1.2 });
           const f = this.stompFoot();
           this.d.popups.word('woosh', f.x - this.facing * 8, f.y - 30 * this.size, P.white);
@@ -752,6 +755,26 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Where the stomping foot comes down. */
   private stompFoot(): { x: number; y: number } {
     return { x: Math.round(this.x + this.facing * 6 * this.size), y: this.body.bottom };
+  }
+
+  private poseTime = 0;
+
+  /** Where a stomp would land right now and how wide it squishes (for "stomp here" prompts). */
+  stompReach(): { x: number; r: number } {
+    return { x: this.stompFoot().x, r: this.T.stompSquish * this.size };
+  }
+
+  /** Free to start a stomp (on the street, not busy, not driven by a mini-game). */
+  get canStomp(): boolean {
+    return !this.locked && !this.dead && this.action === 'none' && this.loco === 'ground' && this.body.blocked.down;
+  }
+
+  /** A quick victory pose (mini-game wins): flex, a line, a little bounce. */
+  victoryPose(seconds = 1.6) {
+    this.poseTime = seconds;
+    this.startAction('pose', 'victory');
+    this.squash(0.92, 1.12);
+    this.say('win');
   }
 
   /** Visual-only stomp for mini-games: anim, squash, sound, shake. Returns the foot position. */

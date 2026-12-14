@@ -17,7 +17,7 @@ export interface ReachBox {
 }
 
 /** Things a giant says out loud (shown in a white speech bubble). */
-export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die';
+export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -114,6 +114,7 @@ export const CHARACTERS: CharacterDef[] = [
       bus: ['OOPS!', 'LAST STOP!', 'MIND THE GAP!', 'TICKETS PLEASE!'],
       super: ['TITAN STAMPEDE!'],
       die: ['SO... HUNGRY...'],
+      win: ['NEXT STOP: NOWHERE!', 'MIND THE GAP!', 'END OF THE LINE!'],
     },
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
@@ -154,6 +155,7 @@ export const CHARACTERS: CharacterDef[] = [
       bus: ['BIG SNACK BOX!', 'HEH HEH!'],
       super: ['SWAMP QUAKE!'],
       die: ['BLEURGH...'],
+      win: ['GRUMBLOR WINS!', 'MORE TUNNELS!', 'HRRR-HAH!'],
     },
     superAttack: { kind: 'stomp', name: 'SWAMP QUAKE!', kills: 250, anim: 'punch', reach: 70 },
   },
@@ -194,6 +196,7 @@ export const CHARACTERS: CharacterDef[] = [
       bus: ['MISSED YOUR STOP?', 'HA HA HA!', 'OOPSIE!'],
       super: ['POWER SURGE!'],
       die: ['NEED... PROTEIN...'],
+      win: ['TOO EASY!', 'WHO\'S NEXT?', 'LOOK AT THESE GUNS!'],
     },
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
   },

@@ -17,6 +17,8 @@ export interface BeatTrackConfig {
   lives: number;
   /** Delay before the first beat (s). */
   lead: number;
+  /** A press with nothing to hit costs no life, but locks the button this long (s), so mashing loses. */
+  whiffLock: number;
 }
 
 export interface Beat {
@@ -39,9 +41,12 @@ export class BeatTrack {
   misses = 0;
   private t = 0;
   private next = 0;
+  private lock = 0;
 
   onBeat: (b: Beat) => void = () => {};
-  onJudge: (b: Beat | null, j: Judgement) => void = () => {};
+  onJudge: (b: Beat, j: Judgement) => void = () => {};
+  /** Pressed with nothing to hit (no penalty except the lock). */
+  onWhiff: () => void = () => {};
 
   constructor(readonly cfg: BeatTrackConfig) {
     let at = cfg.lead;
@@ -70,6 +75,7 @@ export class BeatTrack {
   update(dt: number) {
     if (this.over) return;
     this.t += dt;
+    this.lock = Math.max(0, this.lock - dt);
     while (this.next < this.beats.length && this.t >= this.beats[this.next].at) this.onBeat(this.beats[this.next++]);
     // windows that closed without a press
     for (const b of this.beats) {
@@ -82,15 +88,20 @@ export class BeatTrack {
     }
   }
 
-  /** The player pressed the action button. */
-  press(): Judgement {
-    if (this.over) return 'miss';
+  /** Still stumbling from a whiff. */
+  get locked(): boolean {
+    return this.lock > 0;
+  }
+
+  /** The player pressed the action button. null = ignored or a whiff. */
+  press(): Judgement | null {
+    if (this.over || this.lock > 0) return null;
     const b = this.open;
     if (!b) {
       // stomped on nothing
-      this.misses++;
-      this.onJudge(null, 'miss');
-      return 'miss';
+      this.lock = this.cfg.whiffLock;
+      this.onWhiff();
+      return null;
     }
     const j: Judgement = this.t - b.at <= b.window * this.cfg.perfect ? 'perfect' : 'good';
     b.result = j;

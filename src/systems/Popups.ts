@@ -15,7 +15,7 @@ const WORDS = {
   crunch: ['CRUNCH!', 'SQUELCH!', 'KRUNK!', 'SCRUNCH!', 'SPLORCH!'],
   snatch: ['SNATCH!', 'YOINK!'],
   glug: ['GLUG!', 'GULP!', 'SLURP!', 'GLUG GLUG!'],
-  stomp: ['*STOMP*', '*STOMP!*', '*KA-STOMP*'],
+  stomp: ['STOMP!', 'STOMP!!', 'KA-STOMP!'],
   woosh: ['WOOSH', 'FWOOSH'],
   perfect: ['PERFECT!'],
   good: ['GOOD!'],

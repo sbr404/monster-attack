@@ -42,3 +42,21 @@ export function drawSubway(pen: Pen, frame: string) {
   pen.outline(P.ink);
   for (let i = 0; i < 10; i++) pen.px(4 + Math.floor(r() * 40), 26 + Math.floor(r() * 6), r() < 0.5 ? P.blood : P.bloodLight);
 }
+
+/** The "press F" prompt: a bright speech bubble with a big F! (two frames, flashed). */
+export const PROMPT_FRAMES = ['key', 'keyLit'] as const;
+
+export function drawPrompt(pen: Pen, frame: string) {
+  const fill = frame === 'key' ? P.yellow : P.white;
+  // bubble body with clipped corners, and a tail pointing down
+  pen.rect(2, 1, 18, 12, fill).rect(1, 2, 20, 10, fill);
+  pen.rect(8, 13, 6, 1, fill).rect(9, 14, 4, 1, fill).rect(10, 15, 2, 1, fill);
+  // shine
+  pen.hline(3, 2, 4, P.white).px(2, 3, P.white);
+  if (frame === 'keyLit') pen.hline(3, 2, 4, P.yellow).px(2, 3, P.yellow);
+  // F (2x glyph)
+  pen.rect(6, 3, 2, 9, P.ink).rect(6, 3, 6, 2, P.ink).rect(6, 7, 5, 2, P.ink);
+  // !
+  pen.rect(14, 3, 2, 6, P.ink).rect(14, 10, 2, 2, P.ink);
+  pen.outline(P.ink);
+}

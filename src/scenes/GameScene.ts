@@ -207,7 +207,10 @@ export class GameScene extends Phaser.Scene {
   /** Commuters drift up out of the subway now and then. */
   private updateEntrances(dt: number) {
     const camX = this.cameras.main.scrollX;
+    const m = this.monster;
+    const foot = m.stompReach();
     for (const e of this.entrances) {
+      e.showPrompt(!this.runner.active && m.canStomp && Math.abs(e.x - foot.x) < e.reach + foot.r, this.time.now);
       if (e.spent || this.runner.active) continue;
       e.emerge -= dt;
       if (e.emerge > 0) continue;

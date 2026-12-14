@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { ChromaFilter } from './render/ChromaFilter';
 import { GAME_HEIGHT, GAME_WIDTH, WORLD_WIDTH } from '../config/game';
 
 /** A cinematic close-up (mini-games): centre on (x, y) at an integer zoom. */
@@ -6,6 +7,10 @@ export interface CamFocus {
   x: number;
   y: number;
   zoom: number;
+  /** Dutch angle in radians (eased in/out). */
+  tilt?: number;
+  /** 0..1: lens look (chromatic aberration + vignette). */
+  lens?: number;
 }
 
 /**
@@ -22,9 +27,26 @@ export class CameraFx {
   private lookAhead = 0;
   private focusOn: CamFocus | null = null;
   private zoom = 1;
+  private tilt = 0;
+  private lens = 0;
+  /** Extra one-off lens kick (decays): impacts make the colours split. */
+  private lensKick = 0;
+  private chroma: ChromaFilter | null = null;
+  private vignette: Phaser.Filters.Vignette | null = null;
 
   constructor(private cam: Phaser.Cameras.Scene2D.Camera) {
     cam.setRoundPixels(true);
+    this.chroma = ChromaFilter.attach(cam);
+    if (this.chroma) {
+      this.vignette = cam.filters.internal.addVignette(0.5, 0.5, 0.85, 0);
+      this.chroma.active = false;
+      this.vignette.active = false;
+    }
+  }
+
+  /** A burst of colour fringing (0..1), e.g. on a big impact. */
+  lensHit(amount: number) {
+    this.lensKick = Math.min(1, this.lensKick + amount);
   }
 
   snapTo(x: number) {
@@ -52,6 +74,7 @@ export class CameraFx {
     this.zoom += (zTarget - this.zoom) * Math.min(1, dt * 8);
     if (Math.abs(zTarget - this.zoom) < 0.02) this.zoom = zTarget;
     this.cam.setZoom(this.zoom);
+    this.updateLens(dt);
 
     if (this.focusOn) {
       // the camera zooms around the view centre, so centring = scroll to (point - half view)
@@ -69,6 +92,23 @@ export class CameraFx {
     this.baseX += (goal - this.baseX) * Math.min(1, dt * 6);
 
     this.applyShake(dt);
+  }
+
+  private updateLens(dt: number) {
+    const k = Math.min(1, dt * 5);
+    this.tilt += ((this.focusOn?.tilt ?? 0) - this.tilt) * k;
+    if (Math.abs(this.tilt) < 0.001) this.tilt = 0;
+    this.cam.setRotation(this.tilt);
+    this.lens += ((this.focusOn?.lens ?? 0) - this.lens) * k;
+    this.lensKick = Math.max(0, this.lensKick - dt * 2.5);
+    const l = Math.min(1.5, this.lens + this.lensKick * 1.5);
+    if (this.chroma && this.vignette) {
+      const on = l > 0.01;
+      this.chroma.active = on;
+      this.vignette.active = on;
+      this.chroma.amount = 0.007 * l;
+      this.vignette.strength = 0.3 * Math.min(1, l);
+    }
   }
 
   private applyShake(dt: number) {

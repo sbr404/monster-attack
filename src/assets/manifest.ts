@@ -7,7 +7,7 @@ import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawStreet } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
-import { SUBWAY_FRAMES, drawSubway } from './art/props';
+import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
 import type { Pen } from './Pen';
 
@@ -74,6 +74,7 @@ export const SHEETS: SheetAsset[] = [
     columns: 4,
     draw: (pen, f) => drawCar(pen, f),
   },
+  { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
   { key: 'bus_bent', url: 'sprites/vehicles/bus_bent.png', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },
@@ -216,6 +217,9 @@ export const ANIMS: AnimAsset[] = [
   // stomp placeholders (raise a leg = walk stride, come down = crouch)
   { key: 'maxine_stomp', sheet: 'maxine_walk', frames: ['f1', 'f2', 'f2', 'maxine_pickup:f2', 'maxine_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
   { key: 'jasiri_stomp', sheet: 'jasiri_walk', frames: ['f1', 'f2', 'f2', 'jasiri_pickup:f2', 'jasiri_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
+  { key: 'maxine_victory', sheet: 'maxine_flex', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f5', 'f5', 'f4', 'f5', 'f5'], frameRate: 8, repeat: 0 },
+  { key: 'jasiri_victory', sheet: 'jasiri_taunt', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5'], frameRate: 8, repeat: 0 },
+  { key: 'monster_victory', sheet: 'monster', frames: ['punch1', 'punch2', 'punch1', 'punch2', 'idle0'], frameRate: 5, repeat: 0 },
   { key: 'monster_stomp', sheet: 'monster', frames: ['jump', 'jump', 'land', 'land', 'idle0'], frameRate: 12, repeat: 0 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

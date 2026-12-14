@@ -101,8 +101,14 @@ can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are
   `MiniGameRunner` locks the giant, zooms the camera (`CameraFx.focus`), shows letterbox
   bars and the title, and hands control back when `done`. `BeatTrack` is a reusable rhythm
   judge (perfect / good / miss, lives, accelerating beats). First one: **Rush Hour**:
-  stomp a subway entrance, then stomp each commuter as they pop out, faster and faster;
-  survive and the final stomp implodes the subway (huge kill + score bonus). New
+  a flashing F! bubble appears when she can stomp an entrance. Stomping it sweeps
+  people and cars out of shot, zooms in at a dutch angle with a lens effect (chromatic
+  aberration + vignette), and plants her astride the stairs. Commuters dash out towards
+  either foot, faster and faster: stomp each one (a whiff only costs a short stumble).
+  A miss lets a crowd flood out unharmed; two misses = DERAILED. Survive and the final
+  stomp implodes the line: huge banner, seconds of rumble, geysers of blood, bones and
+  rubble, live commentary in the letterbox, then the camera pulls back for a victory pose.
+  New
   mini-game = a `MiniGame` subclass + an `Interactable` that returns it.
 - **City**: 3600 px street, ~33 buildings, ~170–200 people, up to 12 cars, 3 subway entrances.
 - **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start

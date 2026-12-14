@@ -41,7 +41,11 @@ export class UIScene extends Phaser.Scene {
       this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 18).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
     }
     this.registry.events.on('changedata-announce', this.onAnnounce, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.registry.events.off('changedata-announce', this.onAnnounce, this));
+    this.registry.events.on('changedata-commentary', this.onComment, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.registry.events.off('changedata-announce', this.onAnnounce, this);
+      this.registry.events.off('changedata-commentary', this.onComment, this);
+    });
     this.input.keyboard?.on('keydown-M', () => {
       const muted = Sfx.of(this).toggleMute();
       const t = this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', muted ? 'SOUND OFF' : 'SOUND ON').setOrigin(0.5).setLetterSpacing(-1);
@@ -83,9 +87,41 @@ export class UIScene extends Phaser.Scene {
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }
 
+  private commentLine: Phaser.GameObjects.BitmapText | null = null;
+
+  /** Live commentary: a shaky line in the lower letterbox bar, replaced by the next one. */
+  private onComment(_parent: unknown, a: Announcement) {
+    if (!a) return;
+    this.commentLine?.destroy();
+    const y = GAME_HEIGHT - 9;
+    const t = this.add
+      .bitmapText(GAME_WIDTH / 2, y, 'font', a.text)
+      .setOrigin(0.5)
+      .setLetterSpacing(-1)
+      .setScale(a.weight >= 0.75 ? 2 : 1)
+      .setTint(a.weight >= 0.75 ? P.yellow : P.white)
+      .setDepth(1);
+    this.commentLine = t;
+    const shake = a.weight * 2;
+    const jitter = this.time.addEvent({
+      delay: 50,
+      loop: true,
+      callback: () => {
+        t.x = GAME_WIDTH / 2 + Math.round((Math.random() * 2 - 1) * shake);
+        t.y = y + Math.round((Math.random() * 2 - 1) * shake * 0.5);
+      },
+    });
+    this.time.delayedCall(1600, () => {
+      jitter.remove();
+      if (this.commentLine === t) this.commentLine = null;
+      t.destroy();
+    });
+  }
+
   /** Commentator banner: slams in big, wobbles, fades. */
   private onAnnounce(_parent: unknown, a: Announcement) {
     if (!a) return;
+    if (a.big) return this.bigBanner(a);
     const big = a.weight >= 0.5 ? 3 : 2;
     const t = this.add
       .bitmapText(GAME_WIDTH / 2, 62, 'font', a.text)
@@ -100,6 +136,47 @@ export class UIScene extends Phaser.Scene {
     this.time.delayedCall(900 + a.weight * 900, () => {
       wobble.remove();
       this.tweens.add({ targets: t, alpha: 0, y: 52, duration: 250, onComplete: () => t.destroy() });
+    });
+  }
+
+  /** A huge victory slab: a blood-red band slams across the screen with the text on it. */
+  private bigBanner(a: Announcement) {
+    const y = 50;
+    const band = this.add
+      .image(0, y - 22, 'ui', Assets.frame('ui', 'hpFrame'))
+      .setOrigin(0)
+      .setDisplaySize(GAME_WIDTH, 44)
+      .setTint(P.blood)
+      .setTintMode(Phaser.TintModes.FILL);
+    const edge = [y - 24, y + 22].map((ey) =>
+      this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL),
+    );
+    const shadow = this.add.bitmapText(GAME_WIDTH / 2 + 2, y + 2, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.ink);
+    const t = this.add.bitmapText(GAME_WIDTH / 2, y, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.yellow);
+    for (const [k, s] of [[60, 5], [120, 4]] as const) {
+      this.time.delayedCall(k, () => {
+        t.setScale(s);
+        shadow.setScale(s);
+      });
+    }
+    // flashes between yellow and white and judders while the street explodes
+    let flash = false;
+    const pulse = this.time.addEvent({
+      delay: 80,
+      loop: true,
+      callback: () => {
+        flash = !flash;
+        t.setTint(flash ? P.white : P.yellow);
+        const ox = Math.round((Math.random() * 2 - 1) * 2);
+        const oy = Math.round((Math.random() * 2 - 1) * 2);
+        t.setPosition(GAME_WIDTH / 2 + ox, y + oy);
+        shadow.setPosition(GAME_WIDTH / 2 + 2 + ox, y + 2 + oy);
+      },
+    });
+    const all = [band, ...edge, shadow, t];
+    this.time.delayedCall(2200, () => {
+      pulse.remove();
+      this.tweens.add({ targets: all, alpha: 0, duration: 300, onComplete: () => all.forEach((o) => o.destroy()) });
     });
   }
 }

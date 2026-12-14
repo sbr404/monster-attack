@@ -41,6 +41,8 @@ export abstract class MiniGame {
   /** Where the camera closes in. */
   abstract readonly focus: CamFocus;
   done = false;
+  /** While running, people and cars within this many px of `focus.x` are swept aside (0 = off). */
+  clearRadius = 0;
   protected h!: MiniGameHost;
   /** Seconds since start. */
   protected time = 0;
@@ -61,8 +63,8 @@ export abstract class MiniGame {
   finish(): void {}
 
   /** Commentator banner on the HUD. */
-  protected banner(text: string, weight = 0.5) {
-    announce(this.h.scene.registry, text, weight);
+  protected banner(text: string, weight = 0.5, big = false) {
+    announce(this.h.scene.registry, text, weight, big);
   }
 }
 
@@ -100,12 +102,33 @@ export class MiniGameRunner {
     const g = this.active;
     if (!g) return;
     g.tick(dt);
+    if (g.clearRadius > 0) this.sweep(g.focus.x, g.clearRadius, dt);
     if (g.done) {
       g.finish();
       this.active = null;
       this.host.monster.locked = false;
       this.host.cam.focus(null);
       this.host.scene.registry.set('cinematic', false);
+    }
+  }
+
+  /** Push everyone (and every car) out of the close-up so the set piece reads clearly. */
+  private sweep(x: number, r: number, dt: number) {
+    const step = 420 * dt;
+    const push = (o: { x: number; y: number; body: Phaser.Physics.Arcade.Body }, reach: number) => {
+      const d = o.x - x;
+      if (Math.abs(d) >= reach) return;
+      const side = d < 0 ? -1 : 1;
+      const nx = Math.abs(d) + step >= reach ? x + side * reach : o.x + side * step;
+      o.body.reset(nx, o.y);
+    };
+    for (const c of this.host.crowd.all) {
+      if (c.mode === 'held' || c.mode === 'dead' || c.mode === 'inside') continue;
+      push(c, r);
+    }
+    for (const v of this.host.traffic.all) {
+      if (v.mode === 'held' || v.mode === 'thrown' || v.mode === 'dead') continue;
+      push(v, r + v.body.width / 2);
     }
   }
 }

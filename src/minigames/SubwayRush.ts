@@ -1,23 +1,41 @@
 import * as Phaser from 'phaser';
+import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { Depth, GROUND_Y, Score, SubwayTuning as T } from '../config/game';
+import { Depth, GAME_HEIGHT, GROUND_Y, Score, SubwayTuning as T } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { SubwayEntrance } from '../entities/SubwayEntrance';
+import { comment } from '../systems/ComboSystem';
 import type { CamFocus } from '../systems/CameraFx';
 import { BeatTrack, type Beat, type Judgement } from './BeatTrack';
 import { MiniGame } from './MiniGame';
 
-type Phase = 'intro' | 'rush' | 'windup' | 'finale' | 'outro';
+type Phase = 'intro' | 'rush' | 'windup' | 'finale';
 
 interface Commuter {
   beat: Beat;
+  /** Which foot they run towards (-1 left, 1 right). */
+  dir: number;
   sprite: Phaser.GameObjects.Sprite;
-  prompt: Phaser.GameObjects.BitmapText;
+  prompt: Phaser.GameObjects.Image;
 }
 
+/** Above the giant's legs, so the commuters running out between them stay visible. */
+const FRONT = Depth.held + 1;
+
+const HYPE = [
+  'UNBELIEVABLE!!',
+  'WHAT A STOMP!',
+  'THE WHOLE LINE IS GONE!',
+  'SOMEBODY STOP HER!!',
+  "I CAN'T LOOK! I CAN'T LOOK AWAY!",
+  'HISTORY! WE ARE WITNESSING HISTORY!',
+  'OH THE HUMANITY!!!',
+];
+
 /**
- * Rush hour at the subway: commuters pop up the stairs faster and faster, stomp each
- * one as it appears. Clear the rush and the final stomp caves the whole line in.
+ * Rush hour at the subway. The giant straddles the stairs; commuters dash out towards
+ * one foot or the other, faster and faster: stomp each one. A miss lets a whole crowd
+ * escape; two misses and it's over. Clear the rush and the final stomp caves the line in.
  */
 export class SubwayRush extends MiniGame {
   readonly title = 'RUSH HOUR!';
@@ -26,38 +44,43 @@ export class SubwayRush extends MiniGame {
   private phaseTime = 0;
   private track = new BeatTrack(T.track);
   private commuters: Commuter[] = [];
+  private extras: Phaser.GameObjects.GameObject[] = [];
   private hint: Phaser.GameObjects.BitmapText | null = null;
 
   constructor(private entrance: SubwayEntrance) {
     super();
-    this.focus = { x: entrance.x, y: GROUND_Y - 44, zoom: 2 };
+    this.focus = { x: entrance.x, y: GROUND_Y - 32, zoom: 2, tilt: T.tilt, lens: T.lens };
+    this.clearRadius = T.clearRadius;
   }
 
   protected start() {
     const { monster, scene } = this.h;
-    // plant the stomping foot right over the stairs
-    const footOffset = monster.facing * 6 * monster.size;
-    monster.x = this.entrance.x - footOffset;
+    // straddle the stairs: the entrance sits right between her feet
+    monster.x = this.entrance.x;
     monster.body.reset(monster.x, monster.y);
     this.hint = scene.add
-      .bitmapText(this.entrance.x, GROUND_Y - 78, 'font', 'STOMP THEM AS THEY COME UP!  [F]')
+      .bitmapText(this.entrance.x, GROUND_Y - 72, 'font', 'STOMP THEM AS THEY RUN OUT!')
       .setOrigin(0.5)
       .setLetterSpacing(-1)
+      .setTint(P.yellow)
       .setDepth(Depth.popups);
     this.track.onBeat = (b) => this.popUp(b);
     this.track.onJudge = (b, j) => this.judge(b, j);
+    this.track.onWhiff = () => this.whiff();
+    comment(scene.registry, "IT'S RUSH HOUR, FOLKS... AND SHE KNOWS IT!", 0.4);
   }
 
   protected update(dt: number) {
     this.phaseTime += dt;
     const { input } = this.h;
     const pressed = input.pressed('stomp') || input.pressed('punch') || input.pressed('jump');
+    this.updateCommuters();
     switch (this.phase) {
       case 'intro':
         if (this.phaseTime > T.intro) this.go('rush');
         break;
       case 'rush':
-        if (this.hint && this.phaseTime > 1.6) {
+        if (this.hint && this.phaseTime > 1.8) {
           this.hint.destroy();
           this.hint = null;
         }
@@ -72,13 +95,17 @@ export class SubwayRush extends MiniGame {
         this.h.cam.shake(0.05 + 0.15 * k);
         if (this.phaseTime === dt) {
           this.banner('FINISH IT!', 0.7);
+          comment(this.h.scene.registry, "SHE'S RAISING THE FOOT... OH NO... OH YES!", 0.7);
           this.h.sfx.play('power', { x: this.entrance.x });
         }
         if (pressed || this.phaseTime > T.windup + 1.2) this.go('finale');
         break;
       }
       case 'finale':
-        if (this.phaseTime === dt) this.cavein(!this.track.failed);
+        if (this.phaseTime === dt) {
+          if (this.track.failed) this.derailed();
+          else this.cavein();
+        }
         if (this.phaseTime > T.outro) this.done = true;
         break;
     }
@@ -89,21 +116,52 @@ export class SubwayRush extends MiniGame {
     this.phaseTime = 0;
   }
 
-  /** A commuter pops up the stairs: the window to stomp them is open. */
-  private popUp(beat: Beat) {
-    const { scene, sfx } = this.h;
+  /** The prompt bubble rides above its commuter and flashes. */
+  private updateCommuters() {
+    const lit = Math.floor(this.h.scene.time.now / 90) % 2 === 0;
+    for (const c of this.commuters) {
+      c.prompt.setPosition(Math.round(c.sprite.x), GROUND_Y - 20);
+      c.prompt.setFrame(Assets.frame('prompt', lit ? 'keyLit' : 'key'));
+    }
+  }
+
+  private civSprite(x: number, y: number) {
     const v = (Math.random() * CIVILIAN_VARIANTS.length) | 0;
-    const x = this.entrance.x + Phaser.Math.Between(-9, 9);
-    const sprite = scene.add.sprite(x, GROUND_Y + 6, `civ${v}`).setOrigin(0.5, 1).setDepth(Depth.civilians).play(`civ${v}_panic`);
+    return this.h.scene.add.sprite(x, y, `civ${v}`).setOrigin(0.5, 1).setDepth(FRONT).play(`civ${v}_panic`);
+  }
+
+  /** A commuter pops up the stairs and dashes for daylight under one of her feet. */
+  private popUp(beat: Beat) {
+    const { scene, sfx, monster } = this.h;
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    const sprite = this.civSprite(this.entrance.x, GROUND_Y + 8).setFlipX(dir < 0);
     scene.tweens.add({ targets: sprite, y: GROUND_Y, duration: 70 });
-    const prompt = scene.add.bitmapText(x, GROUND_Y - 20, 'font', 'F!').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.popups);
-    this.commuters.push({ beat, sprite, prompt });
+    scene.tweens.add({
+      targets: sprite,
+      x: this.entrance.x + dir * T.runOut * monster.size,
+      delay: 70,
+      duration: Math.max(80, beat.window * 450),
+    });
+    const prompt = scene.add
+      .image(this.entrance.x, GROUND_Y - 20, 'prompt', Assets.frame('prompt', 'key'))
+      .setOrigin(0.5, 1)
+      .setDepth(Depth.popups)
+      .setScale(2);
+    scene.time.delayedCall(60, () => prompt.active && prompt.setScale(1));
+    this.commuters.push({ beat, dir, sprite, prompt });
     sfx.play('tick', { rate: 1 + beat.index * 0.04 });
   }
 
-  private judge(beat: Beat | null, j: Judgement) {
-    const { monster, popups, fx, sfx, events, scene } = this.h;
-    const c = beat ? this.commuters.find((k) => k.beat === beat) : null;
+  /** Stomped with nobody there: a stumble (the button locks for a moment). */
+  private whiff() {
+    const { monster, popups } = this.h;
+    monster.minigameStomp(0.25);
+    popups.text('WHIFF!', this.entrance.x, GROUND_Y - 30, P.silver, 1, 10);
+  }
+
+  private judge(beat: Beat, j: Judgement) {
+    const { monster, popups, fx, sfx, events, scene, cam } = this.h;
+    const c = this.commuters.find((k) => k.beat === beat);
     if (c) {
       c.prompt.destroy();
       this.commuters.splice(this.commuters.indexOf(c), 1);
@@ -111,70 +169,143 @@ export class SubwayRush extends MiniGame {
     const x = c?.sprite.x ?? this.entrance.x;
     if (j === 'miss') {
       sfx.play('miss');
-      popups.text('MISS!', x, GROUND_Y - 26, P.silver, 1, 10);
-      if (c) {
-        // got away!
-        const dir = Math.random() < 0.5 ? -1 : 1;
-        c.sprite.setFlipX(dir < 0);
-        scene.tweens.add({ targets: c.sprite, x: c.sprite.x + dir * 90, alpha: 0, duration: 700, onComplete: () => c.sprite.destroy() });
-      } else {
-        monster.minigameStomp(0.3); // stomped thin air
-      }
+      popups.text('MISSED!', x, GROUND_Y - 30, P.silver, 1, 12);
+      if (c) this.runAway(c.sprite, c.dir);
+      if (this.track.failed) return;
+      this.flood();
+      const last = this.track.misses === T.track.lives - 1;
+      if (last) this.banner('LAST CHANCE!', 0.6);
+      comment(scene.registry, last ? "THEY'RE FLOODING OUT! ONE MORE AND IT'S OVER!" : 'A WHOLE TRAIN-LOAD GETS AWAY!', 0.5);
       return;
     }
-    // squish
+    // squish: the foot on their side comes down on them
+    if (c) monster.facing = c.dir;
     monster.minigameStomp(j === 'perfect' ? 0.8 : 0.5);
     c?.sprite.destroy();
     fx.squish(x, GROUND_Y);
     fx.blood(x, GROUND_Y - 3, j === 'perfect' ? 50 : 30, 170, 0, 1.3);
-    if (j === 'perfect') fx.gibs(x, GROUND_Y - 4, (Math.random() * 5) | 0, 0, 140);
+    if (j === 'perfect') {
+      fx.gibs(x, GROUND_Y - 4, (Math.random() * 5) | 0, 0, 140);
+      cam.lensHit(0.25);
+    }
     sfx.play(j);
-    popups.text(j === 'perfect' ? 'PERFECT!' : 'GOOD!', x, GROUND_Y - 28, j === 'perfect' ? P.yellow : P.white, 1, 12);
+    popups.text(j === 'perfect' ? 'PERFECT!' : 'GOOD!', x, GROUND_Y - 30, j === 'perfect' ? P.yellow : P.white, 1, 12);
     events.emitT('kill', 1, false);
-    events.emitT('score', j === 'perfect' ? Score.squish * 3 : Score.squish * 2, x, GROUND_Y - 36);
+    events.emitT('score', j === 'perfect' ? Score.squish * 3 : Score.squish * 2, x, GROUND_Y - 38);
   }
 
-  /** The payoff: one thunderous stomp and the line collapses under the street. */
-  private cavein(success: boolean) {
+  private runAway(s: Phaser.GameObjects.Sprite, dir: number, speed = 110) {
+    s.setFlipX(dir < 0);
+    const dist = 140 + Math.random() * 60;
+    this.h.scene.tweens.add({
+      targets: s,
+      x: s.x + dir * dist,
+      duration: (dist / speed) * 1000,
+      onComplete: () => s.destroy(),
+    });
+  }
+
+  /** A miss: the doors burst open and a crowd pours out of the stairs, unharmed. */
+  private flood() {
+    const { scene, popups, sfx } = this.h;
+    popups.word('scream', this.entrance.x, GROUND_Y - 40, P.white);
+    for (let i = 0; i < T.floodCount; i++) {
+      scene.time.delayedCall(i * 45, () => {
+        if (this.done) return;
+        const s = this.civSprite(this.entrance.x + Phaser.Math.Between(-6, 6), GROUND_Y + 8);
+        this.extras.push(s);
+        scene.tweens.add({ targets: s, y: GROUND_Y, duration: 60 });
+        this.runAway(s, i % 2 ? -1 : 1, 90 + Math.random() * 70);
+        if (i % 4 === 0) sfx.play('scream', { x: this.entrance.x, rate: 1.2 + Math.random() * 0.4, vol: 0.5 });
+      });
+    }
+  }
+
+  /** Two misses: a feeble stomp, a cracked entrance, everyone else got away. */
+  private derailed() {
+    const { monster, fx, sfx, cam, events, scene } = this.h;
+    const ex = this.entrance.x;
+    this.flood();
+    monster.minigameStomp(0.6);
+    sfx.play('boom', { x: ex, vol: 0.6 });
+    cam.shake(0.5);
+    this.entrance.wreck();
+    fx.dustWave(ex, GROUND_Y, 60, 30);
+    fx.debris(ex, GROUND_Y - 2, [P.concrete, P.concreteDark, P.slate], 10, 150);
+    const t = this.track;
+    events.emitT('kill', T.failKills + t.perfects * 5, false);
+    events.emitT('score', Math.floor(T.bonus / 5), ex, GROUND_Y - 70);
+    this.banner('DERAILED...', 0.3);
+    comment(scene.registry, 'AND THEY GOT AWAY! WHAT A COLLAPSE... OF CONFIDENCE.', 0.3);
+  }
+
+  /** The payoff: one thunderous stomp and the whole line implodes under the street. */
+  private cavein() {
     const { monster, fx, sfx, cam, hitStop, events, destruction, scene, popups } = this.h;
     const ex = this.entrance.x;
+    const reg = scene.registry;
     monster.minigameStomp(1);
     monster.squash(1.4, 0.7);
     sfx.play('boom', { x: ex });
-    hitStop.trigger(success ? 8 : 4);
+    sfx.play('rumble', { x: ex });
+    hitStop.trigger(8);
     cam.shake(1);
-    if (success) scene.cameras.main.flash(120, 255, 255, 255);
+    cam.lensHit(1);
+    scene.cameras.main.flash(140, 255, 255, 255);
     this.entrance.wreck();
-    fx.dustWave(ex, GROUND_Y, 120, 60);
-    events.emitT('quake', ex, GROUND_Y, 400);
+    fx.dustWave(ex, GROUND_Y, 160, 70);
+    events.emitT('quake', ex, GROUND_Y, 500);
 
-    // the tunnel caves in outward from the entrance, geysers of commuters out of every vent
-    const steps = success ? T.caveSteps : 3;
-    for (let i = 0; i < steps; i++) {
+    // the street keeps heaving for seconds
+    scene.time.addEvent({ delay: 110, repeat: 22, callback: () => cam.shake(0.35) });
+
+    // the tunnel caves in outward from the entrance: geysers of blood, bones and rubble
+    const debrisColors = [P.concrete, P.concreteDark, P.slate, P.steel];
+    for (let i = 0; i < T.caveSteps; i++) {
       scene.time.delayedCall(i * 90, () => {
         for (const side of i === 0 ? [0] : [-1, 1]) {
           const x = ex + side * i * T.caveSpacing;
-          fx.debris(x, GROUND_Y - 2, [P.concrete, P.concreteDark, P.slate], 8, 170);
-          fx.bloodFountain(x, GROUND_Y - 2, success ? 700 : 300);
-          fx.tinyPeople(x, GROUND_Y - 4, success ? 3 : 1, 6);
-          fx.dust(x, GROUND_Y, 4, 8, 30);
-          destruction.hitRect(x - 10, GROUND_Y - 24, 20, 24, success ? 3 : 1, 0);
+          fx.debris(x, GROUND_Y - 2, debrisColors, 14, 260);
+          fx.bloodFountain(x, GROUND_Y - 2, 900);
+          fx.tinyPeople(x, GROUND_Y - 4, 3, 6);
+          fx.dust(x, GROUND_Y, 8, 10, 70);
+          destruction.hitRect(x - 10, GROUND_Y - 24, 20, 24, 3, 0);
         }
         cam.shake(0.3);
+        if (i % 2 === 0) sfx.play('crumble', { x: ex + (Math.random() * 2 - 1) * i * T.caveSpacing });
+      });
+    }
+    // aftershocks: geysers erupt all over the close-up for two seconds
+    for (let k = 0; k < 18; k++) {
+      scene.time.delayedCall(500 + k * 110, () => {
+        const x = ex + Phaser.Math.Between(-110, 110);
+        fx.bloodFountain(x, GROUND_Y - 1, 600);
+        fx.gibs(x, GROUND_Y - 3, k % 5, 0, 220);
+        fx.spitBones(x, GROUND_Y - 3, Math.random() < 0.5 ? -1 : 1);
+        fx.debris(x, GROUND_Y - 2, debrisColors, 8, 240);
+        fx.dust(x, GROUND_Y, 5, 8, 60);
+        if (k % 3 === 0) sfx.play('splat', { x, rate: 0.8 + Math.random() * 0.4 });
       });
     }
 
     const t = this.track;
-    const n = success ? T.baseKills + t.perfects * T.perfectKills + t.goods * T.goodKills : T.failKills + t.perfects * 5;
+    const n = T.baseKills + t.perfects * T.perfectKills + t.goods * T.goodKills;
     events.emitT('kill', n, false);
-    events.emitT('score', success ? T.bonus + t.perfects * T.perfectBonus : Math.floor(T.bonus / 5), ex, GROUND_Y - 70);
-    if (success) {
-      this.banner('SUBWAY SMASHED!', 0.9);
-      popups.text(`${n} COMMUTERS FLATTENED!`, ex, GROUND_Y - 60, P.yellow, 1, 16);
-      popups.text(`${t.perfects} PERFECT  ${t.goods} GOOD`, ex, GROUND_Y - 50, P.white, 1, 16);
-    } else {
-      this.banner('DERAILED...', 0.3);
-    }
+    events.emitT('score', T.bonus + t.perfects * T.perfectBonus, ex, GROUND_Y - 70);
+    scene.time.delayedCall(200, () => {
+      this.banner('SUBWAY SMASHED!', 1, true);
+      sfx.play('fanfare');
+      popups.text(`${n} COMMUTERS FLATTENED!`, ex, GROUND_Y - 62, P.yellow, 1, 16);
+      popups.text(`${t.perfects} PERFECT  ${t.goods} GOOD`, ex, GROUND_Y - 52, P.white, 1, 16);
+    });
+    // the commentator loses it
+    const lines = Phaser.Utils.Array.Shuffle([...HYPE]).slice(0, 5);
+    lines.forEach((l, i) => scene.time.delayedCall(250 + i * 600, () => comment(reg, l, i === 0 ? 1 : 0.8)));
+    // the camera pulls back and she strikes a pose in the dust
+    scene.time.delayedCall(900, () => {
+      cam.focus({ x: ex, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.4 });
+      monster.victoryPose(1.8);
+    });
   }
 
   finish() {
@@ -184,5 +315,7 @@ export class SubwayRush extends MiniGame {
       c.prompt.destroy();
     }
     this.commuters = [];
+    for (const e of this.extras) e.destroy();
+    this.extras = [];
   }
 }
