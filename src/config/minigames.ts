@@ -166,8 +166,8 @@ export const LunchTuning = {
   /** Every this many points another tiny may be up at once. */
   upEvery: 4,
   /** Seconds to pop up / duck back down; how far up they jump (px). */
-  popTime: 0.1,
-  duckTime: 0.12,
+  popTime: 0.3,
+  duckTime: 0.2,
   popRise: 5,
   /** The tongue: seconds to shoot out, seconds to pull back (with / without a tiny), lock after a miss. */
   shootTime: 0.07,
@@ -180,7 +180,7 @@ export const LunchTuning = {
   handful: 14,
   baseKills: 60,
   bonus: 3000,
-  poseTime: 1.6,
+  poseTime: 5,
   /** Seconds the set takes to fade while the camera pulls back. */
   strike: 0.35,
 };
