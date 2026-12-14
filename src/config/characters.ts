@@ -155,6 +155,9 @@ export const CHARACTERS: CharacterDef[] = [
     centerX: 62,
     body: { w: 26, h: 114 },
     anim: 'ruoqiang',
+    face: 'sprites/ruoqiang/face.png',
+    // no fist art of her own yet: borrows Maxine's
+    fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
     hasPickup: false,
     pickupGrabAt: 0,
     lowSmash: null,
