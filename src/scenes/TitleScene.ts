@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { makeShout } from '../assets/art/shout';
+import { makeLabel, makeShout } from '../assets/art/shout';
 import { CHARACTERS, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
@@ -20,7 +20,7 @@ export class TitleScene extends Phaser.Scene {
   private input2!: InputMap;
   private index = 0;
   private hero!: Phaser.GameObjects.Sprite;
-  private heroName!: Phaser.GameObjects.BitmapText;
+  private heroName!: Phaser.GameObjects.Image;
   private namePlate!: Phaser.GameObjects.Rectangle;
   private popup: Phaser.GameObjects.Container | null = null;
   private keyC!: Phaser.Input.Keyboard.Key;
@@ -58,9 +58,9 @@ export class TitleScene extends Phaser.Scene {
     });
 
     // name plate with arrows
-    const plateY = 84;
+    const plateY = 100;
     this.namePlate = this.add.rectangle(COL_CX, plateY, COL_W - 36, 24, P.ink, 0.9).setStrokeStyle(1, P.white);
-    this.heroName = this.add.bitmapText(COL_CX, plateY - 7, 'font', '').setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1);
+    this.heroName = this.add.image(COL_CX, plateY, '__DEFAULT').setOrigin(0.5);
     if (CHARACTERS.length > 1) {
       this.arrow(COL_X + 8, plateY, '<', -1);
       this.arrow(COL_X + COL_W - 8, plateY, '>', 1);
@@ -70,11 +70,11 @@ export class TitleScene extends Phaser.Scene {
     // the pitch
     const blurb = ['HUNGER DRAINS YOU. EAT TO SURVIVE.', 'LEVEL THE CITY.'];
     blurb.forEach((line, i) =>
-      this.add.bitmapText(COL_CX, 104 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 1 ? P.yellow : P.peach),
+      this.add.bitmapText(COL_CX, 120 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 1 ? P.yellow : P.peach),
     );
 
     // buttons
-    const crush = this.add.image(COL_CX, 134, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
+    const crush = this.add.image(COL_CX, 148, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
     this.button(crush, () => this.start());
     const ctrlBg = this.add.rectangle(COL_CX, GAME_HEIGHT - 14, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
     const ctrlText = this.add.bitmapText(COL_CX, GAME_HEIGHT - 18, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
@@ -127,7 +127,7 @@ export class TitleScene extends Phaser.Scene {
     // small sprites are doubled so every giant looks giant on the title
     const scale = def.frameHeight <= 64 ? 2 : 1;
     this.hero.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
-    this.heroName.setText(def.name).setTint(def.nameColor);
+    this.heroName.setTexture(makeLabel(this, def.name, 18, def.nameColor));
     this.namePlate.setStrokeStyle(1, def.nameColor);
   }
 

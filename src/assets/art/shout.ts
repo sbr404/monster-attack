@@ -119,3 +119,53 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   scene.textures.addCanvas(key, out);
   return key;
 }
+
+/**
+ * A plain display-font label: Anton letters snapped to hard pixels, one palette colour
+ * with a 1px ink outline. No plate. Returns the texture key (cached).
+ */
+export function makeLabel(scene: Phaser.Scene, text: string, size: number, color: number): string {
+  const key = `label:${size}:${color}:${text}`;
+  if (scene.textures.exists(key)) return key;
+  const m = document.createElement('canvas');
+  const mc = m.getContext('2d', { willReadFrequently: true })!;
+  const font = `${size}px "${SHOUT_FONT}", Impact, sans-serif`;
+  const ls = mc as CanvasRenderingContext2D & { letterSpacing?: string };
+  mc.font = font;
+  ls.letterSpacing = '1px';
+  const tw = Math.ceil(mc.measureText(text).width) + 4;
+  const th = size + 6;
+  m.width = tw;
+  m.height = th;
+  mc.font = font;
+  ls.letterSpacing = '1px';
+  mc.fillStyle = '#fff';
+  mc.fillText(text, 2, Math.round(size * 0.95));
+  const md = mc.getImageData(0, 0, tw, th).data;
+  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < tw && y < th && md[(y * tw + x) * 4 + 3] > 120;
+  let x0 = tw, x1 = -1, y0 = th, y1 = -1;
+  for (let y = 0; y < th; y++)
+    for (let x = 0; x < tw; x++)
+      if (on(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const W = x1 - x0 + 3;
+  const H = y1 - y0 + 4; // 1px outline round, +1 drop shadow below
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const oc = out.getContext('2d')!;
+  const img = oc.createImageData(W, H);
+  const put = (x: number, y: number, c: number) => {
+    const i = (y * W + x) * 4;
+    const [r, g, b] = rgb(c);
+    img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+  };
+  const L = (x: number, y: number) => on(x - 1 + x0, y - 1 + y0);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      if (L(x, y)) put(x, y, color);
+      else if (L(x - 1, y) || L(x + 1, y) || L(x, y - 1) || L(x, y + 1) || L(x, y - 2)) put(x, y, P.ink);
+    }
+  oc.putImageData(img, 0, 0);
+  scene.textures.addCanvas(key, out);
+  return key;
+}
