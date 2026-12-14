@@ -106,6 +106,8 @@ export interface CharacterDef {
   skin: FistTone;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
+  /** Raise the close-up face this many px (so the eyes clear the fist). */
+  faceLift?: number;
   /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
   fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
@@ -181,6 +183,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
+    faceLift: 5,
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
     name: 'JASIRI',
     nameColor: Palette.orange,
@@ -208,6 +211,39 @@ export const CHARACTERS: CharacterDef[] = [
     tuning: { ...MonsterTuning, walkSpeed: 62, jumpVelocity: -260, punchDamage: 4 },
     lines: linesFor('jasiri'),
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
+  },
+  {
+    id: 'kabira',
+    skin: 'dark',
+    // no fist art of her own yet: borrows Jasiri's (same skin tone)
+    fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
+    name: 'KABIRA',
+    nameColor: Palette.peach,
+    frameWidth: 75,
+    frameHeight: 126,
+    feetY: 125,
+    centerX: 37,
+    body: { w: 40, h: 120 },
+    anim: 'kabira',
+    hasPickup: false,
+    pickupGrabAt: 0,
+    lowSmash: null,
+    canClimb: true,
+    hands: {
+      hold: { x: 68, y: 38 },
+      walk: { x: 64, y: 44 },
+      mouth: { x: 38, y: 27 },
+      squeeze: { x: 62, y: 34 },
+      ground: { x: 50, y: 116 },
+    },
+    punch: { dx: 10, w: 30, low: 55, high: 100 },
+    grabGround: { dx: 6, w: 34, low: -4, high: 30 },
+    deathLift: 30,
+    portrait: { key: 'kabira_idle', frame: 0 },
+    // heavy: slower, lower jumps, hits hard, gets hungry slower
+    tuning: { ...MonsterTuning, walkSpeed: 56, jumpVelocity: -215, punchDamage: 5, hungerPerSecond: 1 },
+    lines: linesFor('kabira'),
+    superAttack: { kind: 'stomp', name: 'BODY SLAM!', kills: 280, anim: 'jump', reach: 100 },
   },
 ];
 

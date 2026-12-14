@@ -203,3 +203,64 @@ LOOKS TASTY!
 NOW I'M ANGRY!
 BIGGER! BETTER!
 FEEL THE BURN!
+
+# ===== KABIRA =====
+[kabira.grab]
+COME TO MAMA!
+GOT YOU, SNACK!
+HELLO, SWEETIE!
+NO RUNNING!
+
+[kabira.grabCar]
+CRUNCHY TREAT!
+TAKEOUT!
+NICE AND HEAVY!
+
+[kabira.grabBus]
+FAMILY MEAL!
+ALL YOU CAN EAT!
+
+[kabira.eat]
+MMM-MMM!
+DELICIOUS!
+SECONDS!
+STILL HUNGRY!
+
+[kabira.squeeze]
+SQUEEZE!
+JUICY!
+POP!
+
+[kabira.drink]
+SLURP!
+AAAH!
+BOTTOMS UP!
+
+[kabira.throw]
+CATCH, BABY!
+INCOMING!
+BYE NOW!
+
+[kabira.bus]
+HEY! RUDE!
+WATCH IT!
+THAT TICKLED!
+
+[kabira.super]
+BODY SLAM!
+
+[kabira.die]
+FEED... ME...
+
+[kabira.win]
+WHO'S HUNGRY?
+EASY PEASY!
+MORE, PLEASE!
+
+[kabira.barrel]
+OOH, A DRINK!
+GLOWING SNACK!
+
+[kabira.mega]
+BIGGER IS BETTER!
+NOW I'M HUGE!

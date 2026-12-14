@@ -1,6 +1,6 @@
 # Monster Attack — notes for Claude sessions
 
-2D pixel-art side-scrolling destruction game: a selectable giant (Maxine or Jasiri,
+2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, Jasiri or Kabira,
 50-foot women, or Ruòqiáng) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
 never reference existing monsters, games or franchises.
 
@@ -93,7 +93,7 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined, plays now and then while idle. User-supplied character sprites
-(`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours (a `<anim>_death` anim, if
+(`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).

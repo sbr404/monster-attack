@@ -59,6 +59,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private megaFrom = 1;
   private megaFlash = 0;
   private chugFx: Phaser.Time.TimerEvent | null = null;
+  /** Body slam: when it landed (action time). */
+  private slamAt = 0;
   /** Seconds standing idle, and when the next fidget plays. */
   private idleFor = 0;
   private fidgetAt = 4;
@@ -768,8 +770,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       case 'super': {
         const kind = this.def.superAttack.kind;
         if (kind === 'stomp') {
-          if (fire(0.25)) this.unleashSuper();
-          if (t >= 0.7) this.action = 'none';
+          // body slam: up she goes... and down she comes, belly first
+          if (!this.actionFired) {
+            if (this.body.velocity.y > 0) this.playAnim('fall');
+            if ((t > 0.2 && this.body.blocked.down) || t > 1.8) {
+              this.actionFired = true;
+              this.slamAt = t;
+              this.playAnim('land', true);
+              this.unleashSuper();
+            }
+          } else if (t >= this.slamAt + 0.5) this.action = 'none';
         } else if (kind === 'blast') {
           this.updateBlastWindup(t);
         } else if (kind === 'inhale') {
@@ -1126,6 +1136,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.d.hitStop.trigger(3);
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
+    if (this.def.superAttack.kind === 'stomp') {
+      // the body slam: a huge leap first
+      this.body.setVelocityY(this.T.jumpVelocity * 1.35);
+      this.sfx?.play('jump', { x: this.x, rate: 0.7 });
+      this.d.fx.dustWave(this.x, this.y, 60, 20);
+    }
     if (this.def.superAttack.kind === 'inhale') {
       this.inhale = { flying: new Map(), count: 0, gust: 0, peel: 0, emptied: false, chewing: false, bite: 0, bites: 0, swallowed: false };
       this.sfx?.play('inhale', { x: this.x });
@@ -1496,11 +1512,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const target = this.d.destruction.buildings
       .filter((b) => b.floors.length && ahead(b.x, b.right) < reach && ahead(b.x, b.right) > -b.width)
       .sort((a, c) => Math.abs(a.x + a.width / 2 - this.x) - Math.abs(c.x + c.width / 2 - this.x))[0];
-    this.squash(1.35, 0.75);
+    this.squash(1.45, 0.65);
     this.d.cam.shake(1);
+    this.d.cam.lensHit(0.8);
     this.d.hitStop.trigger(5);
-    this.d.fx.dustWave(this.x, this.y, 120, 60);
-    this.d.events.emitT('quake', this.x, this.y, 300);
+    this.sfx?.play('boom', { x: this.x });
+    this.d.fx.dustWave(this.x, this.y, 160, 70);
+    this.d.fx.shockRing(this.x, this.y - 6, 380, reach * 1.6);
+    this.d.popups.word('stomp', this.x, this.y - 30, P.yellow);
+    this.d.events.emitT('quake', this.x, this.y, 400);
     const r = reach;
     for (const c of this.d.crowd.inRect(this.x - r, this.y - 16, r * 2, 18, false)) this.d.crowd.squish(c);
     for (const v of this.d.traffic.inRect(this.x - r, this.y - 20, r * 2, 22, ['drive', 'wreck'])) this.d.traffic.stomp(v);

@@ -127,7 +127,7 @@ export class BarBrawl extends MiniGame {
     const portrait = `face_${def.id}`;
     if (scene.textures.exists(portrait)) {
       // chin just behind the roof, hair at the top of the close-up
-      return scene.add.image(this.bar.x, this.roofY + T.faceDrop, portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
+      return scene.add.image(this.bar.x, this.roofY + T.faceDrop - (def.faceLift ?? 0), portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
     }
     const y = this.roofY - 66;
     const first = scene.anims.get(`${def.anim}_idle`)!.frames[0]!.frame!;

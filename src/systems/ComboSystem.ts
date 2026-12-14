@@ -57,7 +57,8 @@ export class ComboSystem {
   }
 
   update(dt: number) {
-    if (this.count > 0) {
+    // frozen during mini-games: the combo waits for her to come back to the street
+    if (this.count > 0 && !this.registry.get('cinematic')) {
       this.timer -= dt;
       if (this.timer <= 0) this.finish();
     }
