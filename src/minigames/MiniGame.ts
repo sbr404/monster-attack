@@ -72,6 +72,11 @@ export abstract class MiniGame {
     this.h.monster.refill();
   }
 
+  /** Lost: she facepalms (if her character has the anim). Returns how long that takes (s). */
+  protected defeat(): number {
+    return this.h.monster.defeatPose();
+  }
+
   /** Commentator banner on the HUD. */
   protected banner(text: string, weight = 0.5, big = false) {
     announce(this.h.scene.registry, text, weight, big);

@@ -237,6 +237,7 @@ export class SubwayRush extends MiniGame {
     events.emitT('score', Math.floor(T.bonus / 5), ex, GROUND_Y - 70);
     this.banner('DERAILED...', 0.3);
     News.breaking(scene.registry, 'subway-fail');
+    scene.time.delayedCall(700, () => this.defeat());
   }
 
   /** The payoff: one thunderous stomp and the whole line implodes under the street. */

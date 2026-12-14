@@ -465,7 +465,7 @@ export class BarBrawl extends MiniGame {
       if (this.won) {
         monster.victoryPose(T.poseTime);
         this.victory();
-      }
+      } else this.defeat();
     });
   }
 

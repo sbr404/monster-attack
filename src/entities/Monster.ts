@@ -1000,6 +1000,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.say('win');
   }
 
+  /** A lost mini-game: the `<anim>_facepalm` anim, if the character has one. Returns its length in seconds (0 = none). */
+  defeatPose(): number {
+    const anim = this.scene.anims.get(`${this.def.anim}_facepalm`);
+    if (!anim || this.dead) return 0;
+    const seconds = anim.frames.length / anim.frameRate;
+    this.poseTime = seconds;
+    this.startAction('pose', 'facepalm');
+    return seconds;
+  }
+
   /** Mini-game scripting (while locked): hold an animation for `seconds`. */
   scriptPose(anim: string, seconds: number) {
     this.poseTime = seconds;

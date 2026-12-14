@@ -604,7 +604,10 @@ export class LunchBreak extends MiniGame {
     this.banner('BACK TO WORK...', 0.3);
     News.breaking(scene.registry, 'office-fail');
     this.strike();
-    scene.time.delayedCall(1400, () => (this.done = true));
+    scene.time.delayedCall(T.strike * 1000 + 150, () => {
+      const t = this.defeat();
+      scene.time.delayedCall(Math.max(900, t * 1000), () => (this.done = true));
+    });
   }
 
   /** The handful follows her hand (then flies to her mouth). */
