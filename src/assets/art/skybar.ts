@@ -48,6 +48,7 @@ export function drawFist(pen: Pen, frame: string, tone: FistTone) {
 export const SKYBAR_FRAMES = [
   'counter', 'counterBroken', 'table', 'tableBroken', 'sign', 'signBroken', 'door', 'lights',
   'chair', 'chairBroken', 'lounger', 'loungerBroken', 'plant', 'plantBroken', 'bucket', 'bucketBroken',
+  'post', 'postBroken',
 ] as const;
 
 export function drawSkybar(pen: Pen, frame: string) {
@@ -152,6 +153,16 @@ export function drawSkybar(pen: Pen, frame: string) {
     }
     case 'bucketBroken': {
       pen.rect(10, 20, 8, 3, P.silver).px(20, 22, P.monster).px(22, 21, P.glassLight).hline(12, 22, 9, P.steel);
+      break;
+    }
+    case 'post': {
+      // lamp post for the party lights: the wire hangs from the top (y = 3) like the 'lights' cell
+      pen.rect(15, 3, 2, 20, P.steel).vline(15, 3, 20, P.silver).rect(13, 21, 6, 2, P.slate);
+      pen.rect(14, 1, 4, 2, P.yellow).px(15, 0, P.white).hline(13, 3, 6, P.slate);
+      break;
+    }
+    case 'postBroken': {
+      pen.line(15, 23, 22, 15, P.steel, 2).rect(21, 13, 4, 2, P.yellow).rect(13, 21, 6, 2, P.slate);
       break;
     }
     case 'lights': {

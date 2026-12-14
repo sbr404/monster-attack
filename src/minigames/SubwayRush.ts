@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { Depth, GAME_HEIGHT, GROUND_Y, Score, SubwayTuning as T } from '../config/game';
+import { Depth, GAME_HEIGHT, GROUND_Y, Score } from '../config/game';
+import { SubwayTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
 import type { SubwayEntrance } from '../entities/SubwayEntrance';
 import type { CamFocus } from '../systems/CameraFx';
@@ -38,7 +39,7 @@ export class SubwayRush extends MiniGame {
 
   constructor(private entrance: SubwayEntrance) {
     super();
-    this.focus = { x: entrance.x, y: GROUND_Y - 32, zoom: 2, tilt: T.tilt, lens: T.lens };
+    this.focus = { x: entrance.x, y: GROUND_Y - T.focusLift, zoom: T.zoom, tilt: T.tilt, lens: T.lens };
     this.clearRadius = T.clearRadius;
   }
 
@@ -69,7 +70,7 @@ export class SubwayRush extends MiniGame {
         if (this.phaseTime > T.intro) this.go('rush');
         break;
       case 'rush':
-        if (this.hint && this.phaseTime > 1.8) {
+        if (this.hint && this.phaseTime > T.hintTime) {
           this.hint.destroy();
           this.hint = null;
         }
@@ -87,7 +88,7 @@ export class SubwayRush extends MiniGame {
           News.breaking(this.h.scene.registry, 'subway-windup');
           this.h.sfx.play('power', { x: this.entrance.x });
         }
-        if (pressed || this.phaseTime > T.windup + 1.2) this.go('finale');
+        if (pressed || this.phaseTime > T.windup + T.windupTimeout) this.go('finale');
         break;
       }
       case 'finale':
@@ -183,7 +184,7 @@ export class SubwayRush extends MiniGame {
     events.emitT('score', j === 'perfect' ? Score.squish * 3 : Score.squish * 2, x, GROUND_Y - 38);
   }
 
-  private runAway(s: Phaser.GameObjects.Sprite, dir: number, speed = 110) {
+  private runAway(s: Phaser.GameObjects.Sprite, dir: number, speed = T.runAwaySpeed) {
     s.setFlipX(dir < 0);
     const dist = 140 + Math.random() * 60;
     this.h.scene.tweens.add({
@@ -204,7 +205,7 @@ export class SubwayRush extends MiniGame {
         const s = this.civSprite(this.entrance.x + Phaser.Math.Between(-6, 6), GROUND_Y + 8);
         this.extras.push(s);
         scene.tweens.add({ targets: s, y: GROUND_Y, duration: 60 });
-        this.runAway(s, i % 2 ? -1 : 1, 90 + Math.random() * 70);
+        this.runAway(s, i % 2 ? -1 : 1, T.floodSpeed + Math.random() * T.floodSpread);
         if (i % 4 === 0) sfx.play('scream', { x: this.entrance.x, rate: 1.2 + Math.random() * 0.4, vol: 0.5 });
       });
     }
@@ -290,9 +291,9 @@ export class SubwayRush extends MiniGame {
     // the newsroom loses it
     scene.time.delayedCall(250, () => News.breaking(reg, 'subway-win'));
     // the camera pulls back and she strikes a pose in the dust
-    scene.time.delayedCall(900, () => {
+    scene.time.delayedCall(T.pullBack * 1000, () => {
       cam.focus({ x: ex, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.4 });
-      monster.victoryPose(1.8);
+      monster.victoryPose(T.poseTime);
       this.victory();
     });
   }

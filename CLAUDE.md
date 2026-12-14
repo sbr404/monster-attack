@@ -33,7 +33,7 @@ every push to `main`. Vite `base` is `/monster-attack/` for builds (CI passes
 ```
 src/
   main.ts            game config + scene list
-  config/            palette.ts (THE 32 colours), game.ts (sizes, tuning, scores, depths), controls.ts
+  config/            palette.ts (THE 32 colours), game.ts (sizes, tuning, scores, depths), minigames.ts, controls.ts
   assets/            asset-loading layer
     manifest.ts      every spritesheet + animation; frames are referenced BY NAME
     AssetLoader.ts   loads PNGs with `url`, else generates the procedural placeholder
@@ -69,7 +69,7 @@ src/
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox.
   Mini-games use only F (`controls.mini`) as their action button. Tuning: `SubwayTuning`,
-  `SkyBarTuning` in `config/game.ts`. Close-up face portraits: `CharacterDef.face`
+  `SkyBarTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
   to the procedural `fist_<skin>` sheet).

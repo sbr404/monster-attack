@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, SkyBarTuning, SubwayTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { SkyBarTuning, SubwayTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';

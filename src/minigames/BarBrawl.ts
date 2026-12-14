@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { Depth, GAME_HEIGHT, Score, SkyBarTuning as T } from '../config/game';
+import { Depth, GAME_HEIGHT, Score } from '../config/game';
+import { SkyBarTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
 import type { RooftopBar } from '../entities/RooftopBar';
 import type { CamFocus } from '../systems/CameraFx';
@@ -43,8 +44,8 @@ export class BarBrawl extends MiniGame {
   /** The character's own fist art (PNG) and the forearm behind it; else the procedural fist. */
   private arm: Phaser.GameObjects.Image | null = null;
   private custom = false;
-  /** Hit half-width: follows the fist's size. */
-  private reachR: number = T.hitRadius;
+  /** Hit half-width: the fist's half-width plus padding. */
+  private reachR = 0;
 
   private runners: Runner[] = [];
   private spawnIn = 0.6;
@@ -57,7 +58,7 @@ export class BarBrawl extends MiniGame {
 
   constructor(private bar: RooftopBar) {
     super();
-    this.focus = { x: bar.x, y: bar.roofY - 22, zoom: 2, tilt: T.tilt, lens: T.lens };
+    this.focus = { x: bar.x, y: bar.roofY - T.focusLift, zoom: T.zoom, tilt: T.tilt, lens: T.lens };
   }
 
   private fr(name: 'fist' | 'open' | 'shadow') {
@@ -84,12 +85,12 @@ export class BarBrawl extends MiniGame {
     const own = `fist_${monster.def.id}`;
     this.custom = scene.textures.exists(own) && scene.textures.exists(`arm_${monster.def.id}`);
     if (this.custom) {
-      this.fist = scene.add.image(this.fistX, this.hoverY - 60, own).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
+      this.fist = scene.add.image(this.fistX, this.hoverY - T.dropIn, own).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
       this.arm = scene.add.image(this.fistX, 0, `arm_${monster.def.id}`).setOrigin(0.5, 0.5).setDepth(Depth.popups - 2);
-      this.reachR = Math.round(this.fist.width * T.fistReach);
     } else {
-      this.fist = scene.add.image(this.fistX, this.hoverY - 60, this.fistKey, this.fr('open')).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
+      this.fist = scene.add.image(this.fistX, this.hoverY - T.dropIn, this.fistKey, this.fr('open')).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
     }
+    this.reachR = Math.round(this.fist.width / 2 + T.hitPad);
     this.syncArm();
     scene.tweens.add({ targets: this.fist, y: this.hoverY, duration: 500, ease: 'Back.Out' });
     this.hint = scene.add
@@ -146,7 +147,7 @@ export class BarBrawl extends MiniGame {
         if (this.phaseTime > T.intro) this.go('brawl');
         break;
       case 'brawl':
-        if (this.hint && this.phaseTime > 2.2) {
+        if (this.hint && this.phaseTime > T.hintTime) {
           this.hint.destroy();
           this.hint = null;
         }
@@ -167,11 +168,11 @@ export class BarBrawl extends MiniGame {
         }
         // the fist rises high and swells; the roof trembles
         const k = Math.min(1, this.phaseTime / T.windup);
-        this.fist.setScale(1 + 0.25 * k);
-        this.fist.y = this.hoverY - 26 * k;
+        this.fist.setScale(1 + T.lastCallSwell * k);
+        this.fist.y = this.hoverY - T.lastCallRise * k;
         this.fistX += (this.bar.x - this.fistX) * Math.min(1, dt * 4);
         this.h.cam.shake(0.05 + 0.2 * k);
-        if ((this.phaseTime > 0.4 && this.h.input.pressed('mini')) || this.phaseTime > T.windup + 1.4) this.go('finale');
+        if ((this.phaseTime > T.lastCallWait && this.h.input.pressed('mini')) || this.phaseTime > T.windup + T.lastCallTimeout) this.go('finale');
         break;
       }
       case 'finale':
@@ -203,7 +204,7 @@ export class BarBrawl extends MiniGame {
 
     if (this.phase === 'brawl' && this.fistState === 'ready' && input.pressed('mini')) this.smash();
     this.fistT += dt;
-    if (this.fistState === 'down' && this.fistT > 0.12) {
+    if (this.fistState === 'down' && this.fistT > T.downTime) {
       this.fistState = 'rising';
       this.fistT = 0;
     }
@@ -237,11 +238,11 @@ export class BarBrawl extends MiniGame {
       const R = this.reachR;
       const hits = this.runners.filter((r) => Math.abs(r.sprite.x - x) <= R);
       // whoever was cowering under there, and the furniture: for show (no points)
-      const extras = this.stage.takeCowering(x, R + 3);
+      const extras = this.stage.takeCowering(x, R + T.extraPad);
       sfx.play('punch', { x });
       cam.shake(hits.length ? 0.4 : 0.25);
       fx.dust(x, this.roofY, 6, 10, 14);
-      this.stage.breakNear(x, R + 8, fx);
+      this.stage.breakNear(x, R + T.propPad, fx);
       for (const s of extras) {
         this.squish(s.x);
         s.destroy();
@@ -297,7 +298,7 @@ export class BarBrawl extends MiniGame {
       .play(`civ${v}_panic`);
     // bursts out of the door with a hop
     scene.tweens.add({ targets: sprite, y: this.roofY - 4, duration: 120, yoyo: true });
-    this.runners.push({ sprite, dir, speed: this.speed * (0.85 + Math.random() * 0.3) });
+    this.runners.push({ sprite, dir, speed: this.speed * (1 - T.speedSpread + Math.random() * T.speedSpread * 2) });
     if (Math.random() < 0.5) popups.word('scream', sprite.x, this.roofY - 22, P.white);
     sfx.play('tick', { rate: 1.3 });
   }
@@ -397,7 +398,7 @@ export class BarBrawl extends MiniGame {
       });
       scene.tweens.add({ targets: this.fist, y: GAME_HEIGHT + 200, delay: 300, duration: 1100, ease: 'Quad.In' });
     });
-    this.pullBack(1900);
+    this.pullBack(T.pullBackWin * 1000);
   }
 
   /** Three got away: a frustrated thump, a cracked roof, and that's it. */
@@ -418,7 +419,7 @@ export class BarBrawl extends MiniGame {
       this.banner('TAB UNPAID...', 0.3);
       News.breaking(scene.registry, 'bar-fail');
     });
-    this.pullBack(1100);
+    this.pullBack(T.pullBackFail * 1000);
   }
 
   /** Strike the set and pull back to the street; she reappears (and poses if she won). */
@@ -435,7 +436,7 @@ export class BarBrawl extends MiniGame {
       cam.focus({ x: this.bar.x, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: this.won ? 0.4 : 0 });
       monster.setVisible(true);
       if (this.won) {
-        monster.victoryPose(1.8);
+        monster.victoryPose(T.poseTime);
         this.victory();
       }
     });

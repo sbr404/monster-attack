@@ -158,8 +158,9 @@ export class UIScene extends Phaser.Scene {
     if (a.big) return this.bigBanner(a);
     // a glass plate with chunky 3D letters (bigger for bigger deals); replaces the last one
     this.shout?.destroy();
-    const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? 32 : a.weight >= 0.4 ? 28 : 25, depth: a.weight >= 0.75 ? 3 : 2 });
-    const y = 64;
+    // up in the top strip, between the HP bar and the score, so the action stays clear
+    const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? 22 : a.weight >= 0.4 ? 20 : 18, depth: 2 });
+    const y = 22;
     const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2);
     this.shout = t;
     // slam in: integer scale steps, a jolt, then a 1px wobble

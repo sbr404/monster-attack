@@ -2,14 +2,15 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { Depth, SkyBarTuning as T, TILE } from '../config/game';
+import { Depth, TILE } from '../config/game';
+import { SkyBarTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
 import type { Building } from '../entities/Building';
 import type { RooftopBar } from '../entities/RooftopBar';
 import type { DestructionSystem } from '../systems/destruction/DestructionSystem';
 import type { Effects } from '../systems/particles/Effects';
 
-export type SetPiece = 'table' | 'chair' | 'lounger' | 'plant' | 'bucket' | 'counter' | 'door' | 'sign' | 'lights';
+export type SetPiece = 'table' | 'chair' | 'lounger' | 'plant' | 'bucket' | 'counter' | 'door' | 'sign' | 'lights' | 'post';
 
 export interface StageProp {
   img: Phaser.GameObjects.Image;
@@ -112,7 +113,15 @@ export class SkyBarStage {
 
   /** Door in the middle (where the runners come from), random furniture either side, people under it. */
   private dress() {
-    for (let i = 0; i < 5; i++) this.add('lights', this.left + 14 + i * ((this.right - this.left - 28) / 4), Depth.props - 1);
+    // lamp posts across the roof, party lights strung between them
+    const n = Math.max(2, T.lightPosts);
+    const x0 = this.left + 4;
+    const span = (this.right - this.left - 8) / (n - 1);
+    for (let i = 0; i < n; i++) {
+      const px = Math.round(x0 + i * span);
+      this.add('post', px, Depth.props - 1).img.setFlipX(false);
+      if (i < n - 1) this.add('lights', px + span / 2, Depth.props - 1).img.setScale(span / 32, K).setFlipX(false);
+    }
     this.add('door', this.doorX);
     // the neon sign stands at the far left (clear of the face in the middle)
     this.add('sign', this.left + 3 + Math.round(16 * K));

@@ -129,7 +129,11 @@ export class RooftopBar implements Interactable {
 
   /** The building was damaged from below/above before anyone played: the bar goes with it. */
   update(fx: Effects) {
-    if (this.spent) return;
+    if (this.spent) {
+      // whatever is left up here goes when the roof does
+      if (this.props.length && (this.building.floors.length < this.floorsAtStart || this.building.floors[this.building.floors.length - 1]?.dropping)) this.clear();
+      return;
+    }
     if (this.building.floors.length < this.floorsAtStart || this.building.floors[this.building.floors.length - 1]?.dropping) {
       this.wreck(fx, true);
     }
@@ -140,6 +144,8 @@ export class RooftopBar implements Interactable {
     p.broken = true;
     if (p.kind === 'table' || p.kind === 'counter' || p.kind === 'sign') {
       p.img.setFrame(Assets.frame('skybar', `${p.kind}Broken`));
+      // the sign stood on the stairwell hut, which is gone: it lies on the roof
+      if (p.kind === 'sign') p.img.setY(this.roofY + 1);
     } else {
       p.img.setVisible(false);
     }
@@ -165,5 +171,7 @@ export class RooftopBar implements Interactable {
   clear() {
     for (const p of this.props) p.img.destroy();
     this.props.length = 0;
+    for (const pt of this.patrons) pt.sprite.destroy();
+    this.patrons.length = 0;
   }
 }
