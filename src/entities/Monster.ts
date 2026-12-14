@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import type { CharacterDef, FramePoint, ReachBox } from '../config/characters';
+import type { CharacterDef, FramePoint, ReachBox, SayKind } from '../config/characters';
 import { Depth, GROUND_Y, Score } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from '../systems/CameraFx';
@@ -27,7 +27,7 @@ export interface MonsterDeps {
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'super';
 type Holdable = Civilian | Vehicle;
 
 /**
@@ -44,6 +44,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   action: Action = 'none';
   holding: Holdable | null = null;
   dead = false;
+  /** Kills banked towards the super attack. */
+  superCharge = 0;
+  /** Overall size multiplier (growth). Hands, reach and body all scale with it. */
+  size = 1;
 
   private actionTime = 0;
   private actionFired = false;
@@ -55,6 +59,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private lastBottom = 0;
   private lastVy = 0;
   private onRoof = false;
+  private heldScream = 0;
   private sx = 1;
   private sy = 1;
 
@@ -84,16 +89,17 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Frame-space point → world (respects facing). */
   private world(p: FramePoint): { x: number; y: number } {
     return {
-      x: Math.round(this.x + this.facing * (p.x - this.def.frameWidth / 2)),
-      y: Math.round(this.y - (this.def.feetY - p.y)),
+      x: Math.round(this.x + this.facing * (p.x - this.def.frameWidth / 2) * this.size),
+      y: Math.round(this.y - (this.def.feetY - p.y) * this.size),
     };
   }
 
   /** A ReachBox in front of the body → world rect. */
   private box(r: ReachBox): { x: number; y: number; w: number; h: number } {
+    const k = this.size;
     const feet = this.body.bottom;
-    const x = this.facing > 0 ? this.x + r.dx : this.x - r.dx - r.w;
-    return { x, y: feet - r.high, w: r.w, h: r.high - r.low };
+    const x = this.facing > 0 ? this.x + r.dx * k : this.x - (r.dx + r.w) * k;
+    return { x, y: feet - r.high * k, w: r.w * k, h: (r.high - r.low) * k };
   }
 
   // ----------------------------------------------------------------- juice
@@ -120,6 +126,37 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = Math.min(this.T.maxHp, this.hp + amount);
   }
 
+  /** Say one of the character's lines in a speech bubble. */
+  say(kind: SayKind) {
+    const lines = this.def.lines[kind];
+    this.sayText(lines[(Math.random() * lines.length) | 0]);
+  }
+
+  sayText(msg: string, ms?: number) {
+    this.d.popups.say(msg, () => ({ ...this.world(this.def.hands.mouth), dir: this.facing }), ms);
+  }
+
+  /** Bank kills towards the super attack. */
+  addCharge(kills: number) {
+    if (this.dead) return;
+    const need = this.def.superAttack.kills;
+    const was = this.superCharge >= need;
+    this.superCharge = Math.min(need, this.superCharge + kills);
+    if (!was && this.superCharge >= need) {
+      this.d.popups.text('SUPER READY! (Q)', this.x, this.body.y - 14, P.yellow, 1, 18);
+    }
+  }
+
+  get superReady(): boolean {
+    return this.superCharge >= this.def.superAttack.kills;
+  }
+
+  /** Grow (or shrink) to a new size multiplier. Hook for future growth mechanics. */
+  grow(to: number) {
+    this.size = Phaser.Math.Clamp(to, 0.5, 2);
+    this.d.cam.shake(0.3);
+  }
+
   // ----------------------------------------------------------------- update
 
   update(dt: number) {
@@ -141,7 +178,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
     const ax = input.axisX();
     const ay = input.axisY();
-    const rooted = this.action === 'eat' || this.action === 'reach' || this.action === 'pickup' || this.action === 'squeeze' || this.action === 'smash';
+    const rooted = this.action !== 'none' && this.action !== 'punch';
 
     // ---- rooftops (only when falling / standing, never while climbing)
     if (this.loco !== 'climb') this.resolveRoofs();
@@ -171,34 +208,51 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       // variable jump height
       if (this.loco === 'air' && b.velocity.y < 0 && !input.down('jump')) b.velocity.y *= 0.88;
 
-      if (this.def.canClimb && ay < 0 && !rooted && this.canClimbAt(this.x, b.y + 10)) this.startClimb();
+      // climbers jump at a facade and keep holding Up to cling on
+      if (this.def.canClimb && this.loco === 'air' && ay < 0 && !rooted && this.canClimbAt(this.x, b.y + 10)) this.startClimb();
     }
 
     // ---- actions
     if (this.action === 'none') {
-      if (input.pressed('grab')) {
+      if (input.pressed('super') && this.superReady && grounded) {
+        this.startSuper();
+      } else if (input.pressed('eat')) {
         if (this.holding instanceof Vehicle) this.startAction('squeeze');
         else if (this.holding) this.startAction('eat');
         else this.startGrab();
+      } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
+        this.throwHeld();
       } else if (input.pressed('punch') && this.punchCooldown <= 0) {
-        if (this.holding) this.throwHeld();
-        else if (ay > 0 && grounded && this.def.lowSmash) this.startAction('smash');
+        if (ay > 0 && grounded && this.def.lowSmash) this.startAction('smash');
         else this.startPunch(ay > 0 && this.onRoof);
       }
+    } else if (input.pressed('super') && !this.superReady) {
+      this.d.popups.text(`${this.superCharge}/${this.def.superAttack.kills}`, this.x, this.body.y - 14, P.silver);
     }
     this.updateAction();
 
-    // ---- feet: anyone (or anything) under them is having a very bad day
-    if (this.loco === 'ground' || b.velocity.y > 0) {
+    // ---- feet: anything she WALKS (or falls) onto is having a very bad day.
+    // Standing still, people and cars just bump into her toes and turn around.
+    {
       const fx = b.x + 2;
       const fw = b.width - 4;
-      for (const c of this.d.crowd.inRect(fx, b.bottom - 5, fw, 6, false)) this.d.crowd.squish(c);
-      if (this.action !== 'pickup') {
-        for (const v of this.d.traffic.inRect(fx, b.bottom - 6, fw, 7, ['drive', 'wreck'])) this.d.traffic.flatten(v);
+      const walking = this.loco === 'ground' && Math.abs(b.velocity.x) > 1;
+      const falling = this.loco === 'air' && b.velocity.y > 0;
+      const people = this.d.crowd.inRect(fx, b.bottom - 5, fw, 6, false);
+      const cars = this.d.traffic.inRect(fx, b.bottom - 6, fw, 7, ['drive', 'wreck']);
+      if (walking || falling) {
+        for (const c of people) this.d.crowd.squish(c);
+        if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw);
+      } else if (this.loco === 'ground') {
+        for (const c of people) c.panic(this.x);
+        for (const v of cars) this.d.traffic.bump(v, Math.sign(v.x - this.x) || 1);
       }
     }
 
-    if (this.holding) this.positionHeld();
+    if (this.holding) {
+      this.positionHeld();
+      this.updateHeldScreams(dt);
+    }
 
     this.updateAnimation(ax, ay);
 
@@ -206,7 +260,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const k = Math.min(1, dt * 12);
     this.sx += (1 - this.sx) * k;
     this.sy += (1 - this.sy) * k;
-    this.setScale(Math.abs(this.sx - 1) < 0.01 ? 1 : this.sx, Math.abs(this.sy - 1) < 0.01 ? 1 : this.sy);
+    this.setScale((Math.abs(this.sx - 1) < 0.01 ? 1 : this.sx) * this.size, (Math.abs(this.sy - 1) < 0.01 ? 1 : this.sy) * this.size);
     this.setFlipX(this.facing < 0);
 
     this.lastBottom = b.bottom;
@@ -234,18 +288,19 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const heavy = impact > 220;
     this.landTime = heavy ? 0.22 : 0.12;
     this.squash(1.25, 0.8);
-    this.d.cam.shake(heavy ? 0.45 : 0.2);
-    this.d.fx.dustWave(this.x, this.y, this.def.body.w, heavy ? 26 : 12);
-    if (heavy) {
-      this.d.hitStop.trigger(2);
-      this.d.events.emitT('quake', this.x, this.y, 180);
-      // stomping a roof hurts it
-      if (this.onRoof) this.d.destruction.hitRect(this.body.x + 2, this.y, this.def.body.w - 4, 6, 2, 0);
-      // shockwave knocks the nearest people flat and bounces cars into scrap
-      const r = this.def.body.w + 14;
-      for (const c of this.d.crowd.inRect(this.x - r, this.y - 10, r * 2, 12, false)) this.d.crowd.squish(c);
-      for (const v of this.d.traffic.inRect(this.x - r, this.y - 12, r * 2, 14, ['drive'])) this.d.traffic.punch(v, Math.sign(v.x - this.x) || 1);
-    }
+    this.d.cam.shake(heavy ? 0.5 : 0.3);
+    this.d.hitStop.trigger(heavy ? 3 : 2);
+    this.d.fx.dustWave(this.x, this.y, this.def.body.w * this.size, heavy ? 30 : 16);
+    this.d.events.emitT('quake', this.x, this.y, heavy ? 200 : 140);
+    // Every jump lands as a stomp: squish & flatten everything close, crack the buildings around.
+    const r = Math.round((this.def.body.w / 2 + this.T.landRadius) * this.size);
+    const x0 = this.x - r;
+    const feet = this.body.bottom;
+    for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
+    for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2);
+    const dmg = this.T.landDamage + (heavy ? 1 : 0);
+    if (this.onRoof) this.d.destruction.hitRect(this.body.x, feet, this.body.width, 8, dmg, 0);
+    this.d.destruction.hitRect(x0, feet - 24, r * 2, 24, dmg, 0);
   }
 
   /** Is there facade to cling to around this point? Samples a small grid so a single hole doesn't drop you. */
@@ -273,7 +328,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const busy = this.action !== 'none';
     b.setVelocity(busy ? 0 : ax * this.T.climbSpeed * 0.7, busy ? 0 : ay * this.T.climbSpeed);
 
-    if (input.pressed('jump')) {
+    if (input.pressed('leap')) {
       this.stopClimb('air');
       b.setVelocity(ax * this.T.walkSpeed, this.T.jumpVelocity * 0.8);
       this.squash(0.8, 1.2);
@@ -350,7 +405,19 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (t instanceof Vehicle) this.d.traffic.grab(t);
     else this.d.crowd.grab(t);
     this.holding = t;
+    this.heldScream = 0.4;
     this.squash(1.08, 0.94);
+    this.say(t instanceof Vehicle ? 'grabCar' : 'grab');
+  }
+
+  /** Whoever is in her hand never stops screaming (cars: only while someone's still inside). */
+  private updateHeldScreams(dt: number) {
+    const h = this.holding!;
+    if (h instanceof Vehicle && h.passengers <= 0) return;
+    this.heldScream -= dt;
+    if (this.heldScream > 0) return;
+    this.heldScream = 0.55 + Math.random() * 0.6;
+    this.d.popups.word('held', h.x + (Math.random() - 0.5) * 10, h.y - (h instanceof Vehicle ? 16 : 14), P.white);
   }
 
   private throwHeld() {
@@ -361,6 +428,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const vx = this.facing * (h instanceof Vehicle ? 270 : 260);
     if (h instanceof Vehicle) this.d.traffic.throw(h, vx, -150);
     else this.d.crowd.throw(h, vx, -150);
+    this.say('throw');
     this.startAction('punch');
     this.actionFired = true; // a throw doesn't also punch
     this.squash(1.18, 0.9);
@@ -396,6 +464,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       case 'squeeze':
         if (fire(0.18)) this.crushHeld();
         if (t >= 0.45) this.action = 'none';
+        break;
+      case 'super':
+        if (fire(0.25)) this.unleashSuper();
+        if (t >= 0.7) this.action = 'none';
         break;
     }
   }
@@ -433,7 +505,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       insiders.sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x));
       const c = insiders.shift()!;
       this.take(c);
-      this.d.popups.word('grab', c.x, c.y - 14, P.yellow);
+      this.d.popups.word('snatch', c.x, c.y - 14, P.yellow);
     }
     // ...anyone else in there gets mashed into the wallpaper
     for (const c of insiders) {
@@ -449,9 +521,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.d.events.emitT('score', Score.squish, c.x, c.y - 20);
     }
     const cars = this.d.traffic.inRect(rx, ry, rw, rh, ['drive', 'wreck']);
-    for (const v of cars) this.d.traffic.punch(v, f);
-
     const fistX = f > 0 ? rx + rw - 4 : rx + 4;
+    for (const v of cars) this.d.traffic.punch(v, f, fistX);
+
     const fistY = ry + rh / 2;
     if (tiles > 0 || people.length > 0 || cars.length > 0) {
       this.d.hitStop.trigger(tiles > 1 ? 4 : 3);
@@ -475,6 +547,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.fx.spitBones(mx, my, this.facing);
     this.heal(this.T.eatHeal);
     this.d.popups.word('eat', mx, my - 14, P.yellow);
+    if (Math.random() < 0.6) this.say('eat');
     this.d.popups.text(`+${this.T.eatHeal} HP`, this.x, this.body.y - 10, P.monsterLight);
     this.d.events.emitT('score', Score.eat, mx, my - 24);
     this.d.events.emitT('kill', 1, true);
@@ -488,7 +561,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const v = this.holding;
     if (!(v instanceof Vehicle)) return;
     const h = this.world(this.def.hands.squeeze);
+    const juiced = v.passengers;
     if (!v.crumpled || v.passengers > 0) this.d.traffic.squeeze(v, h.x, h.y);
+    if (juiced > 0) {
+      // fresh-pressed commuter juice is very nutritious
+      const hp = juiced * this.T.squeezeHealPerPassenger;
+      this.heal(hp);
+      this.d.popups.text(`+${hp} HP`, this.x, this.body.y - 10, P.monsterLight);
+      this.say('squeeze');
+    }
     else this.d.fx.metal(h.x, h.y, [P.gray, P.steel], 4, 60, 0); // already scrap: a token crunch
     this.squash(1.06, 0.96);
   }
@@ -510,7 +591,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       h.setPosition(w.x, w.y + (h.crumpled ? 6 : 8));
       h.setFlipX(this.facing < 0);
     } else {
-      h.setPosition(w.x, w.y + 5);
+      // wriggling in the fist
+      h.setPosition(w.x + (Math.random() < 0.15 ? (Math.random() < 0.5 ? -1 : 1) : 0), w.y + 5);
       h.setFlipX(this.facing > 0);
       h.setDepth(Depth.held);
     }
@@ -535,6 +617,36 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.playAnim(this.holding ? 'hold' : 'idle');
   }
 
+  // ----------------------------------------------------------------- super
+
+  private startSuper() {
+    this.superCharge = 0;
+    this.sayText(this.def.superAttack.name, 1600);
+    this.startAction('super', this.def.superAttack.anim);
+    this.squash(0.85, 1.2);
+    this.d.cam.shake(0.3);
+  }
+
+  /** Level the nearest building in front (or around) and squish everything close. */
+  private unleashSuper() {
+    const sa = this.def.superAttack;
+    const reach = sa.reach * this.size;
+    const ahead = (bx: number, br: number) => (this.facing > 0 ? bx - this.x : this.x - br);
+    const target = this.d.destruction.buildings
+      .filter((b) => b.floors.length && ahead(b.x, b.right) < reach && ahead(b.x, b.right) > -b.width)
+      .sort((a, c) => Math.abs(a.x + a.width / 2 - this.x) - Math.abs(c.x + c.width / 2 - this.x))[0];
+    this.squash(1.35, 0.75);
+    this.d.cam.shake(1);
+    this.d.hitStop.trigger(5);
+    this.d.fx.dustWave(this.x, this.y, 120, 60);
+    this.d.events.emitT('quake', this.x, this.y, 300);
+    const r = reach;
+    for (const c of this.d.crowd.inRect(this.x - r, this.y - 16, r * 2, 18, false)) this.d.crowd.squish(c);
+    for (const v of this.d.traffic.inRect(this.x - r, this.y - 20, r * 2, 22, ['drive', 'wreck'])) this.d.traffic.stomp(v);
+    if (target) this.d.destruction.levelBuilding(target);
+    else this.d.popups.text('...NOTHING TO SMASH?', this.x, this.body.y - 20, P.silver);
+  }
+
   private die() {
     this.dead = true;
     this.hp = 0;
@@ -545,7 +657,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocity(0, 0);
     this.playAnim('hurt');
     this.d.cam.shake(0.7);
-    this.d.popups.text('BLEURGH...', this.x, this.body.y - 10, P.white, 2, 10);
+    this.say('die');
     // keel over (origin is at the feet, so lift a little to lie on the street)
     this.body.setEnable(false);
     this.scene.tweens.add({ targets: this, angle: -90 * this.facing, y: this.y - this.def.deathLift, duration: 600, ease: 'Bounce.easeOut' });

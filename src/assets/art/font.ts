@@ -26,9 +26,10 @@ const GLYPHS: Record<string, string> = {
   Y: '101101010010010', Z: '111001010100111',
 };
 
-export function drawFontSheet(pen: Pen, frame: string) {
+/** `plain` = no outline, ink-coloured glyphs (for text on light backgrounds, e.g. speech bubbles). */
+export function drawFontSheet(pen: Pen, frame: string, plain = false) {
   const g = GLYPHS[frame];
   if (!g) return;
-  for (let i = 0; i < 15; i++) if (g[i] === '1') pen.px(1 + (i % 3), 1 + Math.floor(i / 3), P.white);
-  pen.outline(P.ink);
+  for (let i = 0; i < 15; i++) if (g[i] === '1') pen.px(1 + (i % 3), 1 + Math.floor(i / 3), plain ? P.ink : P.white);
+  if (!plain) pen.outline(P.ink);
 }

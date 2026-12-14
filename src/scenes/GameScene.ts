@@ -88,7 +88,21 @@ export class GameScene extends Phaser.Scene {
     });
     this.camFx.snapTo(this.monster.x);
 
-    events.onT('kill', (n, eaten) => this.registry.inc(eaten ? 'eaten' : 'kills', n));
+    events.onT('kill', (n, eaten) => {
+      this.registry.inc(eaten ? 'eaten' : 'kills', n);
+      this.monster.addCharge(n);
+    });
+    events.onT('busted', () => this.time.delayedCall(350, () => !this.monster.dead && this.monster.say('bus')));
+
+    // Esc: back to the title screen
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.stop('GameOver');
+      this.scene.start('Title');
+    });
+    // dev only: G grows the giant (hook for the future growth mechanic)
+    if (import.meta.env.DEV) {
+      this.input.keyboard?.on('keydown-G', () => this.monster.grow(this.monster.size >= 1.4 ? 1 : this.monster.size + 0.1));
+    }
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
       if (points >= 50) popups.score(points, x, y);
@@ -119,6 +133,8 @@ export class GameScene extends Phaser.Scene {
     this.chunkHits();
 
     this.registry.set('hp', Math.ceil(this.monster.hp));
+    this.registry.set('super', this.monster.superCharge);
+    this.registry.set('superMax', this.monster.def.superAttack.kills);
     this.registry.set('particles', this.fxLayer.alive + this.decalLayer.alive);
 
     if (this.monster.dead && !this.gameOver) {
@@ -149,7 +165,7 @@ export class GameScene extends Phaser.Scene {
       const body = img.body as MatterJS.BodyType;
       if (body.speed < 1.5) continue;
       for (const c of this.crowd.inRect(img.x - 7, img.y - 7, 14, 14, false)) this.crowd.squish(c);
-      for (const v of this.traffic.inRect(img.x - 7, img.y - 7, 14, 14, ['drive'])) this.traffic.flatten(v);
+      for (const v of this.traffic.inRect(img.x - 7, img.y - 7, 14, 14, ['drive'])) this.traffic.stomp(v, img.x - 7, img.x + 7);
       const mb = this.monster.body;
       if (body.velocity.y > 1.5 && img.x > mb.x && img.x < mb.right && img.y > mb.y && img.y < mb.bottom) {
         this.monster.takeDamage(6, img.x);

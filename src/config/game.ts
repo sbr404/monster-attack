@@ -40,6 +40,11 @@ export const MonsterTuning = {
   punchDamage: 3,
   punchCooldownMs: 260,
   eatHeal: 18,
+  /** HP per passenger juiced in a squeezed car. */
+  squeezeHealPerPassenger: 7,
+  /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
+  landRadius: 16,
+  landDamage: 2,
 };
 
 export const CivilianTuning = {
@@ -76,6 +81,8 @@ export const TrafficTuning = {
   /** Chance a spawn is the bus (only one bus at a time). */
   busChance: 0.18,
   busCooldown: 14,
+  /** Share of the bus's passengers killed by squishing ONE of its three parts. The rest die in the finale. */
+  busPartKillShare: 0.12,
   /** Wrecks & pancakes fade after this many seconds. */
   wreckLife: 45,
   maxWrecks: 24,

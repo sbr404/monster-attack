@@ -16,17 +16,19 @@ Never grim, never realistic.
 ## Controls
 | Key | Action |
 | --- | --- |
-| Arrows / WASD | Move |
-| Up / W (in front of a building) | Climb the facade (Grumblor only) |
-| J | Punch in the facing direction (works while climbing) |
-| Down + J | Low smash in front (Maxine) / smash down into a roof |
-| K / Space | Jump (hold for higher); jump off a wall while climbing |
-| L | Grab the nearest civilian or car in front of you (Maxine bends down to pick it up) |
-| L holding a person | Eat them (heals HP) |
-| L holding a car | Squeeze it: passengers become juice, the car a crumpled ball |
-| J while holding | Throw it (people splat, cars wreck whatever they hit) |
+| A / D (arrows) | Move |
+| W / Up | Jump. Every landing stomps: squishes people, flattens cars, cracks nearby buildings. Grumblor: hold Up mid-jump against a facade to climb (K leaps off) |
+| Space / J | Punch in the facing direction |
+| S + Space | Low smash in front (Maxine) / smash down into a roof |
+| E / L | Grab the nearest person or car in front of you |
+| E holding a person | Eat them (heals HP) |
+| E holding a car | Squeeze it: passengers become juice (heals HP per passenger), the car a crumpled ball |
+| R holding | Throw it (people splat, cars wreck whatever they hit) |
+| Q (when charged) | Super attack: levels the building in front |
+| Esc | Back to the title screen |
 | Enter | Start / restart |
 | F1 | FPS / particle debug readout |
+| G (dev builds) | Grow the giant (test hook) |
 
 ## Systems (Milestone 1)
 - **Buildings** are tile grids (8x8 tiles, 2 rows per floor). Tiles have HP and three
@@ -56,17 +58,30 @@ Never grim, never realistic.
   outside the 32-colour palette.
 - **Traffic** (`TrafficSystem`, `Vehicle`): 4 car models (sedan, compact, pickup, taxi)
   with 1–4 visible passengers, plus a packed bus (100–140 people). Cars drive both ways,
-  brake and reverse in panic. Stepping on a car pancakes it (blood squirts from the
-  passengers); stepping on the bus sprays a huge wave of blood (BUS-TED!). Cars can be
+  brake and reverse in panic. Walking onto a car pancakes it (blood squirts from the
+  passengers); a car (or person) that drives into a giant who is standing still just
+  bumps her toes and backs off. The bus squishes in three parts (rear, middle, front),
+  each a squirt of blood and a few dead; only when all three are flat does the huge
+  blood wave, BUS-TED! and the full tally happen. Cars can be
   punched flying, picked up, squeezed in the fist and thrown; thrown wrecks smash
   facades, people and other cars. Wrecks fade after a while.
+- **Dialogue vs effects**: things the giant says (per-character `lines`) appear in a
+  white speech bubble that follows her mouth (`Popups.say`); sound-effect words
+  (SPLAT!, CRUNCH!) stay as free comic text. People held in the fist keep screaming.
+- **Super attack** (groundwork): each character has a `superAttack` (name, kills to
+  charge, anim, reach). Kills fill the meter under the HP bar; Q levels the nearest
+  building in front (`DestructionSystem.levelBuilding`) and squishes everything around.
+- **Growth** (groundwork): `Monster.size` scales the sprite, body, hands and reach boxes;
+  `Monster.grow(size)` is the hook. Not triggered by gameplay yet (dev builds: G).
 - **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start
   screen: character select + controls. Game over shows the totals.
 
 ## Milestones
 - [x] **M1.2 — Giants & traffic**: character registry with Maxine (sprite sheets) and
   Grumblor, ~120–150 civilians, cars and a packed bus (stomp, pick up, squeeze, throw),
-  kill / eaten counters.
+  kill / eaten counters. M1.3: proper Maxine idle, WASD+Space/E/R/Q controls, landing
+  stomps, three-part bus, speech bubbles, squeeze heals, Esc to menu, super attack and
+  growth hooks.
 - [x] **M1.1 — Bigger city**: ~15 procedurally laid-out buildings on a 2400 px street,
   ~60–85 civilians (some walk out of front doors), building interiors, blood stains on
   facades, people in punched holes that can be snatched.

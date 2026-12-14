@@ -42,11 +42,12 @@ export const Assets = {
         repeat: a.repeat,
       });
     }
-    if (!scene.cache.bitmapFont.exists('font')) {
+    for (const key of ['font', 'fontInk']) {
+      if (scene.cache.bitmapFont.exists(key)) continue;
       scene.cache.bitmapFont.add(
-        'font',
+        key,
         Phaser.GameObjects.RetroFont.Parse(scene, {
-          image: 'font',
+          image: key,
           width: FONT_CELL_W,
           height: FONT_CELL_H,
           chars: FONT_CHARS,

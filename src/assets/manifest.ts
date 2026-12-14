@@ -49,6 +49,7 @@ export const SHEETS: SheetAsset[] = [
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
   { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_idle', url: 'sprites/maxine/idle.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'maxine_flex', url: 'sprites/maxine/flex.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   {
@@ -103,12 +104,32 @@ export const SHEETS: SheetAsset[] = [
     },
   },
   {
+    // speech bubble: a 9-slice box (3px corners) and a tail that overlaps the box's bottom edge
+    key: 'bubble',
+    frameWidth: 9,
+    frameHeight: 9,
+    frames: ['box', 'tail'],
+    draw: (pen, f) => {
+      if (f === 'box') pen.rect(1, 1, 7, 7, P.white);
+      else pen.rect(2, 0, 5, 1, P.white).rect(3, 1, 3, 1, P.white).px(4, 2, P.white).px(4, 3, P.white);
+      pen.outline(P.ink);
+    },
+  },
+  {
     key: 'font',
     frameWidth: FONT_CELL_W,
     frameHeight: FONT_CELL_H,
     frames: FONT_CHARS.split(''),
     columns: FONT_CHARS.length,
     draw: (pen, f) => drawFontSheet(pen, f),
+  },
+  {
+    key: 'fontInk',
+    frameWidth: FONT_CELL_W,
+    frameHeight: FONT_CELL_H,
+    frames: FONT_CHARS.split(''),
+    columns: FONT_CHARS.length,
+    draw: (pen, f) => drawFontSheet(pen, f, true),
   },
 ];
 
@@ -133,21 +154,21 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monster_land', sheet: 'monster', frames: ['land'], frameRate: 1, repeat: 0 },
   { key: 'monster_squeeze', sheet: 'monster', frames: ['hold', 'punch0', 'hold', 'punch0', 'hold'], frameRate: 14, repeat: 0 },
 
-  // Maxine. Her sheets have walk / idle / pick-up only; the other actions borrow
+  // Maxine. Her sheets have walk / idle / flex / pick-up only; the other actions borrow
   // the closest existing frames until dedicated sheets exist (see CLAUDE.md).
-  { key: 'maxine_idle', sheet: 'maxine_idle', frames: [...EIGHT], frameRate: 7, repeat: -1 },
+  { key: 'maxine_idle', sheet: 'maxine_idle', frames: [...EIGHT, 'f7', 'f7', 'f6', 'f5', 'f4', 'f3', 'f2', 'f1', 'f0', 'f0'], frameRate: 8, repeat: -1 },
   { key: 'maxine_walk', sheet: 'maxine_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
   { key: 'maxine_jump', sheet: 'maxine_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'maxine_fall', sheet: 'maxine_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
   { key: 'maxine_land', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_punch', sheet: 'maxine_idle', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
+  { key: 'maxine_punch', sheet: 'maxine_flex', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
   { key: 'maxine_smash', sheet: 'maxine_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
   { key: 'maxine_pickup', sheet: 'maxine_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
-  { key: 'maxine_reach', sheet: 'maxine_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_hold', sheet: 'maxine_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_eat', sheet: 'maxine_idle', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
-  { key: 'maxine_squeeze', sheet: 'maxine_idle', frames: ['f6', 'f7', 'f6', 'f7', 'f6', 'f7'], frameRate: 14, repeat: 0 },
+  { key: 'maxine_reach', sheet: 'maxine_flex', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_hold', sheet: 'maxine_flex', frames: ['f0'], frameRate: 1, repeat: 0 },
+  { key: 'maxine_eat', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
+  { key: 'maxine_squeeze', sheet: 'maxine_flex', frames: ['f6', 'f7', 'f6', 'f7', 'f6', 'f7'], frameRate: 14, repeat: 0 },
   { key: 'maxine_hurt', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_climb', sheet: 'maxine_idle', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
+  { key: 'maxine_climb', sheet: 'maxine_flex', frames: ['f3', 'f4'], frameRate: 6, repeat: -1 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

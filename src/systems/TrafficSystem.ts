@@ -17,6 +17,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export class TrafficSystem {
   readonly group: Phaser.Physics.Arcade.Group;
   private spawnTimer = 1;
+  private honkCooldown = 0;
   private busCooldown = 0;
 
   constructor(
@@ -69,9 +70,21 @@ export class TrafficSystem {
 
   // ------------------------------------------------------------ ways to ruin a commute
 
-  /** Stepped on: pancake. */
-  flatten(v: Vehicle) {
+  /**
+   * Stepped on (or otherwise crushed) across [x0, x1]. Cars pancake whole; the bus
+   * only loses the parts under the foot and needs all three squished to pop.
+   */
+  stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999): void {
+    if (!v.isBus) return this.flatten(v);
+    let parts = v.busPartsIn(x0, x1);
+    if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
+    for (const i of parts) this.squashBusPart(v, i);
+  }
+
+  /** Stepped on: pancake. (The bus goes through stomp, part by part.) */
+  flatten(v: Vehicle): void {
     if (v.mode === 'flat' || v.mode === 'dead') return;
+    if (v.isBus) return this.stomp(v);
     const colors = this.colors(v);
     v.mode = 'flat';
     v.angle = 0;
@@ -80,24 +93,80 @@ export class TrafficSystem {
     v.setDepth(Depth.wrecks);
     v.age = 0;
     const y = GROUND_Y - 2;
-    if (v.isBus) {
-      this.fx.metal(v.x, y, colors, 60, 200, 4);
-      this.fx.bloodWave(v.x - 32, v.x + 32, y);
-      this.cam.shake(0.9);
-      this.hitStop.trigger(6);
-      this.popups.text('BUS-TED!', v.x, y - 40, P.bloodLight, 3, 24);
-      this.popups.text(`${v.passengers} IN ONE STEP!`, v.x, y - 18, P.yellow, 1, 24);
-      this.events.emitT('score', Score.busCrush, v.x, y - 60);
-      this.events.emitT('quake', v.x, y, 400);
-    } else {
-      this.fx.metal(v.x, y, colors, 20, 150, 2);
-      this.cam.shake(0.3);
-      this.hitStop.trigger(3);
-      this.popups.word('crunch', v.x, y - 14, P.white);
-      this.events.emitT('score', Score.carCrush, v.x, y - 20);
-    }
+    this.fx.metal(v.x, y, colors, 20, 150, 2);
+    this.cam.shake(0.3);
+    this.hitStop.trigger(3);
+    this.popups.word('crunch', v.x, y - 14, P.white);
+    this.events.emitT('score', Score.carCrush, v.x, y - 20);
     this.killPassengers(v, v.x, y - 4, 'stomp');
     this.trimWrecks();
+  }
+
+  private squashBusPart(v: Vehicle, part: number) {
+    if (v.mode === 'flat' || v.mode === 'dead' || v.busMask & (1 << part)) return;
+    v.busMask |= 1 << part;
+    const y = GROUND_Y - 2;
+    const px = v.busPartX(part);
+    const colors = this.colors(v);
+    // the bus is going nowhere now
+    v.speed = 0;
+    v.body.setVelocityX(0);
+    v.setFrameName('drive0');
+
+    if (!v.busFlat) {
+      // one part down: a squirt, a few unlucky commuters, screaming from the rest
+      const n = Math.min(v.passengers, Math.round(v.busTotal * T.busPartKillShare));
+      v.passengers -= n;
+      this.fx.metal(px, y, colors, 16, 140, 1);
+      this.fx.blood(px, y - 4, 40 + n * 3, 170, 0, 1.2);
+      this.fx.bloodFountain(px, y - 4, 500);
+      this.cam.shake(0.4);
+      this.hitStop.trigger(3);
+      this.popups.word('crunch', px, y - 16, P.white);
+      const done = [0, 1, 2].filter((i) => v.busMask & (1 << i)).length;
+      this.popups.text(`${done}/3`, px, y - 30, P.yellow, 1, 12);
+      this.popups.word('scream', v.x, v.y - 28, P.white);
+      this.events.emitT('kill', n, false);
+      this.events.emitT('score', Score.passenger * n, px, y - 30);
+      this.events.emitT('quake', px, y, 200);
+      return;
+    }
+
+    // all three parts squished: KABLOOSH
+    v.mode = 'flat';
+    v.angle = 0;
+    v.body.setEnable(false);
+    v.setFrameName('flat');
+    v.setDepth(Depth.wrecks);
+    v.age = 0;
+    const n = v.passengers;
+    v.passengers = 0;
+    this.fx.metal(v.x, y, colors, 60, 200, 4);
+    this.fx.bloodWave(v.x - 32, v.x + 32, y);
+    this.cam.shake(1);
+    this.hitStop.trigger(6);
+    this.popups.text('BUS-TED!', v.x, y - 40, P.bloodLight, 3, 24);
+    this.popups.text(`${v.busTotal} COMMUTERS JUICED!`, v.x, y - 18, P.yellow, 1, 24);
+    this.events.emitT('kill', n, false);
+    this.events.emitT('score', Score.busCrush + Score.passenger * n, v.x, y - 60);
+    this.events.emitT('quake', v.x, y, 400);
+    this.events.emitT('busted', v.busTotal, v.x);
+    this.trimWrecks();
+  }
+
+  /** A driving vehicle ran into the (standing) giant's feet: slam on the brakes and back off. */
+  bump(v: Vehicle, awayDir: number) {
+    if (v.mode !== 'drive' || v.speed === 0) return;
+    if (v.dir === awayDir) return;
+    v.dir = awayDir;
+    v.reacted = true;
+    v.setFlipX(v.dir < 0);
+    v.body.setVelocityX(v.dir * v.speed);
+    v.x += awayDir * 2;
+    if (this.honkCooldown <= 0) {
+      this.honkCooldown = 0.6;
+      this.popups.text(Math.random() < 0.5 ? 'HONK!' : 'SCREECH!', v.x, v.y - 16, P.silver);
+    }
   }
 
   /** Squeezed in a fist: crumple into a ball, juice everywhere. Hand position given. */
@@ -112,9 +181,9 @@ export class TrafficSystem {
   }
 
   /** Punched: cars go flying, the bus folds in half. */
-  punch(v: Vehicle, dir: number) {
+  punch(v: Vehicle, dir: number, hitX = v.x) {
     if (v.isBus) {
-      this.flatten(v);
+      this.stomp(v, hitX - 6, hitX + 6);
       return;
     }
     this.fx.metal(v.x, v.y - 6, this.colors(v), 10, 120, 0);
@@ -202,6 +271,7 @@ export class TrafficSystem {
   // ------------------------------------------------------------ update
 
   update(dt: number, monsterX: number) {
+    this.honkCooldown -= dt;
     for (const v of [...this.all]) {
       switch (v.mode) {
         case 'drive':
@@ -243,7 +313,7 @@ export class TrafficSystem {
   private updateDriving(v: Vehicle, dt: number, monsterX: number) {
     const dx = monsterX - v.x;
     // A giant ahead! Some drivers slam it into reverse, the rest just keep going. Bless them.
-    if (!v.reacted && Math.sign(dx) === v.dir && Math.abs(dx) < 170) {
+    if (!v.reacted && v.speed > 0 && Math.sign(dx) === v.dir && Math.abs(dx) < 170) {
       v.reacted = true;
       if (!v.isBus && Math.random() < 0.45) {
         v.dir *= -1;
@@ -275,7 +345,7 @@ export class TrafficSystem {
     // other cars: both get wrecked
     for (const other of this.inRect(b.x, b.y, b.width, b.height, ['drive'])) {
       if (other === v) continue;
-      if (other.isBus) this.flatten(other);
+      if (other.isBus) this.stomp(other, b.x, b.right);
       else this.crash(other);
     }
     if (b.blocked.down || b.blocked.left || b.blocked.right) this.crash(v);

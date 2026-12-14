@@ -10,6 +10,7 @@ export class UIScene extends Phaser.Scene {
   private score!: Phaser.GameObjects.BitmapText;
   private shownScore = 0;
   private counts!: Phaser.GameObjects.BitmapText;
+  private superText!: Phaser.GameObjects.BitmapText;
   private maxHp = 100;
   private debug!: Phaser.GameObjects.BitmapText;
   private showDebug = false;
@@ -26,6 +27,7 @@ export class UIScene extends Phaser.Scene {
     this.maxHp = def.tuning.maxHp;
     this.add.bitmapText(6, 4, 'font', def.name).setLetterSpacing(-1).setTint(def.nameColor);
     this.score = this.add.bitmapText(GAME_WIDTH - 6, 4, 'font', '0').setOrigin(1, 0).setLetterSpacing(-1).setScale(2);
+    this.superText = this.add.bitmapText(6, 22, 'font', '').setLetterSpacing(-1);
     this.counts = this.add.bitmapText(GAME_WIDTH - 6, 21, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.bloodLight);
     this.debug = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);
     this.input.keyboard?.on('keydown-F1', () => (this.showDebug = !this.showDebug));
@@ -44,6 +46,15 @@ export class UIScene extends Phaser.Scene {
     if (this.shownScore < target) this.shownScore = Math.min(target, this.shownScore + Math.max(1, Math.ceil((target - this.shownScore) * 0.15)));
     this.score.setText(String(this.shownScore));
 
+    const sc: number = this.registry.get('super') ?? 0;
+    const sm: number = this.registry.get('superMax') ?? 1;
+    if (sc >= sm) {
+      this.superText.setText('SUPER READY! PRESS Q').setTint(P.yellow);
+      this.superText.setVisible(Math.floor(this.time.now / 250) % 2 === 0);
+    } else {
+      const bars = Math.floor((sc / sm) * 10);
+      this.superText.setText(`SUPER ${'#'.repeat(bars)}${'-'.repeat(10 - bars)}`).setTint(P.silver).setVisible(true);
+    }
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }

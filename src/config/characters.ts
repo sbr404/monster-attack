@@ -16,6 +16,21 @@ export interface ReachBox {
   high: number;
 }
 
+/** Things a giant says out loud (shown in a white speech bubble). */
+export type SayKind = 'grab' | 'grabCar' | 'eat' | 'squeeze' | 'throw' | 'bus' | 'super' | 'die';
+
+/** Charged by kills; levels the building in front of the giant. */
+export interface SuperAttack {
+  /** Shouted in the speech bubble. */
+  name: string;
+  /** Kills needed to charge it (counted from the last use). */
+  kills: number;
+  /** Animation suffix played while it fires (`${anim}_${this}`). */
+  anim: string;
+  /** How far in front of the giant (px) a building may stand to be flattened. */
+  reach: number;
+}
+
 /**
  * Everything that differs between playable giants. Add a new character by
  * adding sheets + anims to the asset manifest and an entry here.
@@ -49,6 +64,8 @@ export interface CharacterDef {
   /** Portrait for the title screen. */
   portrait: { key: string; frame: number | string };
   tuning: typeof MonsterTuning;
+  lines: Record<SayKind, string[]>;
+  superAttack: SuperAttack;
 }
 
 export const CHARACTERS: CharacterDef[] = [
@@ -77,6 +94,17 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'maxine_portrait', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 58, jumpVelocity: -250, punchDamage: 3 },
+    lines: {
+      grab: ['GOTCHA!', "C'MERE, CUTIE!", 'MINE!', 'SNACK TIME!', 'HELLO, TINY!'],
+      grabCar: ['NICE RIDE!', 'BEEP BEEP!', 'TAKEOUT!', 'TO GO, PLEASE!'],
+      eat: ['YUM!', 'DELISH!', 'CRUNCHY!', 'MORE!', 'MMM, SALTY!'],
+      squeeze: ['FRESH JUICE!', 'SQUEEZE!', 'JUICY!', 'POP!'],
+      throw: ['YEET!', 'CATCH!', 'BYE BYE!', 'FETCH!'],
+      bus: ['OOPS!', 'LAST STOP!', 'MIND THE GAP!', 'TICKETS PLEASE!'],
+      super: ['TITAN STOMP!'],
+      die: ['SO... HUNGRY...'],
+    },
+    superAttack: { name: 'TITAN STOMP!', kills: 150, anim: 'smash', reach: 90 },
   },
   {
     id: 'grumblor',
@@ -103,6 +131,17 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 14,
     portrait: { key: 'monster', frame: 0 },
     tuning: { ...MonsterTuning },
+    lines: {
+      grab: ['GRAAH!', 'SNACK!', 'MINE!'],
+      grabCar: ['SHINY!', 'CRUNCHY CAN!'],
+      eat: ['NOM!', 'URP!', 'MORE!'],
+      squeeze: ['SQUISHY!', 'GRRRK!'],
+      throw: ['HRAAH!', 'BEGONE!'],
+      bus: ['BIG SNACK BOX!', 'HEH HEH!'],
+      super: ['SWAMP QUAKE!'],
+      die: ['BLEURGH...'],
+    },
+    superAttack: { name: 'SWAMP QUAKE!', kills: 120, anim: 'punch', reach: 70 },
   },
 ];
 

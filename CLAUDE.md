@@ -49,7 +49,9 @@ src/
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
   line, body, hand points, reach boxes, anim prefix, tuning. `Monster` reads everything
   from the def; never hard-code a character's pixel offsets in `Monster.ts`. The chosen
-  id is in registry `'character'`.
+  id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
+  `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
+  Never put dialogue in `Popups.word`.
 - Each building storey is ONE Blitter: interior bobs first, then facade bobs, then
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
 - Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →
@@ -64,7 +66,8 @@ src/
 2. Put it in `public/sprites/` and set `url: 'sprites/<name>.png'` on the sheet entry.
 3. Nothing else changes: code uses `Assets.frame(sheet, name)` and anim keys.
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
-missing actions reuse idle/pickup/walk frames). User-supplied character sprites
+missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
+the real idle). User-supplied character sprites
 (`public/sprites/maxine/`) keep their own colours; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
 

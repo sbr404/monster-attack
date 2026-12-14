@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import type { VehicleModel } from '../assets/art/vehicles';
+import { BUS_PARTS, BUS_PART_W, type VehicleModel } from '../assets/art/vehicles';
 import { Depth } from '../config/game';
 
 export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead';
@@ -25,6 +25,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   flightDir = 0;
   /** Has already decided whether to flee from the giant. */
   reacted = false;
+  /** Bus only: bit i set = part i (frame space, rear→front) has been flattened. */
+  busMask = 0;
+  /** Bus only: how many people boarded (for the final tally). */
+  readonly busTotal: number;
   private wheelTime = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, model: VehicleModel, dir: number) {
@@ -34,6 +38,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.isBus = isBus;
     this.dir = dir;
     this.passengers = isBus ? Phaser.Math.Between(100, 140) : Phaser.Math.Between(1, 4);
+    this.busTotal = isBus ? this.passengers : 0;
     this.speed = isBus ? 32 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -50,7 +55,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
 
   /** Set a frame by state name (drive0, drive1, flat, crumpled). */
   setFrameName(state: string) {
-    if (this.isBus) this.setFrame(Assets.frame('bus', state));
+    if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}_0` : `m${this.busMask}_${state === 'drive1' ? 1 : 0}`));
     else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
   }
 
@@ -58,6 +63,29 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   animateWheels(dt: number) {
     this.wheelTime += dt * Math.abs(this.body.velocity.x) * 0.25;
     this.setFrameName(Math.floor(this.wheelTime) % 2 ? 'drive1' : 'drive0');
+  }
+
+  get busFlat(): boolean {
+    return this.busMask === (1 << BUS_PARTS) - 1;
+  }
+
+  /** Bus parts (indices) whose world x-range overlaps [x0, x1] by at least `min` px. */
+  busPartsIn(x0: number, x1: number, min = 4): number[] {
+    const out: number[] = [];
+    const left = this.x - (BUS_PARTS * BUS_PART_W) / 2;
+    for (let i = 0; i < BUS_PARTS; i++) {
+      // frame space faces right; flipped buses run the parts the other way
+      const slot = this.flipX ? BUS_PARTS - 1 - i : i;
+      const a = left + slot * BUS_PART_W;
+      if (Math.min(x1, a + BUS_PART_W) - Math.max(x0, a) >= min) out.push(i);
+    }
+    return out;
+  }
+
+  /** World x of the centre of a bus part. */
+  busPartX(i: number): number {
+    const slot = this.flipX ? BUS_PARTS - 1 - i : i;
+    return this.x - (BUS_PARTS * BUS_PART_W) / 2 + slot * BUS_PART_W + BUS_PART_W / 2;
   }
 
   /** World-space bounds (works with the body disabled). */

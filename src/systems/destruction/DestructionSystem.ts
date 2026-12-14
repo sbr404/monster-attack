@@ -159,6 +159,16 @@ export class DestructionSystem {
 
   // ---------------------------------------------------------------- collapse
 
+  /** Super attack: bring a whole building down, storey after storey from the top. */
+  levelBuilding(b: Building, intervalMs = 140) {
+    const next = () => {
+      if (!b.floors.length || !this.buildings.includes(b)) return;
+      this.collapseFloor(b, b.floors.length - 1);
+      if (b.floors.length) this.scene.time.delayedCall(intervalMs, next);
+    };
+    next();
+  }
+
   collapseFloor(b: Building, index: number) {
     const floor = b.floors[index];
     if (!floor) return;

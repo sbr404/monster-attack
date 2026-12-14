@@ -32,6 +32,12 @@ export class Pen {
     return this;
   }
 
+  /** Erase a rect back to transparent. */
+  clear(x: number, y: number, w: number, h: number): this {
+    this.ctx.clearRect(this.ox + Math.max(0, x), this.oy + Math.max(0, y), Math.min(w, this.w - x), Math.min(h, this.h - y));
+    return this;
+  }
+
   rect(x: number, y: number, w: number, h: number, c: number): this {
     x = Math.round(x);
     y = Math.round(y);

@@ -13,6 +13,8 @@ export interface GameEventMap {
   insider: [building: Building, floor: Floor, col: number];
   /** People died. `eaten` = they were eaten rather than squished/splatted/crushed. */
   kill: [count: number, eaten: boolean];
+  /** All three parts of a bus squished (passengers aboard, x). */
+  busted: [count: number, x: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

@@ -9,7 +9,10 @@ export type VehicleModel = CarModel | 'bus';
 /** Frames per car model. drive0/1 animate the wheels. */
 export const CAR_STATES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
 export const CAR_FRAMES: string[] = CAR_MODELS.flatMap((m) => CAR_STATES.map((s) => `${m}_${s}`));
-export const BUS_FRAMES = ['drive0', 'drive1', 'flat'] as const;
+/** The bus squishes in 3 parts (rear, middle, front, in frame space). Bit i of the mask = part i flattened. */
+export const BUS_PARTS = 3;
+export const BUS_PART_W = 24;
+export const BUS_FRAMES = Array.from({ length: 1 << BUS_PARTS }, (_, m) => [`m${m}_0`, `m${m}_1`]).flat();
 
 /** Body colour per model: also used to tint the metal debris. */
 export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; light: number }> = {
@@ -96,16 +99,27 @@ export function drawCar(pen: Pen, frame: string) {
 
 /** Bus frame is 72x24, faces RIGHT, wheels touch y=23. PACKED with people. */
 export function drawBus(pen: Pen, frame: string) {
+  const [, m, ph] = /m(\d+)_(\d)/.exec(frame)!;
+  const mask = Number(m);
+  drawBusIntact(pen, Number(ph));
+  // flattened parts: wipe that slice of the bus and leave a blood-soaked pancake
   const c = VEHICLE_COLORS.bus;
-  if (frame === 'flat') {
-    pen.rect(2, 20, 68, 3, c.body).hline(2, 20, 68, P.bloodLight).hline(3, 22, 66, c.dark);
-    for (let x = 4; x < 68; x += 5) pen.px(x, 21, P.glassLight).px(x + 2, 21, P.skinLight);
-    for (const x of [8, 22, 50, 62]) pen.rect(x, 22, 4, 2, P.ink);
-    pen.outline(P.ink);
-    for (let x = 1; x < 70; x += 3) pen.px(x, 23, P.blood);
-    return;
+  for (let i = 0; i < BUS_PARTS; i++) {
+    if (!(mask & (1 << i))) continue;
+    const x0 = i * BUS_PART_W;
+    const x1 = Math.min(70, x0 + BUS_PART_W);
+    const a = Math.max(2, x0);
+    pen.clear(x0, 0, BUS_PART_W, 24);
+    pen.rect(a, 20, x1 - a, 3, c.body).hline(a, 20, x1 - a, P.bloodLight).hline(a, 22, x1 - a, c.dark);
+    for (let x = a + 2; x < x1 - 1; x += 5) pen.px(x, 21, P.glassLight).px(x + 2, 21, P.skinLight);
+    pen.rect(a + 6, 22, 4, 2, P.ink);
   }
-  const phase = frame === 'drive1' ? 1 : 0;
+  pen.outline(P.ink);
+  if (mask) for (let i = 0; i < BUS_PARTS; i++) if (mask & (1 << i)) for (let x = i * BUS_PART_W + 1; x < i * BUS_PART_W + BUS_PART_W - 1; x += 3) pen.px(x, 23, P.blood);
+}
+
+function drawBusIntact(pen: Pen, phase: number) {
+  const c = VEHICLE_COLORS.bus;
   pen.rect(3, 4, 66, 17, c.body);
   pen.hline(3, 4, 66, c.light);
   pen.rect(3, 15, 66, 2, P.bloodLight); // livery stripe
@@ -123,5 +137,4 @@ export function drawBus(pen: Pen, frame: string) {
   wheel(pen, 12, 21, phase);
   wheel(pen, 19, 21, phase);
   wheel(pen, 57, 21, phase);
-  pen.outline(P.ink);
 }
