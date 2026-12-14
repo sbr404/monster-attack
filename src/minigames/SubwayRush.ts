@@ -101,6 +101,16 @@ export class SubwayRush extends MiniGame {
     }
   }
 
+  cheatWin() {
+    if (this.phase === 'finale') return;
+    this.track.misses = 0;
+    for (const b of this.track.beats) if (b.result === null) {
+      b.result = 'perfect';
+      this.track.perfects++;
+    }
+    this.go('finale');
+  }
+
   private go(p: Phase) {
     this.phase = p;
     this.phaseTime = 0;

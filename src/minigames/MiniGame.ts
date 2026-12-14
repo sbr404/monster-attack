@@ -62,6 +62,9 @@ export abstract class MiniGame {
   /** Clean-up (called once after `done`). */
   finish(): void {}
 
+  /** Dev cheat: skip straight to a win (each mini-game knows how). */
+  cheatWin(): void {}
+
   /** Won: the victory jingle (every mini-game plays it as the camera pulls back on a success). */
   protected victory() {
     this.h.sfx.play('victory', { vol: 0.9 });

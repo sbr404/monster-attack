@@ -344,6 +344,14 @@ export class BarBrawl extends MiniGame {
   // ------------------------------------------------------------------ endings
 
   /** The payoff: one colossal smash, the bar is obliterated and the building folds. */
+  cheatWin() {
+    if (this.phase === 'finale') return;
+    this.squished = Math.max(this.squished, T.goal);
+    for (const r of this.runners) r.sprite.destroy();
+    this.runners.length = 0;
+    this.go('finale');
+  }
+
   private closingTime() {
     const { scene, fx, sfx, cam, hitStop, events, destruction, popups } = this.h;
     this.won = true;

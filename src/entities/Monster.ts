@@ -47,6 +47,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dead = false;
   /** Kills banked towards the super attack. */
   superCharge = 0;
+  /** Dev cheat: no damage, no hunger. */
+  god = false;
   /** Overall size multiplier (growth). Hands, reach and body all scale with it. */
   size = 1;
   /** Growth level 1..9 (G + number). */
@@ -136,7 +138,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   takeDamage(amount: number, fromX: number) {
-    if (this.dead || this.hurtTime > 0) return;
+    if (this.dead || this.hurtTime > 0 || this.god) return;
     this.hp = Math.max(0, this.hp - amount);
     this.hurtTime = 0.5;
     this.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
@@ -222,7 +224,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const b = this.body;
     const T = this.T;
 
-    if (!this.locked) this.hp -= T.hungerPerSecond * dt;
+    if (this.god) this.hp = T.maxHp;
+    else if (!this.locked) this.hp -= T.hungerPerSecond * dt;
     if (this.hp <= 0) {
       this.die();
       return;
@@ -1225,6 +1228,28 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.scene.time.delayedCall(delay(c.x, c.y), () => c.mode !== 'dead' && this.d.crowd.splat(c, Math.sign(c.x - cx) || 1, 260));
     }
     for (const v of this.d.traffic.inRect(left, -200, right - left, 600, ['drive', 'wreck', 'flat'])) {
+      this.scene.time.delayedCall(delay(v.x, v.y), () => {
+        if (v.isBus) this.d.traffic.stomp(v);
+        else if (v.mode === 'drive' || v.mode === 'wreck') this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);
+      });
+    }
+  }
+
+  /** Dev cheat: a shock ring that splats every person and wrecks every car on screen (buildings stay). */
+  cheatNuke() {
+    const cam = this.scene.cameras.main;
+    const cx = this.x;
+    const cy = this.y - (this.def.body.h * this.size) / 2;
+    const left = cam.scrollX - 20;
+    const right = cam.scrollX + cam.width + 20;
+    const speed = this.T.blastSpeed;
+    this.d.cam.shake(0.8);
+    this.d.fx.shockRing(cx, cy, speed, Math.max(cx - left, right - cx) + 40);
+    const delay = (x: number, y: number) => (Math.hypot(x - cx, y - cy) / speed) * 1000;
+    for (const c of this.d.crowd.inRect(left, -400, right - left, 800, true)) {
+      this.scene.time.delayedCall(delay(c.x, c.y), () => c.mode !== 'dead' && this.d.crowd.splat(c, Math.sign(c.x - cx) || 1, 260));
+    }
+    for (const v of this.d.traffic.inRect(left, -400, right - left, 800, ['drive', 'wreck', 'flat'])) {
       this.scene.time.delayedCall(delay(v.x, v.y), () => {
         if (v.isBus) this.d.traffic.stomp(v);
         else if (v.mode === 'drive' || v.mode === 'wreck') this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);

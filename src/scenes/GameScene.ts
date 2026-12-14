@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { Palette } from '../config/palette';
 import { News } from '../systems/News';
 import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, WORLD_WIDTH } from '../config/game';
 import { SkyBarTuning, SubwayTuning } from '../config/minigames';
@@ -151,6 +152,26 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]));
+    });
+    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super
+    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      const m = this.monster;
+      if (m.dead || input.down('grow')) return;
+      switch (e.code) {
+        case 'Numpad1':
+          m.god = !m.god;
+          popups.text(m.god ? 'GOD MODE ON' : 'GOD MODE OFF', m.x, m.body.y - 14, Palette.yellow, 1, 16);
+          break;
+        case 'Numpad2':
+          if (!this.runner.active) m.cheatNuke();
+          break;
+        case 'Numpad3':
+          this.runner.active?.cheatWin();
+          break;
+        case 'Numpad4':
+          m.addCharge(m.def.superAttack.kills);
+          break;
+      }
     });
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
