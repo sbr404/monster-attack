@@ -20,12 +20,12 @@ Never grim, never realistic.
 | A / D (arrows) | Move; hold Shift to run |
 | Space | Jump (hold for higher); with A/D held it's a leap in that direction. Every landing stomps; dropping onto a roof caves its top storeys in |
 | W / S (Up / Down) | Climb any facade you stand in front of (wriggle placeholder); mantle onto the roof at the top; Space leaps off |
-| Alt / J | Punch in the facing direction |
-| S + Alt | Low smash in front / smash down into a roof |
-| E / L | Grab the nearest person or car in front of you (or a part-squished bus) |
-| E holding | Eat a person / squeeze a car / drink a bus (all heal) |
-| R holding | Throw it |
-| F | Stomp: WHOOSH, *STOMP*, people underfoot flattened, the rest flung away |
+| Alt / K | Punch in the facing direction |
+| S + Alt (or K) | Low smash in front / smash down into a roof |
+| E / J | Grab the nearest person or car in front of you (or a part-squished bus) |
+| E / J holding | Eat a person / squeeze a car / drink a bus (all heal) |
+| R / U holding | Throw it |
+| F / L | Stomp: WHOOSH, STOMP!, people underfoot flattened, the rest flung away |
 | Q (when charged) | Super attack (per character) |
 | G + 1..9 | Growth level (1 = normal, 9 = as tall as the screen allows) |
 | M | Sound on / off |
@@ -35,7 +35,8 @@ Never grim, never realistic.
 
 Punch is on Alt (Ctrl+W could close the tab). The game blocks the browser's own Alt
 behaviour (menu focus, Alt+Left = Back, Alt+D/E/F) while it runs. Alt+F4 / Alt+Tab
-belong to the OS and can't be blocked; J is an alternative punch key.
+belong to the OS and can't be blocked; K is an alternative punch key.
+Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
 
 ## Systems (Milestone 1)
 - **Buildings** are tile grids (8x8 tiles, 2 rows per floor). Tiles have HP and three
