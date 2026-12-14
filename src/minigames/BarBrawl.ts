@@ -17,6 +17,8 @@ interface Runner {
   sprite: Phaser.GameObjects.Sprite;
   dir: number;
   speed: number;
+  /** Seconds into the leap out of the door (untouchable until it lands), or -1 once running. */
+  leap: number;
 }
 
 /**
@@ -237,7 +239,9 @@ export class BarBrawl extends MiniGame {
     scene.time.delayedCall(50, () => {
       if (this.done) return;
       const R = this.reachR;
-      const hits = this.runners.filter((r) => Math.abs(r.sprite.x - x) <= R);
+      // patrons still in mid-leap are over the fist: they can't be hit yet
+      const hits = this.runners.filter((r) => r.leap < 0 && Math.abs(r.sprite.x - x) <= R);
+      if (this.runners.some((r) => r.leap >= 0 && Math.abs(r.sprite.x - x) <= R + 6)) popups.text('TOO HIGH!', x, this.roofY - 30, P.silver, 1, 10);
       // whoever was cowering under there, and the furniture: for show (no points)
       const extras = this.stage.takeCowering(x, R + T.extraPad);
       sfx.play('punch', { x });
@@ -297,15 +301,27 @@ export class BarBrawl extends MiniGame {
       .setScale(T.setScale)
       .setFlipX(dir < 0)
       .play(`civ${v}_panic`);
-    // bursts out of the door with a hop
-    scene.tweens.add({ targets: sprite, y: this.roofY - 4, duration: 120, yoyo: true });
-    this.runners.push({ sprite, dir, speed: this.speed * (1 - T.speedSpread + Math.random() * T.speedSpread * 2) });
+    // dives out of the door sideways: untouchable in the air (no camping on the door)
+    this.runners.push({ sprite, dir, speed: this.speed * (1 - T.speedSpread + Math.random() * T.speedSpread * 2), leap: 0 });
     if (Math.random() < 0.5) popups.word('scream', sprite.x, this.roofY - 22, P.white);
     sfx.play('tick', { rate: 1.3 });
   }
 
   private updateRunners(dt: number) {
     for (const r of [...this.runners]) {
+      if (r.leap >= 0) {
+        r.leap += dt;
+        const k = Math.min(1, r.leap / T.leapTime);
+        r.sprite.x = this.stage.doorX + r.dir * T.leapDist * k;
+        r.sprite.y = Math.round(this.roofY - 4 * T.leapHeight * k * (1 - k));
+        r.sprite.setAngle(r.dir * 25 * Math.sin(k * Math.PI));
+        if (k >= 1) {
+          r.leap = -1;
+          r.sprite.setY(this.roofY).setAngle(0);
+          this.h.fx.dust(r.sprite.x, this.roofY, 2, 3, 6);
+        }
+        continue;
+      }
       r.sprite.x += r.dir * r.speed * dt;
       const out = r.dir < 0 ? r.sprite.x <= this.stage.left + 1 : r.sprite.x >= this.stage.right - 1;
       if (out) this.escape(r);
@@ -337,6 +353,8 @@ export class BarBrawl extends MiniGame {
 
   private panicFreeze(r: Runner) {
     r.speed = 0;
+    r.leap = -1;
+    r.sprite.setY(this.roofY).setAngle(0);
     r.sprite.play(`${r.sprite.texture.key}_cower`);
     this.stage.cowering.push(r.sprite);
   }
