@@ -62,6 +62,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
+  // ---- Ruòqiáng: one frame so far (128x128, facing right, feet at y=124); every action reuses it
+  { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
   { key: 'jasiri_idle', url: 'sprites/jasiri/idle.png', frameWidth: 59, frameHeight: 117, frames: frames(12), draw: silhouette },
   { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 59, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
@@ -201,6 +203,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_drink', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f5'], frameRate: 6, repeat: 0 },
 
   // Jasiri: idle / taunt (laugh, then guard with fists at the face) / walk / eat / pick-up.
+  ...['idle', 'walk', 'jump', 'fall', 'land', 'punch', 'smash', 'pickup', 'reach', 'hold', 'eat', 'squeeze', 'drink', 'hurt', 'climb', 'stomp', 'victory'].map(
+    (a): AnimAsset => ({ key: `ruoqiang_${a}`, sheet: 'ruoqiang_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
+  ),
   { key: 'jasiri_idle', sheet: 'jasiri_idle', frames: pingPong(12), frameRate: 8, repeat: -1 },
   { key: 'jasiri_walk', sheet: 'jasiri_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
   { key: 'jasiri_jump', sheet: 'jasiri_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },

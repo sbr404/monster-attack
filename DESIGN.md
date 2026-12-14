@@ -3,8 +3,8 @@
 ## Concept
 You are a giant, picked on the title screen (Left/Right): **Maxine**, a 50-foot
 bodybuilder with a pink undercut (default), **Jasiri**, a 50-foot powerlifter with an
-afro, or **Grumblor**, a lumpy, underbitten
-swamp-lizard the size of an apartment block. Either way you are *hungry*. Stomp down one city street, punch buildings into rubble, climb
+afro, or **Ruòqiáng**, a long-haired brawler in a red two-piece (shown as RUOQIANG: the
+pixel font has no accents). Either way you are *hungry*. Stomp down one city street, punch buildings into rubble, climb
 them, flatten traffic and snack on the tiny screaming citizens. Your hunger never stops
 draining your HP: the only cure is eating people. Score comes from destruction and
 carnage.
@@ -86,8 +86,8 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
 - **Super attacks** (`superAttack.kind` per character, charged by kills, Q):
   Maxine *Titan Stampede* (dash): sprints a screen-length, levelling every building she
   runs through. Jasiri *Power Surge* (blast): laughs while swelling up, then a shock wave
-  radiates from her body and flattens everything on screen as it passes. Grumblor
-  *Swamp Quake* (stomp): levels the building in front.
+  radiates from her body and flattens everything on screen as it passes. Ruòqiáng
+  *Iron Blossom* (stomp): levels the building in front.
 - **Growth**: G + 1..9 sets the size level; `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from
@@ -135,7 +135,7 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
 
 ## Milestones
 - [x] **M1.2 — Giants & traffic**: character registry with Maxine (sprite sheets) and
-  Grumblor, ~120–150 civilians, cars and a packed bus (stomp, pick up, squeeze, throw),
+  Ruòqiáng, ~120–150 civilians, cars and a packed bus (stomp, pick up, squeeze, throw),
   kill / eaten counters. M1.3: proper Maxine idle, WASD+Space/E/R/Q controls, landing
   stomps, three-part bus, speech bubbles, squeeze heals, Esc to menu, super attack and
   growth hooks.

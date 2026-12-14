@@ -52,11 +52,12 @@ Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 - [ ] **climb** 4–6
 - [ ] **super: Power Surge**, muscle-flex pose swelling up, 6–10 (now: laugh = taunt f2–f5)
 
-### Grumblor (procedural, 48x48 sheet `monster`)
-Whole character is placeholder. Frames in order:
-`idle0 idle1 walk0 walk1 walk2 walk3 jump fall punch0 punch1 punch2 climb0 climb1 reach
-hold eat0 eat1 hurt land`
-- [ ] full sheet (plus stomp, death, drink, squeeze, throw, super "Swamp Quake")
+### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
+Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows it.
+Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
+- [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
+  climb, jump/fall/land, hurt, stomp, victory, super "Iron Blossom"
+- [ ] close-up face + fist/arm for the mini-games (`face`, `fist` in `characters.ts`)
 
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
