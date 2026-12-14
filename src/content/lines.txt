@@ -1,0 +1,171 @@
+# What each giant says out loud (white speech bubbles). One line per entry.
+# Sections are [character.kind]; a random line of that kind is picked each time.
+# Kinds: grab, grabCar, grabBus, eat, squeeze, drink, throw, bus (hit by a bus),
+#        super (shouted on the super attack), die, win (after a won mini-game).
+# Lines starting with # are comments. Text is shown in capitals.
+
+# ===== MAXINE =====
+[maxine.grab]
+GOTCHA!
+C'MERE, CUTIE!
+MINE!
+SNACK TIME!
+HELLO, TINY!
+
+[maxine.grabCar]
+NICE RIDE!
+BEEP BEEP!
+TAKEOUT!
+TO GO, PLEASE!
+
+[maxine.grabBus]
+JUICE BOX!
+FAMILY SIZE!
+SIX-PACK!
+
+[maxine.eat]
+YUM!
+DELISH!
+CRUNCHY!
+MORE!
+MMM, SALTY!
+
+[maxine.squeeze]
+FRESH JUICE!
+SQUEEZE!
+JUICY!
+POP!
+
+[maxine.drink]
+AAAH, REFRESHING!
+BOTTOMS UP!
+HITS THE SPOT!
+
+[maxine.throw]
+YEET!
+CATCH!
+BYE BYE!
+FETCH!
+
+[maxine.bus]
+OOPS!
+LAST STOP!
+MIND THE GAP!
+TICKETS PLEASE!
+
+[maxine.super]
+TITAN STAMPEDE!
+
+[maxine.die]
+SO... HUNGRY...
+
+[maxine.win]
+NEXT STOP: NOWHERE!
+MIND THE GAP!
+END OF THE LINE!
+
+# ===== RUOQIANG =====
+[ruoqiang.grab]
+CAUGHT YOU!
+TOO SLOW!
+HELLO, LITTLE ONE!
+COME HERE!
+
+[ruoqiang.grabCar]
+NICE AND SHINY!
+TOY CAR!
+MINE NOW!
+
+[ruoqiang.grabBus]
+LUNCH BOX!
+EVERYONE INSIDE?
+
+[ruoqiang.eat]
+CRISPY!
+MMM!
+ANOTHER!
+NOT BAD!
+
+[ruoqiang.squeeze]
+POP!
+SQUEEZE!
+SO FRAGILE!
+
+[ruoqiang.drink]
+AAAH!
+REFRESHING!
+BOTTOMS UP!
+
+[ruoqiang.throw]
+FLY!
+CATCH!
+GOODBYE!
+
+[ruoqiang.bus]
+WRONG STOP!
+HA!
+OOPS!
+
+[ruoqiang.super]
+DEEP BREATH!
+
+[ruoqiang.die]
+NOT... YET...
+
+[ruoqiang.win]
+TOO EASY!
+NEXT!
+IS THAT ALL?
+
+# ===== JASIRI =====
+[jasiri.grab]
+HEY THERE, SHORTY!
+GOT YOU!
+HELLO, SNACK!
+NO RUNNING!
+
+[jasiri.grabCar]
+PARKING TICKET!
+NICE WHEELS!
+MINE NOW!
+
+[jasiri.grabBus]
+ALL ABOARD!
+FAMILY PACK!
+
+[jasiri.eat]
+MMM-HMM!
+TASTY!
+PROTEIN!
+GAINS!
+
+[jasiri.squeeze]
+SQUEEZE!
+GRIP STRENGTH!
+FRESH PRESSED!
+
+[jasiri.drink]
+POST-WORKOUT SHAKE!
+AAAH!
+BOTTOMS UP!
+
+[jasiri.throw]
+HEADS UP!
+CATCH!
+SHOT PUT!
+
+[jasiri.bus]
+MISSED YOUR STOP?
+HA HA HA!
+OOPSIE!
+
+[jasiri.super]
+POWER SURGE!
+
+[jasiri.die]
+NEED... PROTEIN...
+
+[jasiri.win]
+TOO EASY!
+WHO'S NEXT?
+LOOK AT THESE GUNS!

@@ -172,6 +172,13 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  /** Back to full health and a full super meter (a won mini-game's reward). */
+  refill() {
+    if (this.dead) return;
+    this.heal(this.T.maxHp);
+    this.addCharge(this.def.superAttack.kills);
+  }
+
   get superReady(): boolean {
     return this.superCharge >= this.def.superAttack.kills;
   }
@@ -962,7 +969,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private startSuper() {
     this.superCharge = 0;
     this.superLock = this.T.superLockTime;
-    this.sayText(this.def.superAttack.name, 1600);
+    const sl = this.def.lines.super;
+    this.sayText(sl[(Math.random() * sl.length) | 0], 1600);
     this.startAction('super', this.def.superAttack.anim);
     this.squash(0.85, 1.2);
     // cinematic camera: dutch angle + lens fringing for the whole attack

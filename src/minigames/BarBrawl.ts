@@ -223,7 +223,8 @@ export class BarBrawl extends MiniGame {
     // the shadow tightens as the fist comes down
     const h = Math.max(0, Math.min(1, (this.roofY - this.fist.y) / (T.hover + 30)));
     const sw = this.custom ? this.fist.width / 28 : 1;
-    this.shadow.setScale((1.1 - 0.4 * h) * sw, 1).setAlpha(0.5 - 0.25 * h);
+    // follows the fist's alpha, so it fades out with it when the set is struck
+    this.shadow.setScale((1.1 - 0.4 * h) * sw, 1).setAlpha((0.5 - 0.25 * h) * this.fist.alpha);
   }
 
   private smash() {

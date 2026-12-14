@@ -1,6 +1,7 @@
 import type { FistTone } from '../assets/art/skybar';
 import { MonsterTuning } from './game';
 import { Palette } from './palette';
+import RAW_LINES from '../content/lines.txt?raw';
 
 /** A point in frame space (facing right, origin top-left of the frame). */
 export interface FramePoint {
@@ -19,6 +20,30 @@ export interface ReachBox {
 
 /** Things a giant says out loud (shown in a white speech bubble). */
 export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win';
+
+const KINDS: SayKind[] = ['grab', 'grabCar', 'grabBus', 'eat', 'squeeze', 'drink', 'throw', 'bus', 'super', 'die', 'win'];
+
+/** Every giant's dialogue, from `src/content/lines.txt` (`[id.kind]` sections, one line each). */
+const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
+{
+  let cur: string[] | null = null;
+  for (const raw of RAW_LINES.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const head = /^\[(\w+)\.(\w+)\]$/.exec(line);
+    if (head) {
+      const kind = KINDS.find((k) => k.toLowerCase() === head[2].toLowerCase());
+      cur = kind ? (((LINES[head[1].toLowerCase()] ??= {})[kind] ??= [])) : null;
+      continue;
+    }
+    cur?.push(line.toUpperCase());
+  }
+}
+
+function linesFor(id: string): Record<SayKind, string[]> {
+  const got = LINES[id] ?? {};
+  return Object.fromEntries(KINDS.map((k) => [k, got[k]?.length ? got[k] : ['...']])) as Record<SayKind, string[]>;
+}
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -115,19 +140,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'maxine_portrait', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 58, jumpVelocity: -250, punchDamage: 3 },
-    lines: {
-      grab: ['GOTCHA!', "C'MERE, CUTIE!", 'MINE!', 'SNACK TIME!', 'HELLO, TINY!'],
-      grabCar: ['NICE RIDE!', 'BEEP BEEP!', 'TAKEOUT!', 'TO GO, PLEASE!'],
-      grabBus: ['JUICE BOX!', 'FAMILY SIZE!', 'SIX-PACK!'],
-      eat: ['YUM!', 'DELISH!', 'CRUNCHY!', 'MORE!', 'MMM, SALTY!'],
-      squeeze: ['FRESH JUICE!', 'SQUEEZE!', 'JUICY!', 'POP!'],
-      drink: ['AAAH, REFRESHING!', 'BOTTOMS UP!', 'HITS THE SPOT!'],
-      throw: ['YEET!', 'CATCH!', 'BYE BYE!', 'FETCH!'],
-      bus: ['OOPS!', 'LAST STOP!', 'MIND THE GAP!', 'TICKETS PLEASE!'],
-      super: ['TITAN STAMPEDE!'],
-      die: ['SO... HUNGRY...'],
-      win: ['NEXT STOP: NOWHERE!', 'MIND THE GAP!', 'END OF THE LINE!'],
-    },
+    lines: linesFor('maxine'),
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
   {
@@ -158,19 +171,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'ruoqiang_idle', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 64, jumpVelocity: -255, punchDamage: 3 },
-    lines: {
-      grab: ['CAUGHT YOU!', 'TOO SLOW!', 'HELLO, LITTLE ONE!', 'COME HERE!'],
-      grabCar: ['NICE AND SHINY!', 'TOY CAR!', 'MINE NOW!'],
-      grabBus: ['LUNCH BOX!', 'EVERYONE INSIDE?'],
-      eat: ['CRISPY!', 'MMM!', 'ANOTHER!', 'NOT BAD!'],
-      squeeze: ['POP!', 'SQUEEZE!', 'SO FRAGILE!'],
-      drink: ['AAAH!', 'REFRESHING!', 'BOTTOMS UP!'],
-      throw: ['FLY!', 'CATCH!', 'GOODBYE!'],
-      bus: ['WRONG STOP!', 'HA!', 'OOPS!'],
-      super: ['DEEP BREATH!'],
-      die: ['NOT... YET...'],
-      win: ['TOO EASY!', 'NEXT!', 'IS THAT ALL?'],
-    },
+    lines: linesFor('ruoqiang'),
     superAttack: { kind: 'inhale', name: 'DEEP BREATH!', kills: 250, anim: 'idle', reach: 80 },
   },
   {
@@ -202,19 +203,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 26,
     portrait: { key: 'jasiri_idle', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 62, jumpVelocity: -260, punchDamage: 4 },
-    lines: {
-      grab: ['HEY THERE, SHORTY!', 'GOT YOU!', 'HELLO, SNACK!', 'NO RUNNING!'],
-      grabCar: ['PARKING TICKET!', 'NICE WHEELS!', 'MINE NOW!'],
-      grabBus: ['ALL ABOARD!', 'FAMILY PACK!'],
-      eat: ['MMM-HMM!', 'TASTY!', 'PROTEIN!', 'GAINS!'],
-      squeeze: ['SQUEEZE!', 'GRIP STRENGTH!', 'FRESH PRESSED!'],
-      drink: ['POST-WORKOUT SHAKE!', 'AAAH!', 'BOTTOMS UP!'],
-      throw: ['HEADS UP!', 'CATCH!', 'SHOT PUT!'],
-      bus: ['MISSED YOUR STOP?', 'HA HA HA!', 'OOPSIE!'],
-      super: ['POWER SURGE!'],
-      die: ['NEED... PROTEIN...'],
-      win: ['TOO EASY!', 'WHO\'S NEXT?', 'LOOK AT THESE GUNS!'],
-    },
+    lines: linesFor('jasiri'),
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
   },
 ];

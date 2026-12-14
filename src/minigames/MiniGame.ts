@@ -65,6 +65,8 @@ export abstract class MiniGame {
   /** Won: the victory jingle (every mini-game plays it as the camera pulls back on a success). */
   protected victory() {
     this.h.sfx.play('victory', { vol: 0.9 });
+    // the reward: full health, super charged
+    this.h.monster.refill();
   }
 
   /** Commentator banner on the HUD. */

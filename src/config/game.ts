@@ -126,14 +126,13 @@ export const ComboTuning = {
   minBonus: 10,
   /** Commentator calls, by combo size. */
   tiers: [
-    { at: 10, text: 'KILLING SPREE!' },
-    { at: 25, text: 'RAMPAGE!' },
-    { at: 50, text: 'ULTRA KILL!' },
-    { at: 100, text: 'MASSACRE!' },
-    { at: 200, text: 'CARNAGE!' },
-    { at: 400, text: 'ANNIHILATION!' },
-    { at: 800, text: 'ARMAGEDDON!' },
-    { at: 1500, text: 'EXTINCTION EVENT!' },
+    { at: 50, text: 'KILLING SPREE!' },
+    { at: 100, text: 'RAMPAGE!' },
+    { at: 250, text: 'MASSACRE!' },
+    { at: 500, text: 'CARNAGE!' },
+    { at: 1000, text: 'ANNIHILATION!' },
+    { at: 2000, text: 'ARMAGEDDON!' },
+    { at: 5000, text: 'EXTINCTION EVENT!' },
   ],
 };
 
