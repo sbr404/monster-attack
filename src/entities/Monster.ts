@@ -1252,9 +1252,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (h instanceof Vehicle) this.d.traffic.throw(h, 0, -60);
     else if (h) this.d.crowd.throw(h, 0, -60);
     this.body.setVelocity(0, 0);
-    this.playAnim('hurt');
     this.d.cam.shake(0.7);
     this.say('die');
+    this.squash(1, 1);
+    // a real death animation if the character has one; else keel over stiffly
+    if (this.scene.anims.exists(`${this.def.anim}_death`)) {
+      this.body.setEnable(false);
+      this.playAnim('death', true);
+      return;
+    }
+    this.playAnim('hurt');
     // keel over (origin is at the feet, so lift a little to lie on the street)
     this.body.setEnable(false);
     this.scene.tweens.add({ targets: this, angle: -90 * this.facing, y: this.y - this.def.deathLift, duration: 600, ease: 'Bounce.easeOut' });

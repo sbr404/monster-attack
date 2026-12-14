@@ -87,7 +87,8 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle). User-supplied character sprites
-(`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours; measure each
+(`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours (a `<anim>_death` anim, if
+defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
 Building tiles, debris, cars, bus (all states) and the subway entrance are user-editable PNGs

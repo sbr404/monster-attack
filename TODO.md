@@ -42,7 +42,7 @@ Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 - [ ] **stomp** 5–6 (now: walk f1/f2 + pickup f2)
 - [ ] **jump** / **fall** / **land** 1–2 each (now: pickup f1, walk f3, pickup f2)
 - [ ] **hurt** 1–2 (now: pickup f2)
-- [ ] **death** 6–8
+- [x] **death**: `death.png`, 16 frames (plays as `jasiri_death`, last frame held)
 - [ ] **reach** 2–3 / **hold** 1–2 (now: idle f0)
 - [ ] **walk while holding** 8
 - [ ] **squeeze** 3–4 (now: taunt f11–f13)

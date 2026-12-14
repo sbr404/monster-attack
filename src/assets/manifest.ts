@@ -68,6 +68,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 59, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_eat', url: 'sprites/jasiri/eat.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
+  { key: 'jasiri_death', url: 'sprites/jasiri/death.png', frameWidth: 59, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_pickup', url: 'sprites/jasiri/pickup.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
   {
     key: 'vehicles',
@@ -222,6 +223,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_taunt', sheet: 'jasiri_taunt', frames: frames(9), frameRate: 20, repeat: 0 },
   // laughing pose held for the super-attack wind-up (to be replaced with a flex)
   { key: 'jasiri_laugh', sheet: 'jasiri_taunt', frames: ['f2', 'f3', 'f4', 'f5', 'f4', 'f3'], frameRate: 10, repeat: -1 },
+  // collapses: staggers, drops to her knees, keels over (last frame held)
+  { key: 'jasiri_death', sheet: 'jasiri_death', frames: frames(16), frameRate: 12, repeat: 0 },
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_climb', sheet: 'jasiri_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
