@@ -1,8 +1,9 @@
 # Monster Attack — Design
 
 ## Concept
-You are **Grumblor**, a lumpy, underbitten swamp-lizard the size of an apartment block,
-and you are *hungry*. Stomp down one city street, punch buildings into rubble, climb
+You are a giant, picked on the title screen (Left/Right): **Maxine**, a 50-foot
+bodybuilder with a pink undercut (default), or **Grumblor**, a lumpy, underbitten
+swamp-lizard the size of an apartment block. Either way you are *hungry*. Stomp down one city street, punch buildings into rubble, climb
 them, flatten traffic and snack on the tiny screaming citizens. Your hunger never stops
 draining your HP: the only cure is eating people. Score comes from destruction and
 carnage.
@@ -16,13 +17,14 @@ Never grim, never realistic.
 | Key | Action |
 | --- | --- |
 | Arrows / WASD | Move |
-| Up / W (in front of a building) | Grab the facade and climb; Up/Down/Left/Right while climbing |
+| Up / W (in front of a building) | Climb the facade (Grumblor only) |
 | J | Punch in the facing direction (works while climbing) |
-| Down + J (on a roof) | Smash downward into the roof |
+| Down + J | Low smash in front (Maxine) / smash down into a roof |
 | K / Space | Jump (hold for higher); jump off a wall while climbing |
-| L | Grab the nearest civilian in front of you |
-| L while holding | Eat them (heals HP) |
-| J while holding | Throw them (they splat on whatever they hit) |
+| L | Grab the nearest civilian or car in front of you (Maxine bends down to pick it up) |
+| L holding a person | Eat them (heals HP) |
+| L holding a car | Squeeze it: passengers become juice, the car a crumpled ball |
+| J while holding | Throw it (people splat, cars wreck whatever they hit) |
 | Enter | Start / restart |
 | F1 | FPS / particle debug readout |
 
@@ -46,9 +48,25 @@ Never grim, never realistic.
   squished, punched into gibs, grabbed, eaten, thrown and used as bowling balls.
 - **Juice**: hit-stop, trauma-based integer screen shake, squash and stretch, pooled
   particles (thousands), blood decals that stay on the street, comic word popups.
-- **HUD**: HP bar (flashes when low) and rolling score. Start screen lists controls.
+- **Characters** (`src/config/characters.ts`): frame size, feet line, body box, hand
+  points, reach boxes and tuning per giant. Maxine uses the user-supplied 128 px sheets
+  (`public/sprites/maxine/`: walk, idle, pickup, portrait); she has no dedicated punch,
+  jump, climb, squeeze, throw or hurt frames yet, so those anims borrow idle/pickup/walk
+  frames (see `maxine_*` anims in the manifest). Her sprites use their own colours,
+  outside the 32-colour palette.
+- **Traffic** (`TrafficSystem`, `Vehicle`): 4 car models (sedan, compact, pickup, taxi)
+  with 1–4 visible passengers, plus a packed bus (100–140 people). Cars drive both ways,
+  brake and reverse in panic. Stepping on a car pancakes it (blood squirts from the
+  passengers); stepping on the bus sprays a huge wave of blood (BUS-TED!). Cars can be
+  punched flying, picked up, squeezed in the fist and thrown; thrown wrecks smash
+  facades, people and other cars. Wrecks fade after a while.
+- **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start
+  screen: character select + controls. Game over shows the totals.
 
 ## Milestones
+- [x] **M1.2 — Giants & traffic**: character registry with Maxine (sprite sheets) and
+  Grumblor, ~120–150 civilians, cars and a packed bus (stomp, pick up, squeeze, throw),
+  kill / eaten counters.
 - [x] **M1.1 — Bigger city**: ~15 procedurally laid-out buildings on a 2400 px street,
   ~60–85 civilians (some walk out of front doors), building interiors, blood stains on
   facades, people in punched holes that can be snatched.
@@ -57,8 +75,8 @@ Never grim, never realistic.
   tile-grid buildings with per-tile HP, 3 damage states and floor-by-floor collapse;
   civilians that walk, panic, flee and can be grabbed and eaten; HP + score HUD;
   keyboard controls listed on a start screen; GitHub Pages deploy.
-- [ ] **M2 — Traffic & stomping**: cars and buses on the street, stomp/punch/throw
-  vehicles (wheel/panel particles already exist), civilians in cars.
+- [ ] **M2 — Traffic & stomping**: mostly done in M1.2; still open: trucks, traffic
+  lights, cars swerving around each other.
 - [ ] **M3 — Resistance**: police, then soldiers and tanks firing at the monster; HP
   damage sources beyond hunger; projectile hits, explosions.
 - [ ] **M4 — Real art & audio**: Aseprite sprites replace placeholders, SFX for every

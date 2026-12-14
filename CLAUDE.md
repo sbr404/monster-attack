@@ -1,7 +1,7 @@
 # Monster Attack — notes for Claude sessions
 
-2D pixel-art side-scrolling destruction game: a giant monster (Grumblor) rampages
-through a city street. Comical, destructive, cartoonishly violent. Original IP only:
+2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, a 50-foot
+woman, or Grumblor, a swamp-lizard) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
 never reference existing monsters, games or franchises.
 
 ## Stack
@@ -9,7 +9,7 @@ never reference existing monsters, games or franchises.
 - Internal resolution **384x216**, integer-scaled (`Scale.NONE` + `MAX_ZOOM`, recomputed
   on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll and
   always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
-- **Arcade physics**: monster, civilians (and future enemies).
+- **Arcade physics**: monster, civilians, vehicles (and future enemies).
 - **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
 - **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one
   Blitter per layer, no physics engine. All bricks, glass, dust, sparks, blood, gibs,
@@ -40,11 +40,16 @@ src/
     art/*.ts         procedural placeholder painters (pixel-by-pixel, palette colours only)
     Pen.ts           tiny pixel drawing helper
   scenes/            Boot, Title, Game, UI (HUD), GameOver, ArtPreview (dev)
-  entities/          Monster, Civilian, Building (tile grid, floors)
-  systems/           particles/, destruction/, CameraFx, HitStop, Popups, CrowdSystem, Input, GameEvents
+  entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
+  systems/           particles/, destruction/, CameraFx, HitStop, Popups, CrowdSystem, TrafficSystem, Input, GameEvents
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
-- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `hp`).
+- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`).
+  Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
+- Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
+  line, body, hand points, reach boxes, anim prefix, tuning. `Monster` reads everything
+  from the def; never hard-code a character's pixel offsets in `Monster.ts`. The chosen
+  id is in registry `'character'`.
 - Each building storey is ONE Blitter: interior bobs first, then facade bobs, then
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
 - Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →
@@ -58,6 +63,9 @@ src/
    array in `src/assets/manifest.ts`.
 2. Put it in `public/sprites/` and set `url: 'sprites/<name>.png'` on the sheet entry.
 3. Nothing else changes: code uses `Assets.frame(sheet, name)` and anim keys.
+Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
+missing actions reuse idle/pickup/walk frames). User-supplied character sprites
+(`public/sprites/maxine/`) keep their own colours; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
 
 ## Design pillars (keep every change consistent with these)
@@ -71,11 +79,11 @@ Particle sheet frames in the "tintable" group must be drawn white (they're tinte
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city) is implemented (see DESIGN.md). Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic) is implemented (see DESIGN.md). Don't build beyond the current milestone
 unless asked.
 
 ## Testing
 No unit-test suite yet. Verify with `npm run build`, then play `npm run dev`. In dev
 builds `window.game` is exposed, which makes Playwright playtests easy
-(`game.scene.getScene('Game').monster`, `.destruction`, `.crowd`). F1 toggles an FPS /
+(`game.scene.getScene('Game').monster`, `.destruction`, `.crowd`, `.traffic`). F1 toggles an FPS /
 particle-count readout.

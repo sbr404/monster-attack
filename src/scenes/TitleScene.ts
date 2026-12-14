@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { CHARACTERS, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
@@ -7,6 +8,9 @@ import { InputMap } from '../systems/Input';
 /** Start screen: title, controls, press-to-start. */
 export class TitleScene extends Phaser.Scene {
   private input2!: InputMap;
+  private index = 0;
+  private hero!: Phaser.GameObjects.Sprite;
+  private heroName!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('Title');
@@ -23,8 +27,22 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: title, y: 17, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (title.y = Math.round(title.y)) });
     this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', 'EAT THE CITY. LITERALLY.').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
 
-    const monster = this.add.sprite(70, GROUND_Y, 'monster').setOrigin(0.5, 1).setScale(2).play('monster_idle');
-    this.time.addEvent({ delay: 2200, loop: true, callback: () => monster.play('monster_punch').once('animationcomplete', () => monster.play('monster_idle')) });
+    // character select (Left / Right)
+    this.index = Math.max(0, CHARACTERS.indexOf(getCharacter(this.registry.get('character'))));
+    this.hero = this.add.sprite(70, GROUND_Y, 'monster');
+    this.heroName = this.add.bitmapText(70, 52, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1);
+    if (CHARACTERS.length > 1) {
+      this.add.bitmapText(70, 61, 'font', '< LEFT / RIGHT >').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
+    }
+    this.showCharacter();
+    this.time.addEvent({
+      delay: 2400,
+      loop: true,
+      callback: () => {
+        const a = getCharacter(this.registry.get('character')).anim;
+        this.hero.play(`${a}_punch`).once('animationcomplete', () => this.hero.play(`${a}_idle`));
+      },
+    });
 
     // controls panel
     const x0 = 150;
@@ -43,7 +61,21 @@ export class TitleScene extends Phaser.Scene {
     this.time.addEvent({ delay: 400, loop: true, callback: () => prompt.setVisible(!prompt.visible) });
   }
 
+  private showCharacter() {
+    const def = CHARACTERS[this.index];
+    this.registry.set('character', def.id);
+    // small sprites are doubled so every giant looks giant on the title
+    const scale = def.frameHeight <= 64 ? 2 : 1;
+    this.hero.setOrigin(0.5, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
+    this.heroName.setText(def.name).setTint(def.nameColor);
+  }
+
   update() {
+    if (this.input2.pressed('left') || this.input2.pressed('right')) {
+      const n = CHARACTERS.length;
+      this.index = (this.index + (this.input2.pressed('left') ? n - 1 : 1)) % n;
+      this.showCharacter();
+    }
     if (this.input2.pressed('start')) this.scene.start('Game');
   }
 }

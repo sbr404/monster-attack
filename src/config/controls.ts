@@ -15,10 +15,11 @@ export type Action = keyof typeof Controls;
 /** Human-readable lines for the start screen. */
 export const CONTROL_HELP: ReadonlyArray<[string, string]> = [
   ['ARROWS / WASD', 'MOVE'],
-  ['UP / W', 'CLIMB WALL'],
   ['J', 'PUNCH'],
   ['K / SPACE', 'JUMP'],
-  ['L', 'GRAB'],
-  ['L (HOLDING)', 'EAT  (HEALS)'],
+  ['DOWN + J', 'SMASH LOW'],
+  ['L', 'GRAB PERSON / CAR'],
+  ['L (PERSON)', 'EAT  (HEALS)'],
+  ['L (CAR)', 'SQUEEZE'],
   ['J (HOLDING)', 'THROW'],
 ];
