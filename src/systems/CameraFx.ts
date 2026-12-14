@@ -1,5 +1,12 @@
 import type * as Phaser from 'phaser';
-import { GAME_WIDTH, WORLD_WIDTH } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, WORLD_WIDTH } from '../config/game';
+
+/** A cinematic close-up (mini-games): centre on (x, y) at an integer zoom. */
+export interface CamFocus {
+  x: number;
+  y: number;
+  zoom: number;
+}
 
 /**
  * Owns the main camera's scroll so it is ALWAYS on whole pixels.
@@ -13,6 +20,8 @@ export class CameraFx {
   private baseY = 0;
   private trauma = 0;
   private lookAhead = 0;
+  private focusOn: CamFocus | null = null;
+  private zoom = 1;
 
   constructor(private cam: Phaser.Cameras.Scene2D.Camera) {
     cam.setRoundPixels(true);
@@ -20,6 +29,11 @@ export class CameraFx {
 
   snapTo(x: number) {
     this.baseX = this.clamp(x - GAME_WIDTH / 2);
+  }
+
+  /** Close up on a point (null = back to following the giant). */
+  focus(f: CamFocus | null) {
+    this.focusOn = f;
   }
 
   /** 0..1; adds trauma. Small hits ~0.15, punches ~0.25, collapses ~0.6. */
@@ -33,12 +47,31 @@ export class CameraFx {
 
   /** `topY` = world Y of the top of the giant's head. */
   update(dt: number, targetX: number, facing: number, topY = 0) {
+    // zoom: ease towards the target, then lock onto the exact integer (crisp pixels)
+    const zTarget = this.focusOn?.zoom ?? 1;
+    this.zoom += (zTarget - this.zoom) * Math.min(1, dt * 8);
+    if (Math.abs(zTarget - this.zoom) < 0.02) this.zoom = zTarget;
+    this.cam.setZoom(this.zoom);
+
+    if (this.focusOn) {
+      // the camera zooms around the view centre, so centring = scroll to (point - half view)
+      const gx = this.focusOn.x - GAME_WIDTH / 2;
+      const gy = this.focusOn.y - GAME_HEIGHT / 2;
+      this.baseX += (gx - this.baseX) * Math.min(1, dt * 7);
+      this.baseY += (gy - this.baseY) * Math.min(1, dt * 7);
+      this.applyShake(dt);
+      return;
+    }
     const goalY = Math.min(0, topY - 14);
     this.baseY += (goalY - this.baseY) * Math.min(1, dt * 4);
     this.lookAhead += (facing * 40 - this.lookAhead) * Math.min(1, dt * 2);
     const goal = this.clamp(targetX + this.lookAhead - GAME_WIDTH / 2);
     this.baseX += (goal - this.baseX) * Math.min(1, dt * 6);
 
+    this.applyShake(dt);
+  }
+
+  private applyShake(dt: number) {
     this.trauma = Math.max(0, this.trauma - dt * 1.5);
     const s = this.trauma * this.trauma;
     const ox = Math.round((Math.random() * 2 - 1) * 7 * s);

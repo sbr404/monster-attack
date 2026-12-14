@@ -15,6 +15,8 @@ export interface GameEventMap {
   kill: [count: number, eaten: boolean];
   /** All three parts of a bus squished (passengers aboard, x). */
   busted: [count: number, x: number];
+  /** A stomp landed at (x, y); `radius` = the squish radius. Interactables listen for it. */
+  stomp: [x: number, y: number, radius: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

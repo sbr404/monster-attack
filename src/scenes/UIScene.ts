@@ -1,7 +1,9 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { getCharacter } from '../config/characters';
-import { GAME_WIDTH } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { Sfx } from '../systems/audio/Sfx';
+import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
@@ -13,6 +15,9 @@ export class UIScene extends Phaser.Scene {
   private superText!: Phaser.GameObjects.BitmapText;
   private maxHp = 100;
   private debug!: Phaser.GameObjects.BitmapText;
+  private comboText!: Phaser.GameObjects.BitmapText;
+  private comboBar!: Phaser.GameObjects.Image;
+  private bars: Phaser.GameObjects.Image[] = [];
   private showDebug = false;
 
   constructor() {
@@ -29,7 +34,20 @@ export class UIScene extends Phaser.Scene {
     this.score = this.add.bitmapText(GAME_WIDTH - 6, 4, 'font', '0').setOrigin(1, 0).setLetterSpacing(-1).setScale(2);
     this.superText = this.add.bitmapText(6, 22, 'font', '').setLetterSpacing(-1);
     this.counts = this.add.bitmapText(GAME_WIDTH - 6, 21, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.bloodLight);
-    this.debug = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);
+    this.comboText = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.yellow);
+    this.comboBar = this.add.image(GAME_WIDTH - 6, 39, 'ui', Assets.frame('ui', 'hpFillLow')).setOrigin(1, 0).setScale(0.5, 0.5);
+    // mini-game letterbox bars (registry 'cinematic')
+    for (const y of [0, GAME_HEIGHT - 18]) {
+      this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 18).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
+    }
+    this.registry.events.on('changedata-announce', this.onAnnounce, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.registry.events.off('changedata-announce', this.onAnnounce, this));
+    this.input.keyboard?.on('keydown-M', () => {
+      const muted = Sfx.of(this).toggleMute();
+      const t = this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', muted ? 'SOUND OFF' : 'SOUND ON').setOrigin(0.5).setLetterSpacing(-1);
+      this.time.delayedCall(900, () => t.destroy());
+    });
+    this.debug = this.add.bitmapText(GAME_WIDTH - 6, 44, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);
     this.input.keyboard?.on('keydown-F1', () => (this.showDebug = !this.showDebug));
   }
 
@@ -55,7 +73,33 @@ export class UIScene extends Phaser.Scene {
       const bars = Math.floor((sc / sm) * 10);
       this.superText.setText(`SUPER ${'#'.repeat(bars)}${'-'.repeat(10 - bars)}`).setTint(P.silver).setVisible(true);
     }
+    const combo: number = this.registry.get('combo') ?? 0;
+    const ct: number = this.registry.get('comboT') ?? 0;
+    this.comboText.setText(combo >= 3 ? `COMBO X${combo}` : '');
+    this.comboBar.setVisible(combo >= 3).setCrop(68 - Math.round(68 * ct), 0, Math.round(68 * ct), 4);
+    const cine = !!this.registry.get('cinematic');
+    for (const b of this.bars) b.setVisible(cine);
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
+  }
+
+  /** Commentator banner: slams in big, wobbles, fades. */
+  private onAnnounce(_parent: unknown, a: Announcement) {
+    if (!a) return;
+    const big = a.weight >= 0.5 ? 3 : 2;
+    const t = this.add
+      .bitmapText(GAME_WIDTH / 2, 62, 'font', a.text)
+      .setOrigin(0.5)
+      .setLetterSpacing(-1)
+      .setScale(big + 2)
+      .setTint(a.weight >= 0.75 ? P.bloodLight : a.weight >= 0.4 ? P.orange : P.yellow);
+    // slam in: integer scale steps
+    this.time.delayedCall(50, () => t.setScale(big + 1));
+    this.time.delayedCall(100, () => t.setScale(big));
+    const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => (t.y = 62 + (t.y === 62 ? -1 : 0)) });
+    this.time.delayedCall(900 + a.weight * 900, () => {
+      wobble.remove();
+      this.tweens.add({ targets: t, alpha: 0, y: 52, duration: 250, onComplete: () => t.destroy() });
+    });
   }
 }

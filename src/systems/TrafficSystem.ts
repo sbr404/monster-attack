@@ -184,6 +184,7 @@ export class TrafficSystem {
     if (this.honkCooldown <= 0) {
       this.honkCooldown = 0.6;
       this.popups.text(Math.random() < 0.5 ? 'HONK!' : 'SCREECH!', v.x, v.y - 16, P.silver);
+      this.fx.sfx?.play('honk', { x: v.x });
     }
   }
 
@@ -213,6 +214,10 @@ export class TrafficSystem {
     v.body.setEnable(false);
     v.setDepth(Depth.held);
     v.angle = 0;
+    if (v.isBus && !v.wrung && !v.bent) {
+      v.bend();
+      this.fx.metal(v.x, v.y - 8, this.colors(v), 12, 90, 1);
+    }
     if (v.passengers > 0) this.popups.word('scream', v.x, v.y - 18, P.white);
   }
 

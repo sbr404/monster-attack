@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, SubwayTuning, WORLD_WIDTH } from '../config/game';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -12,6 +12,10 @@ import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
 import { Popups } from '../systems/Popups';
 import { TrafficSystem } from '../systems/TrafficSystem';
+import { Sfx } from '../systems/audio/Sfx';
+import { ComboSystem } from '../systems/ComboSystem';
+import { SubwayEntrance } from '../entities/SubwayEntrance';
+import { MiniGameRunner } from '../minigames/MiniGame';
 
 /** The street: one level, three buildings, a crowd and a very hungry monster. */
 export class GameScene extends Phaser.Scene {
@@ -27,6 +31,9 @@ export class GameScene extends Phaser.Scene {
   private skylineFar!: Phaser.GameObjects.TileSprite;
   private skylineNear!: Phaser.GameObjects.TileSprite;
   private gameOver = false;
+  private combo!: ComboSystem;
+  private runner!: MiniGameRunner;
+  private entrances: SubwayEntrance[] = [];
 
   constructor() {
     super({
@@ -46,6 +53,7 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('kills', 0);
     this.registry.set('eaten', 0);
     this.registry.set('hp', MonsterTuning.maxHp);
+    this.registry.set('cinematic', false);
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
     this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(Depth.sky);
@@ -64,6 +72,10 @@ export class GameScene extends Phaser.Scene {
     this.fxLayer = new ParticleSystem(this, 5000, Depth.particles);
     const fx = new Effects(this, this.fxLayer, this.decalLayer);
     const popups = new Popups(this);
+    const sfx = Sfx.of(this);
+    sfx.listen(this.cameras.main);
+    fx.sfx = sfx;
+    popups.sfx = sfx;
     this.destruction = new DestructionSystem(this, fx, this.camFx, this.hitStop, popups, events);
 
     this.buildCity();
@@ -87,6 +99,31 @@ export class GameScene extends Phaser.Scene {
       events,
     });
     this.camFx.snapTo(this.monster.x);
+
+    // combos & the commentator
+    this.combo = new ComboSystem(this.registry, events, sfx, () => ({ x: this.monster.x, y: this.monster.body.y - 10 }));
+
+    // subway entrances: commuters come and go; stomp one for Subway Rush
+    this.entrances = SubwayTuning.entrances.map((x) => new SubwayEntrance(this, x));
+    this.runner = new MiniGameRunner({
+      scene: this,
+      monster: this.monster,
+      input,
+      fx,
+      sfx,
+      popups,
+      cam: this.camFx,
+      hitStop: this.hitStop,
+      events,
+      crowd: this.crowd,
+      traffic: this.traffic,
+      destruction: this.destruction,
+    });
+    events.onT('stomp', (x, _y, r) => {
+      if (this.runner.active) return;
+      const e = this.entrances.find((k) => !k.spent && Math.abs(k.x - x) < k.reach + r);
+      if (e) this.runner.start(e.play());
+    });
 
     events.onT('kill', (n, eaten) => {
       this.registry.inc(eaten ? 'eaten' : 'kills', n);
@@ -124,12 +161,15 @@ export class GameScene extends Phaser.Scene {
     this.skylineFar.tilePositionX = Math.round(sx * 0.15);
     this.skylineNear.tilePositionX = Math.round(sx * 0.35);
     // when the camera rises, the skyline sinks a little (parallax)
-    const sy = this.camFx.scrollY;
+    const sy = Math.min(0, this.camFx.scrollY);
     this.skylineFar.y = GROUND_Y - 110 + 4 - Math.round(sy * 0.15);
     this.skylineNear.y = GROUND_Y - 110 + 14 - Math.round(sy * 0.3);
     if (this.frozen) return;
 
     this.monster.update(dt);
+    this.runner.update(dt);
+    this.combo.update(dt);
+    this.updateEntrances(dt);
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
     this.destruction.update(this.time.now);
@@ -161,6 +201,20 @@ export class GameScene extends Phaser.Scene {
       if (x + cols * 8 > WORLD_WIDTH - 120) break;
       this.destruction.addBuilding(x, cols, floors, style, seed++);
       x += cols * 8 + rnd.between(10, 36);
+    }
+  }
+
+  /** Commuters drift up out of the subway now and then. */
+  private updateEntrances(dt: number) {
+    const camX = this.cameras.main.scrollX;
+    for (const e of this.entrances) {
+      if (e.spent || this.runner.active) continue;
+      e.emerge -= dt;
+      if (e.emerge > 0) continue;
+      e.emerge = 3 + Math.random() * 5;
+      if (e.x < camX - 40 || e.x > camX + GAME_WIDTH + 40 || this.crowd.all.length >= CivilianTuning.maxAlive) continue;
+      const c = this.crowd.spawn(e.x + Phaser.Math.Between(-8, 8));
+      c.dir = Math.random() < 0.5 ? -1 : 1;
     }
   }
 

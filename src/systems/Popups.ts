@@ -2,6 +2,8 @@ import * as Phaser from 'phaser';
 import { FONT_CELL_H } from '../assets/art/font';
 import { Depth } from '../config/game';
 import { Palette as P } from '../config/palette';
+import type { Sfx } from './audio/Sfx';
+import type { SfxKey } from './audio/synth';
 
 const WORDS = {
   punch: ['WHAM!', 'POW!', 'BONK!', 'KRAK!', 'SMASH!'],
@@ -13,10 +15,24 @@ const WORDS = {
   crunch: ['CRUNCH!', 'SQUELCH!', 'KRUNK!', 'SCRUNCH!', 'SPLORCH!'],
   snatch: ['SNATCH!', 'YOINK!'],
   glug: ['GLUG!', 'GULP!', 'SLURP!', 'GLUG GLUG!'],
+  stomp: ['*STOMP*', '*STOMP!*', '*KA-STOMP*'],
+  woosh: ['WOOSH', 'FWOOSH'],
+  perfect: ['PERFECT!'],
+  good: ['GOOD!'],
+  miss: ['MISS!'],
   /** People held in a giant fist. */
   held: ['AAH!', 'PUT ME DOWN!', 'HELP!', 'NOOO!', 'MOMMY!', 'LET GO!', 'WAAAH!', 'PLEASE!', 'NOT LIKE THIS!', 'MY BACK!'],
 };
 export type PopupKind = keyof typeof WORDS;
+
+/** Words that come with a sound effect. */
+const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
+  scream: 'scream',
+  held: 'scream',
+  collapse: 'rumble',
+  glug: 'glug',
+  eat: 'chomp',
+};
 
 interface Bubble {
   box: Phaser.GameObjects.Container;
@@ -33,6 +49,8 @@ export class Popups {
   /** Per-kind cooldown so a chain reaction doesn't bury the screen in words. */
   private lastWord = new Map<PopupKind, number>();
   private bubble: Bubble | null = null;
+  /** Set by the scene: some words come with a sound. */
+  sfx: Sfx | null = null;
 
   constructor(private scene: Phaser.Scene) {
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.placeBubble, this);
@@ -84,6 +102,8 @@ export class Popups {
     const now = this.scene.time.now;
     if (now - (this.lastWord.get(kind) ?? -1e9) < 220) return;
     this.lastWord.set(kind, now);
+    const snd = WORD_SFX[kind];
+    if (snd) this.sfx?.play(snd, { x, rate: snd === 'scream' ? 0.75 + Math.random() * 0.8 : 1, vol: snd === 'scream' ? 0.8 : 1 });
     const list = WORDS[kind];
     this.text(list[(Math.random() * list.length) | 0], x, y, color, kind === 'scream' || kind === 'held' ? 1 : 2);
   }

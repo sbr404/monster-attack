@@ -19,6 +19,7 @@ export const Depth = {
   sky: 0,
   skyline: 1,
   buildings: 10,
+  props: 12,
   decals: 15,
   debris: 18,
   wrecks: 16,
@@ -59,6 +60,12 @@ export const MonsterTuning = {
   dashDistance: 384,
   blastSpeed: 420,
   blastWindup: 1.1,
+  /** Growth: from this level, walking through buildings damages them; from `growLevelLevel`, levels them. */
+  growDamageLevel: 5,
+  growLevelLevel: 8,
+  /** Stomp (F): instant squish radius around the foot, and fling radius (px, at size 1). */
+  stompSquish: 16,
+  stompFling: 64,
   /** Growth levels 1..9 interpolate from size 1 to the size where the body is this tall (px). */
   growMaxHeight: 186,
   /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
@@ -91,6 +98,45 @@ export const ThrowTuning = {
   carRadius: 12,
   personDamage: 4,
   personRadius: 6,
+};
+
+export const ComboTuning = {
+  /** Seconds without a kill before the combo ends. */
+  window: 3,
+  /** Points per kill paid out when a combo of at least `minBonus` ends. */
+  bonusPerKill: 10,
+  minBonus: 10,
+  /** Commentator calls, by combo size. */
+  tiers: [
+    { at: 10, text: 'KILLING SPREE!' },
+    { at: 25, text: 'RAMPAGE!' },
+    { at: 50, text: 'ULTRA KILL!' },
+    { at: 100, text: 'MASSACRE!' },
+    { at: 200, text: 'CARNAGE!' },
+    { at: 400, text: 'ANNIHILATION!' },
+    { at: 800, text: 'ARMAGEDDON!' },
+    { at: 1500, text: 'EXTINCTION EVENT!' },
+  ],
+};
+
+/** Subway Rush mini-game. */
+export const SubwayTuning = {
+  /** Where the entrances are on the street (world x). */
+  entrances: [560, 1660, 2820],
+  intro: 1.1,
+  windup: 0.9,
+  outro: 2.4,
+  track: { beats: 16, firstGap: 1.0, accel: 0.91, minGap: 0.36, window: 0.8, minWindow: 0.26, perfect: 0.45, lives: 3, lead: 0.3 },
+  /** Finale: kills = base + per PERFECT + per GOOD (fail: failKills). */
+  baseKills: 80,
+  perfectKills: 20,
+  goodKills: 10,
+  failKills: 20,
+  bonus: 3000,
+  perfectBonus: 300,
+  /** The cave-in runs this many steps out from the entrance, this far apart (px). */
+  caveSteps: 9,
+  caveSpacing: 22,
 };
 
 export const Score = {

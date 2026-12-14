@@ -41,10 +41,11 @@ src/
     Pen.ts           tiny pixel drawing helper
   scenes/            Boot, Title, Game, UI (HUD), GameOver, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
-  systems/           particles/, destruction/, CameraFx, HitStop, Popups, CrowdSystem, TrafficSystem, Input, GameEvents
+  systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
+  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
-- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`).
+- Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
   line, body, hand points, reach boxes, anim prefix, tuning. `Monster` reads everything
@@ -58,6 +59,10 @@ src/
   `DestructionSystem.stainAt` to leave stains on facades.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
   not by emitting raw particles from gameplay code.
+- Sounds: `Sfx.of(scene).play(key, { x })`; recipes live in `systems/audio/synth.ts`.
+  Effects/Popups already play their own sounds, so gameplay code rarely needs to.
+- Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
+  `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.
 
 ### Replacing placeholder art with Aseprite sprites
@@ -83,7 +88,7 @@ Particle sheet frames in the "tintable" group must be drawn white (they're tinte
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing) is implemented (see DESIGN.md). Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). Don't build beyond the current milestone
 unless asked.
 
 ## Testing

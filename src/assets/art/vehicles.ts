@@ -138,3 +138,40 @@ function drawBusIntact(pen: Pen, phase: number) {
   wheel(pen, 19, 21, phase);
   wheel(pen, 57, 21, phase);
 }
+
+/**
+ * The bus crumpled in a fist (between the intact bus and the wrung-out one): 44x22,
+ * squashed lengthwise, roof caved in the middle, windows popped, still full of people.
+ */
+export function drawBusBent(pen: Pen) {
+  const c = VEHICLE_COLORS.bus;
+  const r = seeded(77);
+  const W = 44;
+  // roof line: caved in towards the middle where the fingers dig in, jagged everywhere
+  const top = (x: number) => 3 + Math.round(Math.max(0, 6 - Math.abs(x - 22) * 0.45)) + (r() < 0.3 ? 1 : 0);
+  const bottom = (x: number) => 18 - (x > 16 && x < 28 ? 2 : 0) - (r() < 0.25 ? 1 : 0);
+  for (let x = 2; x < W - 2; x++) {
+    const t = top(x);
+    const b = bottom(x);
+    pen.vline(x, t, b - t + 1, c.body);
+    pen.px(x, t, c.light);
+    pen.px(x, b - 3, P.bloodLight).px(x, b - 2, P.bloodLight); // livery stripe, kinked
+    pen.px(x, b, c.dark);
+  }
+  // windows: squashed, some shattered, packed with panicking heads
+  for (let x = 5; x < W - 6; x += 6) {
+    const t = top(x + 2) + 2;
+    const broken = r() < 0.4;
+    pen.rect(x, t, 4, 4, broken ? P.ink : P.glassLight);
+    heads(pen, x, x + 3, t + 1, 1, x * 7);
+    if (broken) pen.px(x + 1, t + 3, P.blood).px(x + 2, t + 4, P.blood);
+  }
+  // crumple creases
+  pen.line(20, 6, 23, 16, c.dark).line(25, 6, 22, 16, c.dark);
+  // wheels: one bent off, one dangling
+  wheel(pen, 8, 19, 0);
+  wheel(pen, 36, 20, 1);
+  pen.outline(P.ink);
+  // blood dribbling from the cracks
+  for (const x of [11, 21, 22, 30]) pen.vline(x, 19, 2 + Math.floor(r() * 2), P.blood);
+}

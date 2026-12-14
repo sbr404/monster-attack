@@ -3,6 +3,7 @@ import type { ParticleFrame } from '../../assets/art/particles';
 import { CIVILIAN_VARIANTS } from '../../assets/art/civilian';
 import { GROUND_Y } from '../../config/game';
 import { Palette as P } from '../../config/palette';
+import type { Sfx } from '../audio/Sfx';
 import { Anim, GroundMode, type ParticleSystem } from './ParticleSystem';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -16,6 +17,9 @@ const DUST = [P.silver, P.concrete, P.gray, P.sand];
  * rather than emitting raw particles, so the feel can be tuned in one place.
  */
 export class Effects {
+  /** Set by the scene: recipes make their own noise. */
+  sfx: Sfx | null = null;
+
   constructor(
     private scene: Phaser.Scene,
     /** Main front layer: debris, blood drops, sparks, dust. */
@@ -28,6 +32,7 @@ export class Effects {
 
   /** Brick/concrete chunks flying out. `dir` biases horizontal direction (-1..1). */
   debris(x: number, y: number, colors: readonly number[], count: number, power = 120, dir = 0) {
+    this.sfx?.play('crumble', { x, vol: Math.min(1, 0.3 + count * 0.05) });
     for (let i = 0; i < count; i++) {
       const frame: ParticleFrame = pick(['px1', 'px2', 'px2', 'chunk3', 'chunk4']);
       this.fx.emit({
@@ -47,6 +52,7 @@ export class Effects {
   }
 
   glass(x: number, y: number, count: number, dir = 0) {
+    this.sfx?.play('glass', { x, vol: 0.7 });
     for (let i = 0; i < count; i++) {
       this.fx.emit({
         frame: pick(['px1', 'shard', 'shard']),
@@ -121,6 +127,7 @@ export class Effects {
 
   /** An EXCESSIVE spray of cartoon blood. `dir` biases the spray sideways. */
   blood(x: number, y: number, count: number, power = 140, dir = 0, upBias = 1) {
+    if (count >= 20) this.sfx?.play('splat', { x, vol: Math.min(1, count / 60) });
     for (let i = 0; i < count; i++) {
       this.fx.emit({
         frame: pick(['px1', 'px1', 'px2', 'drop']),
@@ -163,6 +170,7 @@ export class Effects {
 
   /** Body parts, bones and a skull flying out of a former person. */
   gibs(x: number, y: number, variant = 0, dir = 0, power = 130) {
+    this.sfx?.play('splat', { x });
     const parts: ParticleFrame[] = ['gibHead', 'gibArm', 'gibArm', 'gibLeg', 'gibLeg', 'gibTorso', 'bone', 'bone', 'eyeball'];
     if (Math.random() < 0.5) parts.push('skull');
     for (const frame of parts) {
@@ -206,6 +214,7 @@ export class Effects {
 
   /** Crunched vehicle: metal bits in its colours, glass, bouncing wheels. */
   metal(x: number, y: number, colors: readonly number[], count = 18, power = 140, wheels = 2) {
+    this.sfx?.play('crunch', { x, vol: Math.min(1, 0.4 + count / 30) });
     this.debris(x, y, [...colors, P.ink], count, power);
     this.glass(x, y, 10);
     this.sparks(x, y, 10);
@@ -226,6 +235,7 @@ export class Effects {
 
   /** Juice squeezed out of a fist: drips and spurts for a while. */
   juice(x: number, y: number, durationMs = 1000) {
+    this.sfx?.play('squish', { x, rate: 0.8 });
     this.blood(x, y, 50, 150, 0, 0.8);
     this.scene.time.addEvent({
       delay: 50,
@@ -275,6 +285,7 @@ export class Effects {
    * has covered `reach`, plus a white flash. Purely visual; callers time the damage.
    */
   shockRing(x: number, y: number, speed: number, reach: number) {
+    this.sfx?.play('boom', { vol: 1 });
     const cam = this.scene.cameras.main;
     const w = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
     const [r, g, b] = w(P.white);
@@ -313,6 +324,8 @@ export class Effects {
 
   /** A whole busload: a tidal wave of blood rolling out along the wreck. */
   bloodWave(x0: number, x1: number, y: number, durationMs = 1400) {
+    this.sfx?.play('squish', { x: (x0 + x1) / 2, rate: 0.6 });
+    this.sfx?.play('boom', { x: (x0 + x1) / 2, vol: 0.8, rate: 1.3 });
     this.blood((x0 + x1) / 2, y, 200, 260, 0, 1.4);
     for (let i = 0; i < 6; i++) this.gibs(rand(x0, x1), y - 4, (Math.random() * 5) | 0, rand(-1, 1), 200);
     this.tinyPeople((x0 + x1) / 2, y - 6, 16, (x1 - x0) / 2);
@@ -328,6 +341,7 @@ export class Effects {
 
   /** Squished flat person decal + blood ring. */
   squish(x: number, y: number) {
+    this.sfx?.play('squish', { x });
     this.decals.emit({ frame: 'flatPerson', x, y, life: 30, ground: GroundMode.None });
     for (let i = 0; i < 26; i++) {
       this.fx.emit({

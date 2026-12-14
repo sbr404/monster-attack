@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Controls, type Action } from '../config/controls';
 
-const GAME_CODES = /^(Key[ADSEKLJRQG]|Space|Arrow\w+|Digit\d|Numpad\d)$/;
+const GAME_CODES = /^(Key[ADSEKLJRQGFMW]|Space|Arrow\w+|Digit\d|Numpad\d)$/;
 
 /** Maps the keyboard to game actions (see config/controls.ts). */
 export class InputMap {

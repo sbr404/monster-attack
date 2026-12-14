@@ -7,7 +7,8 @@ import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawStreet } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
-import { BUS_FRAMES, CAR_FRAMES, drawBus, drawCar } from './art/vehicles';
+import { SUBWAY_FRAMES, drawSubway } from './art/props';
+import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
 import type { Pen } from './Pen';
 
 const frames = (n: number) => Array.from({ length: n }, (_, i) => `f${i}`);
@@ -72,7 +73,9 @@ export const SHEETS: SheetAsset[] = [
     columns: 4,
     draw: (pen, f) => drawCar(pen, f),
   },
-  // a wrung-out bus, held in a fist (drawn diagonally)
+  { key: 'subway', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
+  // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
+  { key: 'bus_bent', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },
   { key: 'bus_wrung', url: 'sprites/vehicles/bus_wrung.png', frameWidth: 27, frameHeight: 23, frames: ['main'], draw: (pen) => pen.rect(4, 6, 19, 11, P.white).outline(P.ink) },
   { key: 'bus', frameWidth: 72, frameHeight: 24, frames: BUS_FRAMES, draw: (pen, f) => drawBus(pen, f) },
   {
@@ -206,5 +209,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_climb', sheet: 'jasiri_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
+  // stomp placeholders (raise a leg = walk stride, come down = crouch)
+  { key: 'maxine_stomp', sheet: 'maxine_walk', frames: ['f1', 'f2', 'f2', 'maxine_pickup:f2', 'maxine_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
+  { key: 'jasiri_stomp', sheet: 'jasiri_walk', frames: ['f1', 'f2', 'f2', 'jasiri_pickup:f2', 'jasiri_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
+  { key: 'monster_stomp', sheet: 'monster', frames: ['jump', 'jump', 'land', 'land', 'idle0'], frameRate: 12, repeat: 0 },
   ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
 ];

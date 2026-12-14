@@ -26,6 +26,15 @@ const GLYPHS: Record<string, string> = {
   Y: '101101010010010', Z: '111001010100111',
 };
 
+/** Paint text in the 3x5 glyphs straight into a sprite (signs etc.). 4 px per character. */
+export function drawText(pen: Pen, x: number, y: number, text: string, c: number) {
+  for (const [k, ch] of [...text].entries()) {
+    const g = GLYPHS[ch];
+    if (!g) continue;
+    for (let i = 0; i < 15; i++) if (g[i] === '1') pen.px(x + k * 4 + (i % 3), y + Math.floor(i / 3), c);
+  }
+}
+
 /** `plain` = no outline, ink-coloured glyphs (for text on light backgrounds, e.g. speech bubbles). */
 export function drawFontSheet(pen: Pen, frame: string, plain = false) {
   const g = GLYPHS[frame];

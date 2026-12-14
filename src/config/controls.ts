@@ -10,7 +10,9 @@ export const Controls = {
   eat: ['E', 'L'],
   throw: ['R'],
   super: ['Q'],
+  stomp: ['F'],
   grow: ['G'],
+  mute: ['M'],
   menu: ['ESC'],
   start: ['ENTER', 'SPACE'],
 } as const;
@@ -23,9 +25,10 @@ export const CONTROL_HELP: ReadonlyArray<[string, string]> = [
   ['SPACE', 'JUMP   (+A/D: LEAP)'],
   ['W / S', 'CLIMB A BUILDING'],
   ['CTRL', 'PUNCH  (S+CTRL: LOW)'],
+  ['F', 'STOMP'],
   ['E', 'GRAB / EAT / SQUEEZE'],
   ['R', 'THROW'],
   ['Q', 'SUPER ATTACK'],
   ['G + 1..9', 'GROW'],
-  ['ESC', 'BACK TO MENU'],
+  ['M / ESC', 'MUTE / MENU'],
 ];

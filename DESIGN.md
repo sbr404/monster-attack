@@ -25,8 +25,10 @@ Never grim, never realistic.
 | E / L | Grab the nearest person or car in front of you (or a part-squished bus) |
 | E holding | Eat a person / squeeze a car / drink a bus (all heal) |
 | R holding | Throw it |
+| F | Stomp: WHOOSH, *STOMP*, people underfoot flattened, the rest flung away |
 | Q (when charged) | Super attack (per character) |
 | G + 1..9 | Growth level (1 = normal, 9 = as tall as the screen allows) |
+| M | Sound on / off |
 | Esc | Back to the title screen |
 | Enter | Start / restart |
 | F1 | FPS / particle debug readout |
@@ -85,7 +87,24 @@ can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are
   *Swamp Quake* (stomp): levels the building in front.
 - **Growth**: G + 1..9 sets the size level; `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
-- **City**: 3600 px street, ~33 buildings, ~170–200 people, up to 12 cars.
+- **Growth damage**: from G5 she damages buildings just by walking through them; from
+  G8 she levels every building she passes (`growDamageLevel` / `growLevelLevel`).
+- **Bus states**: intact → bent (picked up: roof caved, heads packed in the windows) →
+  wrung (drinking; the lower corner sits on her mouth).
+- **Combo** (`ComboSystem`): kills within 3 s chain into COMBO xN (HUD, draining bar);
+  tiers announce commentator banners (KILLING SPREE! … EXTINCTION EVENT!); a bonus is
+  paid when the chain breaks.
+- **Sound** (`src/systems/audio`): every effect is synthesised in code (Web Audio,
+  rendered once to buffers, panned by world x). `Sfx.of(scene).play(key, {x})`. To use a
+  recorded file instead, load it in Boot and play it under the same key.
+- **Mini-games** (`src/minigames`): an `Interactable` in the world returns a `MiniGame`;
+  `MiniGameRunner` locks the giant, zooms the camera (`CameraFx.focus`), shows letterbox
+  bars and the title, and hands control back when `done`. `BeatTrack` is a reusable rhythm
+  judge (perfect / good / miss, lives, accelerating beats). First one: **Rush Hour**:
+  stomp a subway entrance, then stomp each commuter as they pop out, faster and faster;
+  survive and the final stomp implodes the subway (huge kill + score bonus). New
+  mini-game = a `MiniGame` subclass + an `Interactable` that returns it.
+- **City**: 3600 px street, ~33 buildings, ~170–200 people, up to 12 cars, 3 subway entrances.
 - **HUD**: HP bar (flashes when low), rolling score, KILLED / EATEN counters. Start
   screen: character select + controls. Game over shows the totals.
 
@@ -103,6 +122,9 @@ can close the tab; J is a safe punch alias. Other Ctrl+key browser shortcuts are
   tile-grid buildings with per-tile HP, 3 damage states and floor-by-floor collapse;
   civilians that walk, panic, flee and can be grabbed and eaten; HP + score HUD;
   keyboard controls listed on a start screen; GitHub Pages deploy.
+- [x] **M1.4 — Stomp, combos, sound, mini-games**: stomp move, combo counter and
+  commentator banners, procedural SFX, mini-game framework + subway Rush Hour, growth
+  damage, bent bus.
 - [ ] **M2 — Traffic & stomping**: mostly done in M1.2; still open: trucks, traffic
   lights, cars swerving around each other.
 - [ ] **M3 — Resistance**: police, then soldiers and tanks firing at the monster; HP
