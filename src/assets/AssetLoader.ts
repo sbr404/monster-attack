@@ -6,6 +6,44 @@ import type { SheetAsset } from './types';
 import { SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
 
+/** Downscale a loaded image by an integer factor `n`: average each n×n block (alpha-weighted), then threshold alpha. */
+function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
+  const img = scene.textures.get(src).getSourceImage() as HTMLImageElement;
+  const w = Math.max(1, Math.floor(img.width / n));
+  const h = Math.max(1, Math.floor(img.height / n));
+  const inC = document.createElement('canvas');
+  inC.width = img.width;
+  inC.height = img.height;
+  const ictx = inC.getContext('2d')!;
+  ictx.drawImage(img, 0, 0);
+  const data = ictx.getImageData(0, 0, img.width, img.height).data;
+  const tex = scene.textures.createCanvas(dst, w, h)!;
+  const out = tex.context.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const k = ((y * n + j) * img.width + (x * n + i)) * 4;
+          const al = data[k + 3];
+          r += data[k] * al;
+          g += data[k + 1] * al;
+          b += data[k + 2] * al;
+          a += al;
+        }
+      }
+      const o = (y * w + x) * 4;
+      if (a / (n * n) < 110) continue;
+      out.data[o] = r / a;
+      out.data[o + 1] = g / a;
+      out.data[o + 2] = b / a;
+      out.data[o + 3] = 255;
+    }
+  }
+  tex.context.putImageData(out, 0, 0);
+  tex.refresh();
+}
+
 /** name → frame index, per sheet */
 const frameIndex = new Map<string, Map<string, number>>();
 
@@ -25,13 +63,28 @@ export const Assets = {
     for (const s of SHEETS) {
       if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
-    for (const c of Object.values(CHARACTERS)) if (c.face) scene.load.image(`face_${c.id}`, c.face);
+    for (const c of Object.values(CHARACTERS)) {
+      if (c.face) scene.load.image(`face_${c.id}`, c.face);
+      if (c.fist) {
+        scene.load.image(`fistsrc_${c.id}`, c.fist.fist);
+        scene.load.image(`armsrc_${c.id}`, c.fist.arm);
+      }
+    }
   },
 
   /** Generate placeholders for anything not loaded, then build animations and fonts. */
   create(scene: Phaser.Scene) {
     for (const s of SHEETS) {
       if (!scene.textures.exists(s.key)) generateSheet(scene, s);
+    }
+    // character fist art is drawn big; shrink it to close-up scale (box filter, crisp alpha)
+    for (const c of Object.values(CHARACTERS)) {
+      if (!c.fist) continue;
+      for (const part of ['fist', 'arm']) {
+        const src = `${part}src_${c.id}`;
+        const dst = `${part}_${c.id}`;
+        if (scene.textures.exists(src) && !scene.textures.exists(dst)) shrink(scene, src, dst, c.fist.shrink ?? 1);
+      }
     }
     for (const a of ANIMS) {
       if (scene.anims.exists(a.key)) continue;

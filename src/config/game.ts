@@ -182,6 +182,9 @@ export const SkyBarTuning = {
   fistSpeed: 160,
   fistAccel: 1100,
   hitRadius: 9,
+  /** Character fist art: hit half-width as a share of its width; forearm centre relative to the fist's top centre. */
+  fistReach: 0.3,
+  armOffset: [6, 3] as [number, number],
   /** Seconds the fist needs to come back up after a hit / after punching empty roof. */
   riseHit: 0.22,
   riseMiss: 0.6,
@@ -199,6 +202,8 @@ export const SkyBarTuning = {
   gap: 6,
   towerCols: 6,
   towerExtra: 8,
+  /** Furniture and people on the set roof are drawn at this scale (smaller = the giant looks bigger). */
+  setScale: 0.7,
   /** Seconds the set takes to fade away while the camera pulls back. */
   strike: 0.7,
 };

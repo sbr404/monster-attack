@@ -79,6 +79,8 @@ export interface CharacterDef {
   skin: FistTone;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
+  /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
+  fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
 
 export const CHARACTERS: CharacterDef[] = [
@@ -86,6 +88,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'maxine',
     skin: 'light',
     face: 'sprites/maxine/face.png',
+    fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
     name: 'MAXINE',
     nameColor: Palette.pink,
     frameWidth: 128,
@@ -171,6 +174,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
+    fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
     name: 'JASIRI',
     nameColor: Palette.orange,
     frameWidth: 59,

@@ -28,6 +28,9 @@ const FURNITURE: { kind: SetPiece; w: number; hide: [number, number] }[] = [
   { kind: 'bucket', w: 9, hide: [0, 0] },
 ];
 
+/** Everything on the roof (furniture, people) is shown at this scale. */
+const K = T.setScale;
+
 /** Depths: the face sits between the hidden street and the set. */
 export const STAGE_DEPTH = Depth.buildings + 0.6;
 export const FACE_DEPTH = Depth.buildings + 0.4;
@@ -97,8 +100,9 @@ export class SkyBarStage {
 
   private add(kind: SetPiece, x: number, depth: number = Depth.props, lift = 0): StageProp {
     const img = this.scene.add
-      .image(Math.round(x), this.roofY + 1 - lift, 'skybar', Assets.frame('skybar', kind))
+      .image(Math.round(x), this.roofY + 1 - Math.round(lift * K), 'skybar', Assets.frame('skybar', kind))
       .setOrigin(0.5, 1)
+      .setScale(K)
       .setDepth(depth)
       .setFlipX(kind !== 'sign' && kind !== 'door' && Math.random() < 0.5);
     const p: StageProp = { img, kind, broken: false };
@@ -108,33 +112,35 @@ export class SkyBarStage {
 
   /** Door in the middle (where the runners come from), random furniture either side, people under it. */
   private dress() {
-    for (let i = 0; i < 4; i++) this.add('lights', this.left + 18 + i * ((this.right - this.left - 36) / 3), Depth.props - 1);
+    for (let i = 0; i < 5; i++) this.add('lights', this.left + 14 + i * ((this.right - this.left - 28) / 4), Depth.props - 1);
     this.add('door', this.doorX);
-    this.add('sign', this.doorX + 1, Depth.props + 1, 16);
+    // the neon sign stands at the far left (clear of the face in the middle)
+    this.add('sign', this.left + 3 + Math.round(16 * K));
     const counterLeft = Math.random() < 0.5;
     const fill = (from: number, to: number, counterAt: 'start' | 'end' | null) => {
       let a = from;
       let b = to;
       if (counterAt === 'start') {
-        this.cower(this.add('counter', a + 15).img.x, 1, 2);
-        a += 32;
+        this.cower(this.add('counter', a + 15 * K).img.x, 1, 2);
+        a += Math.round(32 * K);
       } else if (counterAt === 'end') {
-        this.cower(this.add('counter', b - 15).img.x, 1, 2);
-        b -= 32;
+        this.cower(this.add('counter', b - 15 * K).img.x, 1, 2);
+        b -= Math.round(32 * K);
       }
       while (a < b - 8) {
         const f = FURNITURE[(Math.random() * FURNITURE.length) | 0];
-        if (a + f.w > b) {
-          a += 3;
+        const w = Math.round(f.w * K);
+        if (a + w > b) {
+          a += 2;
           continue;
         }
-        const p = this.add(f.kind, a + f.w / 2);
+        const p = this.add(f.kind, a + w / 2);
         this.cower(p.img.x, f.hide[0], f.hide[1]);
-        a += f.w + Phaser.Math.Between(1, 5);
+        a += w + Phaser.Math.Between(1, 4);
       }
     };
-    fill(this.left + 3, this.doorX - 11, counterLeft ? 'start' : null);
-    fill(this.doorX + 11, this.right - 3, counterLeft ? null : 'end');
+    fill(this.left + 5 + Math.round(32 * K), this.doorX - Math.round(11 * K), counterLeft ? 'start' : null);
+    fill(this.doorX + Math.round(11 * K), this.right - 3, counterLeft ? null : 'end');
   }
 
   private cower(x: number, min: number, max: number) {
@@ -142,9 +148,10 @@ export class SkyBarStage {
     for (let i = 0; i < n; i++) {
       const v = (Math.random() * CIVILIAN_VARIANTS.length) | 0;
       const s = this.scene.add
-        .sprite(Phaser.Math.Clamp(x + Phaser.Math.Between(-7, 7), this.left + 3, this.right - 3), this.roofY, `civ${v}`)
+        .sprite(Phaser.Math.Clamp(x + Phaser.Math.Between(-5, 5), this.left + 3, this.right - 3), this.roofY, `civ${v}`)
         .setOrigin(0.5, 1)
         .setDepth(Depth.props + 1)
+        .setScale(K)
         .play(`civ${v}_cower`);
       s.anims.setProgress(Math.random());
       this.cowering.push(s);

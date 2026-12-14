@@ -40,6 +40,11 @@ export class BarBrawl extends MiniGame {
   private fistT = 0;
   private riseTime = 0;
   private fistKey = '';
+  /** The character's own fist art (PNG) and the forearm behind it; else the procedural fist. */
+  private arm: Phaser.GameObjects.Image | null = null;
+  private custom = false;
+  /** Hit half-width: follows the fist's size. */
+  private reachR: number = T.hitRadius;
 
   private runners: Runner[] = [];
   private spawnIn = 0.6;
@@ -76,7 +81,16 @@ export class BarBrawl extends MiniGame {
     this.fistKey = `fist_${monster.def.skin}`;
     this.fistX = this.stage.doorX;
     this.shadow = scene.add.image(this.fistX, this.roofY + 3, this.fistKey, this.fr('shadow')).setOrigin(0.5, 1).setAlpha(0.35).setDepth(Depth.props + 2);
-    this.fist = scene.add.image(this.fistX, this.hoverY - 60, this.fistKey, this.fr('open')).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
+    const own = `fist_${monster.def.id}`;
+    this.custom = scene.textures.exists(own) && scene.textures.exists(`arm_${monster.def.id}`);
+    if (this.custom) {
+      this.fist = scene.add.image(this.fistX, this.hoverY - 60, own).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
+      this.arm = scene.add.image(this.fistX, 0, `arm_${monster.def.id}`).setOrigin(0.5, 0.5).setDepth(Depth.popups - 2);
+      this.reachR = Math.round(this.fist.width * T.fistReach);
+    } else {
+      this.fist = scene.add.image(this.fistX, this.hoverY - 60, this.fistKey, this.fr('open')).setOrigin(0.5, 1).setDepth(Depth.popups - 1);
+    }
+    this.syncArm();
     scene.tweens.add({ targets: this.fist, y: this.hoverY, duration: 500, ease: 'Back.Out' });
     this.hint = scene.add
       .bitmapText(this.bar.x, this.roofY - 70, 'font', 'A/D: AIM   F: SMASH')
@@ -85,6 +99,22 @@ export class BarBrawl extends MiniGame {
       .setTint(P.yellow)
       .setDepth(Depth.popups);
     News.breaking(scene.registry, 'bar-start');
+  }
+
+  /** Clenched / open: only the procedural fist has both. */
+  private pose(name: 'fist' | 'open') {
+    if (!this.custom) this.fist.setFrame(this.fr(name));
+  }
+
+  /** The forearm sits behind the fist, reaching up and back towards her. */
+  private syncArm() {
+    if (!this.arm) return;
+    const k = this.fist.scaleX;
+    this.arm
+      .setScale(k)
+      .setPosition(Math.round(this.fist.x + T.armOffset[0] * k), Math.round(this.fist.y - this.fist.height * k + T.armOffset[1] * k))
+      .setVisible(this.fist.visible)
+      .setAlpha(this.fist.alpha);
   }
 
   /** Her face, big and close behind the roof (a portrait if there is one, else a crop of her idle frame). */
@@ -110,6 +140,7 @@ export class BarBrawl extends MiniGame {
     this.phaseTime += dt;
     this.updateFist(dt);
     this.updateRunners(dt);
+    this.syncArm();
     switch (this.phase) {
       case 'intro':
         if (this.phaseTime > T.intro) this.go('brawl');
@@ -132,7 +163,7 @@ export class BarBrawl extends MiniGame {
           for (const r of this.runners) this.panicFreeze(r);
           this.runners.length = 0;
           this.fistState = 'ready';
-          this.fist.setFrame(this.fr('fist'));
+          this.pose('fist');
         }
         // the fist rises high and swells; the roof trembles
         const k = Math.min(1, this.phaseTime / T.windup);
@@ -181,7 +212,7 @@ export class BarBrawl extends MiniGame {
       this.fist.y = Math.round(this.roofY + (this.hoverY - this.roofY) * k);
       if (k >= 1) {
         this.fistState = 'ready';
-        this.fist.setFrame(this.fr('open'));
+        this.pose('open');
       }
     } else if (this.fistState === 'ready' && this.phase !== 'lastcall' && this.phase !== 'finale' && this.phaseTime > 0.5) {
       this.fist.y = this.hoverY + (Math.floor(this.h.scene.time.now / 260) % 2); // hovering bob
@@ -190,19 +221,20 @@ export class BarBrawl extends MiniGame {
     this.shadow.x = Math.round(this.fistX);
     // the shadow tightens as the fist comes down
     const h = Math.max(0, Math.min(1, (this.roofY - this.fist.y) / (T.hover + 30)));
-    this.shadow.setScale(1.1 - 0.4 * h, 1).setAlpha(0.5 - 0.25 * h);
+    const sw = this.custom ? this.fist.width / 28 : 1;
+    this.shadow.setScale((1.1 - 0.4 * h) * sw, 1).setAlpha(0.5 - 0.25 * h);
   }
 
   private smash() {
     const { fx, sfx, cam, hitStop, popups, events, scene } = this.h;
     this.fistState = 'down';
     this.fistT = 0;
-    this.fist.setFrame(this.fr('fist'));
+    this.pose('fist');
     scene.tweens.add({ targets: this.fist, y: this.roofY + 2, duration: 50 });
     const x = this.fistX;
     scene.time.delayedCall(50, () => {
       if (this.done) return;
-      const R = T.hitRadius;
+      const R = this.reachR;
       const hits = this.runners.filter((r) => Math.abs(r.sprite.x - x) <= R);
       // whoever was cowering under there, and the furniture: for show (no points)
       const extras = this.stage.takeCowering(x, R + 3);
@@ -260,10 +292,11 @@ export class BarBrawl extends MiniGame {
       .sprite(this.stage.doorX, this.roofY, `civ${v}`)
       .setOrigin(0.5, 1)
       .setDepth(Depth.props + 3)
+      .setScale(T.setScale)
       .setFlipX(dir < 0)
       .play(`civ${v}_panic`);
     // bursts out of the door with a hop
-    scene.tweens.add({ targets: sprite, y: this.roofY - 6, duration: 120, yoyo: true });
+    scene.tweens.add({ targets: sprite, y: this.roofY - 4, duration: 120, yoyo: true });
     this.runners.push({ sprite, dir, speed: this.speed * (0.85 + Math.random() * 0.3) });
     if (Math.random() < 0.5) popups.word('scream', sprite.x, this.roofY - 22, P.white);
     sfx.play('tick', { rate: 1.3 });
@@ -316,7 +349,7 @@ export class BarBrawl extends MiniGame {
     const y = this.roofY;
     const st = this.stage;
     this.runners.length = 0;
-    this.fist.setFrame(this.fr('fist'));
+    this.pose('fist');
     scene.tweens.add({ targets: this.fist, y: y + 4, duration: 60 });
     scene.time.delayedCall(60, () => {
       sfx.play('boom', { x });
@@ -374,7 +407,7 @@ export class BarBrawl extends MiniGame {
     const y = this.roofY;
     for (const r of this.runners) this.panicFreeze(r);
     this.runners.length = 0;
-    this.fist.setFrame(this.fr('fist'));
+    this.pose('fist');
     scene.tweens.add({ targets: this.fist, y: y + 2, duration: 70 });
     scene.time.delayedCall(70, () => {
       sfx.play('punch', { x });
@@ -393,6 +426,7 @@ export class BarBrawl extends MiniGame {
     const { scene, cam, monster, fx } = this.h;
     scene.time.delayedCall(delayMs, () => {
       const extra: Phaser.GameObjects.GameObject[] = [this.fist, this.shadow];
+      if (this.arm) extra.push(this.arm);
       if (this.face) extra.push(this.face);
       this.stage.strike(fx, extra);
       // the real bar (shown again by the strike): gone with its building, or left in pieces
@@ -412,6 +446,7 @@ export class BarBrawl extends MiniGame {
     this.hint?.destroy();
     this.face?.destroy();
     this.fist?.destroy();
+    this.arm?.destroy();
     this.shadow?.destroy();
     for (const r of this.runners) r.sprite.destroy();
     this.runners = [];
