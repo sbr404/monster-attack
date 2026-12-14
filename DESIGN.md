@@ -95,6 +95,12 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from
   G8 she levels every building she passes (`growDamageLevel` / `growLevelLevel`).
+- **Science lab**: one building per street is a white lab (green-glowing porthole windows,
+  hazard-striped roof, LAB sign). Every 3 punches a radioactive barrel falls out onto the
+  street (up to 3 per lab; a levelled lab coughs one up). Pick it up (E) and chug it (E):
+  MEGA MUTATION, growth level 10 (2x) for 12 s, invulnerable, 1.5x speed, glowing green,
+  then back to her previous size. Or throw it (R): it bursts and melts people nearby.
+  Tuning: `LabTuning` in `config/game.ts`.
 - **Bus states**: intact → bent (picked up: roof caved, heads packed in the windows) →
   wrung (drinking; the lower corner sits on her mouth).
 - **Combo** (`ComboSystem`): kills within 3 s chain into COMBO xN (HUD, draining bar);

@@ -1,7 +1,10 @@
 import { Palette as P } from '../../config/palette';
 import { seeded, type Pen } from '../Pen';
 
-export const BUILDING_STYLES = ['brick', 'concrete', 'office'] as const;
+export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab'] as const;
+/** The original styles, in their sheet order; styles added later are appended after the stains. */
+const FIRST_STYLES = ['brick', 'concrete', 'office'] as const;
+const LATER_STYLES = ['lab'] as const;
 export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 
 export const TILE_TYPES = ['wall', 'window', 'windowLit', 'door', 'roof'] as const;
@@ -23,22 +26,46 @@ export const interiorFrame = (style: BuildingStyle, row: number, variant: number
 export const STAIN_FRAMES = ['stain0', 'stain1', 'stain2', 'stain3'] as const;
 
 // NOTE: append new frames at the END so existing frame indexes stay stable for real art.
+const facadeFrames = (s: BuildingStyle) => TILE_TYPES.flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d)));
+const interiorFrames = (s: BuildingStyle) => [
+  ...Array.from({ length: INTERIOR_UPPER_VARIANTS }, (_, k) => interiorFrame(s, 0, k)),
+  ...Array.from({ length: INTERIOR_LOWER_VARIANTS }, (_, k) => interiorFrame(s, 1, k)),
+];
 export const TILE_FRAMES: string[] = [
-  ...BUILDING_STYLES.flatMap((s) => TILE_TYPES.flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d)))),
-  ...BUILDING_STYLES.flatMap((s) => [
-    ...Array.from({ length: INTERIOR_UPPER_VARIANTS }, (_, k) => interiorFrame(s, 0, k)),
-    ...Array.from({ length: INTERIOR_LOWER_VARIANTS }, (_, k) => interiorFrame(s, 1, k)),
-  ]),
+  ...FIRST_STYLES.flatMap(facadeFrames),
+  ...FIRST_STYLES.flatMap(interiorFrames),
   ...STAIN_FRAMES,
+  ...LATER_STYLES.flatMap((s) => [...facadeFrames(s), ...interiorFrames(s)]),
 ];
 
 const INTERIOR_COLORS: Record<BuildingStyle, { wall: number; stripe: number; floor: number }> = {
   brick: { wall: P.purple, stripe: P.dusk, floor: P.skinDark },
   concrete: { wall: P.concreteDark, stripe: P.steel, floor: P.brickDark },
   office: { wall: P.slate, stripe: P.night, floor: P.steel },
+  lab: { wall: P.silver, stripe: P.white, floor: P.gray },
 };
 
+/** Science lab rooms: tanks of green goo, beakers, consoles, hazard signs. */
+function drawLabInterior(pen: Pen, upper: boolean, v: number) {
+  const c = INTERIOR_COLORS.lab;
+  pen.rect(0, 0, 8, 8, c.wall);
+  pen.vline(0, 0, 8, c.stripe);
+  if (upper) {
+    pen.hline(0, 0, 8, P.ink).hline(0, 1, 8, P.gray); // ceiling + pipe
+    if (v === 0) pen.rect(2, 3, 4, 4, P.yellow).px(3, 4, P.ink).px(4, 4, P.ink).px(3, 5, P.ink).px(4, 6, P.ink).px(2, 6, P.ink).px(5, 6, P.ink); // hazard sign
+    if (v === 1) pen.hline(1, 5, 6, P.steel).px(1, 4, P.monsterLight).px(3, 3, P.monster).px(3, 4, P.monsterLight).px(5, 4, P.glassLight).px(6, 4, P.pink); // vial shelf
+    if (v === 2) pen.vline(5, 1, 6, P.gray).rect(4, 3, 3, 2, P.monsterLight).px(5, 3, P.white); // dripping pipe, green glow
+  } else {
+    pen.rect(0, 6, 8, 2, c.floor).hline(0, 6, 8, P.ink);
+    if (v === 0) pen.rect(2, 0, 4, 6, P.glassLight).rect(3, 1, 2, 5, P.monsterLight).px(3, 2, P.white).hline(2, 0, 4, P.steel); // goo tank
+    if (v === 1) pen.hline(1, 3, 6, P.steel).vline(1, 4, 2, P.steel).vline(6, 4, 2, P.steel).px(2, 2, P.monsterLight).px(4, 1, P.glassLight).px(4, 2, P.pink).px(5, 2, P.monsterLight); // bench + beakers
+    if (v === 2) pen.rect(1, 1, 5, 5, P.steel).rect(2, 2, 3, 2, P.monsterDark).px(2, 2, P.monsterLight).px(4, 3, P.monsterLight).px(5, 5, P.bloodLight); // console
+    if (v === 3) pen.rect(2, 2, 4, 4, P.yellow).hline(2, 3, 4, P.ink).px(4, 4, P.monster).px(3, 1, P.monsterLight); // a radioactive barrel
+  }
+}
+
 function drawInterior(pen: Pen, style: BuildingStyle, upper: boolean, v: number) {
+  if (style === 'lab') return drawLabInterior(pen, upper, v);
   const c = INTERIOR_COLORS[style];
   pen.rect(0, 0, 8, 8, c.wall);
   for (let x = 1; x < 8; x += 3) pen.vline(x, 0, 8, c.stripe);
@@ -70,6 +97,7 @@ const STYLE_COLORS: Record<BuildingStyle, { base: number; dark: number; light: n
   brick: { base: P.brick, dark: P.brickDark, light: P.brickLight, trim: P.sand },
   concrete: { base: P.concrete, dark: P.concreteDark, light: P.silver, trim: P.white },
   office: { base: P.steel, dark: P.slate, light: P.gray, trim: P.silver },
+  lab: { base: P.white, dark: P.silver, light: P.white, trim: P.monster },
 };
 
 /** Debris tint per style: the colour of chunks that fly off. */
@@ -77,6 +105,7 @@ export const STYLE_DEBRIS: Record<BuildingStyle, number[]> = {
   brick: [P.brick, P.brickDark, P.brickLight],
   concrete: [P.concrete, P.concreteDark, P.silver],
   office: [P.steel, P.slate, P.gray],
+  lab: [P.white, P.silver, P.gray],
 };
 
 function wallTexture(pen: Pen, style: BuildingStyle) {
@@ -91,6 +120,9 @@ function wallTexture(pen: Pen, style: BuildingStyle) {
     }
   } else if (style === 'concrete') {
     pen.hline(0, 7, 8, c.dark).vline(7, 0, 8, c.dark).px(2, 3, c.light).px(5, 5, c.dark);
+  } else if (style === 'lab') {
+    // clean white cladding panels with a green safety stripe
+    pen.hline(0, 7, 8, c.dark).vline(7, 0, 7, c.dark).hline(0, 3, 8, P.monster).px(2, 1, P.silver);
   } else {
     pen.vline(0, 0, 8, c.light).vline(7, 0, 8, c.dark).hline(0, 7, 8, c.dark);
   }
@@ -98,6 +130,14 @@ function wallTexture(pen: Pen, style: BuildingStyle) {
 
 function windowPane(pen: Pen, style: BuildingStyle, lit: boolean) {
   const c = STYLE_COLORS[style];
+  if (style === 'lab') {
+    // round-cornered porthole windows; the lit ones glow radioactive green
+    pen.rect(1, 1, 6, 5, P.gray).rect(2, 1, 4, 5, lit ? P.monsterLight : P.glassDark).rect(1, 2, 6, 3, lit ? P.monsterLight : P.glassDark);
+    pen.px(2, 2, lit ? P.white : P.glassLight).px(3, 2, lit ? P.monsterLight : P.glass);
+    if (lit) pen.px(5, 4, P.monster).px(4, 4, P.monster);
+    pen.hline(1, 6, 6, c.dark);
+    return;
+  }
   if (style === 'office') {
     pen.rect(1, 0, 6, 7, lit ? P.yellow : P.glassDark);
     pen.rect(1, 0, 6, 1, c.light);
@@ -134,10 +174,18 @@ export function drawTile(pen: Pen, frame: string, index: number) {
 
   wallTexture(pen, style);
   if (type === 'window' || type === 'windowLit') windowPane(pen, style, type === 'windowLit');
-  if (type === 'door') {
+  if (type === 'door' && style === 'lab') {
+    // sliding airlock doors under a hazard stripe
+    pen.rect(1, 1, 6, 7, P.steel).vline(4, 2, 6, P.ink).rect(2, 2, 2, 6, P.gray).rect(5, 2, 1, 6, P.gray);
+    for (let x = 1; x < 7; x++) pen.px(x, 1, x % 2 ? P.yellow : P.ink);
+  } else if (type === 'door') {
     pen.rect(1, 1, 6, 7, c.trim).rect(2, 2, 4, 6, P.night).px(5, 5, P.yellow);
   }
-  if (type === 'roof') {
+  if (type === 'roof' && style === 'lab') {
+    // hazard-striped parapet
+    pen.rect(0, 0, 8, 2, P.yellow).hline(0, 2, 8, P.ink);
+    for (let x = 0; x < 8; x += 4) pen.px(x, 0, P.ink).px(x + 1, 0, P.ink).px(x + 1, 1, P.ink).px(x + 2, 1, P.ink);
+  } else if (type === 'roof') {
     pen.rect(0, 0, 8, 2, c.light).hline(0, 2, 8, P.ink).hline(0, 0, 8, c.trim);
   }
 

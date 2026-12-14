@@ -31,7 +31,12 @@ behind it shows.
 | 1 | **concrete**: same order |
 | 2 | **office**: same order |
 | 3 | interiors: brick intUp 0-2 (upper half of a room), brick intLow 0-3 (lower half: couch, table, plant, TV), concrete intUp 0-2, concrete intLow 0-3, office intUp 0 |
-| 4 | office intUp 1-2, office intLow 0-3, then `stain0-3` (last 5 cells empty) |
+| 4 | office intUp 1-2, office intLow 0-3, `stain0-3`, then **lab** wall 0-2, window 0-1 |
+| 5 | lab window 2, windowLit 0-2, door 0-2, roof 0-2, lab intUp 0-2, lab intLow 0 |
+| 6 | lab intLow 1-3 (rest empty) |
+
+The **lab** style (science lab, one per street) was appended after the stains, so the
+original cells keep their positions.
 
 - Tiles repeat side by side, so walls should tile seamlessly left/right and between the
   two rows of a storey.
@@ -41,7 +46,7 @@ behind it shows.
   any lower.
 
 ### `debris.png`: 16x16 cells, 2 columns
-One row per style (brick, concrete, office), two chunk variants each. These are the big
+One row per style (brick, concrete, office, lab), two chunk variants each. These are the big
 tumbling chunks from collapsing floors.
 
 ## Vehicles: `public/sprites/vehicles/`

@@ -230,6 +230,13 @@ export const RECIPES = {
     { wave: 'saw', f0: 659, at: 1.48, dur: 1.7, vol: 0.11, drive: 9, lp0: 3500, curve: 1.1, vibDepth: 0.025, vibRate: 6.5 },
     { wave: 'saw', f0: 1318, at: 1.48, dur: 1.5, vol: 0.04, drive: 9, lp0: 4500, curve: 1.4, vibDepth: 0.025, vibRate: 6.5 },
   ],
+  // lab barrel chugged: a bubbling, rising, wobbling mutation
+  mutate: [
+    { wave: 'saw', f0: 70, f1: 420, dur: 1.4, attack: 0.05, vol: 0.3, lp0: 400, lp1: 2400, curve: 0.8, vibDepth: 0.08, vibRate: 9, drive: 4 },
+    { wave: 'square', f0: 140, f1: 840, dur: 1.4, vol: 0.12, lp0: 800, lp1: 3000, curve: 0.8, vibDepth: 0.1, vibRate: 13 },
+    { wave: 'noise', dur: 1.2, vol: 0.3, lp0: 300, lp1: 1500, flutter: 18, curve: 1 },
+    { wave: 'sine', f0: 120, f1: 35, at: 1.2, dur: 0.6, vol: 0.9, curve: 2 },
+  ],
   select: [{ wave: 'square', f0: 620, dur: 0.05, vol: 0.2, lp0: 3000 }],
 } satisfies Record<string, Recipe>;
 

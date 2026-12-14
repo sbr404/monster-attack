@@ -121,6 +121,24 @@ export const ThrowTuning = {
   personRadius: 6,
 };
 
+/** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */
+export const LabTuning = {
+  /** The lab stands somewhere past this x (not right at the start). */
+  minX: 700,
+  /** Distinct punches (hit bursts) before a barrel drops out. */
+  hitsPerBarrel: 3,
+  /** Barrels a lab gives up in total. */
+  maxBarrels: 3,
+  /** Mega mutation: seconds, size (growth level), speed multiplier. Invulnerable throughout. */
+  megaTime: 12,
+  megaLevel: 10,
+  megaSpeed: 1.5,
+  /** Seconds of chugging. */
+  chugTime: 1.6,
+  /** A thrown barrel bursts: people within this radius melt (px). */
+  splashRadius: 30,
+};
+
 export const ComboTuning = {
   /** Seconds without a kill before the combo ends. */
   window: 3,

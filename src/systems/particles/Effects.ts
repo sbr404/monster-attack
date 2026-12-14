@@ -10,6 +10,8 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(arr: readonly T[]): T => arr[(Math.random() * arr.length) | 0];
 
 const BLOOD = [P.blood, P.blood, P.bloodLight, P.bloodDark];
+/** Radioactive slush from the science lab's barrels. */
+export const GOO = [P.monsterLight, P.monsterLight, P.monster, P.yellow];
 const DUST = [P.silver, P.concrete, P.gray, P.sand];
 
 /**
@@ -145,6 +147,26 @@ export class Effects {
     }
   }
 
+  /** Radioactive green slush: splashes, drips and sticks to walls like blood does. */
+  goo(x: number, y: number, count: number, power = 140, dir = 0, upBias = 1) {
+    if (count >= 20) this.sfx?.play('splat', { x, vol: Math.min(1, count / 60), rate: 0.7 });
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'px2', 'px2', 'drop']),
+        x: x + rand(-2, 2),
+        y: y + rand(-2, 2),
+        vx: rand(-0.8, 0.8) * power + dir * power * 0.7,
+        vy: -rand(0.2, 1.2) * power * upBias,
+        gravity: 400,
+        tint: pick(GOO),
+        life: 4,
+        ground: GroundMode.Splat,
+        fade: false,
+        stick: 5,
+      });
+    }
+  }
+
   /** A big wet smear of blood straight onto whatever wall is at (x, y). */
   wallSplat(x: number, y: number, count = 10, radius = 7) {
     const hit = this.fx.wallHit;
@@ -250,7 +272,8 @@ export class Effects {
    * A jet of blood squeezed from a fist straight into a mouth: arcs from (x0,y0)
    * to (x1,y1) and vanishes there, with a little spilling down the chin.
    */
-  pourInto(x0: () => { x: number; y: number }, x1: () => { x: number; y: number }, durationMs = 2000) {
+  pourInto(x0: () => { x: number; y: number }, x1: () => { x: number; y: number }, durationMs = 2000, colors: readonly number[] = BLOOD) {
+    const spill = (x: number, y: number) => (colors === BLOOD ? this.blood(x, y, 2, 40, 0, 0.2) : this.goo(x, y, 2, 40, 0, 0.2));
     const t = 0.22;
     const g = 400;
     return this.scene.time.addEvent({
@@ -268,14 +291,14 @@ export class Effects {
             vx: (b.x - a.x) / tt + rand(-8, 8),
             vy: (b.y - a.y) / tt - 0.5 * g * tt,
             gravity: g,
-            tint: pick(BLOOD),
+            tint: pick(colors),
             life: tt,
             ground: GroundMode.None,
             fade: false,
           });
         }
-        if (Math.random() < 0.35) this.blood(b.x, b.y + 2, 2, 40, 0, 0.2); // dribbles
-        if (Math.random() < 0.3) this.blood(a.x, a.y + 2, 2, 40, 0, 0.2);
+        if (Math.random() < 0.35) spill(b.x, b.y + 2); // dribbles
+        if (Math.random() < 0.3) spill(a.x, a.y + 2);
       },
     });
   }

@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import type { BuildingStyle } from '../assets/art/tiles';
 import { SkyBarTuning, SubwayTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
@@ -20,6 +21,9 @@ import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
+import { Barrel } from '../entities/Barrel';
+import { ScienceLab } from '../entities/ScienceLab';
+import type { Building } from '../entities/Building';
 
 /** The street: one level, three buildings, a crowd and a very hungry monster. */
 export class GameScene extends Phaser.Scene {
@@ -39,6 +43,10 @@ export class GameScene extends Phaser.Scene {
   private runner!: MiniGameRunner;
   private entrances: SubwayEntrance[] = [];
   private bars: RooftopBar[] = [];
+  /** Radioactive barrels on the street (the giant picks them up from here). */
+  readonly barrels: Barrel[] = [];
+  lab: ScienceLab | null = null;
+  private labBuilding: Building | null = null;
   /** Everything a stomp (F) can start a mini-game from. */
   private interactables: Interactable[] = [];
   private fx!: Effects;
@@ -96,6 +104,7 @@ export class GameScene extends Phaser.Scene {
 
     const character = getCharacter(this.registry.get('character'));
     this.monster = new Monster(this, 100, GROUND_Y - 10, character, {
+      barrels: this.barrels,
       input,
       destruction: this.destruction,
       crowd: this.crowd,
@@ -113,6 +122,7 @@ export class GameScene extends Phaser.Scene {
 
     // subway entrances: commuters come and go; stomp one for Subway Rush
     this.entrances = SubwayTuning.entrances.map((x) => new SubwayEntrance(this, x));
+    if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, { fx, destruction: this.destruction, crowd: this.crowd, popups, events }, this.barrels);
     this.bars = this.placeBars();
     this.interactables = [...this.entrances, ...this.bars];
     this.fx = fx;
@@ -153,7 +163,7 @@ export class GameScene extends Phaser.Scene {
       const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
-    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super
+    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       const m = this.monster;
       if (m.dead || input.down('grow')) return;
@@ -170,6 +180,9 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'Numpad4':
           m.addCharge(m.def.superAttack.kills);
+          break;
+        case 'Numpad5':
+          m.startMega();
           break;
       }
     });
@@ -226,13 +239,27 @@ export class GameScene extends Phaser.Scene {
     const styles = ['brick', 'concrete', 'office'] as const;
     let x = 190;
     let seed = 1;
+    const plan: { x: number; cols: number; floors: number; style: BuildingStyle }[] = [];
     while (true) {
       const style = styles[rnd.between(0, 2)];
       const cols = style === 'office' ? rnd.between(9, 13) : rnd.between(6, 11);
       const floors = style === 'office' ? rnd.between(6, 9) : rnd.between(4, 8);
       if (x + cols * 8 > WORLD_WIDTH - 120) break;
-      this.destruction.addBuilding(x, cols, floors, style, seed++);
+      plan.push({ x, cols, floors, style });
       x += cols * 8 + rnd.between(10, 36);
+    }
+    // one of them (somewhere along the street, picked fresh each game) is the science lab
+    const labAt = LabTuning.minX + Math.random() * (WORLD_WIDTH - LabTuning.minX - 300);
+    const lab = plan
+      .filter((p) => p.cols >= 7 && SubwayTuning.entrances.every((e) => e < p.x - 20 || e > p.x + p.cols * 8 + 20))
+      .sort((a, b) => Math.abs(a.x - labAt) - Math.abs(b.x - labAt))[0];
+    if (lab) {
+      lab.style = 'lab';
+      lab.floors = Math.min(lab.floors, 6);
+    }
+    for (const p of plan) {
+      const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++);
+      if (p === lab) this.labBuilding = b;
     }
   }
 
@@ -242,7 +269,7 @@ export class GameScene extends Phaser.Scene {
     const out: RooftopBar[] = [];
     for (const tx of SkyBarTuning.targets) {
       const pick = this.destruction.buildings
-        .filter((b) => !used.has(b) && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
+        .filter((b) => !used.has(b) && b !== this.labBuilding && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
         .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
@@ -262,6 +289,12 @@ export class GameScene extends Phaser.Scene {
       k.showPrompt?.(free && !k.spent && Math.abs(k.x - foot.x) < k.reach + foot.r && (k.canTrigger?.(m) ?? true), this.time.now);
     }
     if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
+    this.lab?.update(this.time.now, this.monster.x);
+    for (let i = this.barrels.length - 1; i >= 0; i--) {
+      const b = this.barrels[i];
+      if (!b.active) this.barrels.splice(i, 1);
+      else b.update(dt);
+    }
     for (const e of this.entrances) {
       if (e.spent || this.runner.active) continue;
       e.emerge -= dt;

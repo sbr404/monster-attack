@@ -1,7 +1,8 @@
 # What each giant says out loud (white speech bubbles). One line per entry.
 # Sections are [character.kind]; a random line of that kind is picked each time.
 # Kinds: grab, grabCar, grabBus, eat, squeeze, drink, throw, bus (hit by a bus),
-#        super (shouted on the super attack), die, win (after a won mini-game).
+#        super (shouted on the super attack), die, win (after a won mini-game),
+#        barrel (picks up a lab barrel), mega (drank it: mega mutation).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -64,6 +65,16 @@ NEXT STOP: NOWHERE!
 MIND THE GAP!
 END OF THE LINE!
 
+[maxine.barrel]
+OOH, GLOWY!
+ENERGY DRINK!
+PRE-WORKOUT!
+
+[maxine.mega]
+I FEEL... HUGE!
+MAXIMUM MAXINE!
+GAINS!!!
+
 # ===== RUOQIANG =====
 [ruoqiang.grab]
 CAUGHT YOU!
@@ -117,6 +128,16 @@ TOO EASY!
 NEXT!
 IS THAT ALL?
 
+[ruoqiang.barrel]
+WHAT'S THIS?
+SMELLS FUNNY...
+GREEN TEA?
+
+[ruoqiang.mega]
+SO MUCH POWER!
+BOW BEFORE ME!
+DELICIOUS!
+
 # ===== JASIRI =====
 [jasiri.grab]
 HEY THERE, SHORTY!
@@ -169,3 +190,14 @@ NEED... PROTEIN...
 TOO EASY!
 WHO'S NEXT?
 LOOK AT THESE GUNS!
+
+
+[jasiri.barrel]
+ROCKET FUEL!
+SHAKE IT UP!
+LOOKS TASTY!
+
+[jasiri.mega]
+NOW I'M ANGRY!
+BIGGER! BETTER!
+FEEL THE BURN!

@@ -1,6 +1,9 @@
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, Score, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, Score, TILE } from '../config/game';
+import { announce } from '../systems/ComboSystem';
+import { GOO } from '../systems/particles/Effects';
+import { Barrel } from './Barrel';
 import { STYLE_DEBRIS } from '../assets/art/tiles';
 import type { Building } from './Building';
 import { Palette as P } from '../config/palette';
@@ -27,11 +30,13 @@ export interface MonsterDeps {
   hitStop: HitStop;
   popups: Popups;
   events: GameEvents;
+  /** Radioactive barrels lying about (science lab). */
+  barrels: Barrel[];
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'stomp' | 'super' | 'pose';
-type Holdable = Civilian | Vehicle;
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose';
+type Holdable = Civilian | Vehicle | Barrel;
 
 /**
  * The player: a giant (see config/characters.ts for the per-character data).
@@ -49,6 +54,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dead = false;
   /** Kills banked towards the super attack. */
   superCharge = 0;
+  /** Mega mutation (lab barrel): seconds left, and the growth level to go back to. */
+  mega = 0;
+  private megaFrom = 1;
+  private megaFlash = 0;
+  private chugFx: Phaser.Time.TimerEvent | null = null;
   /** Seconds standing idle, and when the next fidget plays. */
   private idleFor = 0;
   private fidgetAt = 4;
@@ -143,7 +153,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   takeDamage(amount: number, fromX: number) {
-    if (this.dead || this.hurtTime > 0 || this.god) return;
+    if (this.dead || this.hurtTime > 0 || this.god || this.mega > 0) return;
     this.hp = Math.max(0, this.hp - amount);
     this.hurtTime = 0.5;
     this.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
@@ -213,13 +223,98 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Growth level 1..9: 1 = normal, 9 = as tall as fits on screen (GROW_MAX_HEIGHT). */
   growLevel(level: number) {
-    const max = this.T.growMaxScale;
-    const top = this.T.growLevels;
-    const n = Phaser.Math.Clamp(level, 1, top);
+    const n = Phaser.Math.Clamp(level, 1, this.T.growLevels);
     if (n >= 5 && n > this.growth) News.breaking(this.scene.registry, 'growth');
+    if (this.mega > 0) {
+      // mid-mutation: this is the size she shrinks back to
+      this.megaFrom = n;
+      return;
+    }
     this.growth = n;
-    this.grow(1 + ((n - 1) / (top - 1)) * (max - 1));
+    this.grow(this.sizeAt(n));
     this.d.popups.text(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14, P.yellow, 1, 20);
+  }
+
+  /** Size multiplier of a growth level (1 = 1x … top level = growMaxScale). */
+  private sizeAt(level: number): number {
+    return 1 + ((level - 1) / (this.T.growLevels - 1)) * (this.T.growMaxScale - 1);
+  }
+
+  private get speedMul(): number {
+    return this.mega > 0 ? LabTuning.megaSpeed : 1;
+  }
+
+  // ----------------------------------------------------------------- mega mutation
+
+  /** Tip the barrel up: radioactive slush pours into her mouth. */
+  private beginChug() {
+    const b = this.holding;
+    if (!(b instanceof Barrel)) return;
+    const lip = () => ({ x: b.x - this.facing * 4, y: b.y - 10 });
+    const mouth = () => this.world(this.def.hands.mouth);
+    this.chugFx = this.d.fx.pourInto(lip, mouth, (LabTuning.chugTime - 0.4) * 1000, GOO);
+    this.sfx?.play('inhale', { x: this.x, rate: 1.6, vol: 0.5 });
+    this.scene.time.addEvent({
+      delay: 380,
+      repeat: 2,
+      callback: () => {
+        if (this.action !== 'chug') return;
+        const m = this.world(this.def.hands.mouth);
+        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6, P.monsterLight);
+        this.d.cam.shake(0.1);
+      },
+    });
+  }
+
+  private finishChug() {
+    this.action = 'none';
+    this.chugFx?.remove();
+    this.chugFx = null;
+    const b = this.holding;
+    if (!(b instanceof Barrel)) return;
+    this.holding = null;
+    b.empty();
+    this.startMega();
+  }
+
+  /** Twice the size, faster, and nothing can hurt her: for a little while. */
+  startMega() {
+    if (this.mega <= 0) this.megaFrom = this.growth;
+    this.mega = LabTuning.megaTime;
+    this.growth = LabTuning.megaLevel;
+    this.grow(this.sizeAt(LabTuning.megaLevel));
+    this.hp = this.T.maxHp;
+    this.sfx?.play('mutate', { x: this.x });
+    this.d.cam.shake(1);
+    this.d.cam.lensHit(1);
+    this.d.hitStop.trigger(6);
+    this.d.fx.goo(this.x, this.y - 40 * this.size, 60, 220);
+    this.d.events.emitT('quake', this.x, this.y, 500);
+    announce(this.scene.registry, 'MEGA MUTATION!', 1, true);
+    News.breaking(this.scene.registry, 'lab-mega');
+    this.say('mega');
+  }
+
+  private updateMega(dt: number) {
+    if (this.mega <= 0) return;
+    this.mega -= dt;
+    // radioactive glow: pulses green, flickers fast as it wears off
+    this.megaFlash -= dt;
+    if (this.megaFlash <= 0) {
+      this.megaFlash = this.mega < 2 ? 0.08 : 0.2;
+      if (this.isTinted) this.clearTint();
+      else this.setTint(P.monsterLight).setTintMode(Phaser.TintModes.MULTIPLY);
+    }
+    if (Math.random() < dt * 6) {
+      const bx = this.x + (Math.random() - 0.5) * this.def.body.w * this.size;
+      this.d.fx.goo(bx, this.y - Math.random() * this.def.body.h * this.size, 2, 40, 0, 0.3);
+    }
+    if (this.mega > 0) return;
+    this.mega = 0;
+    this.clearTint();
+    this.growth = this.megaFrom;
+    this.grow(this.sizeAt(this.megaFrom));
+    this.d.popups.text('MUTATION WORE OFF', this.x, this.body.y - 14, P.monsterLight, 1, 16);
   }
 
   // ----------------------------------------------------------------- update
@@ -231,7 +326,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const T = this.T;
 
     if (this.god) this.hp = T.maxHp;
-    else if (!this.locked) this.hp -= T.hungerPerSecond * dt;
+    else if (!this.locked && this.mega <= 0) this.hp -= T.hungerPerSecond * dt;
+    this.updateMega(dt);
     if (this.hp <= 0) {
       this.die();
       return;
@@ -266,11 +362,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else if (this.dash) this.updateDash(dt);
     else {
       const sprint = input.down('sprint') && ax !== 0 && !rooted;
-      const base = T.walkSpeed * (sprint ? T.sprintMul : 1);
+      const base = T.walkSpeed * this.speedMul * (sprint ? T.sprintMul : 1);
       const speed = rooted ? 0 : this.action === 'punch' ? base * 0.35 : base;
       if (this.loco === 'air') {
         // a leap keeps its sideways speed (with a little steering); a straight jump drifts
-        b.setVelocityX(this.leapVx !== 0 ? this.leapVx + ax * 12 : ax * T.walkSpeed * 0.6);
+        b.setVelocityX(this.leapVx !== 0 ? this.leapVx + ax * 12 : ax * T.walkSpeed * this.speedMul * 0.6);
       } else {
         b.setVelocityX(ax * speed);
         this.sprinting = sprint;
@@ -309,7 +405,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.startSuper();
       } else if (input.pressed('eat')) {
         const v = this.holding instanceof Vehicle ? this.holding : null;
-        if (v && v.isBus && v.passengers > 0) this.startDrink();
+        if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
+        else if (v && v.isBus && v.passengers > 0) this.startDrink();
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze');
         else if (this.holding) this.startAction('eat');
@@ -542,7 +639,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const g = this.box(this.def.grabGround);
     const car = this.d.traffic.nearestPickable(g.x, g.y, g.w, g.h, this.x);
     const person = this.d.crowd.inRect(g.x, g.y, g.w, g.h, false, false).sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x))[0];
-    const ground: Holdable | null = car ?? person ?? null;
+    const barrel = this.barrelIn(g);
+    const ground: Holdable | null = barrel ?? car ?? person ?? null;
 
     if (ground && this.def.hasPickup) {
       this.pickupTarget = ground;
@@ -565,19 +663,25 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  /** A free barrel lying in the grab box. */
+  private barrelIn(g: { x: number; y: number; w: number; h: number }): Barrel | null {
+    return this.d.barrels.find((b) => b.active && b.free && b.x > g.x - 4 && b.x < g.x + g.w + 4 && b.y > g.y - 4 && b.y - 14 < g.y + g.h) ?? null;
+  }
+
   private take(t: Holdable) {
-    if (t instanceof Vehicle) this.d.traffic.grab(t);
+    if (t instanceof Barrel) t.grab();
+    else if (t instanceof Vehicle) this.d.traffic.grab(t);
     else this.d.crowd.grab(t);
     this.holding = t;
     this.heldScream = 0.4;
     this.squash(1.08, 0.94);
-    this.say(t instanceof Vehicle ? (t.isBus ? 'grabBus' : 'grabCar') : 'grab');
+    this.say(t instanceof Barrel ? 'barrel' : t instanceof Vehicle ? (t.isBus ? 'grabBus' : 'grabCar') : 'grab');
   }
 
   /** Whoever is in her hand never stops screaming (cars: only while someone's still inside). */
   private updateHeldScreams(dt: number) {
     const h = this.holding!;
-    if (h instanceof Vehicle && h.passengers <= 0) return;
+    if (h instanceof Barrel || (h instanceof Vehicle && h.passengers <= 0)) return;
     this.heldScream -= dt;
     if (this.heldScream > 0) return;
     this.heldScream = 0.55 + Math.random() * 0.6;
@@ -600,7 +704,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.holding = null;
     this.punchCooldown = this.T.punchCooldownMs / 1000;
     const vx = this.facing * (h instanceof Vehicle ? 270 : 260);
-    if (h instanceof Vehicle) this.d.traffic.throw(h, vx, -150);
+    if (h instanceof Barrel) h.throw(vx, -150);
+    else if (h instanceof Vehicle) this.d.traffic.throw(h, vx, -150);
     else this.d.crowd.throw(h, vx, -150);
     this.say('throw');
     this.sfx?.play('woosh', { x: this.x });
@@ -644,6 +749,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (fire(0.3)) this.beginPour();
         if (t >= this.T.drinkTime) this.finishDrink();
         break;
+      case 'chug':
+        if (fire(0.25)) this.beginChug();
+        if (t >= LabTuning.chugTime) this.finishChug();
+        break;
       case 'pose':
         if (t >= this.poseTime) this.action = 'none';
         break;
@@ -678,14 +787,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.pickupTarget = null;
     const stillThere =
       t &&
-      ((t instanceof Vehicle && (t.mode === 'drive' || t.mode === 'wreck')) ||
+      ((t instanceof Barrel && t.active && t.free) ||
+        (t instanceof Vehicle && (t.mode === 'drive' || t.mode === 'wreck')) ||
         (t instanceof Civilian && t.mode !== 'dead' && t.mode !== 'held')) &&
       Math.abs(t.x - (g.x + g.w / 2)) < g.w;
     if (stillThere) return this.take(t!);
     // whatever is at hand now
     const car = this.d.traffic.nearestPickable(g.x, g.y, g.w, g.h, this.x);
     const person = this.d.crowd.inRect(g.x, g.y, g.w, g.h, false, false)[0];
-    const other = car ?? person;
+    const other = this.barrelIn(g) ?? car ?? person;
     if (other) this.take(other);
   }
 
@@ -780,7 +890,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const hands = this.def.hands;
     let p: FramePoint;
     if (this.action === 'eat') p = hands.mouth;
-    else if (this.action === 'squeeze' || this.action === 'drink') p = hands.squeeze;
+    else if (this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
       const k = Phaser.Math.Clamp((this.actionTime - this.def.pickupGrabAt) / (0.5 - this.def.pickupGrabAt), 0, 1);
@@ -788,7 +898,14 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     } else if (this.loco === 'ground' && Math.abs(this.body.velocity.x) > 1) p = hands.walk;
     else p = hands.hold;
     const w = this.world(p);
-    if (h instanceof Vehicle && h.wrung && this.action === 'drink') {
+    if (h instanceof Barrel) {
+      // chugging: tipped up to her lips; otherwise carried upright like a soda can
+      if (this.action === 'chug') {
+        const m = this.world(hands.mouth);
+        h.setPosition(m.x + this.facing * 7, m.y + 6).setAngle(-this.facing * 110);
+      } else h.setPosition(w.x, w.y + 7).setAngle(0);
+      h.setDepth(Depth.held);
+    } else if (h instanceof Vehicle && h.wrung && this.action === 'drink') {
       // drinking: the bus's lower (bloody) corner sits right on her mouth, like a carton
       const m = this.world(hands.mouth);
       h.setPosition(m.x + this.facing * Math.round(h.width / 2 - 1), m.y + 2);
@@ -807,7 +924,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   // ----------------------------------------------------------------- anim
 
   private updateAnimation(ax: number, ay: number) {
-    this.anims.timeScale = this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) : 1;
+    this.anims.timeScale = (this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) : 1) * this.speedMul;
     if (this.dash) return this.playAnim('walk');
     if (this.action !== 'none' && this.action !== 'reach') return; // one-shots already playing
     if (this.action === 'reach') return this.playAnim('reach');
@@ -1363,7 +1480,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.hp = 0;
     const h = this.holding;
     this.holding = null;
-    if (h instanceof Vehicle) this.d.traffic.throw(h, 0, -60);
+    if (h instanceof Barrel) h.drop();
+    else if (h instanceof Vehicle) this.d.traffic.throw(h, 0, -60);
     else if (h) this.d.crowd.throw(h, 0, -60);
     this.body.setVelocity(0, 0);
     this.d.cam.shake(0.7);
