@@ -80,8 +80,9 @@ export const MonsterTuning = {
   /** Stomp (F): instant squish radius around the foot, and fling radius (px, at size 1). */
   stompSquish: 16,
   stompFling: 64,
-  /** Growth levels 1..9 interpolate from size 1 to the size where the body is this tall (px). */
-  growMaxHeight: 186,
+  /** Growth levels 1..`growLevels` (G + 1..9, 0 = 10) step evenly from size 1 up to this size. */
+  growMaxScale: 2,
+  growLevels: 10,
   /** Landing from a jump: squish/flatten radius beyond the body half-width, and tile damage. */
   /** Down in mid-air: slam straight down at this speed; the landing hits harder and wider. */
   slamSpeed: 430,

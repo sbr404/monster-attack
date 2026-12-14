@@ -148,10 +148,10 @@ export class GameScene extends Phaser.Scene {
       this.scene.stop('GameOver');
       this.scene.start('Title');
     });
-    // G + 1..9: growth level (1 = normal size)
+    // G + 1..9, 0: growth level (1 = normal size, 0 = level 10 = twice the size)
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
-      const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-      if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]));
+      const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+      if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
     // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {

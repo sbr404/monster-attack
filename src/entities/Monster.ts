@@ -53,7 +53,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   god = false;
   /** Overall size multiplier (growth). Hands, reach and body all scale with it. */
   size = 1;
-  /** Growth level 1..9 (G + number). */
+  /** Growth level 1..10 (G + 1..9, G + 0 = 10: twice her size). */
   growth = 1;
   /** A mini-game has the controls: no input, no hunger. */
   locked = false;
@@ -210,11 +210,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Growth level 1..9: 1 = normal, 9 = as tall as fits on screen (GROW_MAX_HEIGHT). */
   growLevel(level: number) {
-    const max = Math.max(1, this.T.growMaxHeight / this.def.body.h);
-    const n = Phaser.Math.Clamp(level, 1, 9);
+    const max = this.T.growMaxScale;
+    const top = this.T.growLevels;
+    const n = Phaser.Math.Clamp(level, 1, top);
     if (n >= 5 && n > this.growth) News.breaking(this.scene.registry, 'growth');
     this.growth = n;
-    this.grow(1 + ((n - 1) / 8) * (max - 1));
+    this.grow(1 + ((n - 1) / (top - 1)) * (max - 1));
     this.d.popups.text(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14, P.yellow, 1, 20);
   }
 

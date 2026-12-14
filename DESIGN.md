@@ -28,7 +28,7 @@ Never grim, never realistic.
 | R / U holding | Throw it |
 | F / L | Stomp: WHOOSH, STOMP!, people underfoot flattened, the rest flung away |
 | Q (when charged) | Super attack (per character) |
-| G + 1..9 | Growth level (1 = normal, 9 = as tall as the screen allows) |
+| G + 1..9, 0 | Growth level (1 = normal, 0 = level 10 = exactly twice her size) |
 | M | Sound on / off |
 | Esc | Back to the title screen |
 | Enter | Start / restart |
@@ -91,7 +91,7 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   screen is yanked off their feet (or out of the windows) and flies into it, gusts burst
   windows and tear storeys off the nearest buildings, cars and buses are flung. Then one
   GULP: everyone swallowed counts as eaten (HP, kills, score).
-- **Growth**: G + 1..9 sets the size level; `Monster.size` scales sprite, body, hands and
+- **Growth**: G + 1..9 / 0 sets the size level (10 steps up to 2x); `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from
   G8 she levels every building she passes (`growDamageLevel` / `growLevelLevel`).

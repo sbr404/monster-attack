@@ -31,6 +31,6 @@ export const CONTROL_HELP: ReadonlyArray<[string, string]> = [
   ['E / J', 'GRAB / EAT / SQUEEZE'],
   ['R / U', 'THROW'],
   ['Q', 'SUPER ATTACK'],
-  ['G + 1..9', 'GROW'],
+  ['G + 1..0', 'GROW'],
   ['M / ESC', 'MUTE / MENU'],
 ];
