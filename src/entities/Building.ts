@@ -23,6 +23,8 @@ export interface Tile {
   state: number;
   /** Facade bob. */
   bob: Phaser.GameObjects.Bob;
+  /** Facade torn away (inhale wind): the room shows, but the wall still stands and takes hits. */
+  peeled?: boolean;
   /** Room behind the facade, revealed by holes. */
   interior: Phaser.GameObjects.Bob;
   /** Blood stuck to the facade (drawn above it). */
@@ -149,6 +151,17 @@ export class Building {
       return;
     }
     t.bob.setFrame(Assets.frame('tiles', tileFrame(this.style, t.type, t.state)));
+    t.bob.setVisible(!t.peeled);
+  }
+
+  /** Strip a tile's facade off (the room behind shows); its blood goes with it. */
+  peel(t: Tile): boolean {
+    if (t.peeled || t.state >= 3) return false;
+    t.peeled = true;
+    for (const st of t.stains) st.destroy();
+    t.stains.length = 0;
+    this.refreshTile(t);
+    return true;
   }
 
   /**

@@ -69,8 +69,10 @@ export const MonsterTuning = {
   inhaleSpeed: 260,
   /** Seconds between gusts that tear windows out (and pull people from them). */
   inhaleGust: 0.07,
-  /** Seconds between storeys ripped off the tops of nearby buildings (once the pull is at full strength). */
-  inhaleRip: 0.7,
+  /** Seconds between patches of facade torn off nearby buildings (once the pull is half strength). */
+  inhalePeel: 0.12,
+  /** Share of peeled tiles that break right through (holes, damage). */
+  inhaleBreak: 0.2,
   superTilt: 0.05,
   superMoodTime: 2.4,
   growDamageLevel: 5,

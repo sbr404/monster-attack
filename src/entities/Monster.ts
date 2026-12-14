@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, Score } from '../config/game';
+import { Depth, GROUND_Y, Score, TILE } from '../config/game';
+import { STYLE_DEBRIS } from '../assets/art/tiles';
+import type { Building } from './Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from '../systems/CameraFx';
 import type { CrowdSystem } from '../systems/CrowdSystem';
@@ -77,7 +79,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private dash: { dir: number; left: number } | null = null;
   private blastTimer = -1;
   /** Inhale super (Ruòqiáng): people in flight to her mouth, the tally, the gust clock. */
-  private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; rip: number; swallowed: boolean } | null = null;
+  private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; peel: number; emptied: boolean; swallowed: boolean } | null = null;
   private growTween: Phaser.Tweens.Tween | null = null;
   private passTimer = 0;
   private lastDt = 0;
@@ -988,7 +990,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
     if (this.def.superAttack.kind === 'inhale') {
-      this.inhale = { flying: new Map(), count: 0, gust: 0, rip: this.T.inhaleRip, swallowed: false };
+      this.inhale = { flying: new Map(), count: 0, gust: 0, peel: 0, emptied: false, swallowed: false };
       this.sfx?.play('inhale', { x: this.x });
       // the whole breath gets the cinematic camera
       this.d.cam.mood(this.facing * -this.T.superTilt, 1, this.T.inhaleTime + 1.2);
@@ -1027,11 +1029,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.gust(mouth, view);
         this.gust(mouth, view);
       }
-      // the big gusts tear whole storeys off the tops of the buildings around her
-      st.rip -= dt;
-      if (k >= 1 && st.rip <= 0) {
-        st.rip = T.inhaleRip;
-        this.ripStorey(mouth, view);
+      // the wind strips the facades off the buildings around her: the rooms show, the people inside come out
+      st.peel -= dt;
+      if (k >= 0.5 && st.peel <= 0) {
+        st.peel = T.inhalePeel;
+        this.peelPatch(mouth, view);
+      }
+      // the last big pull: everyone still inside the buildings on screen comes out
+      if (sweep && !st.emptied) {
+        st.emptied = true;
+        this.emptyBuildings(mouth, view);
       }
       // cars and buses go flying
       for (const v of this.d.traffic.inRect(view.x - 10, view.y, view.width + 20, view.height + 40, ['drive', 'wreck'])) {
@@ -1106,20 +1113,74 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  /** A storey torn off the top of a building on screen (nearest first), its pieces sucked her way. */
-  private ripStorey(mouth: { x: number; y: number }, view: Phaser.Geom.Rectangle) {
-    const blds = this.d.destruction.buildings
-      .filter((b) => b.floors.length > 1 && !b.doomed && b.right > view.x && b.x < view.right)
-      .sort((a, b) => Math.abs(a.x + a.width / 2 - this.x) - Math.abs(b.x + b.width / 2 - this.x));
-    const b = blds[Math.random() < 0.7 ? 0 : (Math.random() * blds.length) | 0];
-    if (!b) return;
-    const top = b.topY();
-    this.d.destruction.collapseFloor(b, b.floors.length - 1, true);
-    for (let i = 0; i < 14; i++) {
-      const x = b.x + Math.random() * b.width;
-      this.d.fx.suck(x, top + Math.random() * 14, mouth.x, mouth.y, Math.random() < 0.5 ? 'chunk4' : 'chunk3', undefined, this.T.inhaleSpeed * (1 + Math.random() * 0.5), true);
+  /** People pulled out of a building straight into her mouth (tiny particles; they count for the gulp). */
+  private suckOccupants(b: Building, n: number, x: number, y: number, mouth: { x: number; y: number }, spread = 0) {
+    n = Math.min(n, b.occupants);
+    if (n <= 0) return;
+    b.occupants -= n;
+    this.inhale!.count += n;
+    const shown = Math.min(n, 24);
+    for (let i = 0; i < shown; i++) {
+      const go = () => {
+        const px = spread ? b.x + 4 + Math.random() * (b.width - 8) : x + Phaser.Math.Between(-3, 3);
+        const py = spread ? Math.max(b.topY(), y) + Math.random() * (GROUND_Y - Math.max(b.topY(), y) - 4) : y;
+        this.d.fx.suck(px, py, mouth.x, mouth.y, `tiny${(Math.random() * 5) | 0}` as 'tiny0', undefined, this.T.inhaleSpeed * (0.9 + Math.random() * 0.3), true);
+      };
+      if (spread) this.scene.time.delayedCall(Math.random() * 500, go);
+      else go();
     }
-    this.d.popups.word('collapse', b.x + b.width / 2, top - 6, P.yellow);
+    if (Math.random() < 0.4) this.d.popups.word('scream', x, y - 8, P.white);
+  }
+
+  /** The wind tears a patch of facade off a building on screen (nearest most often), column by column. */
+  private peelPatch(mouth: { x: number; y: number }, view: Phaser.Geom.Rectangle) {
+    const blds = this.d.destruction.buildings
+      .filter((b) => b.floors.length && !b.doomed && b.right > view.x && b.x < view.right)
+      .sort((a, b) => Math.abs(a.x + a.width / 2 - this.x) - Math.abs(b.x + b.width / 2 - this.x));
+    const b = blds[Math.random() < 0.6 ? 0 : (Math.random() * blds.length) | 0];
+    if (!b) return;
+    const colors = STYLE_DEBRIS[b.style];
+    const dir = Math.sign(this.x - (b.x + b.width / 2)) || 1;
+    // a ragged patch: a few columns, a few tile rows, anywhere up the face
+    const cols = Math.min(b.cols, 2 + ((Math.random() * 3) | 0));
+    const c0 = (Math.random() * (b.cols - cols + 1)) | 0;
+    const top = Math.max(b.topY(), view.y);
+    const rows = 2 + ((Math.random() * 4) | 0);
+    const y0 = top + Math.random() * Math.max(1, GROUND_Y - top - rows * TILE);
+    let peeled = 0;
+    for (let ci = 0; ci < cols; ci++) {
+      // the edge nearest her goes first
+      const c = dir > 0 ? c0 + cols - 1 - ci : c0 + ci;
+      this.scene.time.delayedCall(ci * 40, () => {
+        for (let r = 0; r < rows; r++) {
+          const x = b.x + c * TILE + TILE / 2;
+          const y = y0 + r * TILE + TILE / 2;
+          const hit = this.d.destruction.tileAt(x, y);
+          if (!hit || hit.building !== b) continue;
+          if (Math.random() < this.T.inhaleBreak) {
+            this.d.destruction.damageTile(hit, 99, dir);
+            continue;
+          }
+          if (!b.peel(hit.tile)) continue;
+          peeled++;
+          this.d.events.emitT('score', Score.tileDamaged, hit.cx, hit.cy);
+          for (let i = 0; i < 2; i++) {
+            this.d.fx.suck(hit.cx + Phaser.Math.Between(-3, 3), hit.cy + Phaser.Math.Between(-3, 3), mouth.x, mouth.y, Math.random() < 0.5 ? 'chunk3' : 'chunk4', colors[(Math.random() * colors.length) | 0], this.T.inhaleSpeed * (1 + Math.random() * 0.5), true);
+          }
+          if (hit.tile.type === 'window' || hit.tile.type === 'windowLit') this.d.fx.glass(hit.cx, hit.cy, 4, dir);
+        }
+        if (ci === cols - 1 && peeled && Math.random() < 0.7) this.suckOccupants(b, 1 + ((Math.random() * 2) | 0), b.x + c * TILE + 4, y0 + (rows * TILE) / 2, mouth);
+      });
+    }
+    if (Math.random() < 0.15) this.d.popups.word('crunch', b.x + c0 * TILE + 8, y0 - 4, P.yellow);
+  }
+
+  /** Every building on screen gives up the people still inside. */
+  private emptyBuildings(mouth: { x: number; y: number }, view: Phaser.Geom.Rectangle) {
+    for (const b of this.d.destruction.buildings) {
+      if (!b.floors.length || b.right < view.x || b.x > view.right) continue;
+      this.suckOccupants(b, b.occupants, b.x + b.width / 2, Math.max(b.topY(), view.y), mouth, 1);
+    }
   }
 
   /** GULP. Everyone she breathed in, all at once: HP, kills, score. */
