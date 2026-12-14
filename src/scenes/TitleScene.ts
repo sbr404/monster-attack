@@ -1,40 +1,53 @@
 import * as Phaser from 'phaser';
+import { makeShout } from '../assets/art/shout';
 import { CHARACTERS, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
+import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 
-/** Start screen: title, controls, press-to-start. */
+/** Right-hand column: name plate, blurb and buttons. */
+const COL_X = 172;
+const COL_W = 196;
+const COL_CX = COL_X + COL_W / 2;
+
+/**
+ * Start screen: title, credit, character select (Left/Right or the arrows), a short
+ * blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
+ */
 export class TitleScene extends Phaser.Scene {
   private input2!: InputMap;
   private index = 0;
   private hero!: Phaser.GameObjects.Sprite;
   private heroName!: Phaser.GameObjects.BitmapText;
+  private namePlate!: Phaser.GameObjects.Rectangle;
+  private popup: Phaser.GameObjects.Container | null = null;
+  private keyC!: Phaser.Input.Keyboard.Key;
+  private keyEsc!: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super('Title');
   }
 
   create() {
+    this.popup = null;
     this.input2 = new InputMap(this);
+    this.keyC = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C);
+    this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.add.image(0, 0, 'sky').setOrigin(0);
     this.add.tileSprite(0, GROUND_Y - 96, GAME_WIDTH, 110, 'skylineFar').setOrigin(0);
     this.add.tileSprite(0, GROUND_Y - 86, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setTilePosition(60, 0);
     this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
 
-    const title = this.add.bitmapText(GAME_WIDTH / 2, 14, 'font', 'MONSTER ATTACK').setOrigin(0.5, 0).setScale(3).setLetterSpacing(-1).setTint(P.yellow);
-    this.tweens.add({ targets: title, y: 17, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (title.y = Math.round(title.y)) });
-    this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', 'EAT THE CITY. LITERALLY.').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
+    // title plate + credit
+    const title = this.add.image(GAME_WIDTH / 2, 4, makeShout(this, 'MONSTER ATTACK', { size: 34, depth: 3 })).setOrigin(0.5, 0);
+    this.tweens.add({ targets: title, y: 6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (title.y = Math.round(title.y)) });
+    this.add.bitmapText(GAME_WIDTH / 2, title.y + title.height + 3, 'font', 'A S. F. BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
 
-    // character select (Left / Right)
+    // the giant, standing on the street on the left
     this.index = Math.max(0, CHARACTERS.indexOf(getCharacter(this.registry.get('character'))));
-    this.hero = this.add.sprite(70, GROUND_Y, 'monster');
-    this.heroName = this.add.bitmapText(70, 52, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1);
-    if (CHARACTERS.length > 1) {
-      this.add.bitmapText(70, 61, 'font', '< LEFT / RIGHT >').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
-    }
-    this.showCharacter();
+    this.hero = this.add.sprite(84, GROUND_Y, 'monster');
     this.time.addEvent({
       delay: 2400,
       loop: true,
@@ -44,21 +57,70 @@ export class TitleScene extends Phaser.Scene {
       },
     });
 
-    // controls panel
-    const x0 = 150;
-    let y = 64;
-    this.add.bitmapText(x0, y, 'font', 'CONTROLS').setLetterSpacing(-1).setTint(P.yellow);
-    y += 11;
-    for (const [keys, action] of CONTROL_HELP) {
-      this.add.bitmapText(x0, y, 'font', keys).setLetterSpacing(-1).setTint(P.white);
-      this.add.bitmapText(x0 + 76, y, 'font', action).setLetterSpacing(-1).setTint(P.silver);
-      y += 9;
+    // name plate with arrows
+    const plateY = 84;
+    this.namePlate = this.add.rectangle(COL_CX, plateY, COL_W - 36, 24, P.ink, 0.9).setStrokeStyle(1, P.white);
+    this.heroName = this.add.bitmapText(COL_CX, plateY - 7, 'font', '').setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1);
+    if (CHARACTERS.length > 1) {
+      this.arrow(COL_X + 8, plateY, '<', -1);
+      this.arrow(COL_X + COL_W - 8, plateY, '>', 1);
+      this.add.bitmapText(COL_CX, plateY + 14, 'font', 'CHOOSE YOUR GIANT').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
     }
-    this.add.bitmapText(x0, y + 4, 'font', 'HUNGER DRAINS YOUR HP.').setLetterSpacing(-1).setTint(P.peach);
-    this.add.bitmapText(x0, y + 13, 'font', 'EAT PEOPLE TO SURVIVE.').setLetterSpacing(-1).setTint(P.peach);
+    this.showCharacter();
 
-    const prompt = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 12, 'font', 'PRESS ENTER TO RAMPAGE').setOrigin(0.5).setLetterSpacing(-1).setTint(P.white);
-    this.time.addEvent({ delay: 400, loop: true, callback: () => prompt.setVisible(!prompt.visible) });
+    // the pitch
+    const blurb = ['HUNGER DRAINS YOU.', 'EAT TO SURVIVE.', 'LEVEL THE CITY.'];
+    blurb.forEach((line, i) =>
+      this.add.bitmapText(COL_CX, 110 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 2 ? P.yellow : P.peach),
+    );
+
+    // buttons
+    const crush = this.add.image(COL_CX, 141, makeShout(this, 'CRUSH THEM!', { size: 24, depth: 2 })).setOrigin(0.5, 0);
+    this.button(crush, () => this.start());
+    this.add.bitmapText(COL_CX, crush.y + crush.height + 1, 'font', 'ENTER').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
+    const ctrlBg = this.add.rectangle(COL_CX, GAME_HEIGHT - 14, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
+    const ctrlText = this.add.bitmapText(COL_CX, GAME_HEIGHT - 18, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
+    this.button(ctrlBg, () => this.toggleControls(), ctrlText);
+  }
+
+  /** A clickable thing: hand cursor, hops up 1px and brightens on hover. */
+  private button(o: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle, onClick: () => void, label?: Phaser.GameObjects.BitmapText) {
+    const y0 = o.y;
+    const ly0 = label?.y ?? 0;
+    o.setInteractive({ useHandCursor: true })
+      .on('pointerover', () => {
+        o.y = y0 - 1;
+        if (label) {
+          label.y = ly0 - 1;
+          label.setTint(P.yellow);
+        }
+        if (o instanceof Phaser.GameObjects.Rectangle) o.setStrokeStyle(1, P.yellow);
+      })
+      .on('pointerout', () => {
+        o.y = y0;
+        if (label) {
+          label.y = ly0;
+          label.clearTint();
+        }
+        if (o instanceof Phaser.GameObjects.Rectangle) o.setStrokeStyle(1, P.silver);
+      })
+      .on('pointerdown', () => {
+        if (this.popup && o.depth < 100) return; // the popup is on top: only its own button works
+        onClick();
+      });
+  }
+
+  private arrow(x: number, y: number, ch: string, dir: number) {
+    const t = this.add.bitmapText(x, y - 7, 'font', ch).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
+    t.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.popup && this.cycle(dir));
+    this.tweens.add({ targets: t, x: x + dir, duration: 300, yoyo: true, repeat: -1, onUpdate: () => (t.x = Math.round(t.x)) });
+  }
+
+  private cycle(dir: number) {
+    const n = CHARACTERS.length;
+    this.index = (this.index + n + dir) % n;
+    this.showCharacter();
+    Sfx.of(this).play('select');
   }
 
   private showCharacter() {
@@ -68,14 +130,46 @@ export class TitleScene extends Phaser.Scene {
     const scale = def.frameHeight <= 64 ? 2 : 1;
     this.hero.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
     this.heroName.setText(def.name).setTint(def.nameColor);
+    this.namePlate.setStrokeStyle(1, def.nameColor);
+  }
+
+  /** The controls list in a popup panel over everything. */
+  private toggleControls() {
+    if (this.popup) {
+      this.popup.destroy();
+      this.popup = null;
+      return;
+    }
+    const w = 240;
+    const h = 24 + CONTROL_HELP.length * 9 + 22;
+    const x = Math.round((GAME_WIDTH - w) / 2);
+    const y = Math.round((GAME_HEIGHT - h) / 2);
+    const c = this.add.container(0, 0).setDepth(100);
+    this.popup = c;
+    c.add(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.ink, 0.6).setOrigin(0).setInteractive()); // swallow clicks behind
+    c.add(this.add.rectangle(x, y, w, h, P.night, 0.97).setOrigin(0).setStrokeStyle(1, P.yellow));
+    c.add(this.add.bitmapText(GAME_WIDTH / 2, y + 6, 'font', 'CONTROLS').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow));
+    CONTROL_HELP.forEach(([keys, action], i) => {
+      c.add(this.add.bitmapText(x + 12, y + 20 + i * 9, 'font', keys).setLetterSpacing(-1).setTint(P.white));
+      c.add(this.add.bitmapText(x + 90, y + 20 + i * 9, 'font', action).setLetterSpacing(-1).setTint(P.silver));
+    });
+    const close = this.add.rectangle(GAME_WIDTH / 2, y + h - 10, 60, 12, P.slate).setStrokeStyle(1, P.silver).setDepth(101);
+    const closeText = this.add.bitmapText(GAME_WIDTH / 2, y + h - 14, 'font', 'CLOSE').setOrigin(0.5, 0).setLetterSpacing(-1);
+    c.add([close, closeText]);
+    this.button(close, () => this.toggleControls(), closeText);
+    Sfx.of(this).play('select');
+  }
+
+  private start() {
+    if (this.popup) return;
+    this.scene.start('Game', { level: 1 });
   }
 
   update() {
-    if (this.input2.pressed('left') || this.input2.pressed('right')) {
-      const n = CHARACTERS.length;
-      this.index = (this.index + (this.input2.pressed('left') ? n - 1 : 1)) % n;
-      this.showCharacter();
-    }
-    if (this.input2.pressed('start')) this.scene.start('Game', { level: 1 });
+    if (Phaser.Input.Keyboard.JustDown(this.keyC) || (this.popup && Phaser.Input.Keyboard.JustDown(this.keyEsc))) this.toggleControls();
+    if (this.popup) return;
+    if (this.input2.pressed('left')) this.cycle(-1);
+    else if (this.input2.pressed('right')) this.cycle(1);
+    if (this.input2.pressed('start')) this.start();
   }
 }
