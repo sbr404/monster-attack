@@ -88,7 +88,7 @@ src/
 3. Nothing else changes: code uses `Assets.frame(sheet, name)` and anim keys.
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
-the real idle). User-supplied character sprites
+the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined, plays now and then while idle. User-supplied character sprites
 (`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.

@@ -49,6 +49,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   dead = false;
   /** Kills banked towards the super attack. */
   superCharge = 0;
+  /** Seconds standing idle, and when the next fidget plays. */
+  private idleFor = 0;
+  private fidgetAt = 4;
   /** Dev cheat: no damage, no hunger. */
   god = false;
   /** Overall size multiplier (growth). Hands, reach and body all scale with it. */
@@ -818,8 +821,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.anims.isPaused) this.anims.resume();
     if (this.loco === 'air') return this.playAnim(this.holding ? 'hold' : this.body.velocity.y < 0 ? 'jump' : 'fall');
     if (this.landTime > 0) return this.playAnim('land');
-    if (Math.abs(this.body.velocity.x) > 1) return this.playAnim('walk');
-    this.playAnim(this.holding ? 'hold' : 'idle');
+    if (Math.abs(this.body.velocity.x) > 1) {
+      this.idleFor = 0;
+      return this.playAnim('walk');
+    }
+    if (this.holding) {
+      this.idleFor = 0;
+      return this.playAnim('hold');
+    }
+    // standing about: now and then a fidget (if the character has one)
+    const fidget = `${this.def.anim}_fidget`;
+    if (this.anims.currentAnim?.key === fidget && this.anims.isPlaying) return;
+    this.idleFor += this.scene.game.loop.delta / 1000;
+    if (this.idleFor > this.fidgetAt && this.scene.anims.exists(fidget)) {
+      this.idleFor = 0;
+      this.fidgetAt = 4 + Math.random() * 4;
+      return this.playAnim('fidget', true);
+    }
+    this.playAnim('idle');
   }
 
   // ----------------------------------------------------------------- stomp

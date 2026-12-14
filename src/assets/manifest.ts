@@ -62,8 +62,11 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
-  // ---- Ruòqiáng: one frame so far (128x128, facing right, feet at y=124); every action reuses it
+  { key: 'maxine_stance', url: 'sprites/maxine/stance.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
+  { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/mouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_idle', url: 'sprites/jasiri/idle.png', frameWidth: 59, frameHeight: 117, frames: frames(12), draw: silhouette },
   { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 59, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 59, frameHeight: 117, frames: EIGHT, draw: silhouette },
@@ -204,9 +207,29 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_drink', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f5'], frameRate: 6, repeat: 0 },
 
   // Jasiri: idle / taunt (laugh, then guard with fists at the face) / walk / eat / pick-up.
-  ...['idle', 'walk', 'jump', 'fall', 'land', 'punch', 'smash', 'pickup', 'reach', 'hold', 'eat', 'squeeze', 'drink', 'hurt', 'climb', 'stomp', 'victory'].map(
-    (a): AnimAsset => ({ key: `ruoqiang_${a}`, sheet: 'ruoqiang_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
-  ),
+  // Maxine's fighting-stance bounce: an idle fidget now and then
+  { key: 'maxine_fidget', sheet: 'maxine_stance', frames: [...EIGHT, ...EIGHT], frameRate: 10, repeat: 0 },
+
+  // Ruòqiáng: idle / walk / hand-to-mouth; the other actions borrow the closest frames.
+  { key: 'ruoqiang_idle', sheet: 'ruoqiang_idle', frames: ['f0'], frameRate: 1, repeat: -1 },
+  { key: 'ruoqiang_walk', sheet: 'ruoqiang_walk', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 10, repeat: -1 },
+  { key: 'ruoqiang_jump', sheet: 'ruoqiang_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_fall', sheet: 'ruoqiang_walk', frames: ['f5'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_land', sheet: 'ruoqiang_walk', frames: ['f1'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_punch', sheet: 'ruoqiang_mouth', frames: ['f6', 'f7', 'f7', 'f0'], frameRate: 20, repeat: 0 },
+  { key: 'ruoqiang_smash', sheet: 'ruoqiang_walk', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 16, repeat: 0 },
+  { key: 'ruoqiang_pickup', sheet: 'ruoqiang_walk', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 16, repeat: 0 },
+  { key: 'ruoqiang_reach', sheet: 'ruoqiang_mouth', frames: ['f7'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_hold', sheet: 'ruoqiang_mouth', frames: ['f1'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_eat', sheet: 'ruoqiang_mouth', frames: ['f1', 'f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
+  { key: 'ruoqiang_squeeze', sheet: 'ruoqiang_mouth', frames: ['f1', 'f2', 'f1', 'f2', 'f1', 'f2'], frameRate: 14, repeat: 0 },
+  { key: 'ruoqiang_drink', sheet: 'ruoqiang_mouth', frames: ['f1', 'f2', 'f3', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f4', 'f3', 'f4', 'f5', 'f6'], frameRate: 6, repeat: 0 },
+  { key: 'ruoqiang_hurt', sheet: 'ruoqiang_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_climb', sheet: 'ruoqiang_walk', frames: ['f2', 'f6'], frameRate: 4, repeat: -1 },
+  { key: 'ruoqiang_stomp', sheet: 'ruoqiang_walk', frames: ['f2', 'f3', 'f3', 'f1', 'f1', 'f0'], frameRate: 14, repeat: 0 },
+  { key: 'ruoqiang_victory', sheet: 'ruoqiang_mouth', frames: ['f0', 'f7', 'f6', 'f7', 'f0', 'f7', 'f6', 'f7'], frameRate: 6, repeat: 0 },
+  // a thoughtful hand to the lips now and then
+  { key: 'ruoqiang_fidget', sheet: 'ruoqiang_mouth', frames: [...EIGHT], frameRate: 7, repeat: 0 },
   { key: 'jasiri_idle', sheet: 'jasiri_idle', frames: pingPong(12), frameRate: 8, repeat: -1 },
   { key: 'jasiri_walk', sheet: 'jasiri_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
   { key: 'jasiri_jump', sheet: 'jasiri_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
