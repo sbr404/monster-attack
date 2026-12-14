@@ -1,0 +1,67 @@
+# Editable sprite sheets: buildings, vehicles, props
+
+These sheets used to be drawn by code. They are now plain PNGs in `public/sprites/` that
+the game loads directly, so you can repaint them in Aseprite (or any pixel editor).
+The old code painters in `src/assets/art/` are only a fallback if a file is missing.
+
+Enlarged, labelled maps of every sheet (frame number + name) are in
+`docs/sprite-guides/`. Use them to find which cell is which.
+
+## Rules
+- **Keep the image size and the grid.** Every cell is a fixed size, with no gaps, no
+  trimming and no padding. Frame order is left to right, then top to bottom.
+- Transparent background. Any colours are fine.
+- Draw inside the cell. Anything outside its rectangle shows up in the neighbouring frame.
+- Save over the same file name, reload the page (`npm run dev`), and you're done.
+  `?art` in the URL shows every sheet the way the game loads it.
+- To change a cell size (e.g. bigger cars), tell Claude: the size lives in
+  `src/assets/manifest.ts`, and physics boxes may need adjusting too.
+
+## Buildings: `public/sprites/buildings/`
+
+### `tiles.png`: 8x8 cells, 15 columns
+Buildings are assembled from these tiles. A **storey is 2 tiles tall**, and the top row of
+a building uses the `roof` tiles. Each facade tile has 3 damage states:
+`_0` intact, `_1` cracked, `_2` crumbling. After that the tile is gone and the interior
+behind it shows.
+
+| Row | Content |
+| --- | --- |
+| 0 | **brick**: wall 0-2, window 0-2, windowLit 0-2, door 0-2, roof 0-2 |
+| 1 | **concrete**: same order |
+| 2 | **office**: same order |
+| 3 | interiors: brick intUp 0-2 (upper half of a room), brick intLow 0-3 (lower half: couch, table, plant, TV), concrete intUp 0-2, concrete intLow 0-3, office intUp 0 |
+| 4 | office intUp 1-2, office intLow 0-3, then `stain0-3` (last 5 cells empty) |
+
+- Tiles repeat side by side, so walls should tile seamlessly left/right and between the
+  two rows of a storey.
+- **Stains** (blood splats stuck on facades) must stay **white**: they're tinted red at
+  runtime.
+- Interior tiles: upper and lower halves are mixed randomly, so any upper should fit on
+  any lower.
+
+### `debris.png`: 16x16 cells, 2 columns
+One row per style (brick, concrete, office), two chunk variants each. These are the big
+tumbling chunks from collapsing floors.
+
+## Vehicles: `public/sprites/vehicles/`
+
+### `cars.png`: 32x16 cells, 4 columns
+One row per model: **sedan, compact, pickup, taxi**.
+Columns: `drive0`, `drive1` (wheel animation), `flat` (stepped on), `crumpled` (punched,
+squeezed or thrown). Cars face **right**; they're flipped when driving left.
+Passengers are painted into the car.
+
+### `bus.png`: 72x24 cells, 2 columns
+The bus squishes in 3 parts. Each row is one combination of flattened parts (`m0` = all
+intact … `m7` = all three flat; see `docs/sprite-guides/bus.png`); the two columns are
+the drive frames.
+
+### `bus_bent.png` (44x22) and `bus_wrung.png` (27x23)
+Single images: the bus crumpled in her fist on pick-up, then wrung out while she drinks.
+For `bus_wrung`, the lower-left corner is the bit that goes in her mouth.
+
+## Props: `public/sprites/props/`
+
+### `subway.png`: 48x32 cells, 2 columns
+`intact` (stairs, railing, lamps, sign) and `wrecked` (after the Rush Hour mini-game).

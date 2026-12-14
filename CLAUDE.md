@@ -76,6 +76,10 @@ the real idle). User-supplied character sprites
 (`public/sprites/maxine/`, `public/sprites/jasiri/`) keep their own colours; measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
+Building tiles, debris, cars, bus (all states) and the subway entrance are user-editable PNGs
+(`public/sprites/buildings|vehicles|props/`, layout in `docs/SPRITES.md`); their code painters
+are only a fallback. When adding frames to one of those sheets, append them and extend the
+PNG too (regenerate `docs/sprite-guides/`).
 
 ## Design pillars (keep every change consistent with these)
 1. **Destruction must feel juicy**: hit-stop (2–4 frames, `HitStop.trigger`), screen shake

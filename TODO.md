@@ -59,21 +59,22 @@ hold eat0 eat1 hurt land`
 - [ ] full sheet (plus stomp, death, drink, squeeze, throw, super "Swamp Quake")
 
 ## People & vehicles
+Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
 - [ ] **civilians** `civ0`…`civN`, 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat`
-- [ ] **cars** `vehicles`, 32x16 per frame, for each of `sedan compact pickup taxi`:
+- [ ] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame, for each of `sedan compact pickup taxi`:
   `drive0 drive1 flat crumpled`
-- [ ] **bus** `bus`, 72x24: three parts (rear/middle/front) each intact or squished →
+- [ ] **bus** `public/sprites/vehicles/bus.png`, 72x24: three parts (rear/middle/front) each intact or squished →
   8 masks × 2 drive frames (`m0_0 m0_1 … m7_1`)
-- [ ] **bent bus** `bus_bent`, 44x22 (picked-up state; procedural now)
+- [ ] **bent bus** `public/sprites/vehicles/bus_bent.png`, 44x22 (picked-up state)
 - [x] **wrung bus** `public/sprites/vehicles/bus_wrung.png`, 27x23
 
 ## Props & world
 
-- [ ] **subway entrance** `subway`, 48x32: `intact`, `wrecked`
-- [ ] **building tiles** `tiles`, 8x8, styles `brick concrete office` (intact / cracked /
+- [ ] **subway entrance** `public/sprites/props/subway.png`, 48x32: `intact`, `wrecked`
+- [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
-- [ ] **debris chunks** `debris`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
+- [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),
   fonts `font` / `fontInk`
