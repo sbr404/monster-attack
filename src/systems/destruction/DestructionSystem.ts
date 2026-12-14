@@ -95,7 +95,8 @@ export class DestructionSystem {
 
   damageTile(hit: TileHit, amount: number, dir: number) {
     const { building: b, tile, cx, cy } = hit;
-    if (tile.state >= 3) return;
+    // The floor may already have collapsed earlier in the same punch.
+    if (tile.state >= 3 || !b.floors.includes(hit.floor)) return;
     const colors = STYLE_DEBRIS[b.style];
     const isGlass = tile.type === 'window' || tile.type === 'windowLit';
 
@@ -119,7 +120,7 @@ export class DestructionSystem {
         b.occupants--;
         this.events.emitT('eject', cx, cy, dir || (Math.random() < 0.5 ? -1 : 1));
       }
-      this.checkFloor(b, hit.floorIndex);
+      this.checkFloor(b, b.floors.indexOf(hit.floor));
     }
   }
 

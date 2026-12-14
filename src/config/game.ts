@@ -13,7 +13,7 @@ export const GROUND_Y = 196;
 export const WORLD_WIDTH = 1280;
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
-export const FLOOR_COLLAPSE_RATIO = 0.55;
+export const FLOOR_COLLAPSE_RATIO = 0.5;
 
 export const Depth = {
   sky: 0,
@@ -35,7 +35,7 @@ export const MonsterTuning = {
   jumpVelocity: -230,
   gravity: 520,
   climbSpeed: 50,
-  punchDamage: 2,
+  punchDamage: 3,
   punchCooldownMs: 260,
   eatHeal: 18,
 };

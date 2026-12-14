@@ -82,7 +82,7 @@ export class GameScene extends Phaser.Scene {
 
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
-      if (points >= 25) popups.score(points, x, y);
+      if (points >= 50) popups.score(points, x, y);
     });
 
     this.scene.launch('UI');

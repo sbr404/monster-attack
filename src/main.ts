@@ -29,3 +29,6 @@ const game = new Phaser.Game({
 window.addEventListener('resize', () => {
   if (game.scale.getMaxZoom() !== game.scale.zoom) game.scale.setMaxZoom();
 });
+
+// Expose the game for debugging / automated playtests in dev builds only.
+if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;

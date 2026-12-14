@@ -14,15 +14,21 @@ export type PopupKind = keyof typeof WORDS;
 
 /** Comic-book word popups and floating score numbers. */
 export class Popups {
+  /** Per-kind cooldown so a chain reaction doesn't bury the screen in words. */
+  private lastWord = new Map<PopupKind, number>();
+
   constructor(private scene: Phaser.Scene) {}
 
   word(kind: PopupKind, x: number, y: number, color: number = P.yellow) {
+    const now = this.scene.time.now;
+    if (now - (this.lastWord.get(kind) ?? -1e9) < 220) return;
+    this.lastWord.set(kind, now);
     const list = WORDS[kind];
     this.text(list[(Math.random() * list.length) | 0], x, y, color, kind === 'scream' ? 1 : 2);
   }
 
   score(points: number, x: number, y: number) {
-    this.text(`+${points}`, x, y, P.white, 1, 18);
+    this.text(`+${points}`, x + Math.round((Math.random() - 0.5) * 12), y, P.white, 1, 18);
   }
 
   text(msg: string, x: number, y: number, color: number, scale = 1, rise = 14) {

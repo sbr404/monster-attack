@@ -216,8 +216,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  /** Is there facade to cling to around this point? Samples a small grid so a single hole doesn't drop you. */
   private canClimbAt(x: number, y: number): boolean {
-    return this.d.destruction.tileAt(x, y) !== null || this.d.destruction.tileAt(x, y + 12) !== null;
+    const d = this.d.destruction;
+    for (const dy of [0, 8, 16]) for (const dx of [-6, 0, 6]) if (d.tileAt(x + dx, y + dy)) return true;
+    return false;
   }
 
   private startClimb() {
@@ -346,8 +349,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       rw = b.width - 4;
       rh = 8;
     } else {
-      rw = 18;
-      rh = 14;
+      rw = 20;
+      rh = 16;
       rx = f > 0 ? b.right - 6 : b.x - rw + 6;
       ry = b.y + 6;
     }
@@ -435,6 +438,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.play('monster_hurt');
     this.d.cam.shake(0.7);
     this.d.popups.text('BLEURGH...', this.x, this.y - 60, P.white, 2, 10);
-    this.scene.tweens.add({ targets: this, angle: -90 * this.facing, duration: 600, ease: 'Bounce.easeOut' });
+    // keel over (origin is at the feet, so lift by half the frame to lie on the street)
+    this.body.setEnable(false);
+    this.scene.tweens.add({ targets: this, angle: -90 * this.facing, y: this.y - 14, duration: 600, ease: 'Bounce.easeOut' });
   }
 }
