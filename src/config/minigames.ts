@@ -157,17 +157,17 @@ export const LunchTuning = {
   maxMisses: 5,
   /** Pop-ups: seconds between them (shrinks ×accel to minGap), seconds a tiny stays up (shrinks to minShow), how many may be up at once (grows to maxUp). */
   firstGap: 1.1,
-  accel: 0.96,
-  minGap: 0.6,
+  accel: 0.93,
+  minGap: 0.42,
   firstShow: 1.7,
   showAccel: 0.95,
-  minShow: 1.5,
-  maxUp: 4,
+  minShow: 0.75,
+  maxUp: 3,
   /** Every this many points another tiny may be up at once. */
   upEvery: 4,
   /** Seconds to pop up / duck back down; how far up they jump (px). */
-  popTime: 0.2,
-  duckTime: 0.1,
+  popTime: 0.1,
+  duckTime: 0.12,
   popRise: 5,
   /** The tongue: seconds to shoot out, seconds to pull back (with / without a tiny), lock after a miss. */
   shootTime: 0.07,
