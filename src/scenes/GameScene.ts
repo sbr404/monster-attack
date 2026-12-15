@@ -114,6 +114,7 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('cityDestroyed', 0);
     this.registry.set('hp', MonsterTuning.maxHp);
     this.registry.set('cinematic', false);
+    this.registry.set('portrait', null);
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
     this.sky = this.add.image(0, 0, 'sky').setScrollFactor(0).setDepth(Depth.sky);

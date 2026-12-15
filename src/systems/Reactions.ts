@@ -12,6 +12,24 @@ export interface ReactionShot {
 let shotId = 0;
 
 /**
+ * A face for a reaction: a random one of hers, but an angry moment gets her angry face (if she has
+ * one) and a happy one never does. Falls back to her portrait (`face_<id>`); null if she has neither.
+ */
+export function reactionFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, mood: ReactionMood): string | null {
+  const key = (m: ReactionMood) => `react_${def.id}_${m}`;
+  if (mood === 'angry' && textures.exists(key('angry'))) return key('angry');
+  const pool = (['gloat', 'happy'] as const).map(key).filter((k) => textures.exists(k));
+  if (pool.length) return pool[(Math.random() * pool.length) | 0];
+  return textures.exists(`face_${def.id}`) ? `face_${def.id}` : null;
+}
+
+/** A face that stays up (registry `portrait`, e.g. El Train's corner): framed like a reaction shot. */
+export interface PortraitShot {
+  key: string;
+  mood: ReactionMood;
+}
+
+/**
  * Reaction shots: on big moments (a mini-game won or lost, a building leveled, a bus busted,
  * combo tiers, eating streaks, getting hurt) her framed face pops up in the HUD's lower left.
  * One at a time, with a cooldown; a mini-game's result always gets one.
@@ -59,9 +77,8 @@ export class Reactions {
     if (this.cool > 0 && !force) return;
     // mini-games keep their own faces on screen: only their result gets a shot
     if (this.registry.get('cinematic') && !force) return;
-    const own = `react_${this.def.id}_${mood}`;
-    const key = this.textures.exists(own) ? own : `face_${this.def.id}`;
-    if (!this.textures.exists(key)) return;
+    const key = reactionFace(this.textures, this.def, mood);
+    if (!key) return;
     this.cool = T.cooldown;
     this.registry.set('reaction', { id: ++shotId, key, mood } satisfies ReactionShot);
   }

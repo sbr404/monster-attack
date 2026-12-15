@@ -9,6 +9,8 @@ import type { ElStation } from '../entities/ElStation';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
 import { MiniGame } from './MiniGame';
+import { reactionFace } from '../systems/Reactions';
+import type { ReactionMood } from '../config/characters';
 
 type Phase = 'reach' | 'car' | 'swap' | 'finale' | 'end';
 
@@ -134,7 +136,12 @@ export class ElTrain extends MiniGame {
   private lipStains = 0;
 
   // her face in the corner, her running commentary, pop streaks
-  private portrait: Phaser.GameObjects.Image | null = null;
+  /** The framed face in the HUD's lower left is up (registry `portrait`). */
+  private portrait = false;
+  /** How bloody the finger is in this car (0 clean, 1, 2). */
+  private handBlood = 0;
+  /** Scream bursts: when the last one went up. */
+  private lastScream = -1;
   private portraitMouth = { x: 0, y: 0 };
   private lastLine = -99;
   private lastPop = -99;
@@ -187,18 +194,18 @@ export class ElTrain extends MiniGame {
     }
   }
 
-  /** Her hand from the side (light or dark), mirrored to point left. */
-  private handTexture(): string {
+  /** Her hand from the side (light or dark; clean, a little or very bloody), mirrored to point left. */
+  private handTexture(blood = 0): string {
     const { scene, monster } = this.h;
     const tone = monster.def.skin === 'dark' ? 1 : 0;
-    const key = `elHand${tone}`;
+    const key = `elHand${tone}_${blood}`;
     if (scene.textures.exists(key)) return key;
     const tex = scene.textures.createCanvas(key, HAND.w, HAND.h)!;
     const ctx = tex.getContext();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(HAND.w, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(scene.textures.get('sideHand').getSourceImage() as CanvasImageSource, tone * HAND.w, 0, HAND.w, HAND.h, 0, 0, HAND.w, HAND.h);
+    ctx.drawImage(scene.textures.get('sideHand').getSourceImage() as CanvasImageSource, (tone * 3 + blood) * HAND.w, 0, HAND.w, HAND.h, 0, 0, HAND.w, HAND.h);
     tex.refresh();
     return key;
   }
@@ -215,6 +222,9 @@ export class ElTrain extends MiniGame {
   /** A side car rolls in from the left, crammed with riders. */
   private buildCar() {
     const { scene } = this.h;
+    // a clean finger for each car (she wipes it on the next one)
+    this.handBlood = 0;
+    if (this.hand) this.hand.setTexture(this.handTexture(0));
     // in from the left: the finger waits on the right
     const x0 = this.wx(-EL_SIDE.w / 2 - 40);
     const car = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.car));
@@ -279,6 +289,13 @@ export class ElTrain extends MiniGame {
   }
 
   private placeFinger() {
+    // the deeper the finger has been into this car, the bloodier it gets (a third in, two thirds in)
+    const k = (TIP_REST - this.tipU) / (TIP_REST - TIP_MIN);
+    const stage = k > T.bloodAt[1] ? 2 : k > T.bloodAt[0] ? 1 : 0;
+    if (stage > this.handBlood && this.phase === 'car') {
+      this.handBlood = stage;
+      this.hand.setTexture(this.handTexture(stage));
+    }
     this.hand.setPosition(Math.round(this.lu(this.tipU)), Math.round(this.lv(FINGER_V) - HAND.fingerY * HAND.scale) - 5);
   }
 
@@ -556,7 +573,11 @@ export class ElTrain extends MiniGame {
     fx.bloodFountain(p.x, p.y, T.fountain);
     fx.gibs(p.x, p.y, (Math.random() * 5) | 0, -0.4, 170);
     fx.gibs(p.x, p.y, (Math.random() * 5) | 0, 0.4, 170);
-    popups.word('squish', p.x, p.y - 22);
+    // a comic scream (not too many at once)
+    if (this.time - this.lastScream > T.screamGap) {
+      this.lastScream = this.time;
+      popups.scream(p.x + (Math.random() - 0.5) * 30, p.y - 26 - Math.random() * 14);
+    } else popups.word('squish', p.x, p.y - 22);
     events.emitT('kill', 1, false);
     events.emitT('score', Score.squish * 2, p.x, p.y - 12);
     if (this.phase === 'car') this.popStreak();
@@ -585,17 +606,21 @@ export class ElTrain extends MiniGame {
     return this.tipU <= TIP_MIN + 3 && this.carSquished >= Math.ceil(this.carTotal * T.clearShare);
   }
 
-  /** Her grinning face in the lower left corner (the side cars), where her commentary comes from. */
-  private buildPortrait() {
+  /** Her face in a comic frame in the HUD's lower left (the side cars), where her commentary comes from. */
+  private buildPortrait(mood: ReactionMood = 'gloat') {
     const { scene, monster } = this.h;
-    const key = `face_${monster.def.id}`;
-    if (!scene.textures.exists(key)) return;
-    const img = this.add(scene.add.image(this.wx(4), GAME_HEIGHT, key).setOrigin(0, 1).setDepth(D.portrait));
-    this.portrait = img;
-    const m = monster.def.faceMouth ?? { x: Math.round(img.width / 2), y: Math.round(img.height * 0.75) };
-    this.portraitMouth = { x: img.x + m.x, y: img.y - img.height + m.y };
-    img.setY(GAME_HEIGHT + img.height);
-    scene.tweens.add({ targets: img, y: GAME_HEIGHT, duration: 400, ease: 'Back.Out' });
+    const key = reactionFace(scene.textures, monster.def, mood);
+    if (!key) return;
+    this.portrait = true;
+    this.h.scene.registry.set('portrait', { key, mood });
+    // the bubble's tail points at the panel's upper right (view px, as the panel sits on the HUD)
+    this.portraitMouth = { x: this.wx(T.portraitMouth.x), y: T.portraitMouth.y };
+  }
+
+  private dropPortrait() {
+    if (!this.portrait) return;
+    this.portrait = false;
+    this.h.scene.registry.set('portrait', null);
   }
 
   /** A line of her commentary (`[id.train]`, now and then a laugh), out of the corner portrait or her mouth in the finale. */
@@ -618,6 +643,7 @@ export class ElTrain extends MiniGame {
     const tier = T.streakTiers.indexOf(this.streak);
     if (tier >= 0) {
       this.banner(T.streakWords[tier], 0.4 + tier * 0.2);
+      this.buildPortrait(Math.random() < 0.5 ? 'gloat' : 'happy');
       this.comment();
     } else if (Math.random() < T.lineChance) this.comment();
   }
@@ -716,11 +742,10 @@ export class ElTrain extends MiniGame {
     }
   }
 
-  /** Shake, colour split, a rock of the camera and a beat of hit-stop, scaled 0..1+. */
+  /** Shake, a rock of the camera and a beat of hit-stop, scaled 0..1+. */
   private juice(k: number) {
     const { cam, hitStop } = this.h;
     cam.shake(Math.min(1, 0.3 + k * 0.5));
-    cam.lensHit(Math.min(1, k * 0.5));
     cam.wobble((Math.random() < 0.5 ? -1 : 1) * Math.min(0.08, 0.02 + k * 0.03));
     hitStop.trigger(Math.min(4, 2 + Math.round(k * 2)));
   }
@@ -745,7 +770,7 @@ export class ElTrain extends MiniGame {
       ease: 'Quad.In',
       onComplete: () => {
         if (this.phase === 'end') return;
-        this.portrait?.setVisible(false);
+        this.dropPortrait();
         mid();
         this.h.sfx.play('rumble', { vol: 0.8 });
         scene.tweens.add({ targets: black, alpha: 0, delay: T.blackHold * 1000, duration: T.blackOut * 1000, ease: 'Quad.Out' });
@@ -1215,6 +1240,7 @@ export class ElTrain extends MiniGame {
   }
 
   finish() {
+    this.dropPortrait();
     if (this.set.length) this.clearSet();
     this.unhookParticles();
     this.h.monster.setVisible(true);

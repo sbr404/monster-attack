@@ -94,6 +94,10 @@ the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.pn
 
 ## El Train: `public/sprites/eltrain/`
 
+### `public/sprites/hands/side.png`: 121x67 frames, 6 in a row
+Her pointing hand from the side (drawn mirrored, 3x): light skin clean, a little bloody, very bloody, then the same
+for dark skin. The finger turns bloodier a third and two thirds of the way into each car (`ElTrainTuning.bloodAt`).
+
 ### `side.png`: one 184x60 frame
 The car cut open from the side (stages 1 and 2): back wall with windows, poles, bench seats, floor (top at y 48),
 bogies. The far (left) end is closed, the right end open above y 20 (the finger comes in there). The fittings that
@@ -108,7 +112,8 @@ update its box and its spots.
 ### `station.png` (free-form, boxes in `EL_STATION_RECTS`): `car wreck pillar deck deckBroken pillarBroken`
 The train on the street. Boxes: car 0,0 50x24; wreck (a car crushed into a ball) 52,1 31x21; deck 0,31 52x7 (tiled
 along the track); deckBroken 0,47 57x17; pillar 84,0 25x100 (feet on the street, cropped at the deck); pillarBroken
-110,45 25x55. On a win the pillars snap and the deck pieces fall into a heap.
+110,45 25x55; deckEnd 0,71 55x17 (the track's right end with a signal post, its deck 8px down; mirrored for the left
+end). On a win the pillars snap and the deck pieces fall into a heap.
 
 ### `riders.png`: 128x128 cells, 8 people
 Who rides the train: one pose each, feet on the bottom edge. Shrunk at load (averaged, crisp alpha) to a quarter for

@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { Depth, GROUND_Y } from '../config/game';
 import { ElTrainTuning as T } from '../config/minigames';
-import { EL_STATION_RECTS, EL_STREET_CAR } from '../assets/art/eltrain';
+import { DECK_END_Y, EL_STATION_RECTS, EL_STREET_CAR } from '../assets/art/eltrain';
 import { ElTrain } from '../minigames/ElTrain';
 import type { Interactable, MiniGame } from '../minigames/MiniGame';
 
@@ -41,6 +41,14 @@ export class ElStation implements Interactable {
     for (let x = this.x - half; x < this.x + half; x += dw) {
       const w = Math.min(dw, this.x + half - x);
       this.decks.push(scene.add.image(x, deck, 'elStation', Assets.frame('elStation', 'deck')).setOrigin(0).setCrop(0, 0, w, dh).setDepth(Depth.buildings + 2));
+    }
+    // the track's ends (a signal post on each), the left one mirrored
+    const [, , ew, eh] = EL_STATION_RECTS.deckEnd;
+    for (const right of [false, true]) {
+      const ex = right ? this.x + half - 2 : this.x - half + 2 - ew;
+      this.decks.push(
+        scene.add.image(ex, deck - DECK_END_Y, 'elStation', Assets.frame('elStation', 'deckEnd')).setOrigin(0).setCrop(0, 0, ew, eh).setFlipX(!right).setDepth(Depth.buildings + 2),
+      );
     }
     // the train: three cars
     this.train = scene.add.container(this.x, deck).setDepth(Depth.buildings + 3);

@@ -10,6 +10,7 @@ import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font'
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
 import { KEY_FRAMES, drawKey } from './art/keys';
+import { BURST_FRAMES, BURST_H, BURST_W, drawBurst } from './art/burst';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
 import { APARTMENT_FRAMES, ROOM, drawApartment, drawRoomFrame } from './art/apartment';
@@ -153,6 +154,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'hillsFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, false) },
   { key: 'hillsNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, true) },
   { key: 'street', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawStreet(pen) },
+  // comic scream bursts
+  { key: 'burst', frameWidth: BURST_W, frameHeight: BURST_H, frames: [...BURST_FRAMES], draw: (pen, f, i) => drawBurst(pen, f, i) },
   // tutorial keycaps (the HUD writes the letter on top)
   { key: 'keys', frameWidth: 32, frameHeight: 14, frames: [...KEY_FRAMES], draw: (pen, f) => drawKey(pen, f) },
   { key: 'streetDamage', frameWidth: 48, frameHeight: 20, frames: [...STREET_DAMAGE_FRAMES], draw: (pen, f) => drawStreetDamage(pen, f) },

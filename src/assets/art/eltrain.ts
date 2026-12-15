@@ -59,7 +59,7 @@ export const EL_BREAK_RECTS = { window: [0, 0, 32, 19], pole: [32, 0, 11, 35], s
 
 /** The street model (`station.png`, free-form): a car, a crushed car, the track deck and a pillar, whole and broken. */
 export const EL_STATION_CELL = { w: 57, h: 100 };
-export const EL_STATION_FRAMES = ['car', 'wreck', 'pillar', 'deck', 'deckBroken', 'pillarBroken'] as const;
+export const EL_STATION_FRAMES = ['car', 'wreck', 'pillar', 'deck', 'deckBroken', 'pillarBroken', 'deckEnd'] as const;
 export const EL_STATION_RECTS = {
   car: [0, 0, 50, 24],
   wreck: [52, 1, 31, 21],
@@ -67,7 +67,10 @@ export const EL_STATION_RECTS = {
   deckBroken: [0, 47, 57, 17],
   pillar: [84, 0, 25, 100],
   pillarBroken: [110, 45, 25, 55],
+  /** The track's right end (a signal post on top; mirrored for the left end). Its deck is `DECK_END_Y` px down. */
+  deckEnd: [0, 71, 55, 17],
 } as const;
+export const DECK_END_Y = 8;
 export const EL_STREET_CAR = { w: 50, h: 24 };
 
 const BODY = P.silver;
@@ -267,6 +270,8 @@ export function drawElStation(pen: Pen, frame: string) {
     }
     pen.rect(0, ph - 3, pw, 3, P.gray);
     if (frame === 'pillarBroken') pen.clear(0, 0, pw, 4);
+  } else if (frame === 'deckEnd') {
+    pen.rect(0, 8, 52, 7, P.steel).hline(0, 8, 52, P.gray).rect(50, 9, 3, 6, P.steel).vline(44, 1, 7, P.ink).rect(43, 1, 3, 2, P.ink).outline(P.ink);
   } else if (frame === 'deckBroken') {
     pen.line(0, 2, 20, 4, P.steel, 4).line(20, 4, 40, 13, P.steel, 4).line(40, 13, 56, 12, P.steel, 3).outline(P.ink);
   } else {

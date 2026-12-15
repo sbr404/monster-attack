@@ -1,3 +1,6 @@
+import SCREAMS_RAW from '../content/screams.txt?raw';
+import { BURST_FRAMES } from '../assets/art/burst';
+import { Assets } from '../assets/AssetLoader';
 import * as Phaser from 'phaser';
 import { FONT_CELL_H } from '../assets/art/font';
 import { Depth, RES } from '../config/game';
@@ -65,6 +68,8 @@ const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
   mustard: 'chomp',
   icecream: 'chomp',
 };
+
+const SCREAMS = SCREAMS_RAW.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.toUpperCase());
 
 interface Bubble {
   box: Phaser.GameObjects.Container;
@@ -163,6 +168,26 @@ export class Popups {
     const st = TextStyle.comment;
     const scale = msg.length * 4 * st.scale > 250 ? 2 : st.scale;
     this.text(msg, x, y, st.color, scale, rise);
+  }
+
+  /**
+   * A comic scream of pain and panic: a jagged red burst with the word on it, popping in at a tilt
+   * (lines from `content/screams.txt`; on-screen size the same at any zoom).
+   */
+  scream(x: number, y: number, msg = SCREAMS[(Math.random() * SCREAMS.length) | 0]) {
+    const z = this.scene.cameras.main.zoom / RES;
+    const s = Math.max(1 / RES, Math.round((1 / z) * RES) / RES);
+    const frame = Assets.frame('burst', BURST_FRAMES[(Math.random() * BURST_FRAMES.length) | 0]);
+    const bg = this.scene.add.image(0, 0, 'burst', frame).setFlipX(Math.random() < 0.5);
+    const t = this.scene.add.bitmapText(0, -1, 'font', msg).setOrigin(0.5).setTint(P.yellow).setLetterSpacing(-1).setScale(msg.length > 5 ? 2.5 : 3);
+    const box = this.scene.add
+      .container(Math.round(x), Math.round(y), [bg, t])
+      .setDepth(Depth.popups)
+      .setScale(0.3 * s)
+      .setAngle((Math.random() - 0.5) * 24);
+    this.sfx?.play('scream', { x, rate: 0.8 + Math.random() * 0.7, vol: 0.7 });
+    this.scene.tweens.add({ targets: box, scale: s, duration: 160, ease: 'Back.Out' });
+    this.scene.tweens.add({ targets: box, y: Math.round(y - 10 / z), alpha: 0, delay: 520, duration: 260, onComplete: () => box.destroy() });
   }
 
   score(points: number, x: number, y: number) {
