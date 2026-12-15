@@ -375,11 +375,13 @@ export const ElTrainTuning = {
   /** Her commentary: at least this many seconds between lines, chance per pop of a line. Pops less than `streakGap` s apart build a streak; shouts at these streak counts. */
   lineGap: 2.6,
   /** Her commentary bubble's tail: the framed face's upper right on the HUD (view px). */
-  portraitMouth: { x: 74, y: 138 },
+  portraitMouth: { x: 74, y: 155 },
   /** The finger gets a little / very bloody once it has been this far into a car (share of its length). */
   bloodAt: [1 / 3, 2 / 3] as const,
   /** Seconds between two comic scream bursts (squishes in between just get a word). */
   screamGap: 0.35,
+  /** A squished rider's gore fountain leans this way (-1 left .. 1 right; up is always up). */
+  fountainDir: 0.9,
   lineChance: 0.06,
   streakGap: 0.5,
   streakTiers: [4, 8, 14] as number[],

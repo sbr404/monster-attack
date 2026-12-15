@@ -569,14 +569,16 @@ export class ElTrain extends MiniGame {
   private burst(r: Rider) {
     const { scene, fx, popups, events, cam, hitStop } = this.h;
     const p = this.world(r.u, EL_SIDE.floor - LANE_LIFT[r.lane] - SIDE_H / 2 - (r.on ? SHOULDERS : 0));
-    fx.blood(p.x, p.y, 70, 240, 0, 1.6);
-    fx.bloodFountain(p.x, p.y, T.fountain);
-    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, -0.4, 170);
-    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, 0.4, 170);
+    // the gore sprays up and to the right (out of the car's open end, past the finger)
+    const d = T.fountainDir;
+    fx.blood(p.x, p.y, 70, 240, d * 0.6, 1.6);
+    fx.bloodFountain(p.x, p.y, T.fountain, d);
+    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, d * 0.5, 170);
+    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, d, 170);
     // a comic scream (not too many at once)
     if (this.time - this.lastScream > T.screamGap) {
       this.lastScream = this.time;
-      popups.scream(p.x + (Math.random() - 0.5) * 30, p.y - 26 - Math.random() * 14);
+      popups.scream(p.x + (Math.random() - 0.5) * 30, p.y - 46 - Math.random() * 14);
     } else popups.word('squish', p.x, p.y - 22);
     events.emitT('kill', 1, false);
     events.emitT('score', Score.squish * 2, p.x, p.y - 12);

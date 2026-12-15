@@ -284,12 +284,12 @@ export class Effects {
   }
 
   /** Fountain of blood that keeps spurting for a while. */
-  bloodFountain(x: number, y: number, durationMs = 700) {
+  bloodFountain(x: number, y: number, durationMs = 700, dir = 0) {
     const ev = this.scene.time.addEvent({
       delay: 40,
       repeat: Math.floor(durationMs / 40),
       callback: () => {
-        this.blood(x, y, 4, 110, 0, 1.4);
+        this.blood(x, y, 4, 110, dir, 1.4);
       },
     });
     return ev;

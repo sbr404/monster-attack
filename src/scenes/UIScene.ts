@@ -225,9 +225,9 @@ export class UIScene extends Phaser.Scene {
     return { box: this.add.container(0, 0, parts).setDepth(BAR_DEPTH + 2), W };
   }
 
-  /** Where the panel's centre sits: the lower left, above the ticker and the bars. */
-  private panelAt(W: number) {
-    return { x: 6 + W / 2, y: GAME_HEIGHT - TICKER_H - 4 - W / 2 };
+  /** Where the panel's centre sits: the lower left, above the ticker and the bars (`low`: a standing portrait, its face down on the screen's edge). */
+  private panelAt(W: number, low = false) {
+    return { x: 6 + W / 2, y: low ? GAME_HEIGHT - 32 : GAME_HEIGHT - TICKER_H - 4 - W / 2 };
   }
 
   /** Her face popping up for a moment in the lower left. */
@@ -267,7 +267,7 @@ export class UIScene extends Phaser.Scene {
     this.shot?.destroy();
     this.shot = null;
     const { box, W } = this.facePanel(v.key, v.mood);
-    const at = this.panelAt(W);
+    const at = this.panelAt(W, true);
     this.portraitBox = box;
     box.setAngle(-3);
     if (old) {
