@@ -1,0 +1,15 @@
+# TUTORIAL POPUPS (level 1)
+# One step per line:  id | keys | text
+# keys: key names separated by spaces (A D E R F Q W SPACE SHIFT ALT ...); + and / are shown as they are.
+# The id ties the line to its trigger in config/levels.ts; the text is shown in capitals.
+walk  | A / D     | WALK
+run   | SHIFT     | HOLD WHILE WALKING TO RUN. KEEP RUNNING TO SPRINT!
+punch | ALT       | PUNCH THE HOUSE
+stomp | F         | STOMP ON THEM
+grab  | E         | GRAB SOMEONE...
+eat   | E         | ...AND EAT THEM
+car   | E + R     | GRAB A CAR AND THROW IT
+jump  | SPACE     | JUMP. WITH A / D: LEAP
+climb | W         | CLIMB THE BUILDING
+treat | E         | ICE CREAM! STEP ON THE TRUCK OR EAT IT FOR HP
+super | Q         | SUPER ATTACK READY!

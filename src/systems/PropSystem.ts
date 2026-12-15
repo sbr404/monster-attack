@@ -16,12 +16,12 @@ import type { TrafficSystem } from './TrafficSystem';
 const SIZE: Record<ClutterKind, { w: number; h: number }> = {
   pine: { w: 12, h: 37 },
   fence: { w: 16, h: 10 },
-  postbox: { w: 8, h: 17 },
+  postbox: { w: 7, h: 11 },
   lamp: { w: 6, h: 36 },
-  mailbox: { w: 8, h: 11 },
-  trash: { w: 9, h: 14 },
-  hydrant: { w: 8, h: 12 },
-  bench: { w: 14, h: 10 },
+  mailbox: { w: 7, h: 8 },
+  trash: { w: 8, h: 9 },
+  hydrant: { w: 6, h: 8 },
+  bench: { w: 12, h: 6 },
 };
 
 /** A piece of street clutter. */
@@ -67,7 +67,12 @@ export class PropSystem {
       def.subway.every((e) => e < x0 - T.clearSubway || e > x1 + T.clearSubway) &&
       taken.every(([a, b]) => b < x0 - T.gap || a > x1 + T.gap);
 
-    for (const spec of def.clutter) {
+    const L = def.layout;
+    if (L) {
+      for (const p of L.props) for (let k = 0; k < (p.run ?? 1); k++) this.add(p.kind, p.x + k * SIZE[p.kind].w);
+      for (const g of L.crowds) for (let k = 0; k < g.n; k++) crowd.spawn(g.x + rnd.between(-(g.spread ?? 24), g.spread ?? 24));
+    }
+    for (const spec of L ? [] : def.clutter) {
       const n = Math.round(World.width / spec.every);
       for (let i = 0; i < n; i++) {
         const run = spec.run ? rnd.between(spec.run[0], spec.run[1]) : 1;
@@ -91,8 +96,8 @@ export class PropSystem {
       crowd.spawn(x + 14);
     }
     // ice cream trucks, mobbed by a queue
-    for (let i = 0; i < def.icecream; i++) {
-      const x = Math.round(((i + 0.45 + rnd.frac() * 0.3) * World.width) / def.icecream);
+    const trucks = L ? L.icecream : Array.from({ length: def.icecream }, (_, i) => Math.round(((i + 0.45 + rnd.frac() * 0.3) * World.width) / def.icecream));
+    for (const x of trucks) {
       if (def.subway.some((e) => Math.abs(e - x) < T.clearSubway + 20)) continue;
       traffic.spawn('icecream', x, rnd.frac() < 0.5 ? -1 : 1);
       const n = rnd.between(T.icecreamCrowd[0], T.icecreamCrowd[1]);

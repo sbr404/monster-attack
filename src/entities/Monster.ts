@@ -1,6 +1,7 @@
+import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, StompTuning, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -10,7 +11,7 @@ import { Palette as P } from '../config/palette';
 import type { CameraFx } from '../systems/CameraFx';
 import type { CrowdSystem } from '../systems/CrowdSystem';
 import type { DestructionSystem } from '../systems/destruction/DestructionSystem';
-import type { GameEvents } from '../systems/GameEvents';
+import type { ActKind, GameEvents } from '../systems/GameEvents';
 import type { HitStop } from '../systems/HitStop';
 import type { InputMap } from '../systems/Input';
 import type { Effects } from '../systems/particles/Effects';
@@ -34,6 +35,7 @@ export interface MonsterDeps {
   events: GameEvents;
   /** Radioactive barrels lying about (science lab). */
   barrels: Barrel[];
+  street: StreetDamage;
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
@@ -99,6 +101,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private superLock = 0;
   /** Running (Shift). */
   private sprinting = false;
+  /** Running build-up: seconds run without a break (and which way), 0..1 how far into the sprint, px since the last tread. */
+  private runTime = 0;
+  private runDir = 0;
+  boost = 0;
+  private strideAcc = 0;
   /** Sideways speed of the current leap (Space + direction), 0 for a straight jump. */
   private leapVx = 0;
   private climbTime = 0;
@@ -380,7 +387,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else if (this.dash) this.updateDash(dt);
     else {
       const sprint = input.down('sprint') && ax !== 0 && !rooted;
-      const base = T.walkSpeed * this.speedMul * (sprint ? T.sprintMul : 1);
+      // keep running and she shifts up into a sprint (any break, turn or jump drops her back)
+      const was = this.boost;
+      if (sprint && this.loco === 'ground' && ax === this.runDir && this.action === 'none') this.runTime += dt;
+      else this.runTime = 0;
+      this.runDir = sprint ? ax : 0;
+      this.boost = Phaser.Math.Clamp((this.runTime - SprintTuning.after) / SprintTuning.ramp, 0, 1);
+      if (was === 0 && this.boost > 0) {
+        this.sfx?.play('woosh', { x: this.x });
+        this.d.popups.word('woosh', this.x, this.body.y - 6);
+        this.d.events.emitT('act', 'sprint');
+      }
+      const base = T.walkSpeed * this.speedMul * (sprint ? T.sprintMul : 1) * (1 + (SprintTuning.topMul - 1) * this.boost);
       const speed = rooted ? 0 : this.action === 'punch' ? base * 0.35 : base;
       if (this.loco === 'air') {
         // a leap keeps its sideways speed (with a little steering); a straight jump drifts
@@ -388,12 +406,22 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       } else {
         b.setVelocityX(ax * speed);
         this.sprinting = sprint;
+        if (ax !== 0 && !this.locked && speed > 0) this.act(sprint ? 'run' : 'walk');
+        // treads: a sprint (or a big giant's walk) pounds the street
+        if ((this.boost > 0 || this.growth >= StreetTuning.printGrowth) && grounded && !this.onRoof && Math.abs(b.velocity.x) > 1) {
+          this.strideAcc += Math.abs(b.velocity.x) * dt;
+          if (this.strideAcc >= SprintTuning.stride * this.size) {
+            this.strideAcc = 0;
+            this.tread();
+          }
+        }
       }
 
       if (!this.locked && input.pressed('jump') && grounded && !rooted) {
         this.sfx?.play('jump', { x: this.x });
         b.setVelocityY(T.jumpVelocity);
         this.leapVx = ax !== 0 ? ax * Math.max(T.leapSpeed, Math.abs(b.velocity.x)) : 0;
+        this.act(this.leapVx !== 0 ? 'leap' : 'jump');
         this.loco = 'air';
         this.onRoof = false;
         this.squash(0.8, 1.22);
@@ -410,7 +438,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
 
       // W / Up in front of a facade: grab on and climb (from the street or mid-jump)
-      if (this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) this.startClimb();
+      if (this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) {
+        this.startClimb();
+        this.act('climb');
+      }
     }
 
     // ---- actions
@@ -419,16 +450,19 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     } else if (this.action === 'none') {
       if (input.pressed('stomp') && grounded && this.loco === 'ground') {
         this.startStomp();
+        this.act('stomp');
       } else if (input.pressed('super') && this.superReady && grounded && this.loco !== 'climb') {
         this.startSuper();
+        this.act('super');
       } else if (input.pressed('eat')) {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
-        else if (v?.treat) (this.quirk = null), this.startAction('eat');
+        else if (v?.treat) (this.quirk = null), this.startAction('eat'), this.act('treat');
         else if (v && v.isBus && v.passengers > 0) this.startDrink();
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze');
         else if (this.holding) {
+          this.act('eat');
           this.quirk = this.holding instanceof Civilian && !this.bundle.length ? this.rollQuirk(false) : null;
           // the hand quirks use their own anim if she has one (`<anim>_<quirk>`), else her squeezing anim; the mouth ones her eating anim
           const own = this.quirk && this.scene.anims.exists(`${this.def.anim}_${this.quirk}`);
@@ -436,8 +470,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         }
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
+        this.act(this.holding instanceof Vehicle ? 'throwCar' : 'throw');
         this.throwHeld();
       } else if (input.pressed('punch') && this.punchCooldown <= 0) {
+        this.act('punch');
         if (ay > 0 && grounded && this.def.lowSmash) this.startAction('smash');
         else this.startPunch(ay > 0 && this.onRoof);
       }
@@ -502,6 +538,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private slamming = false;
 
+  /** Tell the tutorial (and anyone listening) what she just did. */
+  private act(kind: ActKind) {
+    this.d.events.emitT('act', kind);
+  }
+
   private startSlam() {
     this.slamming = true;
     this.leapVx = 0;
@@ -509,6 +550,20 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sfx?.play('woosh', { x: this.x, rate: 0.8 });
     this.d.popups.word('woosh', this.x, this.body.y - 6);
     this.d.cam.shake(0.1);
+  }
+
+  /** One sprinting footfall: a thump, a cracked footprint, and whatever she brushes past takes a knock. */
+  private tread() {
+    const feet = this.body.bottom;
+    const k = Math.max(this.boost, 0.4);
+    this.d.cam.shake(SprintTuning.shake * k * this.size);
+    this.sfx?.play('stomp', { x: this.x, vol: 0.25 * k });
+    this.d.fx.dust(this.x - this.facing * 4, feet, 4, 8, 6);
+    this.d.street.mark('print', this.x, this.size);
+    if (this.boost <= 0) return;
+    const b = this.body;
+    this.d.destruction.hitRect(b.x - 4, b.y, b.width + 8, b.height, SprintTuning.damage, this.facing);
+    this.d.props.hitRange(b.x, b.right, this.x - this.facing * 10);
   }
 
   private onLand() {
@@ -527,6 +582,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.hitStop.trigger(heavy ? 3 : 2);
     this.d.fx.dustWave(this.x, this.y, this.def.body.w * this.size, heavy ? 30 : 16);
     this.d.events.emitT('quake', this.x, this.y, heavy ? 200 : 140);
+    if (!this.onRoof && this.body.bottom > GROUND_Y - 6) this.d.street.crater(this.x, (impact - 120) / 160 + (slam ? 1 : 0), this.size);
     // Every jump lands as a stomp: squish & flatten everything close, crack the buildings around.
     const r = Math.round((this.def.body.w / 2 + this.T.landRadius) * this.size * (slam ? this.T.slamRadiusMul : 1));
     const x0 = this.x - r;
@@ -714,6 +770,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else if (t instanceof Vehicle) this.d.traffic.grab(t);
     else this.d.crowd.grab(t);
     this.holding = t;
+    this.act(t instanceof Vehicle ? 'grabCar' : 'grab');
     this.bundle = t instanceof Civilian ? this.pendingBundle : [];
     this.pendingBundle = [];
     for (const c of this.bundle) this.d.crowd.grab(c);
@@ -1236,7 +1293,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   // ----------------------------------------------------------------- anim
 
   private updateAnimation(ax: number, ay: number) {
-    this.anims.timeScale = (this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) : 1) * this.speedMul;
+    this.anims.timeScale = (this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) * (1 + this.boost * 0.5) : 1) * this.speedMul;
     if (this.dash) return this.playAnim('walk');
     if (this.action !== 'none' && this.action !== 'reach') return; // one-shots already playing
     if (this.action === 'reach') return this.playAnim('reach');

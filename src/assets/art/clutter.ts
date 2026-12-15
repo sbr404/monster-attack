@@ -73,14 +73,13 @@ const DRAW: Record<ClutterKind, (pen: Pen, broken: boolean) => void> = {
 
   postbox(pen, broken) {
     if (broken) {
-      pen.rect(7, B - 3, 2, 4, P.skinDark).px(7, B - 4, P.sand);
-      pen.rect(9, B - 3, 6, 4, P.silver).hline(9, B - 3, 6, P.white).rect(10, B - 2, 1, 2, P.blood);
+      pen.rect(7, B - 2, 1, 3, P.skinDark);
+      pen.rect(9, B - 2, 5, 3, P.silver).hline(9, B - 2, 5, P.white).px(10, B - 1, P.blood);
       return;
     }
-    pen.rect(7, B - 9, 2, 10, P.skinDark);
-    pen.rect(4, B - 14, 8, 5, P.silver).hline(5, B - 15, 6, P.silver).hline(5, B - 14, 6, P.white);
-    pen.vline(4, B - 13, 4, P.gray).hline(4, B - 9, 8, P.gray);
-    pen.rect(12, B - 17, 1, 5, P.gray).rect(12, B - 17, 2, 2, P.blood);
+    pen.rect(7, B - 5, 1, 6, P.skinDark);
+    pen.rect(5, B - 8, 6, 3, P.silver).hline(5, B - 8, 6, P.white).hline(5, B - 5, 6, P.gray);
+    pen.vline(11, B - 10, 3, P.gray).px(12, B - 10, P.blood);
   },
 
   lamp(pen, broken) {
@@ -98,48 +97,45 @@ const DRAW: Record<ClutterKind, (pen: Pen, broken: boolean) => void> = {
 
   mailbox(pen, broken) {
     if (broken) {
-      pen.rect(2, B - 4, 12, 5, P.navy).hline(3, B - 5, 10, P.navy).hline(3, B - 4, 10, P.glassDark);
-      pen.hline(4, B - 2, 5, P.ink).rect(10, B - 2, 2, 2, P.white);
+      pen.rect(3, B - 2, 9, 3, P.navy).hline(4, B - 2, 7, P.glassDark).px(6, B - 1, P.ink).px(10, B - 1, P.white);
       return;
     }
-    pen.rect(5, B - 2, 2, 3, P.steel).rect(9, B - 2, 2, 3, P.steel);
-    pen.rect(4, B - 10, 8, 8, P.navy).hline(5, B - 11, 6, P.navy).hline(5, B - 10, 6, P.glassDark);
-    pen.vline(4, B - 9, 7, P.glassDark);
-    pen.hline(6, B - 8, 4, P.ink).rect(6, B - 5, 4, 1, P.white);
+    pen.px(5, B, P.steel).px(9, B, P.steel);
+    pen.rect(4, B - 6, 6, 6, P.navy).hline(5, B - 7, 4, P.navy).hline(5, B - 6, 4, P.glassDark);
+    pen.hline(5, B - 4, 3, P.ink).hline(5, B - 2, 3, P.white);
   },
 
   trash(pen, broken) {
     if (broken) {
-      pen.rect(2, B - 6, 11, 7, P.gray).vline(5, B - 6, 7, P.steel).vline(9, B - 6, 7, P.steel);
-      pen.rect(12, B - 6, 2, 7, P.slate);
-      pen.rect(13, B - 2, 3, 3, P.monsterDark).px(14, B - 3, P.white);
+      pen.rect(3, B - 3, 8, 4, P.gray).vline(6, B - 3, 4, P.steel);
+      pen.rect(11, B - 1, 2, 2, P.monsterDark).px(12, B - 2, P.white);
       return;
     }
-    pen.rect(4, B - 11, 8, 12, P.gray).vline(6, B - 10, 10, P.steel).vline(9, B - 10, 10, P.steel);
-    pen.rect(3, B - 13, 10, 2, P.silver).rect(7, B - 14, 2, 1, P.silver);
-    pen.px(5, B - 14, P.monsterDark).px(11, B - 14, P.white);
+    pen.rect(5, B - 5, 6, 6, P.gray).vline(7, B - 4, 5, P.steel).vline(9, B - 4, 5, P.steel);
+    pen.rect(4, B - 7, 8, 2, P.silver).px(7, B - 8, P.silver);
+    pen.px(5, B - 8, P.monsterDark);
   },
 
   hydrant(pen, broken) {
     if (broken) {
-      pen.rect(5, B - 3, 6, 4, P.blood).hline(5, B - 3, 6, P.bloodDark).rect(6, B - 4, 4, 1, P.glassLight);
+      pen.rect(6, B - 1, 4, 2, P.blood).px(7, B - 2, P.glassLight).px(8, B - 3, P.glassLight);
       return;
     }
-    pen.rect(5, B - 9, 6, 10, P.blood).vline(6, B - 9, 9, P.bloodLight);
-    pen.rect(4, B - 1, 8, 2, P.bloodDark);
-    pen.rect(5, B - 11, 6, 2, P.bloodLight).rect(7, B - 12, 2, 1, P.blood);
-    pen.rect(3, B - 7, 2, 2, P.blood).rect(11, B - 7, 2, 2, P.blood);
+    pen.rect(6, B - 5, 4, 6, P.blood).vline(6, B - 5, 5, P.bloodLight);
+    pen.hline(5, B, 6, P.bloodDark);
+    pen.rect(6, B - 6, 4, 1, P.bloodLight).px(7, B - 7, P.blood).px(8, B - 7, P.blood);
+    pen.px(5, B - 3, P.blood).px(10, B - 3, P.blood);
   },
 
   bench(pen, broken) {
     if (broken) {
-      pen.line(0, B - 6, 7, B, P.skinDark, 2).line(15, B - 6, 8, B, P.skinDark, 2);
-      pen.rect(2, B - 1, 2, 2, P.steel).rect(12, B - 1, 2, 2, P.steel);
+      pen.line(2, B - 3, 7, B, P.skinDark).line(13, B - 3, 8, B, P.skinDark);
+      pen.px(3, B, P.steel).px(12, B, P.steel);
       return;
     }
-    pen.rect(1, B - 9, 14, 2, P.skinDark).hline(1, B - 9, 14, P.skinMid);
-    pen.rect(1, B - 5, 14, 2, P.skinDark).hline(1, B - 5, 14, P.skinMid);
-    pen.rect(2, B - 3, 2, 4, P.steel).rect(12, B - 3, 2, 4, P.steel).vline(2, B - 7, 2, P.steel).vline(13, B - 7, 2, P.steel);
+    pen.hline(2, B - 5, 12, P.skinMid).hline(2, B - 4, 12, P.skinDark);
+    pen.hline(2, B - 2, 12, P.skinMid);
+    pen.vline(3, B - 1, 2, P.steel).vline(12, B - 1, 2, P.steel).px(3, B - 3, P.steel).px(12, B - 3, P.steel);
   },
 };
 

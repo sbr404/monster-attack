@@ -86,6 +86,46 @@ export function drawStreet(pen: Pen) {
   for (let i = 0; i < 14; i++) pen.px(Math.floor(r() * 32), 6 + Math.floor(r() * 14), i % 2 ? P.night : P.steel);
 }
 
+/**
+ * Damage left on the street (48x20 cells, drawn over the street tile from its top: rows 0-3 the sidewalk, 4 the
+ * curb, 5-19 the road). Centred on x 24.
+ */
+export const STREET_DAMAGE_FRAMES = ['crack0', 'crack1', 'print', 'crater', 'craterBig'] as const;
+export type StreetDamage = (typeof STREET_DAMAGE_FRAMES)[number];
+
+export function drawStreetDamage(pen: Pen, frame: string) {
+  const r = seeded(frame.length * 17 + frame.charCodeAt(frame.length - 1));
+  const crack = (x: number, y: number, n: number, c: number) => {
+    let cx = x;
+    let cy = y;
+    for (let i = 0; i < n; i++) {
+      pen.px(cx, cy, c);
+      cx += r() < 0.5 ? -1 : 1;
+      if (r() < 0.6) cy = Math.max(0, Math.min(19, cy + (r() < 0.5 ? -1 : 1)));
+    }
+  };
+  const hole = (rx: number, ry: number, cy: number) => {
+    pen.ellipse(24, cy, rx + 2, ry + 1, P.concreteDark);
+    pen.ellipse(24, cy, rx, ry, P.ink);
+    pen.ellipse(24, cy + 1, rx - 2, Math.max(1, ry - 2), P.night);
+    for (let i = 0; i < 6; i++) pen.px(24 - rx + ((r() * rx * 2) | 0), cy - ry - 1 + ((r() * 2) | 0), P.concrete);
+  };
+  if (frame === 'crack0' || frame === 'crack1') {
+    const n = frame === 'crack0' ? 3 : 5;
+    for (let i = 0; i < n; i++) crack(24, 1 + ((r() * 4) | 0), 8 + ((r() * 10) | 0), i % 2 ? P.ink : P.night);
+  } else if (frame === 'print') {
+    // a foot-shaped dent in the sidewalk, cracks running off it
+    pen.rect(18, 0, 12, 4, P.concreteDark).hline(18, 0, 12, P.ink).rect(19, 1, 10, 2, P.slate);
+    for (let i = 0; i < 4; i++) crack(18 + ((r() * 12) | 0), 3, 6 + ((r() * 6) | 0), P.ink);
+  } else if (frame === 'crater') {
+    hole(8, 4, 6);
+    for (let i = 0; i < 6; i++) crack(24 + (i % 2 ? 9 : -9), 4 + ((r() * 8) | 0), 7, P.ink);
+  } else {
+    hole(15, 7, 9);
+    for (let i = 0; i < 10; i++) crack(24 + (i % 2 ? 16 : -16), 2 + ((r() * 14) | 0), 9, P.ink);
+  }
+}
+
 export const DEBRIS_FRAMES = BUILDING_STYLES.flatMap((s) => [`${s}0`, `${s}1`]);
 
 /** 16x16 chunk of wall for Matter debris. */

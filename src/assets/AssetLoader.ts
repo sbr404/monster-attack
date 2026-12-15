@@ -5,6 +5,7 @@ import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS } from './art/font';
 import type { SheetAsset } from './types';
 import { SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
+import { Palette } from '../config/palette';
 import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
 
 /** Downscale a loaded image by an integer factor `n`: average each n×n block (alpha-weighted), then threshold alpha. */
@@ -42,6 +43,29 @@ function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
     }
   }
   tex.context.putImageData(out, 0, 0);
+  tex.refresh();
+}
+
+/** Give everything on a canvas texture a 1px `color` outline (transparent pixels touching an opaque one). */
+function outlineCanvas(tex: Phaser.Textures.CanvasTexture, color: number) {
+  const { width: w, height: h } = tex;
+  const img = tex.context.getImageData(0, 0, w, h);
+  const d = img.data;
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0;
+  const mark: number[] = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (solid(x, y)) continue;
+      if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) mark.push((y * w + x) * 4);
+    }
+  }
+  for (const o of mark) {
+    d[o] = (color >> 16) & 255;
+    d[o + 1] = (color >> 8) & 255;
+    d[o + 2] = color & 255;
+    d[o + 3] = 255;
+  }
+  tex.context.putImageData(img, 0, 0);
   tex.refresh();
 }
 
@@ -122,6 +146,8 @@ export const Assets = {
         const key = `elRiders${n}`;
         if (scene.textures.exists(key)) continue;
         shrink(scene, 'elRidersSrc', key, n);
+        // the shrink averages the art's outline away: draw a fresh one
+        if (n > 1) outlineCanvas(scene.textures.get(key) as Phaser.Textures.CanvasTexture, Palette.ink);
         const tex = scene.textures.get(key);
         const fw = Math.floor(EL_RIDER_CELL / n);
         for (let i = 0; i < EL_RIDER_COUNT; i++) tex.add(i, 0, Math.min(tex.source[0].width - fw, Math.round((i * EL_RIDER_CELL) / n)), 0, fw, fw);

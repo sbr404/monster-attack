@@ -96,6 +96,8 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
+- [ ] **street damage** `streetDamage` 48x20: `crack0 crack1 print crater craterBig` (drawn on the street, origin top centre)
+- [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),
   fonts `font` / `fontInk`
@@ -119,7 +121,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
-- [ ] level 1 tutorial (separate from the mini-games)
+- [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
+- [ ] tutorial: playtest the trigger positions and texts
+- [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
 - [ ] tuning levels 2-4
 - [ ] character select screen (with per-giant stats) between Title and Map
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale

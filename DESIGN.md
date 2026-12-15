@@ -230,7 +230,7 @@ gives +25. Crushed, thrown or eaten, it splatters mint, vanilla and chocolate ev
 
 ## Campaign (M2, in progress)
 Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.
-1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; Apartment Squish in one of the midrises, no enemies (the tutorial comes later).
+1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; Apartment Squish in one of the midrises, no enemies. Laid out by hand (`LevelDef.layout`) for the tutorial: popups in the top right with keycaps teach walk, run/sprint, punch, stomp, grab, eat, throw a car, jump/leap, the ice cream truck, climbing and the super.
 2. **Grumblor City** (3600 px): the classic street; Subway Rush, Sky High Bar and Apartment Squish; single police officers (later).
 3. **New Grumblor** (4800 px): taller and busier; all three mini-games; police, SWAT, riot vehicles (later).
 4. **The Capital** (6000 px): biggest and tallest; everything above plus the army and tanks (later).

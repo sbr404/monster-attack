@@ -5,10 +5,11 @@ import { MONSTER_FRAMES, drawMonster } from './art/monster';
 import { CIVILIAN_FRAMES, CIVILIAN_VARIANTS, drawCivilian } from './art/civilian';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
-import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawHills, drawStreet } from './art/environment';
+import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawHills, drawStreet, drawStreetDamage } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
+import { KEY_FRAMES, drawKey } from './art/keys';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
 import { APARTMENT_FRAMES, ROOM, drawApartment, drawRoomFrame } from './art/apartment';
@@ -152,6 +153,9 @@ export const SHEETS: SheetAsset[] = [
   { key: 'hillsFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, false) },
   { key: 'hillsNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, true) },
   { key: 'street', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawStreet(pen) },
+  // tutorial keycaps (the HUD writes the letter on top)
+  { key: 'keys', frameWidth: 32, frameHeight: 14, frames: [...KEY_FRAMES], draw: (pen, f) => drawKey(pen, f) },
+  { key: 'streetDamage', frameWidth: 48, frameHeight: 20, frames: [...STREET_DAMAGE_FRAMES], draw: (pen, f) => drawStreetDamage(pen, f) },
   {
     key: 'ui',
     frameWidth: 72,

@@ -41,6 +41,35 @@ export const Depth = {
   popups: 50,
 } as const;
 
+/** Damage left on the street (`systems/StreetDamage`): most marks kept, least distance (px) between two of a kind. */
+/** Tutorial popups (level 1): seconds before an ignored step goes away, the tick's stay, the slide. */
+export const TutorialTuning = {
+  timeout: 16,
+  tickHold: 0.9,
+  slide: 0.25,
+  /** People / a car brought in for a step: this far ahead of her (px). */
+  ahead: 90,
+};
+
+export const StreetTuning = {
+  max: 150,
+  /** From this growth level her plain walk leaves cracked footprints too. */
+  printGrowth: 6,
+  spacing: { crack0: 10, crack1: 10, print: 12, crater: 20, craterBig: 28 } as Record<'crack0' | 'crack1' | 'print' | 'crater' | 'craterBig', number>,
+};
+
+/** Keep running (Shift) and she builds up to a sprint. */
+export const SprintTuning = {
+  /** Seconds of running before she starts to speed up, seconds to reach top speed, top speed × the run speed. */
+  after: 2.5,
+  ramp: 0.5,
+  topMul: 2,
+  /** A tread every this many px (× her size): camera shake, building damage (per tread, to what she brushes past). */
+  stride: 22,
+  shake: 0.12,
+  damage: 1,
+};
+
 export const MonsterTuning = {
   maxHp: 100,
   hungerPerSecond: 1.2,

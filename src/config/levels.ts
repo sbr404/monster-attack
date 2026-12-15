@@ -1,5 +1,6 @@
 import type { ClutterKind } from '../assets/art/clutter';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
+import type { ActKind } from '../systems/GameEvents';
 
 const HOUSES: BuildingStyle[] = [...HOUSE_STYLES];
 
@@ -35,6 +36,35 @@ export interface ForceSpec {
   kind: ForceKind;
   /** Most of them on the street at once. */
   max: number;
+}
+
+/** A hand-placed street (instead of the random zones): buildings, clutter, crowds and trucks. */
+export interface LevelLayout {
+  /** Left to right; cols are 8 px each. */
+  buildings: { x: number; cols: number; floors: number; style: BuildingStyle }[];
+  /** Clutter at exact x (`run`: that many touching pieces, fences). */
+  props: { kind: ClutterKind; x: number; run?: number }[];
+  /** A group of `n` people around x (spread px either side, default 24). */
+  crowds: { x: number; n: number; spread?: number }[];
+  /** Ice cream trucks (with their queue) at these x. */
+  icecream: number[];
+}
+
+/**
+ * A tutorial popup (`systems/Tutorial`): shown once the giant passes `at` (and the step before
+ * is done), until she does one of `done` (`count` times) or `TutorialTuning.timeout` runs out.
+ * The keys and text are the `id` line in `content/tutorial.txt`.
+ */
+export interface TutorialStep {
+  id: string;
+  at: number;
+  done: ActKind[];
+  count?: number;
+  /** Bring props along when it shows: people / a car ahead of her. */
+  people?: number;
+  car?: boolean;
+  /** Fill her super meter. */
+  charge?: boolean;
 }
 
 export interface LevelDef {
@@ -87,6 +117,10 @@ export interface LevelDef {
   forces: ForceSpec[];
   /** Put the science lab on the building nearest this x (default: somewhere random). */
   labAt?: number;
+  /** Hand-placed street (replaces `zones`, `clutter` and `icecream`). */
+  layout?: LevelLayout;
+  /** Tutorial popups, in order. */
+  tutorial?: TutorialStep[];
   /** Dev test street (not on the map, nothing saved; Esc / winning go back to the title). */
   test?: boolean;
 }
@@ -107,6 +141,68 @@ const CITY_CLUTTER: ClutterSpec[] = [
   { kind: 'hydrant', every: 280 },
   { kind: 'bench', every: 300 },
 ];
+
+/** Level 1, placed by hand to go with the tutorial: houses, a little main street of shops, more houses, midrises. */
+const SLEEPY_PINES: LevelLayout = {
+  buildings: [
+    { x: 190, cols: 6, floors: 1, style: 'houseBlue' },
+    { x: 266, cols: 7, floors: 2, style: 'housePink' },
+    // the house to punch
+    { x: 362, cols: 7, floors: 1, style: 'houseMint' },
+    { x: 452, cols: 5, floors: 1, style: 'housePeach' },
+    { x: 520, cols: 8, floors: 2, style: 'houseBlue' },
+    { x: 640, cols: 6, floors: 1, style: 'housePink' },
+    { x: 710, cols: 7, floors: 2, style: 'houseMint' },
+    { x: 800, cols: 6, floors: 1, style: 'housePeach' },
+    // main street
+    { x: 880, cols: 8, floors: 2, style: 'shop' },
+    { x: 952, cols: 7, floors: 1, style: 'shop' },
+    { x: 1016, cols: 9, floors: 2, style: 'shop' },
+    { x: 1098, cols: 6, floors: 2, style: 'shop' },
+    { x: 1156, cols: 8, floors: 1, style: 'shop' },
+    { x: 1226, cols: 7, floors: 2, style: 'shop' },
+    // more houses (the ice cream truck parks among them)
+    { x: 1320, cols: 6, floors: 1, style: 'houseMint' },
+    { x: 1390, cols: 7, floors: 2, style: 'houseBlue' },
+    { x: 1520, cols: 6, floors: 1, style: 'housePink' },
+    { x: 1590, cols: 8, floors: 2, style: 'housePeach' },
+    { x: 1690, cols: 5, floors: 1, style: 'houseMint' },
+    // midrises: the climbing wall
+    { x: 1850, cols: 8, floors: 5, style: 'apartment' },
+    { x: 1950, cols: 9, floors: 6, style: 'apartment' },
+    { x: 2060, cols: 7, floors: 4, style: 'apartment' },
+    { x: 2150, cols: 10, floors: 7, style: 'apartment' },
+  ],
+  props: [
+    { kind: 'pine', x: 160 },
+    { kind: 'postbox', x: 250 },
+    { kind: 'fence', x: 330, run: 2 },
+    { kind: 'pine', x: 432 },
+    { kind: 'lamp', x: 505 },
+    { kind: 'fence', x: 595, run: 3 },
+    { kind: 'pine', x: 690 },
+    { kind: 'postbox', x: 780 },
+    { kind: 'lamp', x: 860 },
+    { kind: 'pine', x: 1300 },
+    { kind: 'fence', x: 1360, run: 2 },
+    { kind: 'postbox', x: 1505 },
+    { kind: 'pine', x: 1650 },
+    { kind: 'fence', x: 1740, run: 4 },
+    { kind: 'pine', x: 1815 },
+    { kind: 'lamp', x: 1935 },
+    { kind: 'lamp', x: 2120 },
+    { kind: 'pine', x: 2300 },
+  ],
+  crowds: [
+    { x: 320, n: 4 },
+    { x: 620, n: 8, spread: 30 },
+    { x: 1000, n: 6 },
+    { x: 1250, n: 6 },
+    { x: 1800, n: 6 },
+    { x: 2100, n: 10, spread: 40 },
+  ],
+  icecream: [1460],
+};
 
 export const LEVELS: LevelDef[] = [
   {
@@ -139,6 +235,20 @@ export const LEVELS: LevelDef[] = [
     icecream: 1,
     crowd: 0.45,
     traffic: 0.5,
+    layout: SLEEPY_PINES,
+    tutorial: [
+      { id: 'walk', at: 0, done: ['walk', 'run'], count: 40 },
+      { id: 'run', at: 230, done: ['sprint'] },
+      { id: 'punch', at: 0, done: ['punch'], count: 3 },
+      { id: 'stomp', at: 560, done: ['stomp'], count: 2, people: 6 },
+      { id: 'grab', at: 0, done: ['grab'], people: 4 },
+      { id: 'eat', at: 0, done: ['eat'] },
+      { id: 'car', at: 900, done: ['throwCar'], car: true },
+      { id: 'jump', at: 1150, done: ['leap', 'jump'], count: 2 },
+      { id: 'treat', at: 1380, done: ['treat'] },
+      { id: 'climb', at: 1800, done: ['climb'] },
+      { id: 'super', at: 1980, done: ['super'], charge: true },
+    ],
     intro: 'intro-1',
     outro: 'outro',
     map: { x: 56, y: 150 },

@@ -212,10 +212,11 @@ export class ElTrain extends MiniGame {
     return v - EL_SIDE.h / 2;
   }
 
-  /** A side car rolls in from the right, crammed with riders. */
-  private buildCar(fromLeft = false) {
+  /** A side car rolls in from the left, crammed with riders. */
+  private buildCar() {
     const { scene } = this.h;
-    const x0 = fromLeft ? this.wx(-EL_SIDE.w / 2 - 40) : this.wx(GAME_WIDTH + EL_SIDE.w / 2 + 40);
+    // in from the left: the finger waits on the right
+    const x0 = this.wx(-EL_SIDE.w / 2 - 40);
     const car = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.car));
     this.car = car;
     this.front?.destroy();
@@ -691,7 +692,7 @@ export class ElTrain extends MiniGame {
           this.h.cam.shake(0.5);
           if (!last) {
             this.carNo++;
-            this.buildCar(true);
+            this.buildCar();
             this.go('car');
           }
         },

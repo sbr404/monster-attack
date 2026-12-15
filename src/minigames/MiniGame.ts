@@ -16,7 +16,8 @@ import { FACE_DEPTH } from './SkyBarStage';
 
 /** HUD beat pads: the pad lit right now (0 = none), and the ring closing in on the next beat's pad (step 0..3, -1 = none). */
 export interface MiniPads {
-  lit: -1 | 0 | 1;
+  /** Which pad is lit: -1 left, 1 right, 2 both, 0 none. */
+  lit: -1 | 0 | 1 | 2;
   ringSide: -1 | 1;
   ring: number;
 }

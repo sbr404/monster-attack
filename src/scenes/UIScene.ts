@@ -10,6 +10,9 @@ import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
 import type { MiniPads } from '../minigames/MiniGame';
 import { pixelView } from '../systems/View';
+import type { TutorialView } from '../systems/Tutorial';
+import { KEY_CAP_W, KEY_FACE_H, KEY_WIDE_W } from '../assets/art/keys';
+import { TutorialTuning } from '../config/game';
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
 /** News ticker: bar height (px) and crawl speed (px/s). */
@@ -25,6 +28,10 @@ const CUT_BAR = 30;
 /** Mini-game beat pads: distance from the centre, height (px). */
 const PAD_DX = 44;
 const PAD_Y = GAME_HEIGHT - CINE_BAR - 14;
+/** Tutorial popup: top of the panel (under the score and counters), text wrap width, padding (px). */
+const TUT_Y = 48;
+const TUT_TEXT_W = 96;
+const TUT_PAD = 4;
 
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
@@ -95,11 +102,15 @@ export class UIScene extends Phaser.Scene {
     this.registry.events.on('changedata-news', this.onNews, this);
     this.registry.set('titleCard', null);
     this.registry.events.on('changedata-titleCard', this.onTitleCard, this);
+    this.tut = null;
+    this.tutOut = [];
+    this.registry.events.on('changedata-tutorial', this.onTutorial, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
       this.registry.events.off('changedata-news', this.onNews, this);
       this.registry.events.off('changedata-miniJudge', this.onJudge, this);
+      this.registry.events.off('changedata-tutorial', this.onTutorial, this);
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
@@ -153,6 +164,7 @@ export class UIScene extends Phaser.Scene {
     this.statsA = Phaser.Math.Clamp(this.statsA + ((cut ? -1 : 1) * dts) / CINE_SLIDE, 0, 1);
     for (const o of this.stats) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha?.(this.statsA);
     this.updateMiniHud();
+    this.updateTutorial(dts);
     this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
@@ -166,7 +178,7 @@ export class UIScene extends Phaser.Scene {
     const pads: MiniPads | null = this.registry.get('miniPads') ?? null;
     this.pads.forEach((p, i) => {
       p.setVisible(!!pads);
-      if (pads) p.setFrame(Assets.frame('garage', `pad${i ? 'D' : 'A'}${pads.lit === (i ? 1 : -1) ? 'Lit' : ''}`));
+      if (pads) p.setFrame(Assets.frame('garage', `pad${i ? 'D' : 'A'}${pads.lit === 2 || pads.lit === (i ? 1 : -1) ? 'Lit' : ''}`));
     });
     const ring = pads && pads.ring >= 0 ? pads.ring : -1;
     this.padRing.setVisible(ring >= 0);
@@ -174,6 +186,84 @@ export class UIScene extends Phaser.Scene {
   }
 
   private shout: Phaser.GameObjects.Image | null = null;
+
+  // ---------------------------------------------------------------- tutorial popup
+  private tut: { box: Phaser.GameObjects.Container; w: number; id: number; caps: Phaser.GameObjects.Image[]; text: Phaser.GameObjects.BitmapText; t: number } | null = null;
+  /** Popups on their way out (sliding off to the right). */
+  private tutOut: Phaser.GameObjects.Container[] = [];
+
+  private onTutorial(_p: unknown, v: TutorialView | null) {
+    if (v && this.tut?.id === v.id) {
+      if (v.done) this.tickTutorial();
+      return;
+    }
+    if (this.tut) this.tutOut.push(this.tut.box);
+    this.tut = null;
+    if (v) this.buildTutorial(v);
+  }
+
+  /** A panel: keycaps (letters in the ink font), then the text; it slides in from the right. */
+  private buildTutorial(v: TutorialView) {
+    const box = this.add.container(GAME_WIDTH + 2, TUT_Y).setDepth(BAR_DEPTH - 1);
+    const caps: Phaser.GameObjects.Image[] = [];
+    let x = TUT_PAD;
+    const capY = TUT_PAD;
+    for (const k of v.keys) {
+      if (k === '+' || k === '/') {
+        box.add(this.add.bitmapText(x, capY + 3, 'font', k).setLetterSpacing(-1));
+        x += 6;
+        continue;
+      }
+      const wide = k.length > 1;
+      const cap = this.add.image(x, capY, 'keys', Assets.frame('keys', wide ? 'wide' : 'cap')).setOrigin(0);
+      const label = this.add.bitmapText(x + Math.floor((wide ? KEY_WIDE_W : KEY_CAP_W) / 2), capY + 2, 'fontInk', k).setOrigin(0.5, 0).setLetterSpacing(-1);
+      cap.setData('label', label).setData('wide', wide);
+      caps.push(cap);
+      box.add([cap, label]);
+      x += (wide ? KEY_WIDE_W : KEY_CAP_W) + 2;
+    }
+    const tx = x + 2;
+    const text = this.add.bitmapText(tx, TUT_PAD + 1, 'font', v.text).setLetterSpacing(-1).setMaxWidth(TUT_TEXT_W);
+    const w = Math.ceil(tx + Math.max(text.width, 10) + TUT_PAD);
+    const h = Math.max(KEY_FACE_H + 4, Math.ceil(text.height)) + TUT_PAD * 2;
+    const rect = (c: number, rx: number, ry: number, rw: number, rh: number, a = 1) =>
+      this.add.image(rx, ry, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(rw, rh).setTint(c).setTintMode(Phaser.TintModes.FILL).setAlpha(a);
+    box.addAt([rect(P.ink, 0, 0, w, h, 0.85), rect(P.yellow, 0, 0, 1, h)], 0);
+    box.add(text);
+    this.tut = { box, w, id: v.id, caps, text, t: 0 };
+    if (v.done) this.tickTutorial();
+  }
+
+  private tickTutorial() {
+    const t = this.tut;
+    if (!t || t.box.getData('done')) return;
+    t.box.setData('done', true);
+    t.text.setTint(P.monsterLight);
+    t.box.add(this.add.image(t.w - 14, -4, 'keys', Assets.frame('keys', 'tick')).setOrigin(0));
+    Sfx.of(this).play('good');
+  }
+
+  private updateTutorial(dt: number) {
+    const k = Math.min(1, dt / TutorialTuning.slide * 4);
+    const t = this.tut;
+    if (t) {
+      t.t += dt;
+      t.box.x = Math.round(t.box.x + (GAME_WIDTH - 6 - t.w - t.box.x) * k);
+      t.box.setAlpha(this.statsA);
+      // the keys press themselves now and then: this is the one
+      const down = !t.box.getData('done') && t.t % 1 > 0.8;
+      for (const c of t.caps) {
+        c.setFrame(Assets.frame('keys', `${c.getData('wide') ? 'wide' : 'cap'}${down ? 'Down' : ''}`));
+        (c.getData('label') as Phaser.GameObjects.BitmapText).setY(c.y + 2 + (down ? 1 : 0));
+      }
+    }
+    this.tutOut = this.tutOut.filter((b) => {
+      b.x += (GAME_WIDTH + 8 - b.x) * k + 1;
+      if (b.x < GAME_WIDTH + 4) return true;
+      b.destroy();
+      return false;
+    });
+  }
 
   // ---------------------------------------------------------------- news ticker
   private tickerText!: Phaser.GameObjects.BitmapText;

@@ -1,6 +1,9 @@
 import * as Phaser from 'phaser';
 import type { Building, Floor } from '../entities/Building';
 
+/** Things the giant does that the tutorial ticks off. */
+export type ActKind = 'walk' | 'run' | 'sprint' | 'jump' | 'leap' | 'punch' | 'stomp' | 'grab' | 'eat' | 'throw' | 'throwCar' | 'climb' | 'super' | 'grabCar' | 'treat';
+
 /** Typed gameplay event bus shared by systems & entities within GameScene. */
 export interface GameEventMap {
   /** Points scored at a world position (for popups). */
@@ -25,6 +28,8 @@ export interface GameEventMap {
   minigame: [won: boolean];
   /** A treat (the ice cream truck) was squished: the giant gets `hp`. */
   treat: [hp: number, x: number, y: number];
+  /** The giant did something the tutorial teaches (`systems/Tutorial`). */
+  act: [kind: ActKind];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

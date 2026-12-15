@@ -511,6 +511,8 @@ export class ParkingGarage extends MiniGame {
       f.img.y = Math.round(this.hoverY - 16 * k);
     }
     cam.shake(0.03 + 0.12 * k);
+    // both pads lit (blinking): press them together
+    this.showPads({ lit: Math.floor(this.phaseTime * 6) % 3 ? 2 : 0, ringSide: 1, ring: -1 });
     if (input.pressed('left')) this.slamL = this.phaseTime;
     if (input.pressed('right')) this.slamR = this.phaseTime;
     const both = Math.abs(this.slamL - this.slamR) < 0.25 && this.slamL > 0.3 && this.slamR > 0.3;

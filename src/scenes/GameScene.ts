@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
 import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, World } from '../config/game';
@@ -6,6 +7,7 @@ import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
 import { LevelStats } from '../systems/LevelStats';
+import { Tutorial } from '../systems/Tutorial';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
 import { ApartmentTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
@@ -55,6 +57,7 @@ export class GameScene extends Phaser.Scene {
   private level = 1;
   private def!: LevelDef;
   private stats!: LevelStats;
+  private tutorial: Tutorial | null = null;
   /** The intro / outro playing (the giant is locked meanwhile). */
   private cutscene: Cutscene | null = null;
   private input2!: InputMap;
@@ -144,8 +147,17 @@ export class GameScene extends Phaser.Scene {
     this.traffic = new TrafficSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction, this.crowd);
     this.props = new PropSystem(this, fx, popups, this.camFx, events, this.crowd, this.traffic, this.destruction, this.def);
 
+    // the street takes a beating: craters under stomps, cracks where things come down
+    const street = new StreetDamage(this);
+    events.onT('stomp', (x, y, r) => {
+      if (y > GROUND_Y - 6) street.crater(x, r / 22);
+    });
+    events.onT('leveled', (x) => street.mark('crack1', x));
+    events.onT('wrecked', (x) => street.mark('crack0', x));
+
     const character = getCharacter(this.registry.get('character'));
     this.monster = new Monster(this, 100, GROUND_Y - 10, character, {
+      street,
       barrels: this.barrels,
       input,
       destruction: this.destruction,
@@ -246,6 +258,9 @@ export class GameScene extends Phaser.Scene {
       }
     });
     this.stats = new LevelStats(this.registry, events);
+    this.tutorial = this.def.tutorial
+      ? new Tutorial(this.registry, events, this.def.tutorial, { crowd: this.crowd, traffic: this.traffic, charge: () => this.monster.addCharge(this.monster.def.superAttack.kills) })
+      : null;
     this.input2 = input;
     this.sfx = sfx;
     this.playCutscene(this.def.intro, () => {});
@@ -270,6 +285,7 @@ export class GameScene extends Phaser.Scene {
     if (this.frozen) return;
 
     this.cutscene?.update(dt);
+    this.tutorial?.update(dt, this.monster.x, this.monster.facing, !!this.cutscene || !!this.runner.active || this.won || this.monster.dead);
     if (!this.cutscene && !this.won && !this.monster.dead) this.stats.update(dt);
     this.monster.update(dt);
     this.runner.update(dt);
@@ -342,8 +358,8 @@ export class GameScene extends Phaser.Scene {
     const subway = this.def.subway;
     let x = 190;
     let seed = 1;
-    const plan: { x: number; cols: number; floors: number; style: BuildingStyle }[] = [];
-    while (true) {
+    const plan: { x: number; cols: number; floors: number; style: BuildingStyle }[] = this.def.layout ? this.def.layout.buildings.map((b) => ({ ...b })) : [];
+    while (!this.def.layout) {
       const zone = this.def.zones.find((z) => x < z.until * World.width) ?? this.def.zones[this.def.zones.length - 1];
       const style = zone.styles[rnd.between(0, zone.styles.length - 1)];
       const tall = style === 'office';
