@@ -203,6 +203,26 @@ export const Score = {
   carCrush: 150,
   passenger: 40,
   busCrush: 2500,
+  /** Street clutter knocked over (pines are worth `prop * 3`). */
+  prop: 20,
+  hotdog: 300,
+};
+
+/** Street clutter (`systems/PropSystem`) and the hot dog cart. */
+export const PropTuning = {
+  /** Keep this far (px) from doors, subway entrances and other props. */
+  clearDoor: 12,
+  clearSubway: 34,
+  gap: 14,
+  /** A toppling pine: fall time (s) and how far it reaches along the street (px). */
+  timberTime: 0.45,
+  timberLength: 34,
+  /** A broken hydrant gushes for this long (ms). */
+  gushMs: 3500,
+  /** Broken props fade away after this many seconds. */
+  life: 25,
+  /** Eating a whole hot dog cart. */
+  hotdogHeal: 30,
 };
 
 export const TrafficTuning = {

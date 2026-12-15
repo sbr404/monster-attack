@@ -167,6 +167,48 @@ export class Effects {
     }
   }
 
+  /** A broken hydrant: a column of water that keeps gushing (and washes nothing away). */
+  water(x: number, y: number, durationMs = 3000) {
+    this.sfx?.play('splat', { x, rate: 1.6, vol: 0.5 });
+    return this.scene.time.addEvent({
+      delay: 40,
+      repeat: Math.floor(durationMs / 40),
+      callback: () => {
+        for (let i = 0; i < 6; i++) {
+          this.fx.emit({
+            frame: pick(['px1', 'px2', 'drop']),
+            x: x + rand(-1.5, 1.5),
+            y,
+            vx: rand(-30, 30),
+            vy: -rand(170, 230),
+            gravity: 380,
+            tint: pick([P.glass, P.glassLight, P.glassLight, P.white]),
+            life: 2,
+            ground: GroundMode.Die,
+          });
+        }
+      },
+    });
+  }
+
+  /** Hot dog cart eaten: ketchup, mustard and bun crumbs everywhere. */
+  condiments(x: number, y: number, count = 40, dir = 0) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'px2', 'drop']),
+        x: x + rand(-2, 2),
+        y: y + rand(-2, 2),
+        vx: rand(-0.8, 0.8) * 120 + dir * 70,
+        vy: -rand(0.2, 1.1) * 120,
+        gravity: 400,
+        tint: pick([P.bloodLight, P.yellow, P.yellow, P.sand, P.peach]),
+        life: 4,
+        ground: GroundMode.Splat,
+        fade: false,
+      });
+    }
+  }
+
   /** A big wet smear of blood straight onto whatever wall is at (x, y). */
   wallSplat(x: number, y: number, count = 10, radius = 7) {
     const hit = this.fx.wallHit;

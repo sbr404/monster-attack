@@ -1,3 +1,4 @@
+import type { ClutterKind } from '../assets/art/clutter';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
 
 const HOUSES: BuildingStyle[] = [...HOUSE_STYLES];
@@ -18,6 +19,14 @@ export interface StreetZone {
   cols?: [number, number];
   /** Empty space between buildings (px), [min, max]. Default [10, 36]. */
   gap?: [number, number];
+}
+
+/** Street clutter: about one `kind` every `every` px (jittered; kept clear of doors and subway entrances). */
+export interface ClutterSpec {
+  kind: ClutterKind;
+  every: number;
+  /** Placed as a row of this many touching pieces, [min, max] (fences). Default 1. */
+  run?: [number, number];
 }
 
 /** Opposing forces (not in the game yet: the next milestone reads this). */
@@ -50,6 +59,10 @@ export interface LevelDef {
   bars: number[];
   /** Lunch Break (Happy Food Corp. towers) on the tall office nearest each x. */
   towers: number[];
+  /** Breakable props on the sidewalk. */
+  clutter: ClutterSpec[];
+  /** Hot dog carts parked along the street (pick up, throw, or eat whole for HP). */
+  hotdogs: number;
   /** How busy the street is: multiplies the number of people / cars. */
   crowd: number;
   traffic: number;
@@ -66,6 +79,20 @@ export interface LevelDef {
 
 /** The classic street mix (level 2's look). */
 const CITY: StreetZone = { until: 1, styles: ['brick', 'concrete', 'office'] };
+
+const SUBURB_CLUTTER: ClutterSpec[] = [
+  { kind: 'pine', every: 110 },
+  { kind: 'fence', every: 120, run: [2, 4] },
+  { kind: 'postbox', every: 150 },
+  { kind: 'lamp', every: 260 },
+];
+const CITY_CLUTTER: ClutterSpec[] = [
+  { kind: 'lamp', every: 150 },
+  { kind: 'mailbox', every: 320 },
+  { kind: 'trash', every: 190 },
+  { kind: 'hydrant', every: 280 },
+  { kind: 'bench', every: 300 },
+];
 
 export const LEVELS: LevelDef[] = [
   {
@@ -89,6 +116,8 @@ export const LEVELS: LevelDef[] = [
     subway: [],
     bars: [],
     towers: [],
+    clutter: SUBURB_CLUTTER,
+    hotdogs: 0,
     crowd: 0.45,
     traffic: 0.5,
     intro: 'intro-1',
@@ -108,6 +137,8 @@ export const LEVELS: LevelDef[] = [
     subway: [560, 1660, 2820],
     bars: [1100, 2250, 3250],
     towers: [],
+    clutter: CITY_CLUTTER,
+    hotdogs: 2,
     crowd: 1,
     traffic: 1,
     intro: 'intro-2',
@@ -130,6 +161,8 @@ export const LEVELS: LevelDef[] = [
     subway: [600, 1900, 3300, 4300],
     bars: [1250, 2650, 3900],
     towers: [900, 3000],
+    clutter: CITY_CLUTTER,
+    hotdogs: 3,
     crowd: 1.15,
     traffic: 1.2,
     intro: 'intro-3',
@@ -156,6 +189,8 @@ export const LEVELS: LevelDef[] = [
     subway: [600, 1800, 3000, 4300, 5400],
     bars: [1300, 2700, 4000, 5200],
     towers: [900, 2400, 3700, 4900],
+    clutter: CITY_CLUTTER,
+    hotdogs: 4,
     crowd: 1.3,
     traffic: 1.4,
     intro: 'intro-4',

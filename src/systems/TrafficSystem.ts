@@ -292,6 +292,11 @@ export class TrafficSystem {
     while (wrecks.length > T.maxWrecks) this.remove(wrecks.shift()!);
   }
 
+  /** Gone without a trace (eaten whole). */
+  consume(v: Vehicle) {
+    this.remove(v);
+  }
+
   private remove(v: Vehicle) {
     v.mode = 'dead';
     this.scene.tweens.killTweensOf(v);

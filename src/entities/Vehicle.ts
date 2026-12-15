@@ -15,6 +15,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   mode: VehicleMode = 'drive';
   readonly model: VehicleModel;
   readonly isBus: boolean;
+  /** The hot dog cart: parked, no passengers, and she can eat it whole. */
+  readonly isCart: boolean;
   passengers: number;
   /** Squeezed into a ball (or crashed). */
   crumpled = false;
@@ -34,17 +36,19 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
 
   constructor(scene: Phaser.Scene, x: number, y: number, model: VehicleModel, dir: number) {
     const isBus = model === 'bus';
-    super(scene, x, y, isBus ? 'bus' : 'vehicles', 0);
+    const isCart = model === 'hotdog';
+    super(scene, x, y, isBus ? 'bus' : isCart ? 'hotdog' : 'vehicles', 0);
     this.model = model;
     this.isBus = isBus;
+    this.isCart = isCart;
     this.dir = dir;
-    this.passengers = isBus ? Phaser.Math.Between(100, 140) : Phaser.Math.Between(1, 4);
+    this.passengers = isBus ? Phaser.Math.Between(100, 140) : isCart ? 0 : Phaser.Math.Between(1, 4);
     this.busTotal = isBus ? this.passengers : 0;
-    this.speed = isBus ? 32 : Phaser.Math.Between(40, 70);
+    this.speed = isBus ? 32 : isCart ? 0 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setOrigin(0.5, 1).setDepth(Depth.vehicles);
-    const fh = isBus ? 24 : 16;
+    const fh = isBus || isCart ? 24 : 16;
     const w = isBus ? 64 : model === 'compact' ? 20 : 24;
     const h = isBus ? 18 : 9;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
@@ -86,6 +90,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   setFrameName(state: string) {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
+    else if (this.isCart) this.setFrame(Assets.frame('hotdog', state));
     else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
   }
 

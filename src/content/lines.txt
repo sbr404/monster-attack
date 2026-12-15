@@ -3,7 +3,8 @@
 # Kinds: grab, grabCar, grabBus, eat, squeeze, drink, throw, bus (hit by a bus),
 #        super (shouted on the super attack), die, win (after a won mini-game),
 #        barrel (picks up a lab barrel), mega (drank it: mega mutation),
-#        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...).
+#        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...),
+#        hotdog (ate a whole hot dog cart).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -76,6 +77,11 @@ I FEEL... HUGE!
 MAXIMUM MAXINE!
 GAINS!!!
 
+[maxine.hotdog]
+EXTRA MUSTARD!
+WITH THE CART? SURE!
+FOOTLONG? CUTE.
+
 [maxine.quirk]
 BYE-BYE, TINY!
 FLY, LITTLE ONE!
@@ -145,6 +151,11 @@ GREEN TEA?
 SO MUCH POWER!
 BOW BEFORE ME!
 DELICIOUS!
+
+[ruoqiang.hotdog]
+STREET FOOD!
+CART AND ALL!
+NEEDS MORE RELISH.
 
 [ruoqiang.quirk]
 OPEN WIDE!
@@ -217,6 +228,11 @@ NOW I'M ANGRY!
 BIGGER! BETTER!
 FEEL THE BURN!
 
+[jasiri.hotdog]
+CHEAT DAY!
+CARBS... FINE!
+PROTEIN ON WHEELS!
+
 [jasiri.quirk]
 SQUISHY!
 OOPS, MY HAND SLIPPED!
@@ -284,6 +300,11 @@ GLOWING SNACK!
 [kabira.mega]
 BIGGER IS BETTER!
 NOW I'M HUGE!
+
+[kabira.hotdog]
+THE WHOLE CART!
+APPETIZER!
+WHERE'S THE NEXT ONE?
 
 [kabira.quirk]
 ALL OF YOU!

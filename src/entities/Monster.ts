@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, QuirkTuning, Score, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -15,6 +15,7 @@ import type { HitStop } from '../systems/HitStop';
 import type { InputMap } from '../systems/Input';
 import type { Effects } from '../systems/particles/Effects';
 import type { Popups } from '../systems/Popups';
+import type { PropSystem } from '../systems/PropSystem';
 import type { TrafficSystem } from '../systems/TrafficSystem';
 import { Civilian } from './Civilian';
 import { Vehicle } from './Vehicle';
@@ -25,6 +26,7 @@ export interface MonsterDeps {
   destruction: DestructionSystem;
   crowd: CrowdSystem;
   traffic: TrafficSystem;
+  props: PropSystem;
   fx: Effects;
   cam: CameraFx;
   hitStop: HitStop;
@@ -418,6 +420,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       } else if (input.pressed('eat')) {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
+        else if (v?.isCart) (this.quirk = null), this.startAction('eat');
         else if (v && v.isBus && v.passengers > 0) this.startDrink();
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze');
@@ -451,6 +454,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (walking || falling) {
         for (const c of people) this.d.crowd.squish(c);
         if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw);
+        if (b.bottom > GROUND_Y - 4) this.d.props.hitRange(fx, fx + fw, this.x);
       } else if (this.loco === 'ground') {
         for (const c of people) c.panic(this.x);
         for (const v of cars) this.d.traffic.bump(v, Math.sign(v.x - this.x) || 1);
@@ -525,6 +529,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const feet = this.body.bottom;
     for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
     for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2);
+    if (feet > GROUND_Y - 4) this.d.props.hitRange(x0, x0 + r * 2, this.x);
     const dmg = this.T.landDamage + (heavy ? 1 : 0) + (slam ? this.T.slamDamage : 0);
     if (this.onRoof) {
       this.d.destruction.hitRect(this.body.x, feet, this.body.width, 8, dmg, 0);
@@ -879,9 +884,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const cars = this.d.traffic.inRect(rx, ry, rw, rh, ['drive', 'wreck']);
     const fistX = f > 0 ? rx + rw - 4 : rx + 4;
     for (const v of cars) this.d.traffic.punch(v, f, fistX);
+    const props = this.d.props.hitRect(rx, ry, rw, rh, this.x);
 
     const fistY = ry + rh / 2;
-    if (tiles > 0 || people.length > 0 || cars.length > 0) {
+    if (tiles > 0 || people.length > 0 || cars.length > 0 || props > 0) {
       this.d.hitStop.trigger(tiles > 1 ? 4 : 3);
       this.sfx?.play('punch', { x: fistX });
       this.d.cam.shake(0.24);
@@ -895,6 +901,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private chomp() {
     const c = this.holding;
+    if (c instanceof Vehicle && c.isCart) return this.eatCart(c);
     if (!(c instanceof Civilian)) return;
     if (this.bundle.length) return this.chompHandful(c);
     this.holding = null;
@@ -912,6 +919,29 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.hitStop.trigger(3);
     this.d.cam.shake(0.15);
     this.squash(1.1, 0.93);
+  }
+
+  /** A whole hot dog cart, umbrella and all. */
+  private eatCart(v: Vehicle) {
+    this.holding = null;
+    const { x: mx, y: my } = this.world(this.def.hands.mouth);
+    this.d.traffic.consume(v);
+    this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
+    this.d.fx.debris(mx, my, [P.silver, P.gray, P.steel], 6, 100, this.facing * 0.5);
+    this.heal(PropTuning.hotdogHeal);
+    this.d.popups.word('mustard', mx, my - 14, P.yellow);
+    this.d.popups.text(`+${PropTuning.hotdogHeal} HP`, this.x, this.body.y - 10, P.monsterLight);
+    this.say('hotdog');
+    this.d.events.emitT('score', Score.hotdog, mx, my - 24);
+    this.d.hitStop.trigger(4);
+    this.d.cam.shake(0.2);
+    this.squash(1.12, 0.92);
+    this.scene.time.delayedCall(800, () => {
+      if (this.dead) return;
+      const m = this.world(this.def.hands.mouth);
+      this.d.popups.word('burp', m.x, m.y - 10, P.monsterLight);
+      this.sfx?.play('burp', { x: this.x });
+    });
   }
 
   // ----------------------------------------------------------------- signature quirks
@@ -1716,6 +1746,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (v.isBus) this.d.traffic.stomp(v);
       else this.d.traffic.punch(v, dash.dir, v.x);
     }
+    this.d.props.hitRange(x0, x1, this.x);
     if (Math.random() < 0.5) this.d.fx.dust(this.x - dash.dir * 10, this.y, 3, 6, 12);
     this.d.cam.shake(0.25);
     const blocked = (dash.dir < 0 && b.blocked.left) || (dash.dir > 0 && b.blocked.right);
@@ -1776,6 +1807,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else if (v.mode === 'drive' || v.mode === 'wreck') this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);
       });
     }
+    this.d.props.hitRange(left, right, cx, (x) => delay(x, GROUND_Y - 10));
   }
 
   /** Dev cheat: a shock ring that splats every person and wrecks every car on screen (buildings stay). */
@@ -1798,6 +1830,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else if (v.mode === 'drive' || v.mode === 'wreck') this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);
       });
     }
+    this.d.props.hitRange(left, right, cx, (x) => delay(x, GROUND_Y - 10));
   }
 
   /** Level the nearest building in front (or around) and squish everything close. */

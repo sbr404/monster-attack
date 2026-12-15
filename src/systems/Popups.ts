@@ -20,6 +20,12 @@ const WORDS = {
   zap: ['ZZZAP!', 'BZZT!', 'CRACKLE!'],
   ping: ['PING!', '*TWINKLE*'],
   burp: ['BUUURP!', 'BURP!', 'URRRP!'],
+  /** Street clutter. */
+  timber: ['TIMBER!'],
+  clang: ['CLANG!', 'KLONK!', 'BONK!', 'DONG!'],
+  snap: ['SNAP!', 'CRACK!', 'KRAK!'],
+  gush: ['SPLOOSH!', 'GUSH!', 'FWOOSH!'],
+  mustard: ['MUSTARD!', 'RELISH!', 'KETCHUP!', 'EXTRA ONIONS!'],
   perfect: ['PERFECT!'],
   good: ['GOOD!'],
   miss: ['MISS!'],
@@ -35,6 +41,9 @@ const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
   collapse: 'rumble',
   glug: 'glug',
   eat: 'chomp',
+  clang: 'crunch',
+  snap: 'crumble',
+  mustard: 'chomp',
 };
 
 interface Bubble {

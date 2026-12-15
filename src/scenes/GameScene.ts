@@ -24,6 +24,7 @@ import { TrafficSystem } from '../systems/TrafficSystem';
 import { Sfx } from '../systems/audio/Sfx';
 import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
+import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
 import { OfficeTower } from '../entities/OfficeTower';
@@ -36,6 +37,7 @@ export class GameScene extends Phaser.Scene {
   private monster!: Monster;
   private crowd!: CrowdSystem;
   private traffic!: TrafficSystem;
+  props!: PropSystem;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -130,6 +132,7 @@ export class GameScene extends Phaser.Scene {
     this.crowd = new CrowdSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction);
 
     this.traffic = new TrafficSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction, this.crowd);
+    this.props = new PropSystem(this, fx, popups, this.camFx, events, this.crowd, this.traffic, this.destruction, this.def);
 
     const character = getCharacter(this.registry.get('character'));
     this.monster = new Monster(this, 100, GROUND_Y - 10, character, {
@@ -138,6 +141,7 @@ export class GameScene extends Phaser.Scene {
       destruction: this.destruction,
       crowd: this.crowd,
       traffic: this.traffic,
+      props: this.props,
       fx,
       cam: this.camFx,
       hitStop: this.hitStop,
@@ -255,6 +259,7 @@ export class GameScene extends Phaser.Scene {
     this.updateEntrances(dt);
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
+    this.props.update(dt);
     this.destruction.update(this.time.now);
     this.decalLayer.update(dt);
     this.fxLayer.update(dt);

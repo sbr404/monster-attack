@@ -79,6 +79,11 @@ src/
   (eaves + shingles + chimney, `EXTRA_TILE_TYPES`, built in `Building`), shops an awning and display windows on
   floor 0. `LevelDef.backdrop` 'suburb' swaps the skyline for hills and pines (`hillsFar`/`hillsNear`).
   Style names are camelCase (frame names split on `_`).
+- Street clutter: `systems/PropSystem` places breakable props (`LevelDef.clutter`: pines, fences, post boxes, lamps,
+  mailboxes, trash cans, hydrants, benches; art `art/clutter.ts`, sheet `clutter`) and parks `LevelDef.hotdogs` hot dog
+  carts (a `Vehicle` with model 'hotdog', `isCart`: picked up and thrown like a car; E while holding eats it whole,
+  `Monster.eatCart`, `PropTuning.hotdogHeal`). Walking, landing, punches, stomps, supers and thrown cars knock props
+  over (`props.hitRange` / `hitRect`). Tuning: `PropTuning` in `config/game.ts`.
 - Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
   neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
@@ -137,7 +142,7 @@ PNG too (regenerate `docs/sprite-guides/`).
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure and suburb buildings are in; next are street clutter, the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure, suburb buildings and street clutter are in; next are the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
 unless asked.
 
 ## Testing

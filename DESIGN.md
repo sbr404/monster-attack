@@ -210,6 +210,14 @@ Now and then (30%, with a cooldown) a giant does her own thing instead of a plai
 Maxine flicks them into the sky on a blood trail; Ruòqiáng tosses them up and catches them in her mouth; Jasiri squishes
 them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street).
 
+## Street clutter
+Breakable props on the sidewalk, placed per level: in the suburb pines (they topple with a TIMBER! and flatten
+whoever is underneath), picket fences, post boxes and street lamps; in the city lamps (bend and spark), blue
+mailboxes (mail everywhere), trash cans (garbage flies), fire hydrants (water gushes) and benches. Walking into
+them, punching, stomping, landing, supers and thrown cars all knock them over for a few points. Hot dog carts are
+parked in the city with their vendor: pick one up like a car, throw it, or press E to eat it whole (+30 HP,
+MUSTARD!, then a burp).
+
 ## Campaign (M2, in progress)
 Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.
 1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; no mini-games, no enemies (the tutorial).

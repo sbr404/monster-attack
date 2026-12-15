@@ -19,9 +19,9 @@ export interface ReachBox {
 }
 
 /** Things a giant says out loud (shown in a white speech bubble). */
-export type SayKind = 'quirk' | 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win' | 'barrel' | 'mega';
+export type SayKind = 'quirk' | 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win' | 'barrel' | 'mega' | 'hotdog';
 
-const KINDS: SayKind[] = ['quirk', 'grab', 'grabCar', 'grabBus', 'eat', 'squeeze', 'drink', 'throw', 'bus', 'super', 'die', 'win', 'barrel', 'mega'];
+const KINDS: SayKind[] = ['quirk', 'grab', 'grabCar', 'grabBus', 'eat', 'squeeze', 'drink', 'throw', 'bus', 'super', 'die', 'win', 'barrel', 'mega', 'hotdog'];
 
 /** Every giant's dialogue, from `src/content/lines.txt` (`[id.kind]` sections, one line each). */
 const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
