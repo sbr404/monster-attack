@@ -65,6 +65,8 @@ export const SHEETS: SheetAsset[] = [
   ),
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
   { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'maxine_run', url: 'sprites/maxine/run.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
+  { key: 'maxine_death', url: 'sprites/maxine/death.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
   { key: 'maxine_idle', url: 'sprites/maxine/idle.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_flex', url: 'sprites/maxine/flex.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
@@ -240,6 +242,10 @@ export const ANIMS: AnimAsset[] = [
   // the closest existing frames until dedicated sheets exist (see CLAUDE.md).
   { key: 'maxine_idle', sheet: 'maxine_idle', frames: pingPong(8), frameRate: 8, repeat: -1 },
   { key: 'maxine_walk', sheet: 'maxine_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
+  // running (SHIFT): f0-f2 push off from standing, f3-f15 the stride
+  { key: 'maxine_run', sheet: 'maxine_run', frames: frames(16).slice(3), frameRate: 16, repeat: -1 },
+  // knocked out: down on her knees, then flat on her face (last frame held)
+  { key: 'maxine_death', sheet: 'maxine_death', frames: frames(16), frameRate: 12, repeat: 0 },
   { key: 'maxine_jump', sheet: 'maxine_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'maxine_fall', sheet: 'maxine_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
   { key: 'maxine_land', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },

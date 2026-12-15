@@ -22,7 +22,7 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait.
 - [ ] **fall** 1–2 (now: walk f3)
 - [ ] **land** 1–2 (now: pickup f2)
 - [ ] **hurt** 1–2 (now: pickup f2)
-- [ ] **death** 6–8, ends lying down (none yet)
+- [x] **death**: `death.png`, 16 frames (plays as `maxine_death`, last frame held)
 - [x] **reach** (grab at chest height) 2–3 (now: flex f0)
 - [x] **hold** (arm out, something in the fist) 1–2 (now: flex f0)
 - [x] **walk while holding** 8 (now: plain walk)
@@ -30,7 +30,7 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait.
 - [x] **squeeze** (fist clenching a car) 3–4 (now: flex f6/f7)
 - [x] **drink** (bus held at the mouth, loops) 4–6 (now: flex f2–f5)
 - [x] **throw** 3–4 (none; uses punch)
-- [ ] **run** 8 (now: walk sped up)
+- [x] **run**: `run.png`, 16 frames (f0–f2 push-off, f3–f15 loop as `maxine_run` while sprinting)
 - [ ] **climb** 4–6 (now: walk f1/f5 + wriggle)
 - [ ] **super: Titan Stampede** charge/sprint 6–10 (now: walk)
 
