@@ -152,4 +152,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] SWAT (level 3): armoured riot van (not crushed by walking or a squeeze; stomps to flatten scale with power: 1 at 5 stars,
   2 at 3, 3 at 1-2; eating it shakes the crew out into her mouth, then it can be thrown, more damage than a car); braver (`panicKills` ~20)
 - [ ] army (level 4): tanks firing shells, soldiers with rockets
+- [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
+  city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
+  `lines.txt` section) and is pushed back. Once the threshold is cleared, the camera whips to the right end, the set
+  piece opens up, she's teleported there and the final fight starts
 
