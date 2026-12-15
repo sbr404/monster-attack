@@ -421,8 +421,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else if (v) this.startAction('squeeze');
         else if (this.holding) {
           this.quirk = this.holding instanceof Civilian && !this.bundle.length ? this.rollQuirk(false) : null;
-          // the hand quirks use her squeezing anim, the mouth ones her eating anim
-          this.startAction('eat', this.quirk && this.quirk !== 'juggle' ? 'squeeze' : 'eat');
+          // the hand quirks use their own anim if she has one (`<anim>_<quirk>`), else her squeezing anim; the mouth ones her eating anim
+          const own = this.quirk && this.scene.anims.exists(`${this.def.anim}_${this.quirk}`);
+          this.startAction('eat', own ? this.quirk! : this.quirk && this.quirk !== 'juggle' ? 'squeeze' : 'eat');
         }
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
