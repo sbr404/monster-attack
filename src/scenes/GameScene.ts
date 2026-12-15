@@ -101,8 +101,9 @@ export class GameScene extends Phaser.Scene {
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
     this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(Depth.sky);
-    this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
-    this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
+    const sub = this.def.backdrop === 'suburb';
+    this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, sub ? 'hillsFar' : 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
+    this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, sub ? 'hillsNear' : 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
     this.add.tileSprite(0, GROUND_Y, World.width, 20, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
 
     this.physics.world.setBounds(0, -400, World.width, GROUND_Y + 400);
@@ -342,7 +343,8 @@ export class GameScene extends Phaser.Scene {
       const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
     }
-    this.storeys = Math.max(1, plan.reduce((n, p) => n + p.floors, 0));
+    // (counted from what was built: houses add an attic storey)
+    this.storeys = Math.max(1, this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0));
   }
 
   /** A Sky High Bar on the low building nearest each target x (away from the subway). */

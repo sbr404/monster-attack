@@ -212,7 +212,7 @@ them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and st
 
 ## Campaign (M2, in progress)
 Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.
-1. **Sleepy Pines** (suburb, 2400 px): low buildings, a few midrises at the end, no mini-games, no enemies (the tutorial).
+1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; no mini-games, no enemies (the tutorial).
 2. **Grumblor City** (3600 px): the classic street; Subway Rush and Sky High Bar; single police officers (later).
 3. **New Grumblor** (4800 px): taller and busier; all three mini-games; police, SWAT, riot vehicles (later).
 4. **The Capital** (6000 px): biggest and tallest; everything above plus the army and tanks (later).

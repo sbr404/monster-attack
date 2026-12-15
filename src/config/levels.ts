@@ -1,4 +1,6 @@
-import type { BuildingStyle } from '../assets/art/tiles';
+import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
+
+const HOUSES: BuildingStyle[] = [...HOUSE_STYLES];
 
 /**
  * The campaign: levels are played in order (each one unlocks the next). Everything that
@@ -33,6 +35,8 @@ export interface LevelDef {
   name: string;
   /** One line under the name. */
   tagline: string;
+  /** What's behind the street: the city skyline or the suburb's hills and pines. */
+  backdrop: 'city' | 'suburb';
   /** Street length (px). */
   width: number;
   /** Seed for the street layout (the same street every time). */
@@ -70,11 +74,16 @@ export const LEVELS: LevelDef[] = [
     tagline: 'A QUIET LITTLE SUBURB',
     width: 2400,
     seed: 'sleepy-pines',
+    backdrop: 'suburb',
     zones: [
-      // low houses and shops (placeholders until the suburb buildings are drawn)...
-      { until: 0.72, styles: ['brick', 'concrete', 'brick'], floors: [2, 3], cols: [5, 8], gap: [18, 44] },
+      // houses (each gets a pitched roof on top of its storeys)...
+      { until: 0.36, styles: [...HOUSES], floors: [1, 2], cols: [5, 8], gap: [16, 40] },
+      // ...a little main street of shops...
+      { until: 0.54, styles: ['shop'], floors: [1, 2], cols: [6, 9], gap: [8, 18] },
+      // ...more houses...
+      { until: 0.76, styles: [...HOUSES], floors: [1, 2], cols: [5, 8], gap: [16, 40] },
       // ...and a few midrises towards the end
-      { until: 1, styles: ['concrete', 'office'], floors: [5, 7], cols: [7, 10], gap: [14, 30] },
+      { until: 1, styles: ['apartment'], floors: [4, 7], cols: [7, 10], gap: [20, 50] },
     ],
     lab: false,
     subway: [],
@@ -90,6 +99,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 2,
     name: 'GRUMBLOR CITY',
+    backdrop: 'city',
     tagline: 'DOWNTOWN AT RUSH HOUR',
     width: 3600,
     seed: 'grumblor-street',
@@ -108,6 +118,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 3,
     name: 'NEW GRUMBLOR',
+    backdrop: 'city',
     tagline: 'THE BIG CITY. THEY ARE READY THIS TIME',
     width: 4800,
     seed: 'new-grumblor',
@@ -133,6 +144,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 4,
     name: 'THE CAPITAL',
+    backdrop: 'city',
     tagline: 'THE ARMY IS WAITING',
     width: 6000,
     seed: 'the-capital',

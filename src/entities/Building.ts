@@ -5,13 +5,14 @@ import {
   INTERIOR_UPPER_VARIANTS,
   STAIN_FRAMES,
   interiorFrame,
+  isHouse,
   tileFrame,
   type BuildingStyle,
   type TileType,
 } from '../assets/art/tiles';
 import { Depth, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, TILE } from '../config/game';
 
-const TILE_HP: Record<TileType, number> = { wall: 6, window: 3, windowLit: 3, door: 4, roof: 7 };
+const TILE_HP: Record<TileType, number> = { wall: 6, window: 3, windowLit: 3, door: 4, roof: 7, shingle: 5, eaveL: 4, eaveR: 4, chimney: 6, awning: 3, display: 3 };
 /** Max blood stains kept per facade tile (oldest is recycled). */
 const MAX_STAINS_PER_TILE = 4;
 
@@ -102,6 +103,11 @@ export class Building {
     this.occupants = floorCount * 6;
     const rnd = new Phaser.Math.RandomDataGenerator([String(seed)]);
     const doorCol = rnd.between(1, cols - 2);
+    // houses get a pitched roof on top: an attic storey of shingles, sloped at both ends, with a chimney
+    const house = isHouse(style);
+    if (house) floorCount += 1;
+    const attic = house ? floorCount - 1 : -1;
+    const chimney = rnd.between(2, Math.max(2, cols - 3));
     this.doorX = x + (doorCol + 1) * TILE;
 
     for (let f = 0; f < floorCount; f++) {
@@ -120,14 +126,25 @@ export class Building {
         for (let c = 0; c < cols; c++) {
           let type: TileType;
           const isTopRow = f === floorCount - 1 && r === 0;
-          if (isTopRow) type = 'roof';
+          // the attic's upper row is one tile narrower at each end (those spots stay empty)
+          let empty = false;
+          if (f === attic) {
+            const edge = r === 0 ? 1 : 0;
+            empty = c < edge || c > cols - 1 - edge;
+            type = c === edge ? 'eaveL' : c === cols - 1 - edge ? 'eaveR' : r === 0 && c === chimney ? 'chimney' : 'shingle';
+          } else if (isTopRow && !house) type = 'roof';
           else if (f === 0 && r === 1 && (c === doorCol || c === doorCol + 1)) type = 'door';
+          else if (style === 'shop' && f === 0) type = r === 0 ? 'awning' : 'display';
           else if (style === 'office' || style === 'corp') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
           else if (r === 0 && c % 2 === 1 && c < cols - 1) type = rnd.frac() < 0.3 ? 'windowLit' : 'window';
           else type = 'wall';
           const hp = TILE_HP[type];
           const bob = floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', tileFrame(style, type, 0)));
-          row.push({ type, hp, maxHp: hp, state: 0, bob, interior: interiors[r][c], stains: [], lx: c * TILE, ly: r * TILE });
+          const interior = interiors[r][c];
+          // nothing shows outside the roof's slope (no room behind an eave, nothing at all in an empty spot)
+          if (type === 'eaveL' || type === 'eaveR' || empty) interior.setVisible(false);
+          if (empty) bob.setVisible(false);
+          row.push({ type, hp: empty ? 0 : hp, maxHp: hp, state: empty ? 3 : 0, bob, interior, stains: [], lx: c * TILE, ly: r * TILE });
         }
         floor.tiles.push(row);
       }

@@ -44,6 +44,35 @@ export function drawSkyline(pen: Pen, near: boolean) {
   }
 }
 
+/**
+ * Tileable suburb backdrop, 192x110: far = soft rolling hills; near = a darker ridge
+ * covered in pines (with the odd lit window of a far-off house).
+ */
+export function drawHills(pen: Pen, near: boolean) {
+  const r = seeded(near ? 17 : 11);
+  const body = near ? P.night : P.purple;
+  const tau = Math.PI * 2;
+  // a ridge line that wraps around the strip (whole sine periods only)
+  const ridge = (x: number) =>
+    near ? 62 + Math.sin((x / pen.w) * tau) * 6 + Math.sin((x / pen.w) * tau * 3 + 1) * 3 : 40 + Math.sin((x / pen.w) * tau * 2) * 10 + Math.sin((x / pen.w) * tau * 5) * 3;
+  for (let x = 0; x < pen.w; x++) pen.vline(x, Math.round(ridge(x)), pen.h, body);
+  if (!near) return;
+  // pines along the ridge (drawn wrapped, so the strip tiles)
+  for (let i = 0; i < 26; i++) {
+    const cx = Math.floor(r() * pen.w);
+    const h = 10 + Math.floor(r() * 12);
+    const base = Math.round(ridge(cx)) + 3;
+    for (let y = 0; y < h; y++) {
+      const half = Math.floor(((y + 1) / h) * (h / 3)) + ((y % 4 === 3) ? 1 : 0);
+      for (let dx = -half; dx <= half; dx++) pen.px((cx + dx + pen.w) % pen.w, base - h + y, body);
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = Math.floor(r() * pen.w);
+    pen.px(x, Math.round(ridge(x)) + 12 + Math.floor(r() * 20), P.yellow);
+  }
+}
+
 /** Tileable street strip, 32x20: sidewalk, curb, asphalt with lane dashes. */
 export function drawStreet(pen: Pen) {
   pen.rect(0, 0, 32, 4, P.concrete);

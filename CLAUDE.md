@@ -75,6 +75,10 @@ src/
   Every `LabTuning.hitsPerBarrel` punches a `Barrel` falls out; pick it up (E), chug it (E) for
   `Monster.startMega` (growth level 10, invulnerable, faster) or throw it (R) to splash goo.
   Lab props live in `art/lab.ts`; goo goes through `fx.goo`.
+- Suburb styles (`HOUSE_STYLES` in `art/tiles.ts`, `shop`, `apartment`): houses get one extra attic storey
+  (eaves + shingles + chimney, `EXTRA_TILE_TYPES`, built in `Building`), shops an awning and display windows on
+  floor 0. `LevelDef.backdrop` 'suburb' swaps the skyline for hills and pines (`hillsFar`/`hillsNear`).
+  Style names are camelCase (frame names split on `_`).
 - Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
   neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
@@ -133,7 +137,7 @@ PNG too (regenerate `docs/sprite-guides/`).
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure are in; next are suburb buildings, the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure and suburb buildings are in; next are street clutter, the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
 unless asked.
 
 ## Testing

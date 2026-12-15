@@ -1,14 +1,27 @@
 import { Palette as P } from '../../config/palette';
 import { seeded, type Pen } from '../Pen';
 
-export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp'] as const;
+/** The suburb's houses: one painter, four colours of siding (each its own style). */
+export const HOUSE_STYLES = ['houseBlue', 'housePeach', 'houseMint', 'housePink'] as const;
+export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment'] as const;
 /** The original styles, in their sheet order; styles added later are appended after the stains. */
 const FIRST_STYLES = ['brick', 'concrete', 'office'] as const;
-const LATER_STYLES = ['lab', 'corp'] as const;
+const LATER_STYLES = ['lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment'] as const;
 export type BuildingStyle = (typeof BUILDING_STYLES)[number];
+export const isHouse = (s: BuildingStyle) => s.startsWith('house');
 
 export const TILE_TYPES = ['wall', 'window', 'windowLit', 'door', 'roof'] as const;
-export type TileType = (typeof TILE_TYPES)[number];
+/**
+ * Tiles only some styles have (their frames follow the style's regular ones). Houses: the
+ * pitched roof (shingles, sloped eaves at each end, a chimney). Shops: the awning and display windows.
+ */
+export const EXTRA_TILE_TYPES = ['shingle', 'eaveL', 'eaveR', 'chimney', 'awning', 'display'] as const;
+export type TileType = (typeof TILE_TYPES)[number] | (typeof EXTRA_TILE_TYPES)[number];
+const STYLE_EXTRAS: Partial<Record<BuildingStyle, readonly TileType[]>> = {
+  ...Object.fromEntries(HOUSE_STYLES.map((s) => [s, ['shingle', 'eaveL', 'eaveR', 'chimney'] as const])),
+  shop: ['awning', 'display'],
+};
+const ROOF_TYPES: readonly TileType[] = ['shingle', 'eaveL', 'eaveR', 'chimney'];
 
 /** Number of visible damage states per tile (0 = intact, 2 = crumbling). */
 export const TILE_DAMAGE_STATES = 3;
@@ -26,7 +39,7 @@ export const interiorFrame = (style: BuildingStyle, row: number, variant: number
 export const STAIN_FRAMES = ['stain0', 'stain1', 'stain2', 'stain3'] as const;
 
 // NOTE: append new frames at the END so existing frame indexes stay stable for real art.
-const facadeFrames = (s: BuildingStyle) => TILE_TYPES.flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d)));
+const facadeFrames = (s: BuildingStyle) => [...TILE_TYPES, ...(STYLE_EXTRAS[s] ?? [])].flatMap((t) => [0, 1, 2].map((d) => tileFrame(s, t, d)));
 const interiorFrames = (s: BuildingStyle) => [
   ...Array.from({ length: INTERIOR_UPPER_VARIANTS }, (_, k) => interiorFrame(s, 0, k)),
   ...Array.from({ length: INTERIOR_LOWER_VARIANTS }, (_, k) => interiorFrame(s, 1, k)),
@@ -44,6 +57,12 @@ const INTERIOR_COLORS: Record<BuildingStyle, { wall: number; stripe: number; flo
   office: { wall: P.slate, stripe: P.night, floor: P.steel },
   lab: { wall: P.silver, stripe: P.white, floor: P.gray },
   corp: { wall: P.slate, stripe: P.navy, floor: P.steel },
+  houseBlue: { wall: P.sand, stripe: P.white, floor: P.skinDark },
+  housePeach: { wall: P.skinLight, stripe: P.sand, floor: P.skinDark },
+  houseMint: { wall: P.white, stripe: P.sand, floor: P.skinMid },
+  housePink: { wall: P.sand, stripe: P.skinLight, floor: P.skinDark },
+  shop: { wall: P.white, stripe: P.silver, floor: P.concrete },
+  apartment: { wall: P.skinLight, stripe: P.sand, floor: P.skinMid },
 };
 
 /** Science lab rooms: tanks of green goo, beakers, consoles, hazard signs. */
@@ -100,6 +119,20 @@ const STYLE_COLORS: Record<BuildingStyle, { base: number; dark: number; light: n
   office: { base: P.steel, dark: P.slate, light: P.gray, trim: P.silver },
   lab: { base: P.white, dark: P.silver, light: P.white, trim: P.monster },
   corp: { base: P.white, dark: P.silver, light: P.white, trim: P.glassLight },
+  houseBlue: { base: P.glassLight, dark: P.glass, light: P.white, trim: P.white },
+  housePeach: { base: P.peach, dark: P.brickLight, light: P.sand, trim: P.white },
+  houseMint: { base: P.monsterLight, dark: P.monster, light: P.white, trim: P.white },
+  housePink: { base: P.pink, dark: P.dusk, light: P.white, trim: P.white },
+  shop: { base: P.white, dark: P.silver, light: P.white, trim: P.bloodLight },
+  apartment: { base: P.sand, dark: P.concrete, light: P.white, trim: P.brickLight },
+};
+
+/** House roofs: shingle colour (base, shadow lines, ridge highlight). */
+const ROOF_COLORS: Partial<Record<BuildingStyle, [number, number, number]>> = {
+  houseBlue: [P.slate, P.night, P.steel],
+  housePeach: [P.brick, P.brickDark, P.brickLight],
+  houseMint: [P.steel, P.slate, P.gray],
+  housePink: [P.brickDark, P.ink, P.brick],
 };
 
 /** Debris tint per style: the colour of chunks that fly off. */
@@ -109,6 +142,12 @@ export const STYLE_DEBRIS: Record<BuildingStyle, number[]> = {
   office: [P.steel, P.slate, P.gray],
   lab: [P.white, P.silver, P.gray],
   corp: [P.white, P.silver, P.glassLight],
+  houseBlue: [P.glassLight, P.glass, P.slate],
+  housePeach: [P.peach, P.brickLight, P.brick],
+  houseMint: [P.monsterLight, P.monster, P.steel],
+  housePink: [P.pink, P.dusk, P.brickDark],
+  shop: [P.white, P.silver, P.bloodLight],
+  apartment: [P.sand, P.concrete, P.white],
 };
 
 function wallTexture(pen: Pen, style: BuildingStyle) {
@@ -126,6 +165,16 @@ function wallTexture(pen: Pen, style: BuildingStyle) {
   } else if (style === 'corp') {
     // white-and-silver cladding with a pale blue seam
     pen.hline(0, 7, 8, c.dark).vline(7, 0, 8, c.dark).vline(0, 0, 8, P.glassLight).px(3, 2, P.silver);
+  } else if (isHouse(style)) {
+    // clapboard siding: boards with a shadow under each, a highlight on top
+    for (const y of [0, 3, 6]) pen.hline(0, y, 8, c.light);
+    for (const y of [2, 5]) pen.hline(0, y, 8, c.dark);
+  } else if (style === 'shop') {
+    // painted storefront: white with a pilaster on the left
+    pen.vline(0, 0, 8, c.dark).px(1, 0, c.dark).hline(0, 7, 8, c.dark);
+  } else if (style === 'apartment') {
+    // rendered walls with a band at every floor
+    pen.hline(0, 7, 8, c.dark).hline(0, 6, 8, c.trim).px(2, 2, c.light).px(6, 4, c.dark);
   } else if (style === 'lab') {
     // clean white cladding panels with a green safety stripe
     pen.hline(0, 7, 8, c.dark).vline(7, 0, 7, c.dark).hline(0, 3, 8, P.monster).px(2, 1, P.silver);
@@ -160,6 +209,58 @@ function windowPane(pen: Pen, style: BuildingStyle, lit: boolean) {
   pen.rect(2, 2, 4, 3, lit ? P.yellow : P.glassDark);
   pen.px(2, 2, lit ? P.white : P.glassLight).px(3, 2, lit ? P.yellow : P.glass);
   pen.hline(1, 6, 6, c.dark); // sill shadow
+  if (isHouse(style)) pen.vline(0, 1, 5, c.dark).vline(7, 1, 5, c.dark); // shutters
+  if (style === 'apartment') {
+    // a little balcony: railing across the bottom
+    pen.hline(0, 5, 8, P.steel).hline(0, 7, 8, P.steel);
+    for (let x = 0; x < 8; x += 2) pen.px(x, 6, P.steel);
+  }
+}
+
+/** The roof's slope at each end: cut away the outside, ink along the edge. */
+function cutSlope(pen: Pen, type: TileType) {
+  if (type !== 'eaveL' && type !== 'eaveR') return;
+  const cut = (x: number, y: number) => pen.ctx.clearRect(pen.ox + x, pen.oy + y, 1, 1);
+  for (let y = 0; y < 8; y++) {
+    if (type === 'eaveL') {
+      for (let x = 0; x < 7 - y; x++) cut(x, y);
+      pen.px(7 - y, y, P.ink);
+    } else {
+      for (let x = y + 1; x < 8; x++) cut(x, y);
+      pen.px(y, y, P.ink);
+    }
+  }
+}
+
+/** House roofs and shop fronts (the extra tile types): drawn instead of the wall texture. */
+function drawExtra(pen: Pen, style: BuildingStyle, type: TileType) {
+  const c = STYLE_COLORS[style];
+  if (ROOF_TYPES.includes(type)) {
+    const [base, dark, light] = ROOF_COLORS[style] ?? [P.slate, P.night, P.steel];
+    pen.rect(0, 0, 8, 8, base);
+    // overlapping rows of shingles
+    for (const y of [2, 5]) pen.hline(0, y, 8, dark);
+    for (const [y, o] of [[0, 1], [3, 3], [6, 1]] as const) for (let x = o; x < 8; x += 4) pen.px(x, y + 1, dark);
+    pen.hline(0, 0, 8, light);
+    if (type === 'chimney') {
+      pen.rect(2, 0, 4, 8, P.brick).hline(2, 2, 4, P.brickDark).hline(2, 5, 4, P.brickDark).px(3, 3, P.brickLight);
+      pen.hline(1, 0, 6, P.concreteDark).vline(1, 0, 8, P.ink).vline(6, 0, 8, P.ink);
+    }
+    cutSlope(pen, type);
+    return;
+  }
+  if (type === 'awning') {
+    // striped canvas, scalloped edge, shadow underneath
+    for (let x = 0; x < 8; x++) pen.vline(x, 1, 5, Math.floor(x / 2) % 2 ? P.white : c.trim);
+    pen.hline(0, 0, 8, P.ink);
+    for (let x = 0; x < 8; x++) pen.px(x, 6, x % 4 < 2 ? c.trim : P.white);
+    pen.hline(0, 7, 8, P.slate);
+    return;
+  }
+  // display window: a big pane with goods on show
+  pen.rect(0, 0, 8, 8, c.base).rect(0, 0, 8, 1, c.dark);
+  pen.rect(1, 1, 6, 7, P.glassDark).px(2, 2, P.glassLight).px(3, 3, P.glassLight);
+  pen.rect(1, 6, 6, 1, P.sand).px(2, 5, P.orange).px(4, 5, P.bloodLight).px(5, 4, P.yellow).px(6, 5, P.monsterLight);
 }
 
 function cracks(pen: Pen, seed: number, heavy: boolean) {
@@ -184,7 +285,8 @@ export function drawTile(pen: Pen, frame: string, index: number) {
   const state = Number(stateStr);
   const c = STYLE_COLORS[style];
 
-  wallTexture(pen, style);
+  if ((EXTRA_TILE_TYPES as readonly string[]).includes(type)) drawExtra(pen, style, type);
+  else wallTexture(pen, style);
   if (type === 'window' || type === 'windowLit') windowPane(pen, style, type === 'windowLit');
   if (type === 'door' && style === 'corp') {
     // a glass revolving-door front
@@ -212,7 +314,7 @@ export function drawTile(pen: Pen, frame: string, index: number) {
   }
   if (state >= 2) {
     // broken glass / exposed interior
-    if (type === 'window' || type === 'windowLit') pen.rect(2, 3, 4, 2, P.night).px(2, 2, P.glassLight);
+    if (type === 'window' || type === 'windowLit' || type === 'display') pen.rect(2, 3, 4, 2, P.night).px(2, 2, P.glassLight);
     // bite chunks out of the corners
     const r = seeded(index * 97 + 3);
     const cut = (x: number, y: number) => pen.ctx.clearRect(pen.ox + x, pen.oy + y, 1, 1);
@@ -224,4 +326,6 @@ export function drawTile(pen: Pen, frame: string, index: number) {
     cut(0, 0); cut(1, 0); cut(7, 7); cut(6, 7); cut(7, 6);
     pen.px(1, 1, P.ink).px(6, 6, P.ink);
   }
+  // damage marks stay inside the roof's slope
+  if (state >= 1) cutSlope(pen, type);
 }

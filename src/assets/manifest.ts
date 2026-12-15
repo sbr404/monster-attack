@@ -5,7 +5,7 @@ import { MONSTER_FRAMES, drawMonster } from './art/monster';
 import { CIVILIAN_FRAMES, CIVILIAN_VARIANTS, drawCivilian } from './art/civilian';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
-import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawStreet } from './art/environment';
+import { DEBRIS_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawHills, drawStreet } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
@@ -130,6 +130,9 @@ export const SHEETS: SheetAsset[] = [
   { key: 'sky', frameWidth: GAME_WIDTH, frameHeight: GAME_HEIGHT, frames: ['main'], draw: (pen) => drawSky(pen) },
   { key: 'skylineFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawSkyline(pen, false) },
   { key: 'skylineNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawSkyline(pen, true) },
+  // the suburb's backdrop: rolling hills, then a ridge of pines
+  { key: 'hillsFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, false) },
+  { key: 'hillsNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, true) },
   { key: 'street', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawStreet(pen) },
   {
     key: 'ui',
