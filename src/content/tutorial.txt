@@ -2,6 +2,7 @@
 # One step per line:  id | keys | text
 # keys: key names separated by spaces (A D E R F Q W S SPACE SHIFT ALT ...); + and / are shown as they are. Leave empty for none.
 # The id ties the line to its trigger in config/levels.ts; the text is shown in capitals.
+# <id>How: shown instead once that step's mini-game starts (a few seconds, then it goes away).
 walk   | A / D     | WALK
 stomp  | F         | STOMP THE HOUSE FLAT
 grab   | E / R     | E: PICK SOMEONE UP. THEN E: EAT THEM, OR R: THROW THEM
@@ -19,3 +20,8 @@ newLunch | F | NEW: LUNCH BREAK! STAND BY THE HAPPY FOOD TOWER AND PRESS F
 newSubway | F | NEW: SUBWAY RUSH! STAND BY THE ENTRANCE AND PRESS F
 newTrain  | F | NEW: EL TRAIN! STAND BY THE STATION AND PRESS F
 finale    |   | FINALE: SMASH THE STADIUM, THEN STOMP EVERY LAST FAN!
+newGarageHow | A D     | HIT A AND D ON THE BEAT TO PANCAKE EACH DECK. A + D TOGETHER FOR THE FINAL SLAM!
+newBarHow    | A D F   | PATRONS BOLT OUT OF THE DOOR. AIM YOUR FIST WITH A/D AND SMASH THEM WITH F!
+newLunchHow  | F       | WORKERS POP UP BEHIND THEIR DESKS. AIM WITH THE ARROWS AND LICK THEM UP WITH F BEFORE THEY DUCK!
+newSubwayHow | F       | COMMUTERS DASH OUT BETWEEN YOUR FEET. STOMP EACH ONE WITH F. MISS TWICE AND THEY GET AWAY!
+newTrainHow  | A D     | A PUSHES YOUR FINGER INTO THE CAR, D PULLS IT OUT. SQUISH EVERYONE, THEN SHAKE THE LAST CAR EMPTY WITH WASD!

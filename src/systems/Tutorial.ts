@@ -40,6 +40,8 @@ export class Tutorial {
   /** Seconds the tick stays up after a step is done (then the next one may come). */
   private tick = 0;
   private viewId = 0;
+  /** Seconds the mini-game explainer (`<id>How` card) stays up, once a "NEW:" step's mini-game has started. */
+  private explain = 0;
   /** For `all` steps: the kinds done so far. */
   private seen = new Set<ActKind>();
 
@@ -66,6 +68,14 @@ export class Tutorial {
       this.seen.add(kind);
       if (s.done.some((k) => !this.seen.has(k))) return;
     } else if (++this.count < (s.count ?? 1)) return;
+    const how = CARDS[`${s.id.toLowerCase()}how`];
+    if (kind === 'mini' && how) {
+      // the mini-game is on: swap the "NEW:" card for a sentence or two on how it plays, then get out of the way
+      this.explain = T.explainTime;
+      this.viewId++;
+      this.registry.set('tutorial', { ...how, id: this.viewId, done: false } satisfies TutorialView);
+      return;
+    }
     this.tick = T.tickHold;
     this.publish(true);
   }
@@ -80,6 +90,11 @@ export class Tutorial {
   update(dt: number, x: number, facing: number, busy: boolean) {
     const s = this.step;
     if (!s) return;
+    if (this.explain > 0) {
+      this.explain -= dt;
+      if (this.explain <= 0) this.next();
+      return;
+    }
     if (busy) {
       if (this.shown && this.tick <= 0) this.registry.set('tutorial', null);
       return;
@@ -109,6 +124,7 @@ export class Tutorial {
     this.i++;
     this.shown = false;
     this.tick = 0;
+    this.explain = 0;
     this.registry.set('tutorial', null);
   }
 

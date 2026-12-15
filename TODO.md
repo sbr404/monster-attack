@@ -125,6 +125,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
 - [ ] tutorial: playtest the trigger positions and texts
+- [x] mini-game explainer cards (`<id>How` in tutorial.txt) after the NEW: popups
+- [x] jump animations for Maxine and Jasiri; Jasiri's stomp
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
 - [x] level 2 Fort Plaine hand-placed (homes, apartments, the square with the founder's statue, 2 garages, 2 sky bars, store-front mid-rises; no lab / subway)
 - [x] level 3 Port Orleander (outskirts) hand-placed: mid-rises + sky bar, office towers + Lunch Break, garage, the square over

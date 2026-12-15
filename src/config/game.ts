@@ -55,6 +55,8 @@ export const Depth = {
 /** Tutorial popups (level 1): seconds before an ignored step goes away, the tick's stay, the slide. */
 export const TutorialTuning = {
   timeout: 16,
+  /** Seconds a mini-game's explainer card stays up once it has started. */
+  explainTime: 4,
   tickHold: 0.9,
   slide: 0.25,
   /** People / a car brought in for a step: this far ahead of her (px). */

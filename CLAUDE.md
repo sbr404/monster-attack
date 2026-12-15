@@ -168,7 +168,8 @@ src/
   `CenterpieceTuning.floodPeople` run out of the buildings and ruins around it; people caught in it go `stuck` and dissolve, the giant soaks up HP, it drains and leaves goo stains). Level 4's stadium (`stadium` sheet, `art/stadium.ts`) bursts the same way into
   event `stampede` → `systems/Stampede`: `StadiumTuning.fans` tinies pour out of the gate, each counted `countAs` times (kills and HUD `FANS LEFT`, registry `fansLeft`);
   a `LevelDef.finale` level is won when the last one is out, not by % wrecked. The
-  tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts). The lab comes in from level 3.
+  tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts; a `<id>How` card in tutorial.txt then
+  explains the mini-game for `TutorialTuning.explainTime` s and goes away). The lab comes in from level 3.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks, big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`,
@@ -200,7 +201,8 @@ src/
 3. Nothing else changes: code uses `Assets.frame(sheet, name)` and anim keys.
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
-the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
+the real idle, `stance.png` an idle fidget; Maxine's and Jasiri's `jump.png` are 16-frame jump sequences, cut into jump / fall / land in the
+manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
 (`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`, `fernanda/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.

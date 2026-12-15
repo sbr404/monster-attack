@@ -88,6 +88,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private roofSmash = false;
   private pickupTarget: Holdable | null = null;
   private landTime = 0;
+  /** The landing's minimum (heavy or light) and how long ago she landed. */
+  private landBeat = 0;
+  private landFor = 0;
   private hurtTime = 0;
   private lastBottom = 0;
   private lastVy = 0;
@@ -152,7 +155,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private playAnim(name: string, restart = false) {
     const key = `${this.def.anim}_${name}`;
-    if (restart || this.anims.currentAnim?.key !== key || !this.anims.isPlaying) this.play(key, true);
+    const cur = this.anims.currentAnim;
+    // (a finished one-shot holds its last frame: only a looping anim that stopped is started again)
+    if (restart || cur?.key !== key || (!this.anims.isPlaying && cur.repeat !== 0)) this.play(key, true);
   }
 
   /** Frame-space point → world (respects facing). */
@@ -362,6 +367,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.punchCooldown -= dt;
     this.superLock -= dt;
     this.landTime -= dt;
+    this.landFor += dt;
     this.hurtTime -= dt;
     this.actionTime += dt;
     this.lastDt = dt;
@@ -578,7 +584,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (slam) this.slamImpact();
     this.sfx?.play('land', { x: this.x, vol: Math.min(1, impact / 250) });
     const heavy = impact > 220;
-    this.landTime = heavy ? 0.22 : 0.12;
+    // the landing anim plays out (walking off cuts it short after the first beat)
+    const land = this.scene.anims.get(`${this.def.anim}_land`);
+    this.landBeat = heavy ? 0.22 : 0.12;
+    this.landTime = Math.max(this.landBeat, (land?.duration ?? 0) / 1000);
+    this.landFor = 0;
     this.squash(1.25, 0.8);
     this.d.cam.shake(heavy ? 0.5 : 0.3);
     this.d.hitStop.trigger(heavy ? 3 : 2);
@@ -1308,7 +1318,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     if (this.anims.isPaused) this.anims.resume();
     if (this.loco === 'air') return this.playAnim(this.holding ? 'hold' : this.body.velocity.y < 0 ? 'jump' : 'fall');
-    if (this.landTime > 0) return this.playAnim('land');
+    if (this.landTime > 0 && !(Math.abs(this.body.velocity.x) > 1 && this.landFor > this.landBeat)) return this.playAnim('land');
     if (Math.abs(this.body.velocity.x) > 1) {
       this.idleFor = 0;
       // her own running anim if she has one (it carries its own pace: only the sprint's boost speeds it up)

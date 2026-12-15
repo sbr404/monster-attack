@@ -75,6 +75,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
+  { key: 'maxine_jumpseq', url: 'sprites/maxine/jump.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
   { key: 'maxine_stance', url: 'sprites/maxine/stance.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
@@ -93,6 +94,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'jasiri_death', url: 'sprites/jasiri/death.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_run', url: 'sprites/jasiri/run.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_facepalm', url: 'sprites/jasiri/facepalm.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
+  { key: 'jasiri_jumpseq', url: 'sprites/jasiri/jump.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
+  { key: 'jasiri_stompseq', url: 'sprites/jasiri/stomp.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_pickup', url: 'sprites/jasiri/pickup.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   {
     key: 'vehicles',
@@ -252,9 +255,10 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_run', sheet: 'maxine_run', frames: frames(16).slice(3), frameRate: 16, repeat: -1 },
   // knocked out: down on her knees, then flat on her face (last frame held)
   { key: 'maxine_death', sheet: 'maxine_death', frames: frames(16), frameRate: 12, repeat: 0 },
-  { key: 'maxine_jump', sheet: 'maxine_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_fall', sheet: 'maxine_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
-  { key: 'maxine_land', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  // jump.png: 0-4 crouch (skipped: the jump starts at once), 5-7 take-off, 8-10 tuck and drop, 11-15 landing back up
+  { key: 'maxine_jump', sheet: 'maxine_jumpseq', frames: ['f5', 'f6', 'f7'], frameRate: 10, repeat: 0 },
+  { key: 'maxine_fall', sheet: 'maxine_jumpseq', frames: ['f8', 'f9', 'f10'], frameRate: 8, repeat: 0 },
+  { key: 'maxine_land', sheet: 'maxine_jumpseq', frames: ['f11', 'f12', 'f13', 'f14', 'f15'], frameRate: 20, repeat: 0 },
   { key: 'maxine_punch', sheet: 'maxine_flex', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
   { key: 'maxine_smash', sheet: 'maxine_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
   { key: 'maxine_pickup', sheet: 'maxine_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
@@ -326,9 +330,10 @@ export const ANIMS: AnimAsset[] = [
   { key: 'fernanda_stomp', sheet: 'fernanda_walk', frames: ['f1', 'f3', 'f3', 'f6', 'f6', 'f0'], frameRate: 14, repeat: 0 },
   { key: 'jasiri_idle', sheet: 'jasiri_idle', frames: pingPong(12), frameRate: 8, repeat: -1 },
   { key: 'jasiri_walk', sheet: 'jasiri_walk', frames: [...EIGHT], frameRate: 10, repeat: -1 },
-  { key: 'jasiri_jump', sheet: 'jasiri_pickup', frames: ['f1'], frameRate: 1, repeat: 0 },
-  { key: 'jasiri_fall', sheet: 'jasiri_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
-  { key: 'jasiri_land', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
+  // jump.png: 0-5 crouch (skipped), 6-8 take-off, 9-11 tuck and drop, 12-15 landing squat (back up through 5, 4)
+  { key: 'jasiri_jump', sheet: 'jasiri_jumpseq', frames: ['f6', 'f7', 'f8'], frameRate: 10, repeat: 0 },
+  { key: 'jasiri_fall', sheet: 'jasiri_jumpseq', frames: ['f9', 'f10', 'f11'], frameRate: 8, repeat: 0 },
+  { key: 'jasiri_land', sheet: 'jasiri_jumpseq', frames: ['f12', 'f13', 'f14', 'f15', 'f5', 'f4'], frameRate: 20, repeat: 0 },
   { key: 'jasiri_punch', sheet: 'jasiri_idle', frames: ['f2', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
   { key: 'jasiri_smash', sheet: 'jasiri_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
   { key: 'jasiri_pickup', sheet: 'jasiri_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
@@ -354,7 +359,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
   // stomp placeholders (raise a leg = walk stride, come down = crouch)
   { key: 'maxine_stomp', sheet: 'maxine_walk', frames: ['f1', 'f2', 'f2', 'maxine_pickup:f2', 'maxine_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
-  { key: 'jasiri_stomp', sheet: 'jasiri_walk', frames: ['f1', 'f2', 'f2', 'jasiri_pickup:f2', 'jasiri_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
+  // stomp.png: knee up (1-3), the foot comes down on frame 4 (the impact, 0.22 s in), squat and recover (5-7)
+  { key: 'jasiri_stomp', sheet: 'jasiri_stompseq', frames: [...EIGHT], frameRate: 18, repeat: 0 },
   { key: 'maxine_victory', sheet: 'maxine_flex', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f5', 'f5', 'f4', 'f5', 'f5'], frameRate: 8, repeat: 0 },
   { key: 'jasiri_victory', sheet: 'jasiri_taunt', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5'], frameRate: 8, repeat: 0 },
   { key: 'monster_victory', sheet: 'monster', frames: ['punch1', 'punch2', 'punch1', 'punch2', 'idle0'], frameRate: 5, repeat: 0 },
