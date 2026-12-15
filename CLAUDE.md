@@ -46,7 +46,7 @@ src/
   scenes/            Boot, Title, Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
-  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage, ApartmentSquish
+  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage, ApartmentSquish, ElTrain
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
@@ -110,6 +110,12 @@ src/
   `drawRoom`; plus the `apartment` sheet `furniture.png` of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
   the pointing hand (`pokeHand`, `pokeFinger`; per giant via `CharacterDef.poke`, see TODO in DESIGN.md) in the hole.
   While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper, floor and furniture (stains on a piece move with it). Tuning `ApartmentTuning`.
+- El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (placeholder rectangles: pillars, deck, a
+  three-car `train` container used for the cinematic moments); F starts `minigames/ElTrain`. Side-cut cars (`elSide`),
+  the end view (`elEnd`, grip spots `EL_GRIPS`) and her mouth (`elMaw`) from `art/eltrain.ts`; the hand from the side
+  is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), cut into fingertip,
+  stretchable finger and hand. While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
+  pool) and `stainScreen` sticks it to its walls. Tuning `ElTrainTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
@@ -121,7 +127,7 @@ src/
   pads go on the HUD (`showHint` / `showClock` / `showPads` / `showJudge` (PERFECT!/GOOD! between the pads) on `MiniGame`, drawn by UIScene above the cinema bars, which sit above the news ticker), never in the world, so the
   camera's tilt and lens don't blur them. `CameraFx.wobble(rad)` rocks the camera once (impacts).
   Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
-  `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
+  `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning`, `ElTrainTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the

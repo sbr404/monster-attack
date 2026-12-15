@@ -307,3 +307,61 @@ export const ApartmentTuning = {
   /** Tinies in the flat are drawn this many times bigger than on the street. */
   scale: 2,
 };
+
+export const ElTrainTuning = {
+  /** The station on the street: track deck height above the street, train length (px). */
+  deckY: 100,
+  trainW: 150,
+  /** Close-up: the set fills the view at this zoom; lens. */
+  zoom: 1,
+  lens: 0.2,
+  /** Seconds: her reach for the train before the cut, the car rolling in / out, the payoff after a win. */
+  reach: 0.6,
+  roll: 0.9,
+  outro: 3.2,
+  hintTime: 4,
+  /** Seconds on the clock for the whole ride (both cars and the finale). */
+  time: 60,
+  /** Tinies in each side car, and in the finale car. */
+  riders: [12, 14] as [number, number],
+  finale: [7, 8] as [number, number],
+  /** A car is done once the finger is all the way in and this share of its riders is squished (the rest pop). */
+  clearShare: 0.8,
+  /** Tilt (A / D): max angle (rad), spring stiffness and damping; gravity along the car floor (px/s²), floor friction (px/s²). */
+  tilt: 0.17,
+  tiltStiff: 40,
+  tiltDamp: 9,
+  gravity: 520,
+  friction: 60,
+  /** Riders: spacing (px, they overlap a little), the closest the finger can squeeze them, hop on a hard tilt. */
+  space: 10,
+  squeezed: 3,
+  hop: 60,
+  /** The finger: each F press pushes it in this fast (px/s), it keeps pulling back out (px/s²), max speed. */
+  push: 120,
+  pull: 520,
+  maxSpeed: 320,
+  /** Rider HP; damage per second squeezed (× how squashed), per F press while squeezed, from a fast fingertip (× speed / maxSpeed). */
+  hp: 20,
+  crush: 4,
+  pressHit: 2.5,
+  /** Squeeze damage falls off along the pile by this factor per rider away from the fingertip. */
+  falloff: 0.5,
+  knock: 4,
+  /** Blood pool on the floor: flow rate (per step), the most a column holds (px), per landed drop, per burst. */
+  flow: 0.22,
+  poolMax: 9,
+  drop: 0.35,
+  burstPool: 6,
+  /** Finale: grip each rider starts with (by spot), grip lost per second at full shake, a jolt (px/s per WASD press), the car's spring. */
+  grip: { strap: 1, pole: 1.5, seat: 0.8 } as Record<'strap' | 'pole' | 'seat', number>,
+  gripLoss: 1,
+  jolt: 170,
+  shakeStiff: 60,
+  shakeDamp: 6,
+  /** Each rider swallowed heals this much. */
+  gulpHeal: 4,
+  /** Win: riders squeezed out of the rest of the train (kills), bonus score. */
+  trainKills: 30,
+  bonus: 2000,
+};

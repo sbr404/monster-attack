@@ -28,6 +28,7 @@ import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
 import { Garage } from '../entities/Garage';
+import { ElStation } from '../entities/ElStation';
 import { Flat } from '../entities/Flat';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel } from '../entities/Barrel';
@@ -169,7 +170,8 @@ export class GameScene extends Phaser.Scene {
     this.towers = this.placeTowers();
     this.garages = this.destruction.buildings.filter((b) => b.style === 'garage').map((b) => new Garage(this, b));
     this.flats = this.flatBuildings.map((b) => new Flat(this, b));
-    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats];
+    const stations = this.def.eltrain.map((x) => new ElStation(this, x));
+    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats, ...stations];
     this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,

@@ -12,6 +12,7 @@ import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
 import { APARTMENT_FRAMES, ROOM, drawApartment, drawRoomFrame } from './art/apartment';
+import { EL_END, EL_MAW_FRAMES, EL_SIDE, drawElEnd, drawElMaw, drawElSide } from './art/eltrain';
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
@@ -99,6 +100,9 @@ export const SHEETS: SheetAsset[] = [
   { key: 'garage', frameWidth: 20, frameHeight: 20, frames: [...GARAGE_FRAMES], draw: (pen, f) => drawGarage(pen, f) },
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'aptRoom', url: 'sprites/apartment/room.png', frameWidth: ROOM.w, frameHeight: ROOM.h, frames: ['main'], draw: (pen) => drawRoomFrame(pen) },
+  { key: 'elSide', frameWidth: EL_SIDE.w, frameHeight: EL_SIDE.h, frames: ['main'], draw: (pen) => drawElSide(pen) },
+  { key: 'elEnd', frameWidth: EL_END.w, frameHeight: EL_END.h, frames: ['main'], draw: (pen) => drawElEnd(pen) },
+  { key: 'elMaw', frameWidth: 64, frameHeight: 40, frames: [...EL_MAW_FRAMES], draw: (pen, f) => drawElMaw(pen, f) },
   { key: 'corpsign', frameWidth: 72, frameHeight: 16, frames: [...CORP_SIGN_FRAMES], draw: (pen, f) => drawCorpSign(pen, f) },
   { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
   { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },

@@ -75,6 +75,10 @@ Done: idle (1), walk (14), face.
 - [ ] Apartment Squish: rework, then put it back in levels 1 and 2 (`LevelDef.apartments`; only in the test level for now)
 - [ ] campaign map background (`MAP_IMAGE`)
 
+- [ ] **El Train**: the street model (elevated track, station, three-car train; placeholder rectangles in
+  `entities/ElStation.ts` now), the side-cut car and the end view (procedural in `art/eltrain.ts`), her open mouth
+- [ ] El Train: per-giant side hands (`public/sprites/hands/side.png` has light and dark for now, picked by `skin`)
+
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
@@ -118,7 +122,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] level 1 tutorial (separate from the mini-games)
 - [ ] tuning levels 2-4
 - [ ] character select screen (with per-giant stats) between Title and Map
-- [ ] el train finger poker: level 4 bonus stage, 3 stages; tinies dragged and squeezed until they burst; a win
-  fills the super and gives lots of HP
+- [x] El Train finger squisher (level 4 + test level): two side-cut cars (tilt A / D, F shoves the finger in), finale
+  shaking the last car over her mouth (WASD), the win squeezes the train
+- [ ] El Train: playtest and tune (`ElTrainTuning`)
 - [ ] opposing forces (police, SWAT, army) after the campaign tuning
 

@@ -86,6 +86,13 @@ export class ParticleSystem {
    * stops if there really is one there, else it keeps falling to whatever is below.
    */
   roofAt: ((x: number) => number | null) | null = null;
+  /**
+   * Set by a mini-game set (El Train's car): the floor under a particle emitted at (x, y), or null for the
+   * usual one. While set it overrides `roofAt`.
+   */
+  floorAt: ((x: number, y: number) => number | null) | null = null;
+  /** Set by a mini-game set: a splat landed at (x, y); return true if the set took it (no decal). */
+  onSplat: ((x: number, y: number, tint: number) => boolean) | null = null;
 
   private x: Float32Array;
   private y: Float32Array;
@@ -172,7 +179,7 @@ export class ParticleSystem {
     this.gravity[i] = c.gravity ?? 0;
     this.drag[i] = c.drag ?? 0;
     this.bounce[i] = c.bounce ?? 0.3;
-    this.floorY[i] = c.floorY ?? GROUND_Y + Math.random() * 16;
+    this.floorY[i] = c.floorY ?? this.floorAt?.(c.x, c.y) ?? GROUND_Y + Math.random() * 16;
     this.baseAlpha[i] = c.alpha ?? 1;
     this.tint[i] = c.tint ?? 0xffffff;
     this.splatTint[i] = c.splatTint ?? this.tint[i];
@@ -233,7 +240,7 @@ export class ParticleSystem {
         }
 
         const gm = this.ground[i];
-        if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i] && this.floorY[i] < GROUND_Y - 2 && this.roofAt) {
+        if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i] && this.floorY[i] < GROUND_Y - 2 && this.roofAt && !this.floorAt) {
           // landing up high: is there anything to land on here?
           const r = this.roofAt(x[i]);
           if (r === null || Math.abs(r - this.floorY[i]) > 4) this.floorY[i] = r !== null && r > y[i] ? r : GROUND_Y + Math.random() * 16;
@@ -241,7 +248,7 @@ export class ParticleSystem {
         if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i]) {
           y[i] = this.floorY[i];
           if (gm === GroundMode.Splat) {
-            this.splatTarget.splat(x[i], y[i], this.splatTint[i]);
+            if (!this.onSplat?.(x[i], y[i], this.splatTint[i])) this.splatTarget.splat(x[i], y[i], this.splatTint[i]);
             this.kill(i);
             continue;
           } else if (gm === GroundMode.Die) {

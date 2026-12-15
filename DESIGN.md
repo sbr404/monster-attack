@@ -240,6 +240,17 @@ flags) → map, where her marker walks on to the next level. After the last leve
 ruined, blood-soaked city, campaign totals and each level's score). Losing: retry the level or back to the map.
 Every level starts from zero (HP, growth, super, score).
 
+## El Train
+A bonus stage (level 4, `LevelDef.eltrain`): an elevated train stopped over the street (placeholder rectangles). F
+next to it: she reaches for it and the camera cuts to the train, close up. Two cars, cut open from the side: A / D
+tilt the car, so the riders slide, tumble and pile up at the low end; F shoves her finger in through the open end, and
+it keeps sliding back out. The fingertip knocks riders about; riders it pins against the far wall or the pile get
+squeezed (worst at the fingertip) until they burst. Their blood pools on the floor and runs downhill as the car tilts,
+and stains the walls. Once the finger is all the way in with 80% squished, the rest pop and the next car rolls in. The
+last car, seen end-on with its floor torn out, hangs over her open mouth: riders cling to straps, poles and seats,
+and WASD shakes the car until they lose their grip and drop in (each one heals). One clock for the whole ride. The
+win cuts back to the street, where she wrings the whole train out (full HP and super).
+
 ## Apartment Squish
 Inside a tiny flat (shot on a full-screen set): her face looks in through a hole torn in almost the whole back wall
 and her pointing hand hangs in it, leaning toward the aim. The arrows move the aim, F pokes: the whole hand lunges into
