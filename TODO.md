@@ -49,7 +49,7 @@ Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 - [x] **squeeze** 3–4 (now: taunt f11–f13)
 - [ ] **drink** 4–6 (now: taunt f9–f14)
 - [ ] **throw** 3–4
-- [ ] **run** 8
+- [x] **run**: `run.png`, 16 frames (f0–f2 push-off, f3–f15 loop as `jasiri_run` while sprinting)
 - [ ] **climb** 4–6
 - [ ] **super: Power Surge**, muscle-flex pose swelling up, 6–10 (now: laugh = taunt f2–f5)
 

@@ -1310,6 +1310,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.landTime > 0) return this.playAnim('land');
     if (Math.abs(this.body.velocity.x) > 1) {
       this.idleFor = 0;
+      // her own running anim if she has one (it carries its own pace: only the sprint's boost speeds it up)
+      if (this.sprinting && !this.holding && this.scene.anims.exists(`${this.def.anim}_run`)) {
+        this.anims.timeScale = (1 + this.boost * 0.5) * this.speedMul;
+        return this.playAnim('run');
+      }
       return this.playAnim('walk');
     }
     if (this.holding) {

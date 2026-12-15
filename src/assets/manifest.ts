@@ -86,6 +86,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_eat', url: 'sprites/jasiri/eat.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_death', url: 'sprites/jasiri/death.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
+  { key: 'jasiri_run', url: 'sprites/jasiri/run.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_facepalm', url: 'sprites/jasiri/facepalm.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_pickup', url: 'sprites/jasiri/pickup.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   {
@@ -334,6 +335,8 @@ export const ANIMS: AnimAsset[] = [
   // a lost mini-game: hand to the face, a slow head shake, then she looks up again
   { key: 'jasiri_facepalm', sheet: 'jasiri_facepalm', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 9, repeat: 0 },
   { key: 'jasiri_death', sheet: 'jasiri_death', frames: frames(16), frameRate: 12, repeat: 0 },
+  // running (SHIFT): f0-f2 are the push-off from standing, f3-f15 the stride
+  { key: 'jasiri_run', sheet: 'jasiri_run', frames: frames(16).slice(3), frameRate: 16, repeat: -1 },
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_climb', sheet: 'jasiri_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
