@@ -16,20 +16,20 @@ body centre the same on every sheet). Facing right.
 Done: walk (8), idle (8), flex (8), pickup (8), portrait.
 
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f1)
-- [ ] **low smash** (crouch + punch down) 4–6 (now: pickup f1–f3)
+- [x] **low smash** (crouch + punch down) 4–6 (now: pickup f1–f3)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
 - [ ] **jump** take-off/rising 1–2 (now: pickup f1)
 - [ ] **fall** 1–2 (now: walk f3)
 - [ ] **land** 1–2 (now: pickup f2)
 - [ ] **hurt** 1–2 (now: pickup f2)
 - [ ] **death** 6–8, ends lying down (none yet)
-- [ ] **reach** (grab at chest height) 2–3 (now: flex f0)
-- [ ] **hold** (arm out, something in the fist) 1–2 (now: flex f0)
-- [ ] **walk while holding** 8 (now: plain walk)
-- [ ] **eat** (hand to mouth, chew) 6 (now: flex f2–f6)
-- [ ] **squeeze** (fist clenching a car) 3–4 (now: flex f6/f7)
-- [ ] **drink** (bus held at the mouth, loops) 4–6 (now: flex f2–f5)
-- [ ] **throw** 3–4 (none; uses punch)
+- [x] **reach** (grab at chest height) 2–3 (now: flex f0)
+- [x] **hold** (arm out, something in the fist) 1–2 (now: flex f0)
+- [x] **walk while holding** 8 (now: plain walk)
+- [x] **eat** (hand to mouth, chew) 6 (now: flex f2–f6)
+- [x] **squeeze** (fist clenching a car) 3–4 (now: flex f6/f7)
+- [x] **drink** (bus held at the mouth, loops) 4–6 (now: flex f2–f5)
+- [x] **throw** 3–4 (none; uses punch)
 - [ ] **run** 8 (now: walk sped up)
 - [ ] **climb** 4–6 (now: walk f1/f5 + wriggle)
 - [ ] **super: Titan Stampede** charge/sprint 6–10 (now: walk)
@@ -38,15 +38,15 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait.
 Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 
 - [ ] **punch** 3–4 (now: idle f2, f0, f1)
-- [ ] **low smash** 4–6 (now: pickup f1–f3)
+- [x] **low smash** 4–6 (now: pickup f1–f3)
 - [ ] **stomp** 5–6 (now: walk f1/f2 + pickup f2)
 - [ ] **jump** / **fall** / **land** 1–2 each (now: pickup f1, walk f3, pickup f2)
 - [ ] **hurt** 1–2 (now: pickup f2)
 - [x] **death**: `death.png`, 16 frames (plays as `jasiri_death`, last frame held)
-- [ ] **reach** 2–3 / **hold** 1–2 (now: idle f0)
-- [ ] **walk while holding** 8
-- [ ] **squeeze** 3–4 (now: taunt f11–f13)
-- [ ] **drink** 4–6 (now: taunt f9–f14)
+- [x] **reach** 2–3 / **hold** 1–2 (now: idle f0)
+- [x] **walk while holding** 8
+- [x] **squeeze** 3–4 (now: taunt f11–f13)
+- [x] **drink** 4–6 (now: taunt f9–f14)
 - [ ] **throw** 3–4
 - [ ] **run** 8
 - [ ] **climb** 4–6
