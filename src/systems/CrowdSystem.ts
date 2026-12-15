@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { Civilian } from '../entities/Civilian';
-import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, ThrowTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, ThrowTuning, World } from '../config/game';
 import type { Building, Floor } from '../entities/Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
@@ -30,7 +30,7 @@ export class CrowdSystem {
     events.onT('quake', (x, _y, r) => this.panicAround(x, r));
     events.onT('eject', (x, y, dir) => this.eject(x, y, dir));
     events.onT('insider', (b, floor, col) => this.spawnInsider(b, floor, col));
-    for (let i = 0; i < CivilianTuning.initial; i++) this.spawn(40 + Math.random() * (WORLD_WIDTH - 80));
+    for (let i = 0; i < Math.round(CivilianTuning.initial * World.crowd); i++) this.spawn(40 + Math.random() * (World.width - 80));
   }
 
   get all(): Civilian[] {
@@ -208,7 +208,7 @@ export class CrowdSystem {
       if (c.mode === 'panic' && Math.random() < 0.004) this.scream(c);
 
       // Panicked people who reach the edge of the world escape.
-      if (c.mode === 'panic' && (c.x <= 3 || c.x >= WORLD_WIDTH - 3)) {
+      if (c.mode === 'panic' && (c.x <= 3 || c.x >= World.width - 3)) {
         this.kill(c);
         continue;
       }
@@ -228,7 +228,7 @@ export class CrowdSystem {
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       this.spawnTimer = 0.15 + Math.random() * 0.25;
-      if (this.all.length < CivilianTuning.maxAlive) {
+      if (this.all.length < CivilianTuning.maxAlive * World.crowd) {
         const camX = this.scene.cameras.main.scrollX;
         const door = Math.random() < 0.5 ? this.pickDoor(camX) : null;
         if (door !== null) {
@@ -237,7 +237,7 @@ export class CrowdSystem {
           c.dir = Math.random() < 0.5 ? -1 : 1;
         } else {
           const left = Math.random() < 0.5;
-          const x = left ? Math.max(4, camX - 20) : Math.min(WORLD_WIDTH - 4, camX + this.scene.scale.width + 20);
+          const x = left ? Math.max(4, camX - 20) : Math.min(World.width - 4, camX + this.scene.scale.width + 20);
           const c = this.spawn(x);
           c.dir = left ? 1 : -1;
         }

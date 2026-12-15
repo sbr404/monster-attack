@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
-import { Depth, GROUND_Y, Score, ThrowTuning, TrafficTuning as T, WORLD_WIDTH } from '../config/game';
+import { Depth, GROUND_Y, Score, ThrowTuning, TrafficTuning as T, World } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { CrowdSystem } from './CrowdSystem';
@@ -32,8 +32,8 @@ export class TrafficSystem {
     private crowd: CrowdSystem,
   ) {
     this.group = scene.physics.add.group({ runChildUpdate: false, collideWorldBounds: true });
-    for (let i = 0; i < T.initialCars; i++) {
-      this.spawn(CAR_MODELS[i % CAR_MODELS.length], rand(300, WORLD_WIDTH - 100), Math.random() < 0.5 ? -1 : 1);
+    for (let i = 0; i < Math.round(T.initialCars * World.traffic); i++) {
+      this.spawn(CAR_MODELS[i % CAR_MODELS.length], rand(300, World.width - 100), Math.random() < 0.5 ? -1 : 1);
     }
     this.spawn('bus', 700, -1);
     this.busCooldown = T.busCooldown;
@@ -103,6 +103,7 @@ export class TrafficSystem {
     this.hitStop.trigger(3);
     this.popups.word('crunch', v.x, y - 14, P.white);
     this.events.emitT('score', Score.carCrush, v.x, y - 20);
+    this.events.emitT('wrecked', v.x);
     this.killPassengers(v, v.x, y - 4, 'stomp');
     this.trimWrecks();
   }
@@ -156,6 +157,7 @@ export class TrafficSystem {
     this.events.emitT('score', Score.busCrush + Score.passenger * n, v.x, y - 60);
     this.events.emitT('quake', v.x, y, 400);
     this.events.emitT('busted', v.busTotal, v.x);
+    this.events.emitT('wrecked', v.x);
     this.trimWrecks();
   }
 
@@ -256,6 +258,7 @@ export class TrafficSystem {
       v.crumpled = true;
       v.setFrameName('crumpled');
       this.events.emitT('score', Score.carCrush, v.x, v.y - 20);
+      this.events.emitT('wrecked', v.x);
     }
     this.killPassengers(v, v.x, v.y - 5, 'crash');
     this.trimWrecks();
@@ -325,10 +328,10 @@ export class TrafficSystem {
     if (this.spawnTimer <= 0) {
       this.spawnTimer = rand(T.spawnMin, T.spawnMax);
       const driving = this.all.filter((v) => v.mode === 'drive').length;
-      if (driving < T.maxCars) {
+      if (driving < T.maxCars * World.traffic) {
         const camX = this.scene.cameras.main.scrollX;
         const left = Math.random() < 0.5;
-        const x = left ? Math.max(40, camX - 40) : Math.min(WORLD_WIDTH - 40, camX + this.scene.scale.width + 40);
+        const x = left ? Math.max(40, camX - 40) : Math.min(World.width - 40, camX + this.scene.scale.width + 40);
         const busFree = !this.all.some((v) => v.isBus && v.mode === 'drive');
         const bus = busFree && this.busCooldown <= 0 && Math.random() < T.busChance;
         if (bus) this.busCooldown = T.busCooldown;
@@ -352,7 +355,7 @@ export class TrafficSystem {
     v.body.setVelocityX(v.dir * v.speed);
     v.animateWheels(dt);
     // drove off the end of the street
-    if ((v.dir < 0 && v.body.x <= 1) || (v.dir > 0 && v.body.right >= WORLD_WIDTH - 1)) this.remove(v);
+    if ((v.dir < 0 && v.body.x <= 1) || (v.dir > 0 && v.body.right >= World.width - 1)) this.remove(v);
   }
 
   private updateThrown(v: Vehicle) {

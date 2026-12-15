@@ -75,6 +75,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   growth = 1;
   /** A mini-game has the controls: no input, no hunger. */
   locked = false;
+  /** Cutscenes: while locked, walk this way (-1 / 1; 0 = stand). */
+  scriptAx = 0;
 
   private actionTime = 0;
   private actionFired = false;
@@ -350,7 +352,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.actionTime += dt;
     this.lastDt = dt;
 
-    const ax = this.locked ? 0 : input.axisX();
+    const ax = this.locked ? this.scriptAx : input.axisX();
     const ay = this.locked ? 0 : input.axisY();
     const rooted = this.action !== 'none' && this.action !== 'punch';
 

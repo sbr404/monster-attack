@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../../assets/AssetLoader';
 import type { ParticleFrame } from '../../assets/art/particles';
-import { GROUND_Y, WORLD_WIDTH } from '../../config/game';
+import { GROUND_Y, World } from '../../config/game';
 
 /** What a particle does when it reaches its floor line. */
 export enum GroundMode {
@@ -203,7 +203,7 @@ export class ParticleSystem {
       if (!(f & FLAG_ALIVE)) continue;
 
       const life = (this.life[i] -= dt);
-      if (life <= 0 || x[i] < -64 || x[i] > WORLD_WIDTH + 64) {
+      if (life <= 0 || x[i] < -64 || x[i] > World.width + 64) {
         this.kill(i);
         continue;
       }

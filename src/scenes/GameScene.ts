@@ -1,9 +1,14 @@
 import * as Phaser from 'phaser';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, World } from '../config/game';
+import { getLevel, type LevelDef } from '../config/levels';
+import { CUTSCENES } from '../content/cutscenes';
+import { Cutscene } from '../systems/Cutscene';
+import { LevelStats } from '../systems/LevelStats';
+import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { LunchTuning, SkyBarTuning, SubwayTuning } from '../config/minigames';
+import { LunchTuning, SkyBarTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -26,7 +31,7 @@ import { Barrel } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
 import type { Building } from '../entities/Building';
 
-/** The street: one level, three buildings, a crowd and a very hungry monster. */
+/** One level of the campaign (`config/levels.ts`): a street, a crowd and a very hungry monster. Intro cutscene, play, outro cutscene, results. */
 export class GameScene extends Phaser.Scene {
   private monster!: Monster;
   private crowd!: CrowdSystem;
@@ -42,6 +47,12 @@ export class GameScene extends Phaser.Scene {
   private gameOver = false;
   private won = false;
   private level = 1;
+  private def!: LevelDef;
+  private stats!: LevelStats;
+  /** The intro / outro playing (the giant is locked meanwhile). */
+  private cutscene: Cutscene | null = null;
+  private input2!: InputMap;
+  private sfx!: Sfx;
   /** Storeys standing when the city was built (win = most of them gone). */
   private storeys = 1;
   private combo!: ComboSystem;
@@ -72,14 +83,18 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.frozen = false;
     this.won = false;
-    this.level = data?.level ?? 1;
+    this.def = getLevel(data?.level ?? 1);
+    this.level = this.def.id;
+    this.cutscene = null;
+    World.width = this.def.width;
+    World.crowd = this.def.crowd;
+    World.traffic = this.def.traffic;
     this.registry.set('level', this.level);
-    // a new game starts from zero; the next city keeps the running totals
-    if (this.level === 1) {
-      this.registry.set('score', 0);
-      this.registry.set('kills', 0);
-      this.registry.set('eaten', 0);
-    }
+    this.registry.set('levelName', this.def.name);
+    // every level starts from zero (its results are kept in the save)
+    this.registry.set('score', 0);
+    this.registry.set('kills', 0);
+    this.registry.set('eaten', 0);
     this.registry.set('cityDestroyed', 0);
     this.registry.set('hp', MonsterTuning.maxHp);
     this.registry.set('cinematic', false);
@@ -88,9 +103,9 @@ export class GameScene extends Phaser.Scene {
     this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(Depth.sky);
     this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
     this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
-    this.add.tileSprite(0, GROUND_Y, WORLD_WIDTH, 20, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
+    this.add.tileSprite(0, GROUND_Y, World.width, 20, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
 
-    this.physics.world.setBounds(0, -400, WORLD_WIDTH, GROUND_Y + 400);
+    this.physics.world.setBounds(0, -400, World.width, GROUND_Y + 400);
 
     // --- systems
     const events = new GameEvents();
@@ -134,7 +149,7 @@ export class GameScene extends Phaser.Scene {
     this.combo = new ComboSystem(this.registry, events, sfx, () => ({ x: this.monster.x, y: this.monster.body.y - 10 }));
 
     // subway entrances: commuters come and go; stomp one for Subway Rush
-    this.entrances = SubwayTuning.entrances.map((x) => new SubwayEntrance(this, x));
+    this.entrances = this.def.subway.map((x) => new SubwayEntrance(this, x));
     if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, { fx, destruction: this.destruction, crowd: this.crowd, popups, events }, this.barrels);
     this.bars = this.placeBars();
     this.towers = this.placeTowers();
@@ -167,11 +182,11 @@ export class GameScene extends Phaser.Scene {
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
     events.onT('busted', () => this.time.delayedCall(350, () => !this.monster.dead && this.monster.say('bus')));
 
-    // Esc: back to the title screen
+    // Esc: back to the campaign map
     this.input.keyboard?.on('keydown-ESC', () => {
+      if (this.won) return; // the results screen has it
       this.scene.stop('GameOver');
-      this.scene.stop('LevelWon');
-      this.scene.start('Title');
+      this.scene.start('Map');
     });
     // G + 1..9, 0: growth level (1 = normal size, 0 = level 10 = twice the size)
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -201,6 +216,11 @@ export class GameScene extends Phaser.Scene {
           break;
       }
     });
+    this.stats = new LevelStats(this.registry, events);
+    this.input2 = input;
+    this.sfx = sfx;
+    this.playCutscene(this.def.intro, () => {});
+
     events.onT('score', (points, x, y) => {
       this.registry.inc('score', points);
       if (points >= 50) popups.score(points, x, y);
@@ -226,6 +246,8 @@ export class GameScene extends Phaser.Scene {
     this.skylineNear.y = GROUND_Y - 110 + 14 - Math.round(sy * 0.3);
     if (this.frozen) return;
 
+    this.cutscene?.update(dt);
+    if (!this.cutscene && !this.won && !this.monster.dead) this.stats.update(dt);
     this.monster.update(dt);
     this.runner.update(dt);
     this.combo.update(dt);
@@ -246,51 +268,71 @@ export class GameScene extends Phaser.Scene {
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
     const gone = 1 - standing / this.storeys;
     this.registry.set('cityDestroyed', gone);
-    if (gone >= LevelTuning.winRatio && !this.won && !this.monster.dead && !this.runner.active) {
+    if (gone >= (this.def.winRatio ?? LevelTuning.winRatio) && !this.won && !this.monster.dead && !this.runner.active && !this.cutscene) {
       this.won = true;
       this.monster.god = true; // no starving on the victory lap
-      this.time.delayedCall(LevelTuning.winDelay * 1000, () => {
-        Sfx.of(this).play('victory', { vol: 0.9 });
-        this.monster.victoryPose(3);
-        this.scene.launch('LevelWon', { score: this.registry.get('score'), name: this.monster.def.name, level: this.level });
-      });
+      this.time.delayedCall(LevelTuning.winDelay * 1000, () => this.playCutscene(this.def.outro, () => this.showResults()));
     }
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
-      this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name }));
+      this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name, level: this.level }));
     }
   }
 
-  /** Lay out the street: a row of buildings of random size and style with gaps between. */
+  /** Run a cutscene (`content/cutscenes.ts`); an unknown id just calls `then`. */
+  private playCutscene(id: string, then: () => void) {
+    const script = CUTSCENES[id];
+    if (!script) return then();
+    this.cutscene = new Cutscene({ scene: this, monster: this.monster, cam: this.camFx, input: this.input2, sfx: this.sfx, level: this.def }, script, () => {
+      this.cutscene = null;
+      then();
+    });
+  }
+
+  /** Level won: save the result, freeze the street and put the results on top. */
+  private showResults() {
+    const result = this.stats.result(this.monster.def.id);
+    const records = Progress.complete(this.level, result);
+    this.scene.pause();
+    this.scene.launch('Results', { level: this.level, result, records });
+  }
+
+  /** Lay out the street from the level's zones: a row of buildings of random size and style with gaps between. */
   private buildCity() {
-    // every level is a different street (level 1 is the classic layout)
-    const rnd = new Phaser.Math.RandomDataGenerator([this.level === 1 ? 'grumblor-street' : `street-${this.level}`]);
-    const styles = ['brick', 'concrete', 'office'] as const;
+    const rnd = new Phaser.Math.RandomDataGenerator([this.def.seed]);
+    const subway = this.def.subway;
     let x = 190;
     let seed = 1;
     const plan: { x: number; cols: number; floors: number; style: BuildingStyle }[] = [];
     while (true) {
-      const style = styles[rnd.between(0, 2)];
-      const cols = style === 'office' ? rnd.between(9, 13) : rnd.between(6, 11);
-      const floors = style === 'office' ? rnd.between(6, 9) : rnd.between(4, 8);
-      if (x + cols * 8 > WORLD_WIDTH - 120) break;
+      const zone = this.def.zones.find((z) => x < z.until * World.width) ?? this.def.zones[this.def.zones.length - 1];
+      const style = zone.styles[rnd.between(0, zone.styles.length - 1)];
+      const tall = style === 'office';
+      const [c0, c1] = zone.cols ?? (tall ? [9, 13] : [6, 11]);
+      const [f0, f1] = zone.floors ?? (tall ? [6, 9] : [4, 8]);
+      const [g0, g1] = zone.gap ?? [10, 36];
+      const cols = rnd.between(c0, c1);
+      const floors = rnd.between(f0, f1);
+      if (x + cols * 8 > World.width - 120) break;
       plan.push({ x, cols, floors, style });
-      x += cols * 8 + rnd.between(10, 36);
+      x += cols * 8 + rnd.between(g0, g1);
     }
     // one of them (somewhere along the street, picked fresh each game) is the science lab
-    const labAt = LabTuning.minX + Math.random() * (WORLD_WIDTH - LabTuning.minX - 300);
-    const lab = plan
-      .filter((p) => p.cols >= 7 && SubwayTuning.entrances.every((e) => e < p.x - 20 || e > p.x + p.cols * 8 + 20))
-      .sort((a, b) => Math.abs(a.x - labAt) - Math.abs(b.x - labAt))[0];
+    const labAt = LabTuning.minX + Math.random() * (World.width - LabTuning.minX - 300);
+    const lab = !this.def.lab
+      ? undefined
+      : plan
+          .filter((p) => p.cols >= 7 && subway.every((e) => e < p.x - 20 || e > p.x + p.cols * 8 + 20))
+          .sort((a, b) => Math.abs(a.x - labAt) - Math.abs(b.x - labAt))[0];
     if (lab) {
       lab.style = 'lab';
       lab.floors = Math.min(lab.floors, 6);
     }
     // Happy Food Corp.: the tall office tower nearest each Lunch Break target gets the white-and-blue look
-    for (const tx of LunchTuning.targets) {
+    for (const tx of this.def.towers) {
       const corp = plan
-        .filter((p) => p.style === 'office' && SubwayTuning.entrances.every((e) => e < p.x - LunchTuning.avoid || e > p.x + p.cols * 8 + LunchTuning.avoid))
+        .filter((p) => p.style === 'office' && subway.every((e) => e < p.x - LunchTuning.avoid || e > p.x + p.cols * 8 + LunchTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.cols * 4 - tx) - Math.abs(b.x + b.cols * 4 - tx))[0];
       if (!corp) continue;
       corp.style = 'corp';
@@ -307,10 +349,10 @@ export class GameScene extends Phaser.Scene {
   private placeBars(): RooftopBar[] {
     const used = new Set<object>();
     const out: RooftopBar[] = [];
-    for (const tx of SkyBarTuning.targets) {
+    for (const tx of this.def.bars) {
       const pick = this.destruction.buildings
         .filter((b) => !used.has(b) && b !== this.labBuilding && b.style !== 'corp' && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
-        .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
+        .filter((b) => this.def.subway.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
       used.add(pick);
@@ -323,10 +365,10 @@ export class GameScene extends Phaser.Scene {
   private placeTowers(): OfficeTower[] {
     const used = new Set<object>(this.bars.map((b) => b.building));
     const out: OfficeTower[] = [];
-    for (const tx of LunchTuning.targets) {
+    for (const tx of this.def.towers) {
       const pick = this.destruction.buildings
         .filter((b) => !used.has(b) && b.style === 'corp')
-        .filter((b) => SubwayTuning.entrances.every((e) => e < b.x - LunchTuning.avoid || e > b.right + LunchTuning.avoid))
+        .filter((b) => this.def.subway.every((e) => e < b.x - LunchTuning.avoid || e > b.right + LunchTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
       used.add(pick);
@@ -357,7 +399,7 @@ export class GameScene extends Phaser.Scene {
       e.emerge -= dt;
       if (e.emerge > 0) continue;
       e.emerge = 3 + Math.random() * 5;
-      if (e.x < camX - 40 || e.x > camX + GAME_WIDTH + 40 || this.crowd.all.length >= CivilianTuning.maxAlive) continue;
+      if (e.x < camX - 40 || e.x > camX + GAME_WIDTH + 40 || this.crowd.all.length >= CivilianTuning.maxAlive * World.crowd) continue;
       const c = this.crowd.spawn(e.x + Phaser.Math.Between(-8, 8));
       c.dir = Math.random() < 0.5 ? -1 : 1;
     }

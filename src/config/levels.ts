@@ -1,0 +1,170 @@
+import type { BuildingStyle } from '../assets/art/tiles';
+
+/**
+ * The campaign: levels are played in order (each one unlocks the next). Everything that
+ * makes one street different from another lives here; GameScene builds the level from it.
+ */
+
+/** A stretch of the street: which buildings stand there and how big they are. */
+export interface StreetZone {
+  /** The zone runs up to this share of the street (0..1); zones are listed left to right. */
+  until: number;
+  /** Styles picked at random (list one twice to make it likelier). */
+  styles: BuildingStyle[];
+  /** Floors / columns (8 px each) per building, [min, max]. Default: by style (offices taller and wider). */
+  floors?: [number, number];
+  cols?: [number, number];
+  /** Empty space between buildings (px), [min, max]. Default [10, 36]. */
+  gap?: [number, number];
+}
+
+/** Opposing forces (not in the game yet: the next milestone reads this). */
+export type ForceKind = 'police' | 'swat' | 'riot' | 'army' | 'tank';
+export interface ForceSpec {
+  kind: ForceKind;
+  /** Most of them on the street at once. */
+  max: number;
+}
+
+export interface LevelDef {
+  /** 1-based, in play order. */
+  id: number;
+  /** Shown on the map, the title card and the results. */
+  name: string;
+  /** One line under the name. */
+  tagline: string;
+  /** Street length (px). */
+  width: number;
+  /** Seed for the street layout (the same street every time). */
+  seed: string;
+  zones: StreetZone[];
+  /** A science lab (radioactive barrels) somewhere along the street. */
+  lab: boolean;
+  /** Subway entrances (world x): Subway Rush. */
+  subway: number[];
+  /** Sky High Bars on the low building nearest each x. */
+  bars: number[];
+  /** Lunch Break (Happy Food Corp. towers) on the tall office nearest each x. */
+  towers: number[];
+  /** How busy the street is: multiplies the number of people / cars. */
+  crowd: number;
+  traffic: number;
+  /** Share of all storeys that must fall to win (default `LevelTuning.winRatio`). */
+  winRatio?: number;
+  /** Cutscenes (`content/cutscenes.ts`) before and after the level. */
+  intro: string;
+  outro: string;
+  /** Where the level sits on the campaign map (screen px). */
+  map: { x: number; y: number };
+  /** Opposing forces (future). */
+  forces: ForceSpec[];
+}
+
+/** The classic street mix (level 2's look). */
+const CITY: StreetZone = { until: 1, styles: ['brick', 'concrete', 'office'] };
+
+export const LEVELS: LevelDef[] = [
+  {
+    id: 1,
+    name: 'SLEEPY PINES',
+    tagline: 'A QUIET LITTLE SUBURB',
+    width: 2400,
+    seed: 'sleepy-pines',
+    zones: [
+      // low houses and shops (placeholders until the suburb buildings are drawn)...
+      { until: 0.72, styles: ['brick', 'concrete', 'brick'], floors: [2, 3], cols: [5, 8], gap: [18, 44] },
+      // ...and a few midrises towards the end
+      { until: 1, styles: ['concrete', 'office'], floors: [5, 7], cols: [7, 10], gap: [14, 30] },
+    ],
+    lab: false,
+    subway: [],
+    bars: [],
+    towers: [],
+    crowd: 0.45,
+    traffic: 0.5,
+    intro: 'intro-1',
+    outro: 'outro',
+    map: { x: 56, y: 150 },
+    forces: [],
+  },
+  {
+    id: 2,
+    name: 'GRUMBLOR CITY',
+    tagline: 'DOWNTOWN AT RUSH HOUR',
+    width: 3600,
+    seed: 'grumblor-street',
+    zones: [CITY],
+    lab: true,
+    subway: [560, 1660, 2820],
+    bars: [1100, 2250, 3250],
+    towers: [],
+    crowd: 1,
+    traffic: 1,
+    intro: 'intro-2',
+    outro: 'outro',
+    map: { x: 146, y: 104 },
+    forces: [{ kind: 'police', max: 3 }],
+  },
+  {
+    id: 3,
+    name: 'NEW GRUMBLOR',
+    tagline: 'THE BIG CITY. THEY ARE READY THIS TIME',
+    width: 4800,
+    seed: 'new-grumblor',
+    zones: [
+      { until: 0.3, styles: ['brick', 'concrete', 'office'] },
+      { until: 1, styles: ['concrete', 'office', 'office'], floors: [5, 9] },
+    ],
+    lab: true,
+    subway: [600, 1900, 3300, 4300],
+    bars: [1250, 2650, 3900],
+    towers: [900, 3000],
+    crowd: 1.15,
+    traffic: 1.2,
+    intro: 'intro-3',
+    outro: 'outro',
+    map: { x: 238, y: 132 },
+    forces: [
+      { kind: 'police', max: 5 },
+      { kind: 'swat', max: 3 },
+      { kind: 'riot', max: 1 },
+    ],
+  },
+  {
+    id: 4,
+    name: 'THE CAPITAL',
+    tagline: 'THE ARMY IS WAITING',
+    width: 6000,
+    seed: 'the-capital',
+    zones: [
+      { until: 0.2, styles: ['brick', 'concrete', 'office'] },
+      { until: 1, styles: ['concrete', 'office', 'office'], floors: [6, 10] },
+    ],
+    lab: true,
+    subway: [600, 1800, 3000, 4300, 5400],
+    bars: [1300, 2700, 4000, 5200],
+    towers: [900, 2400, 3700, 4900],
+    crowd: 1.3,
+    traffic: 1.4,
+    intro: 'intro-4',
+    outro: 'outro-final',
+    map: { x: 326, y: 80 },
+    forces: [
+      { kind: 'police', max: 5 },
+      { kind: 'swat', max: 3 },
+      { kind: 'riot', max: 2 },
+      { kind: 'army', max: 6 },
+      { kind: 'tank', max: 2 },
+    ],
+  },
+];
+
+export function getLevel(id: number): LevelDef {
+  return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, id - 1))];
+}
+
+/**
+ * The campaign map's background (384x216 PNG in `public/`, e.g. 'sprites/map/map.png').
+ * null: a placeholder is drawn. Move the nodes with each level's `map` to match the art.
+ */
+export const MAP_IMAGE: string | null = null;

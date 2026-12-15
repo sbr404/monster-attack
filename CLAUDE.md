@@ -20,7 +20,7 @@ never reference existing monsters, games or franchises.
 ## Commands
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (?play skips title, ?art shows every sheet)
+npm run dev        # http://localhost:5173  (?play=N plays level N, ?map / ?end open those screens, ?art shows every sheet)
 npm run build      # tsc --noEmit + vite build → dist/
 npm run typecheck
 npm run preview
@@ -33,18 +33,29 @@ every push to `main`. Vite `base` is `/monster-attack/` for builds (CI passes
 ```
 src/
   main.ts            game config + scene list
-  config/            palette.ts (THE 32 colours), game.ts (sizes, tuning, scores, depths), minigames.ts, controls.ts
+  config/            palette.ts (THE 32 colours), game.ts (sizes, tuning, scores, depths), levels.ts (the campaign), minigames.ts, controls.ts
   assets/            asset-loading layer
     manifest.ts      every spritesheet + animation; frames are referenced BY NAME
     AssetLoader.ts   loads PNGs with `url`, else generates the procedural placeholder
     art/*.ts         procedural placeholder painters (pixel-by-pixel, palette colours only)
     Pen.ts           tiny pixel drawing helper
-  scenes/            Boot, Title, Game, UI (HUD), GameOver, LevelWon, ArtPreview (dev)
+  scenes/            Boot, Title, Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
   minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower)
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
+- Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
+  positions, crowd & traffic density, intro/outro cutscene ids, map node, future `forces`). GameScene builds the
+  level from it and sets `World` (width, crowd, traffic; use `World.width`, never a fixed street length).
+  Flow: Title → Map → Game (intro cutscene → play → outro) → Results → Map (… → End after the last level);
+  losing: GameOver (Enter retry, Esc map). Every level starts from zero; `systems/Progress.ts` saves unlocked
+  levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
+  `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set. A character-select
+  screen (with per-giant stats) will go between Title and Map.
+- Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
+  shake, news, sfx, fade) with the giant locked and the letterbox on; Enter skips. Scripts live in
+  `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
@@ -122,7 +133,7 @@ PNG too (regenerate `docs/sprite-guides/`).
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure are in; next are suburb buildings, the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
 unless asked.
 
 ## Testing

@@ -17,6 +17,12 @@ export interface GameEventMap {
   busted: [count: number, x: number];
   /** A stomp landed at (x, y); `radius` = the squish radius. Interactables listen for it. */
   stomp: [x: number, y: number, radius: number];
+  /** A building came all the way down (stats). */
+  leveled: [x: number];
+  /** A car or bus was wrecked (stats). */
+  wrecked: [x: number];
+  /** A mini-game ended (stats). */
+  minigame: [won: boolean];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

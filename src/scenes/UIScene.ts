@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
 import { makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
@@ -53,7 +54,10 @@ export class UIScene extends Phaser.Scene {
     if (!this.registry.has('news')) this.registry.set('news', null);
     if (!this.registry.has('announce')) this.registry.set('announce', null);
     this.registry.events.on('changedata-news', this.onNews, this);
+    this.registry.set('titleCard', null);
+    this.registry.events.on('changedata-titleCard', this.onTitleCard, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
       this.registry.events.off('changedata-news', this.onNews, this);
     });
@@ -96,7 +100,7 @@ export class UIScene extends Phaser.Scene {
     this.comboBar.setVisible(combo >= 3).setCrop(68 - Math.round(68 * ct), 0, Math.round(68 * ct), 4);
     const cine = !!this.registry.get('cinematic');
     for (const b of this.bars) b.setVisible(cine);
-    this.cityText.setText(`CITY ${this.registry.get('level') ?? 1}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
+    this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }
@@ -174,6 +178,37 @@ export class UIScene extends Phaser.Scene {
       wobble.remove();
       if (!t.active) return;
       this.tweens.add({ targets: t, alpha: 0, y: y - 10, duration: 250, onComplete: () => t.destroy() });
+    });
+  }
+
+  private card: (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] = [];
+  private cardTimer: Phaser.Time.TimerEvent | null = null;
+
+  /** Cutscene title card: the name slams in big, the line under it types on, then both fade. */
+  private onTitleCard(_parent: unknown, c: TitleCard | null) {
+    for (const o of this.card) o.destroy();
+    this.card = [];
+    this.cardTimer?.remove();
+    this.cardTimer = null;
+    if (!c) return;
+    const y = 62;
+    const key = makeShout(this, c.text, { size: 26, depth: 3 });
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2);
+    this.time.delayedCall(60, () => t.active && t.setScale(1));
+    this.card.push(t);
+    if (c.sub) {
+      const sub = this.add.bitmapText(GAME_WIDTH / 2, y + 19, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
+      this.card.push(sub);
+      let n = 0;
+      // the line types on once the name has landed
+      this.cardTimer = this.time.delayedCall(400, () => {
+        this.cardTimer = this.time.addEvent({ delay: 35, repeat: c.sub!.length - 1, callback: () => sub.active && sub.setText(c.sub!.slice(0, ++n)) });
+      });
+    }
+    const all = [...this.card];
+    this.time.delayedCall(Math.max(0.6, c.s - 0.4) * 1000, () => {
+      if (!all.every((o) => o.active)) return;
+      this.tweens.add({ targets: all, alpha: 0, duration: 350 });
     });
   }
 

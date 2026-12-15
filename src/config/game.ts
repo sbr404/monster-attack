@@ -10,7 +10,11 @@ export const FLOOR_HEIGHT = TILE * ROWS_PER_FLOOR;
 
 /** Y of the street surface: feet stand here. */
 export const GROUND_Y = 196;
-export const WORLD_WIDTH = 3600;
+/**
+ * The street being played: set by GameScene from the level (`config/levels.ts`) before anything
+ * is built. `width` in px; `crowd` / `traffic` scale how many people and cars there are.
+ */
+export const World = { width: 3600, crowd: 1, traffic: 1 };
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
 export const FLOOR_COLLAPSE_RATIO = 0.5;

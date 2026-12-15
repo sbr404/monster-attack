@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { Progress } from '../systems/Progress';
 import { makeLabel, makeShout } from '../assets/art/shout';
 import { CHARACTERS, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
@@ -79,6 +80,24 @@ export class TitleScene extends Phaser.Scene {
     const ctrlBg = this.add.rectangle(COL_CX, GAME_HEIGHT - 14, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
     const ctrlText = this.add.bitmapText(COL_CX, GAME_HEIGHT - 18, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
     this.button(ctrlBg, () => this.toggleControls(), ctrlText);
+
+    // a saved campaign can be wiped (click twice)
+    if (Progress.started) {
+      const reset = this.add.bitmapText(GAME_WIDTH - 4, 4, 'font', 'RESET PROGRESS').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.gray);
+      let armed = false;
+      reset.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+        if (!armed) {
+          armed = true;
+          reset.setText('SURE? CLICK AGAIN').setTint(P.bloodLight);
+          this.time.delayedCall(3000, () => armed && reset.active && (armed = false, reset.setText('RESET PROGRESS').setTint(P.gray)));
+          return;
+        }
+        Progress.reset();
+        armed = false;
+        reset.setText('PROGRESS RESET').setTint(P.silver).disableInteractive();
+        Sfx.of(this).play('select');
+      });
+    }
   }
 
   /** A clickable thing: hand cursor, hops up 1px and brightens on hover. */
@@ -160,7 +179,8 @@ export class TitleScene extends Phaser.Scene {
 
   private start() {
     if (this.popup) return;
-    this.scene.start('Game', { level: 1 });
+    // (a character-select screen with stats will sit between here and the map)
+    this.scene.start('Map');
   }
 
   update() {

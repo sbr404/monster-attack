@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { CivilianTuning, Depth, WORLD_WIDTH } from '../config/game';
+import { CivilianTuning, Depth, World } from '../config/game';
 import type { Building, Floor } from './Building';
 
 export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'dead';
@@ -93,7 +93,7 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
       if (this.mode === 'idle') this.anims.pause();
       else if (this.anims.isPaused) this.anims.resume();
       if (this.x < 8) this.dir = 1;
-      if (this.x > WORLD_WIDTH - 8) this.dir = -1;
+      if (this.x > World.width - 8) this.dir = -1;
     }
     this.setFlipX(this.dir < 0);
   }

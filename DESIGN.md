@@ -209,3 +209,15 @@ CRUNCH!, …) are bitmap-font text today; a word sheet would replace `Popups.wor
 Now and then (30%, with a cooldown) a giant does her own thing instead of a plain bite, still for HP and score:
 Maxine flicks them into the sky on a blood trail; Ruòqiáng tosses them up and catches them in her mouth; Jasiri squishes
 them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street).
+
+## Campaign (M2, in progress)
+Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.
+1. **Sleepy Pines** (suburb, 2400 px): low buildings, a few midrises at the end, no mini-games, no enemies (the tutorial).
+2. **Grumblor City** (3600 px): the classic street; Subway Rush and Sky High Bar; single police officers (later).
+3. **New Grumblor** (4800 px): taller and busier; all three mini-games; police, SWAT, riot vehicles (later).
+4. **The Capital** (6000 px): biggest and tallest; everything above plus the army and tanks (later).
+Title → campaign map (placeholder art for now) → level: intro cutscene (title card), play, outro (victory pose)
+→ results screen (score, killed, eaten, buildings leveled, cars wrecked, best combo, mini-games won, time, NEW BEST
+flags) → map, where her marker walks on to the next level. After the last level: the end screen (the giant over a
+ruined, blood-soaked city, campaign totals and each level's score). Losing: retry the level or back to the map.
+Every level starts from zero (HP, growth, super, score).

@@ -3,12 +3,10 @@
  * (the close-ups are zoomed, so 1 px here is `zoom` screen px).
  */
 
-/** F is the only action button in every mini-game (see controls.ts `mini`). */
+/** F is the only action button in every mini-game (see controls.ts `mini`). Where they are on each street: `config/levels.ts`. */
 
 /** Subway Rush Hour: stomp the commuters as they run out of the stairs. */
 export const SubwayTuning = {
-  /** Where the entrances are on the street (world x). */
-  entrances: [560, 1660, 2820],
   /** Close-up: zoom, camera centre this far above the street, dutch angle (radians), lens effect strength. */
   zoom: 2,
   focusLift: 32,
@@ -53,8 +51,6 @@ export const SubwayTuning = {
 
 /** Sky High Bar: smash the patrons bolting across the rooftop with her fist. */
 export const SkyBarTuning = {
-  /** Bars go on the buildings nearest these x positions (low enough for her to reach). */
-  targets: [1100, 2250, 3250],
   /** Only buildings this many floors or fewer get a bar. */
   maxFloors: 6,
   /** Stay this far (px) from subway entrances. */
@@ -133,8 +129,6 @@ export const SkyBarTuning = {
 
 /** Lunch Break: the cutaway office tower (tongue whack-a-mole), see `minigames/LunchBreak.ts`. */
 export const LunchTuning = {
-  /** Towers go on the tall office buildings nearest these x positions. */
-  targets: [700, 2620],
   /** Only office buildings with at least this many floors (and still standing that high) qualify. */
   minFloors: 6,
   /** Stay this far (px) from subway entrances. */

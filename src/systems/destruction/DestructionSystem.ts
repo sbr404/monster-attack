@@ -3,7 +3,7 @@ import { Assets } from '../../assets/AssetLoader';
 import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
 import { RUBBLE_PARTS, rubbleFrame } from '../../assets/art/rubble';
 import { Building, type TileHit } from '../../entities/Building';
-import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, WORLD_WIDTH, BuildingTuning } from '../../config/game';
+import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, World, BuildingTuning } from '../../config/game';
 import type { CameraFx } from '../CameraFx';
 import type { GameEvents } from '../GameEvents';
 import type { HitStop } from '../HitStop';
@@ -46,7 +46,7 @@ export class DestructionSystem {
   ) {
     // Matter world: only a ground slab. Chunks never interact with Arcade bodies.
     scene.matter.world.setGravity(0, 0.55);
-    scene.matter.add.rectangle(WORLD_WIDTH / 2, GROUND_Y + 14, WORLD_WIDTH * 3, 20, { isStatic: true, friction: 0.9 });
+    scene.matter.add.rectangle(World.width / 2, GROUND_Y + 14, World.width * 3, 20, { isStatic: true, friction: 0.9 });
   }
 
   addBuilding(x: number, cols: number, floors: number, style: BuildingStyle, seed: number) {
@@ -339,6 +339,7 @@ export class DestructionSystem {
     this.hitStop.trigger(4);
     this.popups.text('LEVELED!', cx, GROUND_Y - 60, 0xee3d3d, 2, 20);
     this.events.emitT('score', Score.buildingLeveled, cx, GROUND_Y - 40);
+    this.events.emitT('leveled', cx);
     this.rubblePile(b);
   }
 

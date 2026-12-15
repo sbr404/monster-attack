@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { ChromaFilter } from './render/ChromaFilter';
-import { GAME_HEIGHT, GAME_WIDTH, WORLD_WIDTH } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, World } from '../config/game';
 
 /** A cinematic close-up (mini-games): centre on (x, y) at an integer zoom. */
 export interface CamFocus {
@@ -137,6 +137,6 @@ export class CameraFx {
   }
 
   private clamp(x: number) {
-    return Math.max(0, Math.min(WORLD_WIDTH - GAME_WIDTH, x));
+    return Math.max(0, Math.min(World.width - GAME_WIDTH, x));
   }
 }
