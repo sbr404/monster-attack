@@ -35,7 +35,19 @@ interface Rider {
   smear: number;
   /** How far the finger has moved them (px): they pop at `popAfter`. */
   moved: number;
+  /** Running back and forth in a panic (car px/s, signed) while the finger pulls back. */
+  run?: number;
 }
+
+/** A scrap of someone's clothes stuck to the finger (hand-art px, where it sits). */
+interface Scrap {
+  img: Phaser.GameObjects.Image;
+  x: number;
+  y: number;
+}
+
+/** Colours of the scraps: shirts and trousers, plus the riders' coats. */
+const SCRAP_COLORS = [...CIVILIAN_VARIANTS.flatMap((v) => [v.shirt, v.pants]), P.glassDark, P.gray, P.orange, P.monster];
 
 /** A rider clinging on in the finale car (seen from inside), then tumbling into her mouth. */
 interface Clinger {
@@ -125,6 +137,17 @@ export class ElTrain extends MiniGame {
   /** The fingertip's left edge (car px) and its speed into the car (px/s); what it's pushing against. */
   private tipU: number = TIP_REST;
   private tipV = 0;
+  /** Where the finger was last licked clean (car px): it gets bloody again going deeper than that. */
+  private cleanAt = TIP_REST;
+  /** Seconds the riders keep running about since the finger last pulled back. */
+  private runT = 0;
+  private scraps: Scrap[] = [];
+  /** The finger's top / bottom pixel row per column of the hand art (scraps, drips, the lick), worked out once. */
+  private topside: number[] | null = null;
+  /** The lick (easter egg): seconds into it, and its tongue (body, tip). */
+  private lickT = -1;
+  private tongue: Phaser.GameObjects.Image[] = [];
+  private lickStage = 0;
   private load = 0;
   private stains = 0;
   private patches = 0;
@@ -231,6 +254,8 @@ export class ElTrain extends MiniGame {
     const { scene } = this.h;
     // a clean finger for each car (she wipes it on the next one)
     this.handBlood = 0;
+    this.cleanAt = TIP_REST;
+    this.clearScraps();
     if (this.hand) this.hand.setTexture(this.handTexture(0));
     // in from the left: the finger waits on the right
     const x0 = this.wx(-EL_SIDE.w / 2 - 40);
@@ -297,13 +322,138 @@ export class ElTrain extends MiniGame {
 
   private placeFinger() {
     // the deeper the finger has been into this car, the bloodier it gets (a third in, two thirds in)
-    const k = (TIP_REST - this.tipU) / (TIP_REST - TIP_MIN);
+    const k = (this.cleanAt - this.tipU) / (TIP_REST - TIP_MIN);
     const stage = k > T.bloodAt[1] ? 2 : k > T.bloodAt[0] ? 1 : 0;
     if (stage > this.handBlood && this.phase === 'car') {
       this.handBlood = stage;
       this.hand.setTexture(this.handTexture(stage));
     }
     this.hand.setPosition(Math.round(this.lu(this.tipU)), Math.round(this.lv(FINGER_V) - HAND.fingerY * HAND.scale) - 5);
+    for (const sc of this.scraps) sc.img.setPosition(this.hand.x + sc.x * HAND.scale, this.hand.y + sc.y * HAND.scale);
+  }
+
+  /** Bits of someone's clothes stick to the finger (on its top or underside, near the tip). */
+  private addScraps() {
+    if (!this.rig) return;
+    this.measureFinger();
+    for (let i = 0; i < T.scraps && this.scraps.length < T.maxScraps; i++) {
+      const x = Phaser.Math.Between(1, 34);
+      const top = this.topside![x];
+      const bot = this.underside![x];
+      if (top < 0) continue;
+      const y = Math.random() < 0.5 ? top + Math.random() * 1.5 : bot - Math.random() * 1.5;
+      const c = SCRAP_COLORS[(Math.random() * SCRAP_COLORS.length) | 0];
+      const img = this.h.scene.add
+        .image(0, 0, 'ui', Assets.frame('ui', 'hpFrame'))
+        .setOrigin(0.5)
+        .setDisplaySize(Phaser.Math.Between(3, 6), Phaser.Math.Between(2, 4))
+        .setAngle(Phaser.Math.Between(-30, 30))
+        .setTint(c)
+        .setTintMode(Phaser.TintModes.FILL);
+      this.rig.add(img);
+      this.scraps.push({ img, x, y });
+    }
+    this.placeFinger();
+  }
+
+  private clearScraps() {
+    for (const sc of this.scraps) sc.img.destroy();
+    this.scraps = [];
+  }
+
+  // ------------------------------------------------------------------ the lick (easter egg)
+
+  /** E with a bloody finger: her tongue comes in from the right and slowly slides over it, licking it clean. */
+  private startLick() {
+    if (!this.rig || this.lickT >= 0 || (this.handBlood === 0 && !this.scraps.length)) return;
+    const { scene } = this.h;
+    this.measureFinger();
+    this.lickT = 0;
+    this.lickStage = this.handBlood;
+    this.tongue = [
+      scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueBody')).setOrigin(0, 0.5).setScale(HAND.scale),
+      scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueTip')).setOrigin(0, 0.5).setScale(HAND.scale),
+    ];
+    this.rig.add(this.tongue);
+    this.buildPortrait('happy');
+    this.h.sfx.play('splat', { x: this.rig.x, rate: 0.6, vol: 0.5 });
+  }
+
+  private updateLick(dt: number) {
+    if (this.lickT < 0) return;
+    if (!this.rig || this.phase !== 'car') {
+      // cut off (the car's done): no tongue left hanging about
+      for (const t of this.tongue) t.destroy();
+      this.tongue = [];
+      this.lickT = -1;
+      return;
+    }
+    this.lickT += dt;
+    const k = this.lickT / T.lickTime;
+    // out along the finger to the tip and back: the tip's column in the hand art
+    const far = 2;
+    const near = 46;
+    const there = k < 0.5 ? k * 2 : 2 - k * 2;
+    const ease = there * there * (3 - 2 * there);
+    const u = Math.round(near + (far - near) * ease);
+    const top = this.topside![Math.max(0, Math.min(this.topside!.length - 1, u))];
+    const tx = this.hand.x + u * HAND.scale;
+    const ty = this.hand.y + (Math.max(0, top) + 1) * HAND.scale;
+    const [body, tip] = this.tongue;
+    tip.setPosition(tx - 2 * HAND.scale, ty);
+    body.setPosition(tx + 3 * HAND.scale, ty).setDisplaySize(GAME_WIDTH * 2, 16 * HAND.scale);
+    // what it passes comes off
+    for (const sc of [...this.scraps]) {
+      if (sc.x < u) continue;
+      sc.img.destroy();
+      this.scraps.splice(this.scraps.indexOf(sc), 1);
+    }
+    if (k < 0.5) {
+      const stage = u < 24 ? 0 : u < 36 ? Math.min(1, this.lickStage) : this.lickStage;
+      if (stage < this.handBlood) {
+        this.handBlood = stage;
+        this.hand.setTexture(this.handTexture(stage));
+      }
+      if (Math.random() < dt * 8) {
+        const w = this.rig!.getWorldTransformMatrix().transformPoint(tx, ty);
+        this.h.popups.word('glug', w.x, w.y - 20);
+      }
+    }
+    if (k >= 1) {
+      // licked clean: it only gets bloody again going deeper than here
+      for (const t of this.tongue) t.destroy();
+      this.tongue = [];
+      this.lickT = -1;
+      this.handBlood = 0;
+      this.hand.setTexture(this.handTexture(0));
+      this.clearScraps();
+      this.cleanAt = this.tipU;
+      const { monster, popups } = this.h;
+      const pool = monster.def.lines.lick[0] === '...' ? monster.def.lines.laugh : monster.def.lines.lick;
+      const at = this.portrait ? this.portraitMouth : null;
+      const msg = pool[(Math.random() * pool.length) | 0];
+      if (at) popups.say(msg, () => ({ ...at, dir: 1 }), 1600);
+    }
+  }
+
+  /** The finger's outline in the hand art: its top and bottom row per column, out from the centre line. */
+  private measureFinger() {
+    if (this.underside) return;
+    const key = this.hand.texture.key;
+    this.underside = [];
+    this.topside = [];
+    for (let x = 0; x <= HAND.w / 2; x++) {
+      const solid = (yy: number) => (this.h.scene.textures.getPixelAlpha(x, yy, key) ?? 0) > 0;
+      let lo = Math.round(HAND.fingerY);
+      let hi = lo;
+      if (!solid(lo)) lo = hi = -1;
+      else {
+        while (lo < HAND.h - 1 && solid(lo + 1)) lo++;
+        while (hi > 0 && solid(hi - 1)) hi--;
+      }
+      this.underside.push(lo);
+      this.topside.push(hi);
+    }
   }
 
   /** A bloody finger drips: gore falls off its underside (more the bloodier it is) onto the car floor below. */
@@ -311,21 +461,10 @@ export class ElTrain extends MiniGame {
     if (!this.rig?.visible || this.handBlood === 0) return;
     if (Math.random() > dt * T.drip[this.handBlood - 1]) return;
     // somewhere along the finger's underside (read from the hand art), from the tip back towards the knuckles
-    if (!this.underside) {
-      const key = this.hand.texture.key;
-      this.underside = [];
-      for (let x = 0; x <= T.dripLength; x++) {
-        // down from the finger's centre line while still on the finger
-        const solid = (yy: number) => (this.h.scene.textures.getPixelAlpha(x, yy, key) ?? 0) > 0;
-        let y = Math.round(HAND.fingerY);
-        if (!solid(y)) y = -1;
-        else while (y < HAND.h - 1 && solid(y + 1)) y++;
-        this.underside.push(y);
-      }
-    }
+    this.measureFinger();
     const u = Phaser.Math.Between(2, T.dripLength);
-    if (this.underside[u] < 0) return;
-    const p = this.rig.getWorldTransformMatrix().transformPoint(this.hand.x + u * HAND.scale, this.hand.y + (this.underside[u] + 1) * HAND.scale);
+    if (this.underside![u] < 0) return;
+    const p = this.rig.getWorldTransformMatrix().transformPoint(this.hand.x + u * HAND.scale, this.hand.y + (this.underside![u] + 1) * HAND.scale);
     this.h.fx.blood(p.x, p.y, Phaser.Math.Between(2, 4), 14, 0, 0.1);
   }
 
@@ -342,7 +481,11 @@ export class ElTrain extends MiniGame {
       }
       if (this.timeLeft <= 0) return this.lose();
     }
-    if (this.phase === 'car') this.dripFinger(dt);
+    if (this.phase === 'car') {
+      this.dripFinger(dt);
+      if (this.h.input.pressed('eat') && this.phaseTime > T.roll) this.startLick();
+    }
+    this.updateLick(dt);
     switch (this.phase) {
       case 'reach':
         if (this.phaseTime > T.reach) {
@@ -394,7 +537,9 @@ export class ElTrain extends MiniGame {
     const car = this.car;
     if (!car || !this.rig) return;
     // the finger: A pushes it in (slower the more it's pushing), D pulls it out
-    const dir = live ? (input.down('left') ? 1 : 0) - (input.down('right') ? 1 : 0) : 0;
+    const dir = live && this.lickT < 0 ? (input.down('left') ? 1 : 0) - (input.down('right') ? 1 : 0) : 0;
+    if (dir < 0) this.runT = T.runFor;
+    else this.runT = Math.max(0, this.runT - dt);
     const want = dir > 0 ? T.speed / (1 + T.resist * this.load) : dir < 0 ? -T.outSpeed : 0;
     this.tipV += (want - this.tipV) * Math.min(1, dt * 12);
     // the car rocks with it: counterclockwise going in, clockwise coming out
@@ -457,13 +602,13 @@ export class ElTrain extends MiniGame {
           this.smearAt(r.u + (Math.random() * 6 - 3), EL_SIDE.floor - 6 - Math.random() * 16);
         }
       } else {
-        r.u = Phaser.Math.Clamp(r.u + slide, uL, EL_SIDE.right - 8);
+        r.u = Phaser.Math.Clamp(r.u + slide + this.runStep(r, dt, uL, Math.min(EL_SIDE.right - 8, this.tipU - 6)), uL, EL_SIDE.right - 8);
         r.squash = Math.max(0, r.squash - dt);
       }
     }
     // the finger's path: shoved ahead of the tip, piling up against the far wall
     const path = rs.filter((r) => r.lane === 1 && !r.on && r.h === 0).sort((a, b) => a.u - b.u);
-    for (const r of path) r.u = Phaser.Math.Clamp(r.u + slide, uL, EL_SIDE.right - 8);
+    for (const r of path) r.u = Phaser.Math.Clamp(r.u + slide + this.runStep(r, dt, uL, this.tipU - 6), uL, EL_SIDE.right - 8);
     const n = path.length;
     let shoved = 0;
     for (let i = n - 1; i >= 0; i--) {
@@ -507,6 +652,20 @@ export class ElTrain extends MiniGame {
     this.load = load;
     for (const r of [...rs]) if (r.hp <= 0 || r.moved >= T.popAfter) this.burst(r);
     this.placeRiders();
+  }
+
+  /** While the finger pulls back, the riders run back and forth in a panic: how far this one moves this frame. */
+  private runStep(r: Rider, dt: number, lo: number, hi: number): number {
+    if (this.runT <= 0 || r.squash > 0.3) {
+      r.run = 0;
+      return 0;
+    }
+    if (!r.run || Math.random() < dt * T.runTurn) r.run = (Math.random() < 0.5 ? -1 : 1) * T.runSpeed * (0.7 + Math.random() * 0.6);
+    // turn at the walls (and at the fingertip)
+    if (r.u <= lo + 1) r.run = Math.abs(r.run);
+    if (r.u >= hi - 1) r.run = -Math.abs(r.run);
+    r.s.setFlipX(r.run < 0);
+    return r.run * dt;
   }
 
   private toLane(r: Rider, lane: 0 | 2) {
@@ -636,6 +795,7 @@ export class ElTrain extends MiniGame {
     r.s.destroy();
     this.riders.splice(this.riders.indexOf(r), 1);
     this.carSquished++;
+    if (this.phase === 'car' && r.u > this.tipU - 30) this.addScraps();
   }
 
   private carDone(): boolean {

@@ -422,6 +422,15 @@ export const ElTrainTuning = {
   trainKills: 30,
   bonus: 2000,
   /** The bloody finger drips: drips per second at the two blood stages, and how far back from the tip (hand px, unscaled). */
-  drip: [6, 16] as [number, number],
+  drip: [18, 48] as [number, number],
   dripLength: 40,
+  /** Pulling the finger back sets the riders running back and forth (car px/s) for this long (s); chance per second to turn. */
+  runSpeed: 24,
+  runFor: 1.6,
+  runTurn: 1.5,
+  /** Scraps of clothes that stick to the finger: per pop, and at most. */
+  scraps: 2,
+  maxScraps: 30,
+  /** Easter egg: E with a bloody finger and she licks it clean (seconds for the lick, there and back). */
+  lickTime: 1.8,
 };

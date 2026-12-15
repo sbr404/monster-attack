@@ -128,7 +128,8 @@ src/
   `stainScreen` sticks blood to its walls. Her framed face stands in the HUD's lower left (registry `portrait`, switching on
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
-  very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art).
+  very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art) and collects scraps of clothes;
+  pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's tongue art, `[id.lick]` line).
   The whole set is shot `ElTrainTuning.lift` px above the street (the camera cuts up, `CameraFx.snap`), away from street noise.
   Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
   drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.

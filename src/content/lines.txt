@@ -4,7 +4,8 @@
 #        super (shouted on the super attack), die, win (after a won mini-game),
 #        barrel (picks up a lab barrel), mega (drank it: mega mutation),
 #        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...),
-#        hotdog (ate a whole hot dog cart), icecream (ate a whole ice cream truck).
+#        hotdog (ate a whole hot dog cart), icecream (ate a whole ice cream truck),
+#        lick (El Train: licks her bloody finger clean).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -468,3 +469,33 @@ BRAIN FREEZE!
 UP YOU GO!
 DANCE IN THE AIR!
 WHEEE, BONITO!
+
+[maxine.lick]
+MMM. SALTY!
+WASTE NOT, WANT NOT!
+FINGER LICKIN GOOD!
+NOBODY SAW THAT.
+
+[jasiri.lick]
+PROTEIN!
+CLEAN PLATE CLUB.
+MMM. GAINS!
+EVERY LAST DROP.
+
+[fernanda.lick]
+DELICIOSO!
+MMM! SPICY!
+A LITTLE SNACK!
+SO TASTY!
+
+[ruoqiang.lick]
+DO NOT WASTE FOOD.
+MMM. ACCEPTABLE.
+TIDY HANDS.
+GOOD SEASONING.
+
+[kabira.lick]
+MMMMM!
+SECONDS!
+STILL HUNGRY!
+YUM YUM!
