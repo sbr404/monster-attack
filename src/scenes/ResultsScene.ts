@@ -7,6 +7,7 @@ import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { Sfx } from '../systems/audio/Sfx';
 import type { LevelResult, ResultKey } from '../systems/Progress';
+import { pixelView } from '../systems/View';
 
 /** The stat rows, in order (shared with the end screen). */
 export const RESULT_ROWS: [string, ResultKey][] = [
@@ -43,6 +44,7 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   create(data: { level: number; result: LevelResult; records: ResultKey[] }) {
+    pixelView(this);
     this.input2 = new InputMap(this);
     this.level = data.level;
     this.rows = [];

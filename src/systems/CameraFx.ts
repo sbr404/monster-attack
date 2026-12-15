@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { ChromaFilter } from './render/ChromaFilter';
-import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, World } from '../config/game';
+import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, RES, World } from '../config/game';
 
 /** A cinematic close-up (mini-games): centre on (x, y) at an integer zoom. */
 export interface CamFocus {
@@ -83,6 +83,11 @@ export class CameraFx {
     this.trauma = Math.min(1, this.trauma + amount);
   }
 
+  /** Scroll in view units (the view's centre is scroll + GAME_WIDTH/2, like a GAME_WIDTH-wide camera). */
+  get scrollX(): number {
+    return Math.round(this.baseX);
+  }
+
   get scrollY(): number {
     return Math.round(this.baseY);
   }
@@ -108,7 +113,7 @@ export class CameraFx {
     const zTarget = this.focusOn?.zoom ?? base * (mood ? Math.cos(a) + (GAME_WIDTH / GAME_HEIGHT) * Math.sin(a) + 0.01 : 1);
     this.zoom += (zTarget - this.zoom) * Math.min(1, dt * (this.focusOn ? 8 : CameraTuning.zoomEase));
     if (Math.abs(zTarget - this.zoom) < 0.02) this.zoom = zTarget;
-    this.cam.setZoom(this.zoom);
+    this.cam.setZoom(this.zoom * RES);
     this.updateLens(dt);
 
     if (this.focusOn) {
@@ -157,8 +162,10 @@ export class CameraFx {
     const s = this.trauma * this.trauma;
     const ox = Math.round((Math.random() * 2 - 1) * 7 * s);
     const oy = Math.round((Math.random() * 2 - 1) * 5 * s);
-    this.cam.scrollX = Math.round(this.baseX) + ox;
-    this.cam.scrollY = Math.round(this.baseY) + oy;
+    // the canvas is RES times the view, zoomed around its own centre: shift scroll so the view
+    // centre stays at base + half a view
+    this.cam.scrollX = Math.round(this.baseX) + ox - GAME_WIDTH * (RES - 1) / 2;
+    this.cam.scrollY = Math.round(this.baseY) + oy - GAME_HEIGHT * (RES - 1) / 2;
   }
 
   private clamp(x: number) {

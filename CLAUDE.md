@@ -6,8 +6,11 @@ never reference existing monsters, games or franchises.
 
 ## Stack
 - **Phaser 4** (4.3+) + **TypeScript** (strict) + **Vite**, npm.
-- Internal resolution **384x216**, integer-scaled (`Scale.NONE` + `MAX_ZOOM`, recomputed
-  on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
+- Layout in game pixels **384x216** (`GAME_WIDTH`/`GAME_HEIGHT`) on a canvas `RES` (2) times bigger (768x432), so the
+  grown 0.5x zoom stays pixel-sharp. Screen scenes call `pixelView(this)` (`systems/View.ts`: camera origin 0, zoom RES);
+  GameScene's `CameraFx` sets zoom `RES * zoom` and offsets the scroll (read the view from `cam.worldView` or
+  `camFx.scrollX/scrollY`, never `cam.scrollX`; camera-fixed objects sit `GAME_WIDTH*(RES-1)/2` right, see `placeBackdrop`).
+  Display zoom in half steps (`main.ts` `fitZoom`), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
   rises to keep the giant's head in view; grown past `CameraTuning.wideAt` it zooms out to `wideZoom` with the street
   kept at the bottom, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
 - **Arcade physics**: monster, civilians, vehicles (and future enemies).
@@ -66,7 +69,10 @@ src/
   from the def; never hard-code a character's pixel offsets in `Monster.ts`. The chosen
   id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
-  Never put dialogue in `Popups.word`.
+  Never put dialogue in `Popups.word`. Text styles (`TextStyle` in `Popups.ts`, same on-screen size at any zoom):
+  sound effects red 2x (`word` / `soundWord`), tiny squeals light grey 1x (`squeal`; kinds scream, held, throw),
+  comments yellow 3x (`comment`: BUS-TED!, N SLURPED!, PERFECT!, LEVELED!), small info 1x in its own colour (`text`:
+  +N HP, MISS, 3/8). `word` picks the style from the kind; don't pass colours.
 - Each building storey is ONE Blitter: interior bobs first, then facade bobs, then
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
 - Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →

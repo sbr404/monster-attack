@@ -101,10 +101,10 @@ export class TrafficSystem {
     this.fx.metal(v.x, y, colors, 20, 150, 2);
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
-    this.popups.word('crunch', v.x, y - 14, P.white);
+    this.popups.word('crunch', v.x, y - 14);
     if (v.treat === 'icecream') {
       this.fx.icecream(v.x, y - 4, 110, 190);
-      this.popups.word('icecream', v.x, y - 30, P.monsterLight);
+      this.popups.word('icecream', v.x, y - 30);
       this.events.emitT('treat', PropTuning.icecreamStompHeal, v.x, y);
     }
     this.events.emitT('score', Score.carCrush, v.x, y - 20);
@@ -133,10 +133,10 @@ export class TrafficSystem {
       this.fx.bloodFountain(px, y - 4, 500);
       this.cam.shake(0.4);
       this.hitStop.trigger(3);
-      this.popups.word('crunch', px, y - 16, P.white);
+      this.popups.word('crunch', px, y - 16);
       const done = [0, 1, 2].filter((i) => v.busMask & (1 << i)).length;
       this.popups.text(`${done}/3`, px, y - 30, P.yellow, 1, 12);
-      this.popups.word('scream', v.x, v.y - 28, P.white);
+      this.popups.word('scream', v.x, v.y - 28);
       this.events.emitT('kill', n, false);
       this.events.emitT('score', Score.passenger * n, px, y - 30);
       this.events.emitT('quake', px, y, 200);
@@ -156,8 +156,8 @@ export class TrafficSystem {
     this.fx.bloodWave(v.x - 32, v.x + 32, y);
     this.cam.shake(1);
     this.hitStop.trigger(6);
-    this.popups.text('BUS-TED!', v.x, y - 40, P.bloodLight, 3, 24);
-    this.popups.text(`${v.busTotal} COMMUTERS JUICED!`, v.x, y - 18, P.yellow, 1, 24);
+    this.popups.comment('BUS-TED!', v.x, y - 40, 24);
+    this.popups.comment(`${v.busTotal} COMMUTERS JUICED!`, v.x, y - 18, 24);
     this.events.emitT('kill', n, false);
     this.events.emitT('score', Score.busCrush + Score.passenger * n, v.x, y - 60);
     this.events.emitT('quake', v.x, y, 400);
@@ -179,7 +179,7 @@ export class TrafficSystem {
     this.fx.metal(hx, hy, this.colors(v), 24, 110, 1);
     this.cam.shake(0.4);
     this.hitStop.trigger(4);
-    this.popups.word('crunch', hx, hy - 18, P.white);
+    this.popups.word('crunch', hx, hy - 18);
     return n;
   }
 
@@ -194,7 +194,7 @@ export class TrafficSystem {
     v.x += awayDir * 2;
     if (this.honkCooldown <= 0) {
       this.honkCooldown = 0.6;
-      this.popups.text(Math.random() < 0.5 ? 'HONK!' : 'SCREECH!', v.x, v.y - 16, P.silver);
+      this.popups.squeal(Math.random() < 0.5 ? 'HONK!' : 'SCREECH!', v.x, v.y - 16);
       this.fx.sfx?.play('honk', { x: v.x });
     }
   }
@@ -206,7 +206,7 @@ export class TrafficSystem {
     v.setFrameName('crumpled');
     this.cam.shake(0.25);
     this.hitStop.trigger(4);
-    this.popups.word('crunch', hx, hy - 16, P.white);
+    this.popups.word('crunch', hx, hy - 16);
     if (v.treat === 'icecream') this.fx.icecream(hx, hy, 50, 110);
     this.killPassengers(v, hx, hy, 'squeeze');
   }
@@ -230,11 +230,11 @@ export class TrafficSystem {
       v.bend();
       this.fx.metal(v.x, v.y - 8, this.colors(v), 12, 90, 1);
     }
-    if (v.passengers > 0) this.popups.word('scream', v.x, v.y - 18, P.white);
+    if (v.passengers > 0) this.popups.word('scream', v.x, v.y - 18);
   }
 
   throw(v: Vehicle, vx: number, vy: number) {
-    this.popups.word('throw', v.x, v.y - 14, P.white);
+    this.popups.word('throw', v.x, v.y - 14);
     this.launch(v, vx, vy);
   }
 
@@ -367,7 +367,7 @@ export class TrafficSystem {
         v.dir *= -1;
         v.speed *= 1.5;
         v.setFlipX(v.dir < 0);
-        this.popups.text('SCREECH!', v.x, v.y - 14, P.silver);
+        this.popups.squeal('SCREECH!', v.x, v.y - 14);
       }
     }
     v.body.setVelocityX(v.dir * v.speed);

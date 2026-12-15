@@ -203,7 +203,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const was = this.superCharge >= need;
     this.superCharge = Math.min(need, this.superCharge + kills);
     if (!was && this.superCharge >= need) {
-      this.d.popups.text('SUPER READY! (Q)', this.x, this.body.y - 14, P.yellow, 1, 18);
+      this.d.popups.comment('SUPER READY! (Q)', this.x, this.body.y - 14);
     }
   }
 
@@ -250,7 +250,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     this.growth = n;
     this.grow(this.sizeAt(n));
-    this.d.popups.text(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14, P.yellow, 1, 20);
+    this.d.popups.comment(n === 1 ? 'BACK TO NORMAL' : `GROWTH SPURT! ${n}`, this.x, this.body.y - 14);
   }
 
   /** Size multiplier of a growth level (1 = 1x … top level = growMaxScale). */
@@ -278,7 +278,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       callback: () => {
         if (this.action !== 'chug') return;
         const m = this.world(this.def.hands.mouth);
-        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6, P.monsterLight);
+        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6);
         this.d.cam.shake(0.1);
       },
     });
@@ -332,7 +332,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.clearTint();
     this.growth = this.megaFrom;
     this.grow(this.sizeAt(this.megaFrom));
-    this.d.popups.text('MUTATION WORE OFF', this.x, this.body.y - 14, P.monsterLight, 1, 16);
+    this.d.popups.comment('MUTATION WORE OFF', this.x, this.body.y - 14);
   }
 
   // ----------------------------------------------------------------- update
@@ -507,7 +507,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.leapVx = 0;
     this.squash(0.8, 1.25);
     this.sfx?.play('woosh', { x: this.x, rate: 0.8 });
-    this.d.popups.word('woosh', this.x, this.body.y - 6, P.white);
+    this.d.popups.word('woosh', this.x, this.body.y - 6);
     this.d.cam.shake(0.1);
   }
 
@@ -564,7 +564,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.cam.shake(0.85);
     this.d.cam.lensHit(0.5);
     this.d.hitStop.trigger(4);
-    this.d.popups.word('stomp', this.x, feet - 26 * k, P.yellow);
+    this.d.popups.word('stomp', this.x, feet - 26 * k);
     this.d.fx.dustWave(this.x, feet, flingR * 1.5, 44);
     this.d.events.emitT('stomp', this.x, feet, squishR);
     // everyone just outside the crater is thrown clear
@@ -730,7 +730,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.heldScream > 0) return;
     this.heldScream = 0.55 + Math.random() * 0.6;
     const src = this.bundle.length && Math.random() < 0.7 ? this.bundle[(Math.random() * this.bundle.length) | 0] : h;
-    this.d.popups.word('held', src.x + (Math.random() - 0.5) * 10, src.y - (h instanceof Vehicle ? 16 : 14), P.white);
+    this.d.popups.word('held', src.x + (Math.random() - 0.5) * 10, src.y - (h instanceof Vehicle ? 16 : 14));
   }
 
   /** Let go of a squeezed-out wreck: it just falls from her hand. */
@@ -807,7 +807,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (t >= 0.06 && t - this.lastDt < 0.06 && !this.locked) {
           this.sfx?.play('woosh', { x: this.x, rate: 1.2 });
           const f = this.stompFoot();
-          this.d.popups.word('woosh', f.x - this.facing * 8, f.y - 30 * this.size, P.white);
+          this.d.popups.word('woosh', f.x - this.facing * 8, f.y - 30 * this.size);
         }
         if (fire(0.22)) this.stompImpact();
         if (t >= 0.45) this.action = 'none';
@@ -870,7 +870,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       insiders.sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x));
       const c = insiders.shift()!;
       this.take(c);
-      this.d.popups.word('snatch', c.x, c.y - 14, P.yellow);
+      this.d.popups.word('snatch', c.x, c.y - 14);
     }
     // ...anyone else in there gets mashed into the wallpaper
     for (const c of insiders) {
@@ -915,7 +915,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.fx.bloodFountain(mx, my, 300);
     this.d.fx.spitBones(mx, my, this.facing);
     this.heal(this.T.eatHeal);
-    this.d.popups.word('eat', mx, my - 14, P.yellow);
+    this.d.popups.word('eat', mx, my - 14);
     if (Math.random() < 0.6) this.say('eat');
     this.d.popups.text(`+${this.T.eatHeal} HP`, this.x, this.body.y - 10, P.monsterLight);
     this.d.events.emitT('score', Score.eat, mx, my - 24);
@@ -936,7 +936,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
     this.d.fx.debris(mx, my, [P.silver, P.gray, P.steel], 6, 100, this.facing * 0.5);
     this.heal(hp);
-    this.d.popups.word(ice ? 'icecream' : 'mustard', mx, my - 14, ice ? P.monsterLight : P.yellow);
+    this.d.popups.word(ice ? 'icecream' : 'mustard', mx, my - 14);
     this.d.popups.text(`+${hp} HP`, this.x, this.body.y - 10, P.monsterLight);
     this.say(ice ? 'icecream' : 'hotdog');
     this.d.events.emitT('score', ice ? Score.icecream : Score.hotdog, mx, my - 24);
@@ -946,7 +946,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.scene.time.delayedCall(800, () => {
       if (this.dead) return;
       const m = this.world(this.def.hands.mouth);
-      this.d.popups.word('burp', m.x, m.y - 10, P.monsterLight);
+      this.d.popups.word('burp', m.x, m.y - 10);
       this.sfx?.play('burp', { x: this.x });
     });
   }
@@ -1016,7 +1016,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         fx.blood(hand.x, hand.y, 50, 100, f * 0.3, 0.6);
         fx.gibs(hand.x, hand.y, 0, f, 70);
         fx.bloodFountain(hand.x, hand.y + 4, 250);
-        popups.word('squish', hand.x, hand.y - 12, P.pink);
+        popups.word('squish', hand.x, hand.y - 12);
         hitStop.trigger(3);
         cam.shake(0.14);
         this.squash(1.08, 0.92);
@@ -1039,7 +1039,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         c.mode = 'held';
         flick(0);
         this.sfx?.play('zap', { x: hand.x });
-        popups.word('zap', hand.x, hand.y - 12, P.yellow);
+        popups.word('zap', hand.x, hand.y - 12);
         cam.shake(0.12);
         this.squash(1.06, 0.95);
         this.feed(1, hand.x, hand.y);
@@ -1051,7 +1051,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const x0 = hand.x;
         const y0 = hand.y;
         this.sfx?.play('woosh', { x: this.x, rate: 1.3, vol: 0.5 });
-        popups.word('throw', x0, y0 - 20, P.white);
+        popups.word('throw', x0, y0 - 20);
         this.squash(1.12, 0.9);
         this.fly(
           s,
@@ -1067,7 +1067,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
             this.sfx?.play('chomp', { x: this.x });
             fx.blood(m.x, m.y, 50, 110, f * 0.4);
             fx.spitBones(m.x, m.y, f);
-            popups.word('eat', m.x, m.y - 14, P.yellow);
+            popups.word('eat', m.x, m.y - 14);
             hitStop.trigger(3);
             this.squash(1.1, 0.93);
             this.feed(1, m.x, m.y);
@@ -1097,7 +1097,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
             fx.blood(px, py, 45, 140, 0, 1);
             fx.sparks(px, py, 10);
             fx.gibs(px, py, 0, f, 90);
-            popups.text('*PING*', px, py - 8, P.yellow, 1, 10);
+            popups.soundWord('*PING*', px, py - 8);
             this.sfx?.play('splat', { x: px, vol: 0.4 });
             this.feed(1, px, py);
           }
@@ -1119,7 +1119,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           () => {
             fx.squish(gx, this.y);
             fx.dust(gx, this.y, 8, 6, 14);
-            popups.word('squish', gx, this.y - 22, P.pink);
+            popups.word('squish', gx, this.y - 22);
             hitStop.trigger(4);
             cam.shake(0.3);
             this.squash(1.12, 0.9);
@@ -1147,12 +1147,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.fx.gibs(m.x, m.y, 0, f, 130);
     this.d.fx.spitBones(m.x, m.y, f);
     this.sfx?.play('chomp', { x: this.x });
-    this.d.popups.word('eat', m.x, m.y - 14, P.yellow);
+    this.d.popups.word('eat', m.x, m.y - 14);
     this.d.hitStop.trigger(5);
     this.d.cam.shake(0.4);
     this.squash(1.2, 0.86);
     this.feed(n, m.x, m.y, QuirkTuning.handfulHeal * n);
-    this.d.popups.text(`${n} AT ONCE!`, this.x, this.body.y - 40, P.monsterLight, 1, 14);
+    this.d.popups.comment(`${n} AT ONCE!`, this.x, this.body.y - 40);
     const bites = 5;
     for (let k = 1; k <= bites; k++) this.scene.time.delayedCall(180 + k * 200, () => !this.dead && this.munch(k));
     this.scene.time.delayedCall(180 + (bites + 1) * 200, () => {
@@ -1160,7 +1160,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.sfx?.play('swallow', { x: this.x });
       this.squash(1.3, 0.8);
       this.d.cam.shake(0.3);
-      this.d.popups.text('GULP!', m.x, m.y - 18, P.yellow, 2, 18);
+      this.d.popups.soundWord('GULP!', m.x, m.y - 18);
     });
   }
 
@@ -1348,7 +1348,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sfx?.play('stomp', { x: f.x });
     this.d.cam.shake(0.6);
     this.d.hitStop.trigger(3);
-    this.d.popups.word('stomp', f.x, f.y - 22 * k, P.yellow);
+    this.d.popups.word('stomp', f.x, f.y - 22 * k);
     this.d.fx.dustWave(f.x, f.y, flingR * 1.4, 34);
     this.d.events.emitT('quake', f.x, f.y, 260);
     this.d.events.emitT('stomp', f.x, f.y, squishR);
@@ -1374,7 +1374,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (++bld.stomps >= StompTuning.houseStomps) {
         bld.doomed = true;
         this.d.destruction.levelBuilding(bld, 90);
-        this.d.popups.word('collapse', bld.x + bld.width / 2, GROUND_Y - 40, P.yellow);
+        this.d.popups.word('collapse', bld.x + bld.width / 2, GROUND_Y - 40);
       } else this.d.cam.shake(0.3);
     }
   }
@@ -1427,7 +1427,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       callback: () => {
         if (this.action !== 'drink') return;
         const m = this.world(this.def.hands.mouth);
-        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6, P.bloodLight);
+        this.d.popups.word('glug', m.x - this.facing * 14, m.y - 6);
         this.d.cam.shake(0.08);
       },
     });
@@ -1445,7 +1445,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.heal(hp);
       this.d.events.emitT('kill', n, true);
       this.d.events.emitT('score', Score.eat * n, m.x, m.y - 30);
-      this.d.popups.text(`${n} SLURPED!`, this.x, this.body.y - 22, P.yellow, 2, 20);
+      this.d.popups.comment(`${n} SLURPED!`, this.x, this.body.y - 22);
       this.d.popups.text('HP FULL!', this.x, this.body.y - 8, P.monsterLight, 1, 18);
       this.d.fx.spitBones(m.x, m.y, this.facing);
       this.d.hitStop.trigger(4);
@@ -1506,7 +1506,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.squash(1 / Math.sqrt(swell), swell);
       this.d.cam.shake(0.08 + 0.22 * k);
       this.d.fx.wind(mouth.x, mouth.y, { x: view.x, y: view.y, w: view.width, h: view.height }, Math.round(3 + 9 * k), 330);
-      if (Math.random() < dt * 1.2) this.d.popups.word('woosh', view.x + Math.random() * view.width, view.y + 30 + Math.random() * (view.height - 60), P.white);
+      if (Math.random() < dt * 1.2) this.d.popups.word('woosh', view.x + Math.random() * view.width, view.y + 30 + Math.random() * (view.height - 60));
 
       // people: caught at random, faster as the pull builds; everyone left goes near the end
       const sweep = t > T.inhaleTime - 0.7;
@@ -1614,7 +1614,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.d.fx.suck(hit.cx + Phaser.Math.Between(-3, 3), hit.cy, mouth.x, mouth.y, `tiny${(Math.random() * 5) | 0}` as 'tiny0', undefined, this.T.inhaleSpeed * (0.9 + Math.random() * 0.3), true);
       }
       st.count += n;
-      if (Math.random() < 0.3) this.d.popups.word('scream', hit.cx, hit.cy - 8, P.white);
+      if (Math.random() < 0.3) this.d.popups.word('scream', hit.cx, hit.cy - 8);
     }
   }
 
@@ -1634,7 +1634,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (spread) this.scene.time.delayedCall(Math.random() * 500, go);
       else go();
     }
-    if (Math.random() < 0.4) this.d.popups.word('scream', x, y - 8, P.white);
+    if (Math.random() < 0.4) this.d.popups.word('scream', x, y - 8);
   }
 
   /** The wind tears a patch of facade off a building on screen (nearest most often), column by column. */
@@ -1677,7 +1677,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (ci === cols - 1 && peeled && Math.random() < 0.7) this.suckOccupants(b, 1 + ((Math.random() * 2) | 0), b.x + c * TILE + 4, y0 + (rows * TILE) / 2, mouth);
       });
     }
-    if (Math.random() < 0.15) this.d.popups.word('crunch', b.x + c0 * TILE + 8, y0 - 4, P.yellow);
+    if (Math.random() < 0.15) this.d.popups.word('crunch', b.x + c0 * TILE + 8, y0 - 4);
   }
 
   /** Every building on screen gives up the people still inside. */
@@ -1719,7 +1719,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sfx?.play('chew', { x: this.x, rate: 0.85 + Math.random() * 0.3 });
     this.d.cam.shake(0.08);
     if (open) this.d.fx.blood(mouth.x + this.facing * 2, mouth.y + 2, 3 + ((Math.random() * 4) | 0), 50, this.facing * 0.3, 0.3);
-    if (k % 3 === 0) this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mouth.x - this.facing * 16, mouth.y - 10 - Math.random() * 8, P.yellow);
+    if (k % 3 === 0) this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mouth.x - this.facing * 16, mouth.y - 10 - Math.random() * 8);
     if (k % 4 === 0 && bones) this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
   }
 
@@ -1737,13 +1737,14 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.hitStop.trigger(6);
     this.d.cam.shake(0.7);
     this.d.cam.lensHit(0.8);
-    this.d.popups.text('GULP!', mouth.x, mouth.y - 18, P.yellow, 2, 18);
+    this.d.popups.soundWord('GULP!', mouth.x, mouth.y - 18);
     if (n > 0) {
       const hp = this.T.eatHeal * n;
       this.heal(hp);
       this.d.events.emitT('kill', n, true);
       this.d.events.emitT('score', Score.eat * n, mouth.x, mouth.y - 30);
-      this.d.popups.text(`${n} SWALLOWED!  +${hp} HP`, this.x, this.body.y - 24, P.monsterLight, 1, 16);
+      this.d.popups.comment(`${n} SWALLOWED!`, this.x, this.body.y - 30);
+      this.d.popups.text(`+${hp} HP`, this.x, this.body.y - 10, P.monsterLight);
       this.d.fx.spitBones(mouth.x, mouth.y, this.facing);
       this.say('eat');
     } else {
@@ -1874,7 +1875,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sfx?.play('boom', { x: this.x });
     this.d.fx.dustWave(this.x, this.y, 160, 70);
     this.d.fx.shockRing(this.x, this.y - 6, 380, reach * 1.6);
-    this.d.popups.word('stomp', this.x, this.y - 30, P.yellow);
+    this.d.popups.word('stomp', this.x, this.y - 30);
     this.d.events.emitT('quake', this.x, this.y, 400);
     const r = reach;
     for (const c of this.d.crowd.inRect(this.x - r, this.y - 16, r * 2, 18, false)) this.d.crowd.squish(c);

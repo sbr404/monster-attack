@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { FONT_CELL_H } from '../assets/art/font';
-import { Depth } from '../config/game';
+import { Depth, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { Sfx } from './audio/Sfx';
 import type { SfxKey } from './audio/synth';
@@ -8,7 +8,9 @@ import type { SfxKey } from './audio/synth';
 const WORDS = {
   punch: ['WHAM!', 'POW!', 'BONK!', 'KRAK!', 'SMASH!'],
   squish: ['SPLAT!', 'SQUISH!', 'SPLORT!', 'PLAP!'],
-  eat: ['CHOMP!', 'GULP!', 'MUNCH!', 'CRONCH!', 'YUM!'],
+  eat: ['CHOMP!', 'GULP!', 'MUNCH!', 'CRONCH!'],
+  /** Now and then instead of an 'eat' word (a comment, not a sound). */
+  yum: ['YUM!', 'DELISH!', 'TASTY!'],
   scream: ['AAH!', 'EEK!', 'HELP!', 'NOO!', 'MOMMY!', 'WAAH!', 'RUN!'],
   collapse: ['KABOOM!', 'CRASH!', 'RUMBLE!'],
   throw: ['WHEEE!', 'AAAAH!'],
@@ -34,6 +36,22 @@ const WORDS = {
   held: ['AAH!', 'PUT ME DOWN!', 'HELP!', 'NOOO!', 'MOMMY!', 'LET GO!', 'WAAAH!', 'PLEASE!', 'NOT LIKE THIS!', 'MY BACK!'],
 };
 export type PopupKind = keyof typeof WORDS;
+
+/**
+ * Text styles (on-screen size in game pixels; kept the same at any camera zoom):
+ * - sfx: classic comic sound effects (WHAM!, SPLAT!, CHOMP!), red, 2x.
+ * - squeal: tiny people (and their cars) screaming, light grey, 1x.
+ * - comment: the game cheering you on (BUS-TED!, N SLURPED!, YUM!, PERFECT!), yellow, 3x.
+ * - info: small numbers and notes (+N HP, scores, MISS, 3/8), 1x in the caller's colour.
+ */
+export const TextStyle = {
+  sfx: { color: P.bloodLight, scale: 2, rise: 14 },
+  squeal: { color: P.silver, scale: 1, rise: 14 },
+  comment: { color: P.yellow, scale: 3, rise: 20 },
+} as const;
+
+const SQUEALS: PopupKind[] = ['scream', 'held', 'throw'];
+const COMMENTS: PopupKind[] = ['perfect', 'good', 'timber', 'mustard', 'icecream', 'yum'];
 
 /** Words that come with a sound effect. */
 const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
@@ -107,26 +125,57 @@ export class Popups {
     // the bubble sits beside & above the mouth on the side the speaker faces, kept on screen
     let x = a.dir > 0 ? a.x + 2 : a.x - b.w - 2;
     x = Phaser.Math.Clamp(x, cam.worldView.x + 2, cam.worldView.right - b.w - 2);
-    const y = Math.max(cam.scrollY + 2, a.y - b.h - 9);
+    const y = Math.max(cam.worldView.y + 2, a.y - b.h - 9);
     b.box.setPosition(Math.round(x), Math.round(y));
     tail.x = Phaser.Math.Clamp(Math.round(a.x - x - 4), 2, b.w - 11);
   }
 
-  word(kind: PopupKind, x: number, y: number, color: number = P.yellow) {
+  /** A random word of `kind`, styled by its kind (see TextStyle). */
+  word(kind: PopupKind, x: number, y: number) {
+    if (kind === 'eat' && Math.random() < 0.2) kind = 'yum';
     const now = this.scene.time.now;
     if (now - (this.lastWord.get(kind) ?? -1e9) < 220) return;
     this.lastWord.set(kind, now);
     const snd = WORD_SFX[kind];
     if (snd) this.sfx?.play(snd, { x, rate: snd === 'scream' ? 0.75 + Math.random() * 0.8 : 1, vol: snd === 'scream' ? 0.8 : 1 });
     const list = WORDS[kind];
-    this.text(list[(Math.random() * list.length) | 0], x, y, color, kind === 'scream' || kind === 'held' ? 1 : 2);
+    const msg = list[(Math.random() * list.length) | 0];
+    if (COMMENTS.includes(kind)) this.comment(msg, x, y);
+    else if (SQUEALS.includes(kind)) this.squeal(msg, x, y);
+    else if (kind === 'miss') this.text(msg, x, y, P.silver);
+    else this.soundWord(msg, x, y);
+  }
+
+  /** A sound effect word (red, 2x). */
+  soundWord(msg: string, x: number, y: number) {
+    const st = TextStyle.sfx;
+    this.text(msg, x, y, st.color, st.scale, st.rise);
+  }
+
+  /** A tiny's squeal (light grey, 1x). */
+  squeal(msg: string, x: number, y: number) {
+    const st = TextStyle.squeal;
+    this.text(msg, x, y, st.color, st.scale, st.rise);
+  }
+
+  /** The game cheering (yellow, 3x; long ones drop to 2x so they fit the view). */
+  comment(msg: string, x: number, y: number, rise: number = TextStyle.comment.rise) {
+    const st = TextStyle.comment;
+    const scale = msg.length * 4 * st.scale > 250 ? 2 : st.scale;
+    this.text(msg, x, y, st.color, scale, rise);
   }
 
   score(points: number, x: number, y: number) {
     this.text(`+${points}`, x + Math.round((Math.random() - 0.5) * 12), y, P.white, 1, 18);
   }
 
+  /** Small info text; `scale` and `rise` are in on-screen game pixels (zoom-corrected). */
   text(msg: string, x: number, y: number, color: number, scale = 1, rise = 14) {
+    // the same size on screen at any camera zoom (close-ups, grown wide view), on half pixels
+    // (whole canvas pixels: the canvas is RES times the view)
+    const z = this.scene.cameras.main.zoom / RES;
+    scale = Math.max(1 / RES, Math.round((scale / z) * RES) / RES);
+    rise /= z;
     const t = this.scene.add
       .bitmapText(Math.round(x), Math.round(y), 'font', msg)
       .setOrigin(0.5)

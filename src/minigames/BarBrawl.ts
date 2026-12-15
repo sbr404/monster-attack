@@ -264,7 +264,7 @@ export class BarBrawl extends MiniGame {
       }
       events.emitT('kill', hits.length, false);
       events.emitT('score', Score.squish * 3 * hits.length, x, this.roofY - 24);
-      popups.word('squish', x, this.roofY - 14, P.yellow);
+      popups.word('squish', x, this.roofY - 14);
       popups.text(`${this.squished}/${T.goal}`, x, this.roofY - 24, P.white, 1, 10);
       if (hits.length > 1) cam.lensHit(0.3);
     });
@@ -299,7 +299,7 @@ export class BarBrawl extends MiniGame {
       .play(`civ${v}_panic`);
     // dives out of the door sideways: untouchable in the air (no camping on the door)
     this.runners.push({ sprite, dir, speed: this.speed * (1 - T.speedSpread + Math.random() * T.speedSpread * 2), leap: 0 });
-    if (Math.random() < 0.5) popups.word('scream', sprite.x, this.roofY - 22, P.white);
+    if (Math.random() < 0.5) popups.word('scream', sprite.x, this.roofY - 22);
     sfx.play('tick', { rate: 1.3 });
   }
 
@@ -407,7 +407,7 @@ export class BarBrawl extends MiniGame {
       const kills = n + T.baseKills;
       events.emitT('kill', kills, false);
       events.emitT('score', T.bonus, x, y - 40);
-      popups.text(`${kills} PATRONS PULPED!`, x, y - 44, P.yellow, 1, 16);
+      popups.comment(`${kills} PATRONS PULPED!`, x, y - 44);
       events.emitT('quake', x, y, 300);
       this.banner('CLOSING TIME!', 1, true);
       sfx.play('fanfare');

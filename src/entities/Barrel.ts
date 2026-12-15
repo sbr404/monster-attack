@@ -128,7 +128,7 @@ export class Barrel extends Phaser.GameObjects.Sprite {
     this.d.fx.goo(x, y, 70, 200);
     this.d.fx.metal(x, y, [P.yellow, P.orange, P.ink], 10, 160, 0);
     this.d.fx.dust(x, y, 6, 8, 30);
-    this.d.popups.word('squish', x, y - 14, P.monsterLight);
+    this.d.popups.word('squish', x, y - 14);
     const r = LabTuning.splashRadius;
     for (const c of this.d.crowd.inRect(x - r, y - r, r * 2, r * 2, true)) {
       if (c.mode === 'held' || c.mode === 'dead') continue;

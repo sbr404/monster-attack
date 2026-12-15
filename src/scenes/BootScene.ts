@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
+import { pixelView } from '../systems/View';
 
 /** Loads real spritesheets (if any), generates placeholders, builds anims/fonts. */
 export class BootScene extends Phaser.Scene {
@@ -12,6 +13,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
+    pixelView(this);
     Assets.create(this);
     const params = new URLSearchParams(window.location.search);
     if (params.has('art')) this.scene.start('ArtPreview');

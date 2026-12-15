@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, World } from '../config/game';
+import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -422,25 +422,29 @@ export class GameScene extends Phaser.Scene {
    */
   private placeBackdrop() {
     const z = this.camFx.zoomNow;
-    const sx = this.cameras.main.scrollX;
-    // camera-fixed objects are zoomed around the view centre too
-    const left = Math.floor(GAME_WIDTH / 2 - GAME_WIDTH / (2 * z));
+    const sx = this.camFx.scrollX;
+    // camera-fixed objects are zoomed around the canvas centre (GAME_WIDTH*RES/2): the
+    // ox/oy shift turns view coordinates (0..GAME_WIDTH at zoom 1) into theirs
+    const ox = GAME_WIDTH * (RES - 1) / 2;
+    const oy = GAME_HEIGHT * (RES - 1) / 2;
+    const left = Math.floor(ox + GAME_WIDTH / 2 - GAME_WIDTH / (2 * z));
     const w = Math.ceil(GAME_WIDTH / z) + 2;
     const down = GAME_HEIGHT / (2 * z) - GAME_HEIGHT / 2;
     const k = 1 / Math.min(1, z);
-    this.sky.setScale(k * 1.2).setPosition(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+    this.sky.setScale(k * 1.2).setPosition(ox + GAME_WIDTH / 2, oy + GAME_HEIGHT / 2);
     // when the camera rises past the street view, the skyline sinks a little (parallax)
     const sy = Math.min(0, this.camFx.scrollY - this.camFx.streetY);
     for (const [layer, lift, px, py] of [[this.skylineFar, 4, 0.15, 0.15], [this.skylineNear, 14, 0.35, 0.3]] as const) {
       layer.tilePositionX = Math.round(sx * px);
       layer.setX(left - 1).setSize(w, 110);
-      layer.y = Math.round(GROUND_Y - 110 + lift + down - sy * py);
+      layer.y = Math.round(oy + GROUND_Y - 110 + lift + down - sy * py);
     }
   }
 
   /** Commuters drift up out of the subway now and then. */
   private updateEntrances(dt: number) {
-    const camX = this.cameras.main.scrollX;
+    const view = this.cameras.main.worldView;
+    const camX = view.x;
     const m = this.monster;
     const foot = m.stompReach();
     const free = !this.runner.active && m.canStomp;
@@ -461,7 +465,7 @@ export class GameScene extends Phaser.Scene {
       e.emerge -= dt;
       if (e.emerge > 0) continue;
       e.emerge = 3 + Math.random() * 5;
-      if (e.x < camX - 40 || e.x > camX + GAME_WIDTH + 40 || this.crowd.all.length >= CivilianTuning.maxAlive * World.crowd) continue;
+      if (e.x < camX - 40 || e.x > camX + view.width + 40 || this.crowd.all.length >= CivilianTuning.maxAlive * World.crowd) continue;
       const c = this.crowd.spawn(e.x + Phaser.Math.Between(-8, 8));
       c.dir = Math.random() < 0.5 ? -1 : 1;
     }

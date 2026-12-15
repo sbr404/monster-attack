@@ -3,7 +3,6 @@ import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { Civilian } from '../entities/Civilian';
 import { CivilianTuning, Depth, FLOOR_HEIGHT, GROUND_Y, Score, ThrowTuning, World } from '../config/game';
 import type { Building, Floor } from '../entities/Building';
-import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { DestructionSystem } from './destruction/DestructionSystem';
 import type { GameEvents } from './GameEvents';
@@ -103,7 +102,7 @@ export class CrowdSystem {
   private scream(c: Civilian, force = false) {
     if (!force && this.screamCooldown > 0) return;
     this.screamCooldown = 0.5;
-    this.popups.word('scream', c.x, c.y - 16, P.white);
+    this.popups.word('scream', c.x, c.y - 16);
   }
 
   // ------------------------------------------------------------ queries & verbs
@@ -145,7 +144,7 @@ export class CrowdSystem {
     if (c.mode === 'dead') return;
     this.fx.squish(c.x, Math.min(c.y, GROUND_Y + 2));
     if (Math.random() < 0.5) this.fx.blood(c.x, c.y - 2, 20, 100);
-    this.popups.word('squish', c.x, c.y - 12, P.bloodLight);
+    this.popups.word('squish', c.x, c.y - 12);
     this.events.emitT('score', Score.squish, c.x, c.y - 20);
     this.events.emitT('kill', 1, false);
     this.cam.shake(0.08);
@@ -157,7 +156,7 @@ export class CrowdSystem {
     if (c.mode === 'dead') return;
     if (c.mode === 'inside') this.fx.wallSplat(c.x, c.y - 6, 18, 9); // paint the room
     this.fx.gibs(c.x, c.y - 5, c.variant, dir, power);
-    this.popups.word('squish', c.x, c.y - 12, P.bloodLight);
+    this.popups.word('squish', c.x, c.y - 12);
     this.events.emitT('kill', 1, false);
     this.cam.shake(0.12);
     this.kill(c);
@@ -184,7 +183,7 @@ export class CrowdSystem {
     c.body.reset(c.x, c.y);
     c.body.setVelocity(vx, vy);
     c.setFlipX(vx < 0);
-    this.popups.word('throw', c.x, c.y - 14, P.white);
+    this.popups.word('throw', c.x, c.y - 14);
   }
 
   // ------------------------------------------------------------ update
@@ -249,7 +248,7 @@ export class CrowdSystem {
   /** X of an intact front door near the screen, or null. */
   private pickDoor(camX: number): number | null {
     const doors = this.destruction.buildings
-      .filter((b) => b.doorX > camX - 60 && b.doorX < camX + this.scene.scale.width + 60 && b.occupants > 0)
+      .filter((b) => b.doorX > camX - 60 && b.doorX < camX + this.scene.cameras.main.worldView.width + 60 && b.occupants > 0)
       .filter((b) => this.destruction.tileAt(b.doorX - 4, GROUND_Y - 4) !== null)
       .map((b) => b.doorX);
     return doors.length ? doors[(Math.random() * doors.length) | 0] : null;

@@ -11,6 +11,7 @@ import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat, RESULT_ROWS } from './ResultsScene';
+import { pixelView } from '../systems/View';
 
 /**
  * The campaign is won: the last city in ruins (broken stumps of buildings, rubble, a street
@@ -25,6 +26,7 @@ export class EndScene extends Phaser.Scene {
   }
 
   create() {
+    pixelView(this);
     this.input2 = new InputMap(this);
     this.ready = false;
     const rnd = new Phaser.Math.RandomDataGenerator(['the-end']);

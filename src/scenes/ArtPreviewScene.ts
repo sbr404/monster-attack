@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { SHEETS } from '../assets/manifest';
+import { pixelView } from '../systems/View';
+import { GAME_WIDTH } from '../config/game';
 
 /**
  * Dev tool: open the game with `?art` to see every generated/loaded sheet.
@@ -14,6 +16,7 @@ export class ArtPreviewScene extends Phaser.Scene {
   }
 
   create() {
+    pixelView(this);
     this.cameras.main.setBackgroundColor('#34304f');
     this.group = this.add.group();
     this.show();
@@ -33,7 +36,7 @@ export class ArtPreviewScene extends Phaser.Scene {
     let x = 2;
     let y = 12;
     s.frames.forEach((_, i) => {
-      if (x + s.frameWidth > this.scale.width && x > 2) {
+      if (x + s.frameWidth > GAME_WIDTH && x > 2) {
         x = 2;
         y += s.frameHeight + 2;
       }

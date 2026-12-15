@@ -8,6 +8,7 @@ import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
+import { pixelView } from '../systems/View';
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
 /** News ticker: bar height (px) and crawl speed (px/s). */
@@ -52,6 +53,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   create() {
+    pixelView(this);
     this.shownScore = 0;
     this.add.image(6, 12, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
     this.fill = this.add.image(8, 14, 'ui', Assets.frame('ui', 'hpFill')).setOrigin(0);

@@ -2,7 +2,6 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { STYLE_DEBRIS } from '../assets/art/tiles';
 import { Depth, GROUND_Y, LabTuning } from '../config/game';
-import { Palette as P } from '../config/palette';
 import { News } from '../systems/News';
 import { Barrel, type BarrelDeps } from './Barrel';
 import type { Building } from './Building';
@@ -81,7 +80,7 @@ export class ScienceLab {
     this.d.fx.debris(x, y - 6, STYLE_DEBRIS.lab, 14, 120, dir);
     this.d.fx.glass(x, y - 6, 8, dir);
     this.d.fx.goo(x, y - 6, 16, 120, dir);
-    this.d.popups.text('BARREL!', x, y - 18, P.monsterLight, 1, 16);
+    this.d.popups.comment('BARREL!', x, y - 18);
     News.breaking(this.scene.registry, 'lab-barrel');
   }
 }

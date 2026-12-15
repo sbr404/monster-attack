@@ -211,7 +211,7 @@ export class LunchBreak extends MiniGame {
     scene.time.delayedCall(T.smashAt * 1000, () => {
       cam.shake(0.45);
       cam.lensHit(0.4);
-      popups.text('SMASH!', cx, this.gridY - 4, P.glassLight, 1, 16);
+      popups.soundWord('SMASH!', cx, this.gridY - 4);
     });
     for (let i = 0; i < 7; i++) scene.time.delayedCall((T.smashAt + i * 0.07) * 1000, () => sfx.play('glass', { x: cx, rate: 0.8 + Math.random() * 0.5 }));
     scene.time.delayedCall((T.smashAt + T.smashWave * 110) * 1000, () => (this.revealed = true));
@@ -408,9 +408,9 @@ export class LunchBreak extends MiniGame {
         sfx.play('splat', { x, rate: 0.9 + Math.random() * 0.3 });
         hitStop.trigger(2);
         cam.shake(t.fat ? 0.3 : 0.18);
-        popups.word(Math.random() < 0.5 ? 'eat' : 'glug', x, rm.y - 4, P.yellow);
+        popups.word(Math.random() < 0.5 ? 'eat' : 'glug', x, rm.y - 4);
         popups.text(`${Math.min(this.points, T.goal)}/${T.goal}`, x, rm.y - 14, P.white, 1, 10);
-        if (t.fat) popups.text('FAT ONE! X2', x, rm.y - 22, P.orange, 1, 12);
+        if (t.fat) popups.comment('FAT ONE! X2', x, rm.y - 26, 12);
         scene.tweens.add({ targets: [top, bot], alpha: 0, delay: 110, duration: 150, onComplete: () => (top.destroy(), bot.destroy()) });
       },
     });
@@ -452,7 +452,7 @@ export class LunchBreak extends MiniGame {
     rm.tiny = t;
     this.tinies.push(t);
     this.placeTiny(t, 0);
-    if (Math.random() < 0.3) this.h.popups.word('scream', sprite.x, rm.y - 2, P.white);
+    if (Math.random() < 0.3) this.h.popups.word('scream', sprite.x, rm.y - 2);
   }
 
   /** `up` 0 = crouched behind the desk (feet on the floor), 1 = popped up. */
@@ -580,7 +580,7 @@ export class LunchBreak extends MiniGame {
       destruction.hitRect(hand.x - 9, hand.y - 9, 18, 18, 99, monster.facing);
       sfx.play('punch', { x: hand.x });
       cam.shake(0.3);
-      popups.word('snatch', hand.x, hand.y - 14, P.yellow);
+      popups.word('snatch', hand.x, hand.y - 14);
       // a squirming fistful of office workers
       b.occupants = Math.max(0, b.occupants - T.handful);
       for (let i = 0; i < T.handful; i++) {
@@ -591,7 +591,7 @@ export class LunchBreak extends MiniGame {
         this.handful.push({ s, dx: Phaser.Math.Between(-7, 7), dy: Phaser.Math.Between(-6, 5) });
       }
       this.anchor = { ...hand };
-      for (let k = 0; k < 3; k++) scene.time.delayedCall(150 + k * 220, () => popups.word('held', hand.x + Phaser.Math.Between(-12, 12), hand.y - 16 - k * 6, P.white));
+      for (let k = 0; k < 3; k++) scene.time.delayedCall(150 + k * 220, () => popups.word('held', hand.x + Phaser.Math.Between(-12, 12), hand.y - 16 - k * 6));
     });
 
     // ...up to her mouth
@@ -620,7 +620,7 @@ export class LunchBreak extends MiniGame {
       fx.blood(m.x, m.y, 110, 260, monster.facing * 0.4, 1.4);
       fx.blood(m.x, m.y, 60, 200, -monster.facing * 0.6, 1);
       for (let i = 0; i < 6; i++) fx.gibs(m.x, m.y, (Math.random() * 5) | 0, Phaser.Math.FloatBetween(-0.8, 0.8), 220);
-      popups.word('eat', m.x, m.y - 18, P.yellow);
+      popups.word('eat', m.x, m.y - 18);
       monster.scriptPose(monster.chewAnim, T.munchBites * T.munchGap + 0.2);
     });
 
@@ -637,8 +637,8 @@ export class LunchBreak extends MiniGame {
       hitStop.trigger(6);
       cam.shake(0.6);
       cam.lensHit(0.6);
-      popups.text('GULP!', m.x, m.y - 18, P.yellow, 2, 18);
-      popups.text(`${n} IN ONE MOUTHFUL!`, monster.x, monster.body.y - 24, P.monsterLight, 1, 16);
+      popups.soundWord('GULP!', m.x, m.y - 18);
+      popups.comment(`${n} IN ONE MOUTHFUL!`, monster.x, monster.body.y - 24);
       events.emitT('kill', n, true);
       events.emitT('score', Score.eat * n, m.x, m.y - 30);
       this.victory(); // full HP, full super
@@ -651,7 +651,7 @@ export class LunchBreak extends MiniGame {
       sfx.play('burp', { x: m.x });
       monster.squash(1.12, 0.92);
       cam.shake(0.25);
-      popups.word('burp', m.x + monster.facing * 6, m.y - 12, P.monsterLight);
+      popups.word('burp', m.x + monster.facing * 6, m.y - 12);
       fx.dust(m.x + monster.facing * 4, m.y, 6, 8, 10);
       monster.say('eat');
     });

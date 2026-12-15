@@ -7,6 +7,7 @@ import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
+import { pixelView } from '../systems/View';
 
 /** Right-hand column: name plate, blurb and buttons. */
 const COL_X = 172;
@@ -34,6 +35,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    pixelView(this);
     this.popup = null;
     this.input2 = new InputMap(this);
     this.keyC = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C);

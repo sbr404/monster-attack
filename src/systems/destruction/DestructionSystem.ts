@@ -260,7 +260,7 @@ export class DestructionSystem {
 
     this.cam.shake(0.45);
     if (!quiet) this.hitStop.trigger(3);
-    this.popups.word('collapse', b.x + b.width / 2, midY - 10, 0xf8d940);
+    this.popups.word('collapse', b.x + b.width / 2, midY - 10);
     if (!b.fake) this.events.emitT('score', Score.floorCollapsed, b.x + b.width / 2, midY);
     this.events.emitT('quake', b.x + b.width / 2, GROUND_Y, 220);
 
@@ -347,7 +347,7 @@ export class DestructionSystem {
     this.fx.debris(cx, GROUND_Y - 6, STYLE_DEBRIS[b.style], 40, 160);
     this.cam.shake(0.8);
     this.hitStop.trigger(4);
-    this.popups.text('LEVELED!', cx, GROUND_Y - 60, 0xee3d3d, 2, 20);
+    this.popups.comment('LEVELED!', cx, GROUND_Y - 60);
     this.events.emitT('score', Score.buildingLeveled, cx, GROUND_Y - 40);
     this.events.emitT('leveled', cx);
     this.rubblePile(b);

@@ -8,6 +8,7 @@ import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat } from './ResultsScene';
+import { pixelView } from '../systems/View';
 
 /** Bottom panel height (px), and how many characters a line of the story holds. */
 const PANEL_H = 44;
@@ -55,6 +56,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(data?: { from?: number }) {
+    pixelView(this);
     this.input2 = new InputMap(this);
     this.nodes = [];
     this.walking = false;

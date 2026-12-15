@@ -185,7 +185,7 @@ export class SubwayRush extends MiniGame {
       cam.lensHit(0.25);
     }
     sfx.play(j);
-    popups.text(j === 'perfect' ? 'PERFECT!' : 'GOOD!', x, GROUND_Y - 30, j === 'perfect' ? P.yellow : P.white, 1, 12);
+    popups.comment(j === 'perfect' ? 'PERFECT!' : 'GOOD!', x, GROUND_Y - 30, 12);
     events.emitT('kill', 1, false);
     events.emitT('score', j === 'perfect' ? Score.squish * 3 : Score.squish * 2, x, GROUND_Y - 38);
   }
@@ -204,7 +204,7 @@ export class SubwayRush extends MiniGame {
   /** A miss: the doors burst open and a crowd pours out of the stairs, unharmed. */
   private flood() {
     const { scene, popups, sfx } = this.h;
-    popups.word('scream', this.entrance.x, GROUND_Y - 40, P.white);
+    popups.word('scream', this.entrance.x, GROUND_Y - 40);
     for (let i = 0; i < T.floodCount; i++) {
       scene.time.delayedCall(i * 45, () => {
         if (this.done) return;
@@ -292,7 +292,7 @@ export class SubwayRush extends MiniGame {
     scene.time.delayedCall(200, () => {
       this.banner('SUBWAY SMASHED!', 1, true);
       sfx.play('fanfare');
-      popups.text(`${n} COMMUTERS FLATTENED!`, ex, GROUND_Y - 62, P.yellow, 1, 16);
+      popups.comment(`${n} COMMUTERS FLATTENED!`, ex, GROUND_Y - 66);
       popups.text(`${t.perfects} PERFECT  ${t.goods} GOOD`, ex, GROUND_Y - 52, P.white, 1, 16);
     });
     // the newsroom loses it

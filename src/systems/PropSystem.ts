@@ -154,30 +154,30 @@ export class PropSystem {
       case 'lamp':
         this.fx.sparks(p.x + dir * 4, GROUND_Y - 33, 16);
         this.fx.sfx?.play('zap', { x: p.x, vol: 0.5 });
-        this.popups.word('clang', p.x, GROUND_Y - 40, P.white);
+        this.popups.word('clang', p.x, GROUND_Y - 40);
         break;
       case 'postbox':
       case 'mailbox':
         // the mail goes everywhere
         this.fx.letters(p.x, GROUND_Y - s.h + 3, 26, dir);
-        this.popups.word('clang', p.x, GROUND_Y - s.h - 8, P.white);
+        this.popups.word('clang', p.x, GROUND_Y - s.h - 8);
         break;
       case 'trash':
         this.fx.debris(p.x, GROUND_Y - s.h, [P.monsterDark, P.sand, P.white, P.gray, P.orange], 18, 170, dir * 0.6);
-        this.popups.word('clang', p.x, GROUND_Y - s.h - 8, P.white);
+        this.popups.word('clang', p.x, GROUND_Y - s.h - 8);
         break;
       case 'hydrant':
         this.fx.water(p.x, GROUND_Y - 4, T.gushMs);
-        this.popups.word('gush', p.x, GROUND_Y - 30, P.glassLight);
+        this.popups.word('gush', p.x, GROUND_Y - 30);
         break;
       default:
-        this.popups.word('snap', p.x, GROUND_Y - s.h - 8, P.white);
+        this.popups.word('snap', p.x, GROUND_Y - s.h - 8);
     }
   }
 
   /** The pine keels over along the street and flattens whoever is under it. */
   private timber(p: Prop, dir: number) {
-    this.popups.word('timber', p.x, GROUND_Y - 46, P.yellow);
+    this.popups.word('timber', p.x, GROUND_Y - 46);
     const log = this.scene.add.image(p.x, GROUND_Y + 1, 'clutter', frame('pine', false)).setOrigin(0.5, 1).setDepth(Depth.props + 0.5);
     p.log = log;
     this.scene.tweens.add({

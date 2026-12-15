@@ -79,7 +79,7 @@ export class Sfx {
     let pan = 0;
     if (o.x !== undefined && this.camera) {
       const view = this.camera.worldView;
-      const cx = view.centerX || this.camera.scrollX + GAME_WIDTH / 2;
+      const cx = view.centerX || this.camera.midPoint.x;
       const dx = (o.x - cx) / (GAME_WIDTH / 2);
       pan = Math.max(-0.8, Math.min(0.8, dx * 0.7));
       if (Math.abs(dx) > 1) vol *= Math.max(0.15, 1 - (Math.abs(dx) - 1) * 0.8); // off screen: quieter

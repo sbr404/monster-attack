@@ -1,6 +1,12 @@
 /** Core resolution & world constants. Everything is in game pixels. */
 export const GAME_WIDTH = 384;
 export const GAME_HEIGHT = 216;
+/**
+ * Canvas pixels per game pixel. The canvas is GAME_WIDTH*RES wide so a zoomed-out camera (a grown
+ * giant at 0.5x) still lands every art pixel on a whole canvas pixel. Layout stays in game pixels:
+ * screen scenes use `pixelView`, GameScene's CameraFx multiplies its zoom by RES.
+ */
+export const RES = 2;
 
 /** Building tile size. */
 export const TILE = 8;

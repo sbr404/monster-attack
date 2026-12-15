@@ -290,7 +290,7 @@ export class ParkingGarage extends MiniGame {
     if (side === this.side && !this.beatHit && d <= w) {
       const perfect = d <= w * T.perfect;
       this.beatHit = true;
-      popups.word(perfect ? 'perfect' : 'good', x, this.deckY - 46, perfect ? P.yellow : P.white);
+      popups.word(perfect ? 'perfect' : 'good', x, this.deckY - 46);
       this.slam(side, perfect ? T.perfectHit : T.goodHit, perfect ? T.perfectBoost : 1);
       this.nextBeat();
     } else {
@@ -365,7 +365,7 @@ export class ParkingGarage extends MiniGame {
     fx.smack(x, y, boost);
     fx.dust(x, y, Math.round(6 * boost), 14, 16);
     fx.debris(x, y - 1, [P.concrete, P.concreteDark, P.gray], Math.round(4 * boost), 140);
-    if (boost >= 1) popups.word('punch', x + f.side * 14, y - 30, big ? P.yellow : P.white);
+    if (boost >= 1) popups.word('punch', x + f.side * 14, y - 30);
     // the fist squashes on the concrete
     scene.tweens.add({ targets: f.img, scaleX: 1.18, scaleY: 0.82, duration: 50, yoyo: true, ease: 'Quad.Out' });
     this.crack(x);
@@ -374,7 +374,7 @@ export class ParkingGarage extends MiniGame {
     if (hit.length) {
       events.emitT('kill', hit.length, false);
       events.emitT('score', Score.squish * 2 * hit.length, x, y - 20);
-      popups.word('squish', x, y - 16, P.yellow);
+      popups.word('squish', x, y - 16);
     }
     for (const c of this.cars) if (!c.crushed && Math.abs(c.img.x - x) <= T.reach + 8) this.crushCar(c);
   }
@@ -414,7 +414,7 @@ export class ParkingGarage extends MiniGame {
     const col = VEHICLE_COLORS[c.model];
     fx.metal(c.img.x, this.deckY - 4, [col.body, col.dark, col.light], 12, 130, 1);
     fx.glass(c.img.x, this.deckY - 5, 6);
-    popups.word('crunch', c.img.x, this.deckY - 22, P.white);
+    popups.word('crunch', c.img.x, this.deckY - 22);
     events.emitT('score', Score.carCrush, c.img.x, this.deckY - 14);
     events.emitT('wrecked', c.img.x);
   }
@@ -472,7 +472,7 @@ export class ParkingGarage extends MiniGame {
     }
     for (const w of this.wrecks) scene.tweens.add({ targets: w, y: y + 1, duration: 260, ease: 'Quad.In' });
     this.cars = [];
-    popups.text(`DECK ${this.decks} DOWN!`, this.garage.x, y - 40, P.yellow, 1, 12);
+    popups.comment(`DECK ${this.decks} DOWN!`, this.garage.x, y - 40);
     cam.focus(this.focusOn(y));
     cam.wobble(0.06 * (Math.random() < 0.5 ? -1 : 1));
     this.gap = Math.max(T.minGap, this.gap * T.accel);
@@ -566,7 +566,7 @@ export class ParkingGarage extends MiniGame {
       const kills = n + T.baseKills;
       events.emitT('kill', kills, false);
       events.emitT('score', T.bonus, x, y - 40);
-      popups.text(`${T.wrecks} CARS AIRBORNE!`, x, y - 44, P.yellow, 1, 16);
+      popups.comment(`${T.wrecks} CARS AIRBORNE!`, x, y - 44);
       events.emitT('quake', x, y, 300);
       this.banner('NO PARKING!', 1, true);
       sfx.play('fanfare');

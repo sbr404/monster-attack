@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
+import { pixelView } from '../systems/View';
 
 /** Overlay shown on top of the (still running) GameScene after the monster faints. Enter: retry the level; Esc (GameScene): the map. */
 export class GameOverScene extends Phaser.Scene {
@@ -15,6 +16,7 @@ export class GameOverScene extends Phaser.Scene {
   private level = 1;
 
   create(data: { score: number; name?: string; level?: number }) {
+    pixelView(this);
     this.ready = false;
     this.level = data.level ?? 1;
     this.input2 = new InputMap(this);
