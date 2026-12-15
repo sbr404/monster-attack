@@ -109,7 +109,7 @@ src/
   starts `minigames/ApartmentSquish`). A full-screen room set (`art/apartment.ts`: `drawRoom` canvas texture + the
   `apartment` sheet of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
   the pointing hand (`pokeHand`, `pokeFinger`; per giant via `CharacterDef.poke`, see TODO in DESIGN.md) in the hole.
-  While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper. Tuning `ApartmentTuning`.
+  While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper, floor and furniture (stains on a piece move with it). Tuning `ApartmentTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),

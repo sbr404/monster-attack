@@ -241,11 +241,13 @@ ruined, blood-soaked city, campaign totals and each level's score). Losing: retr
 Every level starts from zero (HP, growth, super, score).
 
 ## Apartment Squish
-Inside a tiny flat (shot on a full-screen set): her face looks in through a hole torn in the back wall and her
-pointing hand hangs in it. The arrows move the aim, F pokes: the fingertip shoots at the aim, growing as it comes
-toward the camera. People hide in the furniture; a piece with someone inside wiggles (and squeaks) now and then.
+Inside a tiny flat (shot on a full-screen set): her face looks in through a hole torn in almost the whole back wall
+and her pointing hand hangs in it, leaning toward the aim. The arrows move the aim, F pokes: the whole hand lunges into
+the room (growing as it comes toward the camera) until the fingertip is on the aim, and the finger pushes down a
+little further on its own. People hide in the furniture; a piece with someone inside wiggles (and squeaks) now and then.
 Poking it wrecks it (big pieces take two pokes) and squishes whoever was inside; the rest bolt for another hiding
-place, or the door when nothing is left. One piece hides a cactus: poking it stuns the finger and costs HP. Squish
-`ApartmentTuning.goal` before the clock runs out. Levels 1 and 2 (`LevelDef.apartments`).
+place, or the door when nothing is left. Wrecking a piece with someone inside sprays a fountain of gore over the
+wallpaper, floor and nearby furniture, and she laughs (`[id.laugh]` lines). Two pieces hide a cactus: poking one stuns
+the finger and costs HP. Squish `ApartmentTuning.goal` (4) before the 10 s clock runs out. Levels 1 and 2 (`LevelDef.apartments`).
 
 Open work: see `TODO.md`.

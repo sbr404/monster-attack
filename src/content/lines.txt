@@ -67,6 +67,11 @@ NEXT STOP: NOWHERE!
 MIND THE GAP!
 END OF THE LINE!
 
+[maxine.laugh]
+HA HA HA!
+SQUISHY!
+GOTCHA!
+
 [maxine.barrel]
 OOH, GLOWY!
 ENERGY DRINK!
@@ -147,6 +152,11 @@ TOO EASY!
 THANKS FOR PLAYING!
 IS THAT ALL?
 
+[ruoqiang.laugh]
+HA HA!
+FOUND YOU!
+PEEKABOO!
+
 [ruoqiang.barrel]
 WHAT'S THIS?
 SMELLS FUNNY...
@@ -226,6 +236,11 @@ NEED... PROTEIN...
 TOO EASY!
 WHO'S NEXT?
 LOOK AT THESE GUNS!
+
+[jasiri.laugh]
+HA HA HA!
+NO HIDING!
+SPLAT!
 
 
 [jasiri.barrel]
@@ -308,6 +323,11 @@ WHO'S HUNGRY?
 EASY PEASY!
 MORE, PLEASE!
 
+[kabira.laugh]
+HEE HEE!
+FOUND YOU!
+OOPS! HA!
+
 [kabira.barrel]
 OOH, A DRINK!
 GLOWING SNACK!
@@ -385,6 +405,11 @@ THE MUSIC... STOPPED...
 OBRIGADA!
 WHAT A PARTY!
 ENCORE!
+
+[fernanda.laugh]
+HA HA HA!
+SURPRESA!
+PEEKABOO!
 
 [fernanda.barrel]
 OOH, A COCKTAIL!

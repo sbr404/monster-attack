@@ -272,14 +272,15 @@ export const ApartmentTuning = {
   hintTime: 3.5,
   poseTime: 2.2,
   /** Seconds on the clock; squish `goal` tinies before it runs out. */
-  time: 30,
-  goal: 6,
+  time: 10,
+  goal: 4,
   /** People in the flat: how many, and how many of them are out in the open at the start (they run to hide). */
-  tinies: [8, 9] as [number, number],
-  loose: 3,
-  /** Furniture pieces (one of them hides the cactus); each takes `hp` pokes (big pieces twice). */
+  tinies: [5, 6] as [number, number],
+  loose: 2,
+  /** Furniture pieces (`cacti` of them hide a cactus); each takes `hp` pokes (big pieces twice). */
   pieces: [6, 7] as [number, number],
   bigHp: 2,
+  cacti: 2,
   /** Aim speed (px/s); a poke: out, held, back (s); squish radius (px) around the fingertip. */
   aimSpeed: 170,
   pokeOut: 0.08,
@@ -290,10 +291,17 @@ export const ApartmentTuning = {
   wiggleEvery: [1.1, 2.4] as [number, number],
   wiggleTime: 0.4,
   /** Flushed-out tinies run (px/s) to the nearest other intact piece; with none left they run for the door. */
-  runSpeed: [55, 80] as [number, number],
+  runSpeed: [95, 130] as [number, number],
   /** The cactus: stun (s, the finger can't poke) and HP damage. */
   stun: 1.1,
   ouch: 8,
+  /** Gore fountain when a piece is wrecked with someone inside: spurt time (ms), her laugh (face shake, s). */
+  fountain: 1400,
+  laugh: 0.9,
+  /** The hand: how far it leans toward the aim at rest, its size on a poke, the finger's extra push (px). */
+  lean: 0.35,
+  pokeScale: 1.2,
+  fingerPush: 4,
   /** Win bonus score; people inside when it's wrecked count as killed. */
   bonus: 600,
   /** Tinies in the flat are drawn this many times bigger than on the street. */

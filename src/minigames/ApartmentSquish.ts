@@ -25,6 +25,8 @@ interface Piece {
   /** The revealed cactus (once the piece hiding it is wrecked). */
   spiky: Phaser.GameObjects.Image | null;
   inside: Tiny[];
+  /** Blood stuck on it (moves with its wiggle, goes when it's wrecked). */
+  splats: Phaser.GameObjects.Image[];
   /** Seconds to the next wiggle; > 0 `wig` = wiggling now. */
   nextWiggle: number;
   wig: number;
@@ -43,10 +45,12 @@ const PAD = 8;
 const FLOOR_TOP = 150;
 const BASE = 176;
 const LANE: [number, number] = [184, 194];
-const HOLE = { cx: GAME_WIDTH / 2, cy: 66, rx: 92, ry: 46 };
+const HOLE = { cx: GAME_WIDTH / 2, cy: 72, rx: 166, ry: 62 };
 /** Her face (2x portrait centre) and the hand (centre) relative to the hole's centre: eyes up top, the fist low (its lower half behind the wall). */
 const FACE_Y = -6;
-const HAND_Y = 46;
+const HAND_Y = 64;
+/** The fingertip (nail) on the hand sprite, from its centre at scale 1. */
+const TIP = { x: 18, y: -29 };
 const AIM_X: [number, number] = [14, GAME_WIDTH - 14];
 const AIM_Y: [number, number] = [104, 196];
 const BIG: FurnitureKind[] = ['sofa', 'wardrobe', 'fridge', 'bed'];
@@ -76,6 +80,12 @@ export class ApartmentSquish extends MiniGame {
   private set: Phaser.GameObjects.GameObject[] = [];
   private face: Phaser.GameObjects.Image | null = null;
   private hand!: Phaser.GameObjects.Image;
+  /** The hand's rest spot (view, smoothed) and how far it's still raised (intro) / lifted away (finale). */
+  private hx = HOLE.cx;
+  private hy = HOLE.cy + HAND_Y;
+  private lift = GAME_HEIGHT;
+  private faceY = 0;
+  private timers: Phaser.Time.TimerEvent[] = [];
   private finger!: Phaser.GameObjects.Image;
   private reticle!: Phaser.GameObjects.Image;
   private pieces: Piece[] = [];
@@ -138,20 +148,21 @@ export class ApartmentSquish extends MiniGame {
     this.add(scene.add.image(this.wx(-PAD), this.wy(-PAD), ROOM_KEY).setOrigin(0).setDepth(D.room));
     // through the hole: the night, her face looking in, her hand
     this.add(scene.add.rectangle(this.wx(HOLE.cx), this.wy(HOLE.cy), HOLE.rx * 2 + 30, HOLE.ry * 2 + 30, P.night).setDepth(D.sky));
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 34; i++) {
       const sx = HOLE.cx + (Math.random() * 2 - 1) * HOLE.rx;
       const sy = HOLE.cy + (Math.random() * 2 - 1) * HOLE.ry;
       this.add(scene.add.rectangle(this.wx(Math.round(sx)), this.wy(Math.round(sy)), 1, 1, Math.random() < 0.5 ? P.white : P.yellow).setDepth(D.sky + 0.1));
     }
     const faceKey = `face_${monster.def.id}`;
     if (scene.textures.exists(faceKey)) {
-      this.face = this.add(scene.add.image(this.wx(HOLE.cx), this.wy(HOLE.cy + FACE_Y), faceKey).setScale(2).setDepth(D.face));
+      this.faceY = this.wy(HOLE.cy + FACE_Y);
+      this.face = this.add(scene.add.image(this.wx(HOLE.cx), this.faceY, faceKey).setScale(2).setDepth(D.face));
     }
     const own = `pokeHand_${monster.def.id}`;
-    this.hand = this.add(scene.add.image(this.wx(HOLE.cx), this.wy(GAME_HEIGHT), scene.textures.exists(own) ? own : 'pokeHand').setDepth(D.hand));
-    scene.tweens.add({ targets: this.hand, y: this.wy(HOLE.cy + HAND_Y), duration: 700, ease: 'Back.Out' });
+    this.hand = this.add(scene.add.image(0, 0, scene.textures.exists(own) ? own : 'pokeHand').setDepth(D.hand));
+    scene.tweens.add({ targets: this, lift: 0, duration: 700, ease: 'Back.Out' });
     const ownTip = `pokeFinger_${monster.def.id}`;
-    this.finger = this.add(scene.add.image(0, 0, scene.textures.exists(ownTip) ? ownTip : 'pokeFinger').setOrigin(0.5, 0.72).setDepth(D.finger).setVisible(false));
+    this.finger = this.add(scene.add.image(0, 0, scene.textures.exists(ownTip) ? ownTip : 'pokeFinger').setOrigin(0.5, 0.72).setDepth(D.hand + 0.01));
     this.reticle = this.add(scene.add.image(0, 0, 'apartment', Assets.frame('apartment', 'reticle')).setOrigin(0.5, 40 / 48).setDepth(D.finger + 0.5));
   }
 
@@ -160,12 +171,20 @@ export class ApartmentSquish extends MiniGame {
   private stain(x: number, y: number, tint: number): boolean {
     const vx = x - this.vx;
     const vy = y - this.vy;
-    if (this.stains > 500 || vx < 0 || vx > GAME_WIDTH || vy < 8 || vy > FLOOR_TOP + 2 || Math.random() < 0.4) return false;
-    // not on the night showing through the hole
-    if (Math.hypot((vx - HOLE.cx) / HOLE.rx, (vy - HOLE.cy) / HOLE.ry) < 0.95) return false;
-    this.stains++;
+    if (this.stains > 700 || vx < 0 || vx > GAME_WIDTH || vy < 4 || vy > GAME_HEIGHT || Math.random() < 0.4) return false;
     const big = Math.random() < 0.3;
-    this.add(this.h.scene.add.image(Math.round(x), Math.round(y), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(tint).setDepth(D.room + 0.05));
+    const mark = () => this.add(this.h.scene.add.image(Math.round(x), Math.round(y), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(tint));
+    // on a piece of furniture: it wears it
+    const p = this.pieceAt(vx, vy);
+    if (p && !p.wrecked) {
+      this.stains++;
+      p.splats.push(mark().setDepth(D.piece + 0.05));
+      return true;
+    }
+    // not on the night showing through the hole
+    if (vy < FLOOR_TOP && Math.hypot((vx - HOLE.cx) / HOLE.rx, (vy - HOLE.cy) / HOLE.ry) < 0.95) return false;
+    this.stains++;
+    mark().setDepth(D.room + 0.05);
     return true;
   }
 
@@ -183,14 +202,14 @@ export class ApartmentSquish extends MiniGame {
     const span = AIM_X[1] - AIM_X[0] - 8;
     const gap = Math.max(4, (span - total) / (n + 1));
     let x = AIM_X[0] + 4 + gap;
-    const cactus = (Math.random() * n) | 0;
+    const cacti = Phaser.Utils.Array.Shuffle(kinds.map((_, i) => i)).slice(0, T.cacti);
     kinds.forEach((kind, i) => {
       const { w, h } = FURNITURE[kind];
       const cx = Math.round(x + w / 2);
       x += w + gap;
       const sprite = scene.add.image(this.wx(cx), this.wy(BASE), 'apartment', Assets.frame('apartment', kind)).setOrigin(0.5, 1).setDepth(D.piece);
       this.add(sprite);
-      this.pieces.push({ kind, sprite, x: cx, w, h, hp: BIG.includes(kind) ? T.bigHp : 1, wrecked: false, cactus: i === cactus, spiky: null, inside: [], nextWiggle: randIn(T.wiggleEvery), wig: 0 });
+      this.pieces.push({ kind, sprite, x: cx, w, h, hp: BIG.includes(kind) ? T.bigHp : 1, wrecked: false, cactus: cacti.includes(i), spiky: null, inside: [], splats: [], nextWiggle: randIn(T.wiggleEvery), wig: 0 });
     });
   }
 
@@ -298,36 +317,71 @@ export class ApartmentSquish extends MiniGame {
     if (this.squished < T.goal && this.tinies.length + this.squished < T.goal) this.lose('THEY GOT AWAY!');
   }
 
-  /** The hand hangs in the hole, leaning toward the aim; the fingertip shoots out on a poke. */
+  /**
+   * The hand hangs in the hole, leaning toward the aim, the finger on its tip. A poke lunges the
+   * whole hand into the room (growing: it comes closer) until the fingertip is on the target, and
+   * the finger pushes down a little further on its own.
+   */
   private updateHand(dt: number) {
-    const lean = this.poke >= 0 ? 0.32 : 0.2;
-    const tx = HOLE.cx + (this.aimX - HOLE.cx) * lean + (this.stun > 0 ? Math.round(Math.random() * 4 - 2) : 0);
+    const tx = HOLE.cx + (this.aimX - HOLE.cx) * T.lean;
     const ty = HOLE.cy + HAND_Y + (this.aimY - FLOOR_TOP) * 0.1;
-    if (this.phase !== 'intro') {
-      this.hand.x += (this.wx(tx) - this.hand.x) * Math.min(1, dt * 12);
-      this.hand.y += (this.wy(ty) - this.hand.y) * Math.min(1, dt * 12);
-      this.hand.setPosition(Math.round(this.hand.x), Math.round(this.hand.y));
+    const f = Math.min(1, dt * 12);
+    this.hx += (tx - this.hx) * f;
+    this.hy += (ty - this.hy) * f;
+    let e = 0;
+    if (this.poke >= 0) {
+      this.poke += dt;
+      const out = T.pokeOut;
+      const k = this.poke < out ? this.poke / out : this.poke < out + T.pokeHold ? 1 : Math.max(0, 1 - (this.poke - out - T.pokeHold) / T.pokeBack);
+      e = 1 - (1 - k) * (1 - k);
     }
-    if (this.poke < 0) {
-      this.finger.setVisible(false);
-      return;
-    }
-    this.poke += dt;
-    // from the hand's fingertip (small, far) to the target (full size, close)
-    const tipX = this.hand.x + 17;
-    const tipY = this.hand.y - 26;
-    const out = T.pokeOut;
-    const k = this.poke < out ? this.poke / out : this.poke < out + T.pokeHold ? 1 : Math.max(0, 1 - (this.poke - out - T.pokeHold) / T.pokeBack);
-    const e = 1 - (1 - k) * (1 - k);
+    const s = 1 + (T.pokeScale - 1) * e;
+    const jit = this.stun > 0 ? Math.round(Math.random() * 4 - 2) : 0;
+    const rx = this.hx + jit;
+    const ry = this.hy + this.lift;
+    const hx = rx + (this.pokeX - TIP.x * s - rx) * e;
+    const hy = ry + (this.pokeY - TIP.y * s - ry) * e;
+    // in front of the room while it's in there
+    const front = e > 0.05;
+    this.hand.setPosition(this.wx(Math.round(hx)), this.wy(Math.round(hy))).setScale(s).setDepth(front ? D.finger : D.hand);
     this.finger
-      .setVisible(true)
-      .setPosition(Math.round(tipX + (this.wx(this.pokeX) - tipX) * e), Math.round(tipY + (this.wy(this.pokeY) - tipY) * e))
-      .setScale(0.4 + 0.6 * e);
-    if (!this.resolved && this.poke >= out) {
+      .setPosition(this.wx(Math.round(hx + TIP.x * s)), this.wy(Math.round(hy + TIP.y * s + T.fingerPush * e)))
+      .setScale(s)
+      .setDepth(this.hand.depth + 0.01);
+    if (this.poke < 0) return;
+    if (!this.resolved && this.poke >= T.pokeOut) {
       this.resolved = true;
       this.land(this.pokeX, this.pokeY);
     }
-    if (this.poke > out + T.pokeHold + T.pokeBack) this.poke = -1;
+    if (this.poke > T.pokeOut + T.pokeHold + T.pokeBack) this.poke = -1;
+  }
+
+  /** Someone was in there: a fountain of gore over everything, and she laughs. */
+  private gore(p: Piece) {
+    const { scene, fx, cam, hitStop, popups, monster } = this.h;
+    const x = this.wx(p.x);
+    const y = this.wy(BASE - 8);
+    fx.blood(x, y, 160, 300, 0, 1.8);
+    const spurt = scene.time.addEvent({ delay: 40, repeat: Math.floor(T.fountain / 40), callback: () => fx.blood(x + (Math.random() * 6 - 3), y, 12, 230, (Math.random() * 2 - 1) * 0.25, 2.2) });
+    this.timers.push(spurt);
+    // a coat over everything around it
+    for (let i = 0; i < 5; i++) fx.wallSplat(x + (Math.random() * 2 - 1) * 70, y - Math.random() * 90, 40, 26);
+    fx.gibs(x, y, (Math.random() * 5) | 0, -0.5, 230);
+    fx.gibs(x, y, (Math.random() * 5) | 0, 0.5, 230);
+    cam.shake(0.6);
+    cam.wobble((Math.random() < 0.5 ? -1 : 1) * 0.04);
+    hitStop.trigger(4);
+    const face = this.face;
+    if (!face) return;
+    scene.tweens.killTweensOf(face);
+    face.setPosition(this.wx(HOLE.cx), this.faceY);
+    const reps = Math.round((T.laugh * 1000) / 120);
+    scene.tweens.add({ targets: face, y: this.faceY - 3, duration: 60, yoyo: true, repeat: reps, onComplete: () => face.setY(this.faceY) });
+    const lines = monster.def.lines.laugh;
+    const m = monster.def.faceMouth ?? { x: face.width / 2, y: face.height * 0.75 };
+    const mx = face.x + (m.x - face.width / 2) * 2;
+    const my = this.faceY + (m.y - face.height / 2) * 2;
+    popups.say(lines[(Math.random() * lines.length) | 0], () => ({ x: mx + 64, y: my - 24, dir: 1 }), 1200);
   }
 
   /** A tiny (out in the open) under view point (x, y), or null. */
@@ -398,7 +452,9 @@ export class ApartmentSquish extends MiniGame {
     const { fx, sfx, popups, events } = this.h;
     p.wrecked = true;
     p.wig = 0;
-    p.sprite.setFrame(Assets.frame('apartment', `${p.kind}Wreck`)).setX(this.wx(p.x));
+    p.sprite.setFrame(Assets.frame('apartment', `${p.kind}Wreck`)).setPosition(this.wx(p.x), this.wy(BASE));
+    for (const s of p.splats) s.destroy();
+    p.splats = [];
     const x = this.wx(p.x);
     const y = this.wy(BASE - p.h / 2);
     fx.debris(x, y, FURNITURE[p.kind].colors, 18, 170);
@@ -410,6 +466,7 @@ export class ApartmentSquish extends MiniGame {
       p.spiky = this.add(this.h.scene.add.image(x, this.wy(BASE), 'apartment', Assets.frame('apartment', 'cactus')).setOrigin(0.5, 1).setDepth(D.piece + 0.1));
     }
     const out = p.inside.splice(0);
+    if (out.length) this.gore(p);
     out.forEach((t, i) => {
       t.hidden = false;
       t.sprite.setVisible(true).setX(x + (Math.random() * 2 - 1) * (p.w / 3));
@@ -465,8 +522,10 @@ export class ApartmentSquish extends MiniGame {
       if (p.wig > 0) {
         p.wig -= dt;
         const j = Math.round(Math.sin(this.time * 70));
-        p.sprite.setPosition(this.wx(p.x + j), this.wy(BASE - (Math.floor(this.time * 20) % 2)));
-        if (p.wig <= 0) p.sprite.setPosition(this.wx(p.x), this.wy(BASE));
+        const dy = p.wig > 0 ? -(Math.floor(this.time * 20) % 2) : 0;
+        const dx = p.wig > 0 ? j : 0;
+        for (const s of p.splats) s.setPosition(s.x - (p.sprite.x - this.wx(p.x)) + dx, s.y - (p.sprite.y - this.wy(BASE)) + dy);
+        p.sprite.setPosition(this.wx(p.x + dx), this.wy(BASE + dy));
         continue;
       }
       if (!p.inside.length || this.phase !== 'hunt') continue;
@@ -528,7 +587,7 @@ export class ApartmentSquish extends MiniGame {
     this.banner('NOBODY HOME!', 1, true);
     sfx.play('fanfare');
     News.breaking(scene.registry, 'flat-win');
-    scene.tweens.add({ targets: this.hand, y: this.hand.y - 140, delay: 600, duration: 700, ease: 'Quad.In' });
+    scene.tweens.add({ targets: this, lift: -200, delay: 600, duration: 700, ease: 'Quad.In' });
     this.pullBack(1500);
   }
 
@@ -540,7 +599,7 @@ export class ApartmentSquish extends MiniGame {
     this.banner(why, 0.4);
     sfx.play('miss');
     News.breaking(scene.registry, 'flat-fail');
-    scene.tweens.add({ targets: this.hand, y: this.hand.y - 140, delay: 400, duration: 700, ease: 'Quad.In' });
+    scene.tweens.add({ targets: this, lift: -200, delay: 400, duration: 700, ease: 'Quad.In' });
     this.pullBack(1300);
   }
 
@@ -565,6 +624,8 @@ export class ApartmentSquish extends MiniGame {
   }
 
   private clearSet() {
+    for (const t of this.timers) t.remove();
+    this.timers = [];
     this.h.destruction.stainScreen = null;
     for (const o of this.set) o.destroy();
     this.set = [];
