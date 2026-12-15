@@ -63,6 +63,8 @@ export class ParkingGarage extends MiniGame {
   private hidden: Phaser.GameObjects.GameObject[] = [];
 
   private fists: Fist[] = [];
+  private face: Phaser.GameObjects.Image | null = null;
+  private faceOffset = 0;
   private custom = false;
   private fistKey = '';
   private hint = false;
@@ -131,8 +133,10 @@ export class ParkingGarage extends MiniGame {
     this.set = destruction.addStage(Math.round(this.garage.x - w / 2), T.stageCols, real.floors.length, 'garage', Math.floor(Math.random() * 1e6), STAGE_DEPTH);
     for (const f of real.floors) if (f.blitter.visible) this.hide(f.blitter);
     this.garage.signAt(this.set.right - 2, this.set.topY() + 2);
-    // in the close-up she's two fists over the deck
+    // in the close-up she's a face behind the top deck and two fists over it
     monster.setVisible(false);
+    this.face = this.backdropFace(this.garage.x, this.deckY, T.faceDrop);
+    this.faceOffset = this.face.y - this.deckY;
     this.fistKey = `fist_${monster.def.skin}`;
     const own = `fist_${monster.def.id}`;
     this.custom = scene.textures.exists(own) && scene.textures.exists(`arm_${monster.def.id}`);
@@ -197,6 +201,8 @@ export class ParkingGarage extends MiniGame {
 
   protected update(dt: number) {
     this.phaseTime += dt;
+    // the face sinks with the top deck as the decks pancake
+    if (this.face) this.face.y = Math.round(this.deckY + this.faceOffset);
     this.updateFists(dt);
     this.updateTinies(dt);
     switch (this.phase) {
@@ -617,6 +623,8 @@ export class ParkingGarage extends MiniGame {
 
   /** Strike the set: fists, people, cars, its building; give the street back. */
   private clearSet() {
+    this.face?.destroy();
+    this.face = null;
     for (const f of this.fists) {
       f.img.destroy();
       f.arm?.destroy();

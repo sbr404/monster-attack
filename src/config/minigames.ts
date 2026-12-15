@@ -187,6 +187,8 @@ export const LunchTuning = {
 
 /** Parking garage: alternate A / D on the beat, pound the decks flat one by one. */
 export const GarageTuning = {
+  /** Her face sits behind the top deck, chin this far (px) below its edge (follows the deck down). */
+  faceDrop: 2,
   /** The garage gets this many floors (clamped) and at least this many columns; stays this far (px) from subway entrances. */
   floors: [4, 6] as [number, number],
   minCols: 9,

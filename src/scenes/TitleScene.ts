@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Progress } from '../systems/Progress';
 import { makeLabel, makeShout } from '../assets/art/shout';
-import { CHARACTERS, getCharacter } from '../config/characters';
+import { PLAYABLE, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
@@ -52,7 +52,7 @@ export class TitleScene extends Phaser.Scene {
     this.add.bitmapText(GAME_WIDTH / 2, title.y + title.height + 3, 'font', 'A S. F. BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
 
     // the giant, standing on the street on the left
-    this.index = Math.max(0, CHARACTERS.indexOf(getCharacter(this.registry.get('character'))));
+    this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
     this.hero = this.add.sprite(84, GROUND_Y, 'monster');
     this.time.addEvent({
       delay: 2400,
@@ -67,7 +67,7 @@ export class TitleScene extends Phaser.Scene {
     const plateY = 100;
     this.namePlate = this.add.rectangle(COL_CX, plateY, COL_W - 36, 24, P.ink, 0.9).setStrokeStyle(1, P.white);
     this.heroName = this.add.image(COL_CX, plateY, '__DEFAULT').setOrigin(0.5);
-    if (CHARACTERS.length > 1) {
+    if (PLAYABLE.length > 1) {
       this.arrow(COL_X + 8, plateY, '<', -1);
       this.arrow(COL_X + COL_W - 8, plateY, '>', 1);
     }
@@ -139,14 +139,14 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private cycle(dir: number) {
-    const n = CHARACTERS.length;
+    const n = PLAYABLE.length;
     this.index = (this.index + n + dir) % n;
     this.showCharacter();
     Sfx.of(this).play('select');
   }
 
   private showCharacter() {
-    const def = CHARACTERS[this.index];
+    const def = PLAYABLE[this.index];
     this.registry.set('character', def.id);
     // small sprites are doubled so every giant looks giant on the title
     const scale = def.frameHeight <= 64 ? 2 : 1;

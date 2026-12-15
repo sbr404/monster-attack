@@ -332,3 +332,79 @@ BUFFET TIME!
 HANDFUL OF TINIES!
 SPIKE!
 POINT FOR ME!
+
+# ===== FERNANDA =====
+[fernanda.grab]
+OLHA SO!
+COME DANCE WITH ME!
+GOTCHA, CUTIE!
+ONE, TWO, GRAB!
+
+[fernanda.grabCar]
+NICE WHEELS!
+TAKE A SPIN!
+VROOM VROOM!
+
+[fernanda.grabBus]
+PARTY BUS!
+EVERYBODY ON THE FLOOR!
+
+[fernanda.eat]
+QUE DELICIA!
+YUMMY!
+MORE, MORE!
+TASTES LIKE CARNIVAL!
+
+[fernanda.squeeze]
+SHAKE IT!
+SQUEEZE!
+POP!
+
+[fernanda.drink]
+SAUDE!
+REFRESHING!
+GLUG GLUG!
+
+[fernanda.throw]
+TCHAU, TCHAU!
+FLY, LITTLE ONE!
+CATCH!
+
+[fernanda.bus]
+HEY! WATCH THE HIPS!
+RUDE!
+OUCH, MEU DEUS!
+
+[fernanda.super]
+SAMBA STAMPEDE!
+
+[fernanda.die]
+THE MUSIC... STOPPED...
+
+[fernanda.win]
+OBRIGADA!
+WHAT A PARTY!
+ENCORE!
+
+[fernanda.barrel]
+OOH, A COCKTAIL!
+GREEN DRINK!
+
+[fernanda.mega]
+BIGGER STAGE!
+NOW I'M THE MAIN ACT!
+
+[fernanda.hotdog]
+STREET FOOD!
+THE WHOLE CART!
+DELICIOSO!
+
+[fernanda.icecream]
+SORVETE!
+SPRINKLES!
+BRAIN FREEZE!
+
+[fernanda.quirk]
+UP YOU GO!
+DANCE IN THE AIR!
+WHEEE, BONITO!

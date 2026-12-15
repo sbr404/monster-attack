@@ -11,6 +11,8 @@ import type { InputMap } from '../systems/Input';
 import type { Effects } from '../systems/particles/Effects';
 import type { Popups } from '../systems/Popups';
 import type { TrafficSystem } from '../systems/TrafficSystem';
+import { Palette as P } from '../config/palette';
+import { FACE_DEPTH } from './SkyBarStage';
 
 /** HUD beat pads: which side's turn it is, lit (in its window), ring 0..3 closing in (-1 = none). */
 export interface MiniPads {
@@ -85,6 +87,27 @@ export abstract class MiniGame {
     this.h.events.emitT('minigame', true);
     // the reward: full health, super charged
     this.h.monster.refill();
+  }
+
+  /**
+   * Her face, big and close behind a set (Sky High Bar's roof, the garage's top deck): the
+   * portrait with its chin `drop` px below `edgeY`, else a tinted crop of her idle frame.
+   */
+  protected backdropFace(x: number, edgeY: number, drop: number): Phaser.GameObjects.Image {
+    const { scene, monster } = this.h;
+    const def = monster.def;
+    const portrait = `face_${def.id}`;
+    if (scene.textures.exists(portrait)) {
+      return scene.add.image(x, edgeY + drop - (def.faceLift ?? 0), portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
+    }
+    const y = edgeY - 66;
+    const first = scene.anims.get(`${def.anim}_idle`)!.frames[0]!.frame!;
+    const img = scene.add.image(x, y, first.texture.key, first.name).setOrigin(0.5, 0);
+    const top = Math.max(0, def.feetY - def.body.h - 4);
+    img.setCrop(0, top, first.width, Math.min(first.height - top, 32));
+    img.y = y - top * 2;
+    img.setScale(2);
+    return img.setDepth(FACE_DEPTH).setTint(P.silver);
   }
 
   /** Lost: she facepalms (if her character has the anim). Returns how long that takes (s). */

@@ -123,6 +123,8 @@ export interface CharacterDef {
   face?: string;
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
+  /** Left out of the title screen's choice for now (code and art kept). */
+  hidden?: boolean;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
   faceMouth?: { x: number; y: number };
   /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
@@ -252,6 +254,7 @@ export const CHARACTERS: CharacterDef[] = [
   },
   {
     id: 'kabira',
+    hidden: true,
     skin: 'dark',
     // no fist art of her own yet: borrows Jasiri's (same skin tone)
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
@@ -287,8 +290,53 @@ export const CHARACTERS: CharacterDef[] = [
     lines: linesFor('kabira'),
     superAttack: { kind: 'stomp', name: 'BODY SLAM!', kills: 280, anim: 'jump', reach: 100 },
   },
+  {
+    id: 'fernanda',
+    skin: 'dark',
+    face: 'sprites/fernanda/face.png',
+    faceMouth: { x: 35, y: 54 },
+    // no fist art of her own yet: borrows Jasiri's (dark skin)
+    fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
+    name: 'FERNANDA',
+    nameColor: Palette.glassLight,
+    frameWidth: 70,
+    frameHeight: 124,
+    feetY: 122,
+    centerX: 33,
+    body: { w: 32, h: 116 },
+    anim: 'fernanda',
+    hasPickup: false,
+    pickupGrabAt: 0,
+    lowSmash: null,
+    canClimb: true,
+    hands: {
+      hold: { x: 64, y: 27 },
+      walk: { x: 60, y: 45 },
+      mouth: { x: 42, y: 19 },
+      squeeze: { x: 56, y: 34 },
+      ground: { x: 50, y: 116 },
+    },
+    handFrames: {
+      fernanda_walk: [
+        { x: 65, y: 23 }, { x: 61, y: 30 }, { x: 65, y: 37 }, { x: 66, y: 44 }, { x: 65, y: 51 }, { x: 61, y: 57 }, { x: 52, y: 62 },
+        { x: 48, y: 47 }, { x: 50, y: 46 }, { x: 50, y: 48 }, { x: 47, y: 52 }, { x: 52, y: 46 }, { x: 55, y: 41 }, { x: 55, y: 36 },
+      ],
+    },
+    punch: { dx: 8, w: 30, low: 55, high: 100 },
+    grabGround: { dx: 4, w: 34, low: -4, high: 30 },
+    deathLift: 28,
+    portrait: { key: 'fernanda_idle', frame: 0 },
+    // a dancer: light on her feet, quick, high jumps, softer punches
+    tuning: { ...MonsterTuning, walkSpeed: 70, jumpVelocity: -275, punchDamage: 3 },
+    quirks: ['juggle'],
+    lines: linesFor('fernanda'),
+    superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
+  },
 ];
 
+/** The giants on offer (not hidden). */
+export const PLAYABLE: CharacterDef[] = CHARACTERS.filter((c) => !c.hidden);
+
 export function getCharacter(id: string | undefined): CharacterDef {
-  return CHARACTERS.find((c) => c.id === id) ?? CHARACTERS[0];
+  return PLAYABLE.find((c) => c.id === id) ?? PLAYABLE[0];
 }

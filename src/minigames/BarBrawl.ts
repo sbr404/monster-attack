@@ -8,7 +8,7 @@ import type { RooftopBar } from '../entities/RooftopBar';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
 import { MiniGame } from './MiniGame';
-import { FACE_DEPTH, SkyBarStage } from './SkyBarStage';
+import { SkyBarStage } from './SkyBarStage';
 
 type Phase = 'intro' | 'brawl' | 'lastcall' | 'finale';
 type FistState = 'ready' | 'down' | 'rising';
@@ -80,7 +80,7 @@ export class BarBrawl extends MiniGame {
     this.stage = new SkyBarStage(scene, destruction, this.bar);
     // her body steps out of shot: in the close-up she's a face behind the bar and a fist above it
     monster.setVisible(false);
-    this.face = this.makeFace();
+    this.face = this.backdropFace(this.bar.x, this.roofY, T.faceDrop);
     this.fistKey = `fist_${monster.def.skin}`;
     this.fistX = this.stage.doorX;
     this.shadow = scene.add.image(this.fistX, this.roofY + 3, this.fistKey, this.fr('shadow')).setOrigin(0.5, 1).setAlpha(0.35).setDepth(Depth.props + 2);
@@ -114,25 +114,6 @@ export class BarBrawl extends MiniGame {
       .setPosition(Math.round(this.fist.x + T.armOffset[0] * k), Math.round(this.fist.y - this.fist.height * k + T.armOffset[1] * k))
       .setVisible(this.fist.visible)
       .setAlpha(this.fist.alpha);
-  }
-
-  /** Her face, big and close behind the roof (a portrait if there is one, else a crop of her idle frame). */
-  private makeFace(): Phaser.GameObjects.Image {
-    const { scene, monster } = this.h;
-    const def = monster.def;
-    const portrait = `face_${def.id}`;
-    if (scene.textures.exists(portrait)) {
-      // chin just behind the roof, hair at the top of the close-up
-      return scene.add.image(this.bar.x, this.roofY + T.faceDrop - (def.faceLift ?? 0), portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
-    }
-    const y = this.roofY - 66;
-    const first = scene.anims.get(`${def.anim}_idle`)!.frames[0]!.frame!;
-    const img = scene.add.image(this.bar.x, y, first.texture.key, first.name).setOrigin(0.5, 0);
-    const top = Math.max(0, def.feetY - def.body.h - 4);
-    img.setCrop(0, top, first.width, Math.min(first.height - top, 32));
-    img.y = y - top * 2;
-    img.setScale(2);
-    return img.setDepth(FACE_DEPTH).setTint(P.silver);
   }
 
   protected update(dt: number) {

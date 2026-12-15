@@ -1,7 +1,7 @@
 # Monster Attack — notes for Claude sessions
 
-2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, Jasiri or Kabira,
-50-foot women, or Ruòqiáng) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
+2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, Jasiri or Fernanda,
+50-foot women, or Ruòqiáng; Kabira is in the code but `hidden` for now) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
 never reference existing monsters, games or franchises.
 
 ## Stack
@@ -66,7 +66,8 @@ src/
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
   line, body, hand points (plus `handFrames`: the fist per sheet frame, which held things follow), reach boxes, anim prefix, tuning. `Monster` reads everything
-  from the def; never hard-code a character's pixel offsets in `Monster.ts`. The chosen
+  from the def; never hard-code a character's pixel offsets in `Monster.ts`. `hidden` keeps a giant off the title
+  screen (`PLAYABLE` is the list on offer; `getCharacter` falls back to its first). The chosen
   id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
   Never put dialogue in `Popups.word`. Text styles (`TextStyle` in `Popups.ts`, same on-screen size at any zoom):
@@ -102,7 +103,8 @@ src/
   cars, P sign from `art/garage.ts`, owned by `entities/Garage`). F starts `ParkingGarage` (shot on a `GarageTuning.stageCols`
   wide set in front of the real one, like Sky High Bar's): alternate A / D on the beat
   (pads + closing ring), each deck pancakes after `GarageTuning.floorHp`; A+D for the final slam, which levels it and
-  flings real cars via `TrafficSystem.fling`.
+  flings real cars via `TrafficSystem.fling`. Her face (`MiniGame.backdropFace`, shared with Sky High Bar) sits behind the
+  top deck and sinks with it.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
@@ -145,7 +147,7 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
-(`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`) keep their own colours (a `<anim>_death` anim, if
+(`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`, `fernanda/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
