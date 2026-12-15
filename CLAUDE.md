@@ -118,7 +118,7 @@ src/
   cars (`elSide`), broken fittings (`elBreaks`), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
   the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
   and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
-  open / chomp strip, `mouth_<id>`; Maxine's `public/sprites/maxine/mouth.png`), else the face portrait; the hand from the side
+  open / chomp strip, `mouth_<id>`; Maxine's and Jasiri's `public/sprites/<id>/mouth.png`), else the face portrait; the hand from the side
   is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool), everything else lands below the picture and anything resting drops out of it (`fx.release(…, floor)`), and
