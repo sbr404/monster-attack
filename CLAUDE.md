@@ -185,6 +185,13 @@ src/
   (with a cooldown) to do her own thing instead; the payloads are small functions in `Monster.runQuirk` / `chompHandful`
   that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
+- Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`; `max` = cruisers at once): a wanted heat from kills,
+  wrecks and leveled buildings gives 0-3 stars (registry `wanted`, HUD stars from the `wanted` sheet); black-and-white
+  cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`) drive in, pull up and their officers get out. Officers
+  are civilians (`COP_VARIANT` sheet, mode 'cop', `armed`), so squish / grab / eat / throw all work on them; on duty they keep
+  their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger). Kills near her while they're close
+  add to their `fear`; at `panicKills` they drop it and act like any panicking tiny. They hold fire in cutscenes and
+  mini-games. Tuning `PoliceTuning`. SWAT and the army come next (see TODO).
 - Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
@@ -225,7 +232,7 @@ PNG too (regenerate `docs/sprite-guides/`).
 
 ## Scope
 Open work lives in `TODO.md` (keep it updated).
-Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure, suburb buildings and street clutter are in; next are the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
+Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure, suburb buildings and street clutter are in; next are the level 1 tutorial and tuning levels 2-4. Opposing forces are under way: police are in; SWAT and the army are next. Don't build beyond the current milestone
 unless asked.
 
 ## Testing

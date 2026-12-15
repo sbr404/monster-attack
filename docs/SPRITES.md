@@ -77,6 +77,12 @@ The hot dog cart and the ice cream truck: `drive0`, `drive1` (the two driving fr
 `crumpled` (punched, squeezed or thrown). Both face **right** (flipped when driving left); wheels on the bottom row.
 See `docs/sprite-guides/hotdog.png` and `icecream.png`.
 
+### `police.png` (32x16 cells, 4 columns; placeholder painter `art/police.ts` until a PNG exists)
+The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and blue swapped: it flashes between them),
+`flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. Add `url: 'sprites/vehicles/police.png'` to the
+`police` sheet in `manifest.ts` once it's drawn. Officers are a civilian sheet of their own (`civ5`, 8x12, the civilian
+frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `wanted` (9x9: `star`, `starOff`).
+
 ## Props: `public/sprites/props/`
 
 ### `subway.png`: 48x32 cells, 2 columns

@@ -2,7 +2,8 @@ import * as Phaser from 'phaser';
 import { CivilianTuning, Depth, World } from '../config/game';
 import type { Building, Floor } from './Building';
 
-export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'stuck' | 'dead';
+/** 'cop': an armed officer on duty, steered by `systems/PoliceSystem` (once they lose their nerve they're plain tinies). */
+export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'stuck' | 'cop' | 'dead';
 
 /** Where an 'inside' civilian is standing: a hole in a building storey. */
 export interface Home {
@@ -33,6 +34,14 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   runSpeed = 0;
   /** Caught in the goo flood: seconds of struggling left (`systems/GooFlood`). */
   stuckTime = 0;
+  /** A police officer who still has the nerve to shoot (`systems/PoliceSystem`). */
+  armed = false;
+  /** Officers: people killed near them lately (decays); too many and they panic. */
+  fear = 0;
+  /** Officers: seconds to the next shot. */
+  fireIn = 0;
+  /** Officers: how far from her they like to stand. */
+  post = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, variant: number) {
     super(scene, x, y, `civ${variant}`, 0);
@@ -48,7 +57,7 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
     this.play(`civ${variant}_walk`);
   }
 
-  setAnim(name: 'walk' | 'panic' | 'held' | 'fall') {
+  setAnim(name: 'walk' | 'panic' | 'held' | 'fall' | 'aim') {
     const key = `civ${this.variant}_${name}`;
     if (this.anims.currentAnim?.key !== key) this.play(key);
   }
@@ -75,7 +84,7 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
     const falling = this.mode === 'falling';
     if (falling) this.fallTop = this.wasFalling ? Math.min(this.fallTop, this.y) : this.y;
     this.wasFalling = falling;
-    if (this.mode === 'held' || this.mode === 'dead') return;
+    if (this.mode === 'held' || this.mode === 'dead' || this.mode === 'cop') return;
     if (this.mode === 'inside') {
       this.setAnim('panic');
       return;

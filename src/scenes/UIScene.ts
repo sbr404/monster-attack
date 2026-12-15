@@ -41,6 +41,8 @@ export class UIScene extends Phaser.Scene {
   private score!: Phaser.GameObjects.BitmapText;
   private shownScore = 0;
   private counts!: Phaser.GameObjects.BitmapText;
+  private wantedText!: Phaser.GameObjects.BitmapText;
+  private wantedStars: Phaser.GameObjects.Image[] = [];
   private cityText!: Phaser.GameObjects.BitmapText;
   private superText!: Phaser.GameObjects.BitmapText;
   private maxHp = 100;
@@ -85,6 +87,9 @@ export class UIScene extends Phaser.Scene {
     this.counts = this.add.bitmapText(GAME_WIDTH - 6, 21, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.bloodLight);
     this.comboText = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.yellow);
     this.comboBar = this.add.image(GAME_WIDTH - 6, 39, 'ui', Assets.frame('ui', 'hpFillLow')).setOrigin(1, 0).setScale(0.5, 0.5);
+    // wanted level (police): three stars under the city line, only on streets with police
+    this.wantedText = this.add.bitmapText(6, 40, 'font', 'WANTED').setLetterSpacing(-1).setTint(P.silver);
+    this.wantedStars = [0, 1, 2].map((i) => this.add.image(34 + i * 10, 39, 'wanted', Assets.frame('wanted', 'starOff')).setOrigin(0));
     this.stats = [...this.children.list];
     // letterbox bars (registry 'cinematic': true in mini-games, 'cut' in cutscenes, which get taller bars)
     for (const y of [0, GAME_HEIGHT - CINE_BAR]) {
@@ -176,6 +181,13 @@ export class UIScene extends Phaser.Scene {
     for (const o of this.stats) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha?.(this.statsA);
     this.updateMiniHud();
     this.updateTutorial(dts);
+    const wanted: number | null = this.registry.get('wanted') ?? null;
+    this.wantedText.setVisible(wanted !== null);
+    for (const [i, st] of this.wantedStars.entries()) {
+      st.setVisible(wanted !== null).setFrame(Assets.frame('wanted', (wanted ?? 0) > i ? 'star' : 'starOff'));
+      // the top star blinks
+      st.setAlpha(this.statsA * ((wanted ?? 0) === i + 1 && Math.floor(this.time.now / 250) % 2 ? 0.55 : 1));
+    }
     const fans = this.registry.get('fansLeft');
     if (typeof fans === 'number') this.cityText.setText(`FANS LEFT: ${fans}`);
     else this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);

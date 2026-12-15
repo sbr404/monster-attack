@@ -186,8 +186,8 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   damage, bent bus.
 - [ ] **M2 — Traffic & stomping**: mostly done in M1.2; still open: trucks, traffic
   lights, cars swerving around each other.
-- [ ] **M3 — Resistance**: police, then soldiers and tanks firing at the monster; HP
-  damage sources beyond hunger; projectile hits, explosions.
+- [ ] **M3 — Resistance**: police (in: wanted stars, cruisers, officers who shoot and panic), then SWAT,
+  soldiers and tanks firing at the monster; projectile hits, explosions.
 - [ ] **M4 — Real art & audio**: Aseprite sprites replace placeholders, SFX for every
   hit/splat/scream, music.
 - [ ] **M5 — More city**: multiple streets/levels, building variety (gas station,

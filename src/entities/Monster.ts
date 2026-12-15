@@ -195,6 +195,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.popups.text(`-${amount}`, this.x, this.body.y - 6, P.bloodLight);
   }
 
+  /** Small arms fire: chips off HP without knocking her about (no stagger, no invulnerable spell). */
+  sting(amount: number, x: number, y: number) {
+    if (this.dead || this.god || this.mega > 0) return;
+    this.hp = Math.max(0, this.hp - amount);
+    this.d.fx.sparks(x, y, 3);
+    this.d.popups.text(`-${amount}`, x, y - 6, P.bloodLight);
+    this.d.events.emitT('hurt', amount);
+  }
+
   heal(amount: number) {
     this.hp = Math.min(this.T.maxHp, this.hp + amount);
   }

@@ -37,8 +37,8 @@ export class CrowdSystem {
     return this.group.getChildren() as Civilian[];
   }
 
-  spawn(x: number, y = GROUND_Y): Civilian {
-    const c = new Civilian(this.scene, x, y, (Math.random() * CIVILIAN_VARIANTS.length) | 0);
+  spawn(x: number, y = GROUND_Y, variant = (Math.random() * CIVILIAN_VARIANTS.length) | 0): Civilian {
+    const c = new Civilian(this.scene, x, y, variant);
     this.group.add(c);
     return c;
   }
@@ -219,7 +219,11 @@ export class CrowdSystem {
       else if (c.mode === 'falling' && c.body.blocked.down) {
         // dropped from higher than the third floor: splat
         if (c.y - c.fallTop > CivilianTuning.fatalFallFloors * FLOOR_HEIGHT) this.splat(c, 0, 90);
-        else {
+        else if (c.armed) {
+          // an officer picks themselves up and gets back to it
+          c.mode = 'cop';
+          c.body.setVelocityX(0);
+        } else {
           c.mode = 'panic';
           c.panicTime = 5;
           c.body.setVelocityX(0);

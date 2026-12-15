@@ -341,6 +341,38 @@ export const CenterpieceTuning = {
   floodPeopleTime: 3,
 };
 
+/** Opposing forces, so far the police (`systems/PoliceSystem`). */
+export const PoliceTuning = {
+  /** Wanted heat: per person killed, per car / bus wrecked, per building leveled; lost per second. */
+  heatPerKill: 1,
+  heatPerWreck: 3,
+  heatPerLevel: 25,
+  heatDecay: 1.5,
+  /** Heat for one, two, three wanted stars (it tops out a third above the last). */
+  stars: [10, 60, 160],
+  /** Cruisers on the street at once by stars (0..3), capped by the level's `ForceSpec.max`. */
+  cruisers: [0, 1, 2, 4],
+  /** Seconds between new cruisers while there's room for one. */
+  dispatchEvery: 5,
+  /** Officers per cruiser. */
+  crew: 2,
+  cruiserSpeed: 110,
+  /** A cruiser pulls up this far from her (random in the range). */
+  stopAt: [100, 140] as [number, number],
+  /** Officers keep this far from her (px), closing in or backing off at `runSpeed`. */
+  range: [55, 120] as [number, number],
+  runSpeed: 38,
+  /** Seconds between shots (random in the range), the chance a shot hits, and the HP it takes. */
+  fireEvery: [1.2, 2.4] as [number, number],
+  hitChance: 0.55,
+  damage: 1,
+  /** An officer loses their nerve after this many people are killed within `fearRadius` of the giant near them
+   * (forgotten at `fearDecay` per second): from then on they're a plain panicking tiny. */
+  panicKills: 8,
+  fearRadius: 130,
+  fearDecay: 0.8,
+} as const;
+
 /** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */
 export const StadiumTuning = {
   /** Fans in the stadium. When every one of them is out (squished or escaped), a `finale` level is won. */

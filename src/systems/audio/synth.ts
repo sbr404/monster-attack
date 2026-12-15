@@ -211,6 +211,16 @@ export const RECIPES = {
     { wave: 'noise', dur: 1.3, attack: 0.05, vol: 0.9, lp0: 260, lp1: 60, crackle: 0.8, curve: 1.6 },
     { wave: 'sine', f0: 48, f1: 34, dur: 1.2, vol: 0.6, curve: 1.6 },
   ],
+  // a pistol: a sharp crack
+  shot: [
+    { wave: 'noise', dur: 0.09, vol: 0.55, lp0: 6000, lp1: 1200, curve: 5 },
+    { wave: 'square', f0: 220, f1: 60, dur: 0.06, vol: 0.25, curve: 4 },
+  ],
+  // a squad car's wail, two rising sweeps
+  siren: [
+    { wave: 'square', f0: 620, f1: 980, dur: 0.45, vol: 0.12, lp0: 2600, curve: 0.4 },
+    { wave: 'square', f0: 620, f1: 980, at: 0.45, dur: 0.45, vol: 0.12, lp0: 2600, curve: 0.4 },
+  ],
   honk: [
     { wave: 'square', f0: 330, dur: 0.24, vol: 0.18, lp0: 2200, curve: 0.5 },
     { wave: 'square', f0: 415, dur: 0.24, vol: 0.18, lp0: 2200, curve: 0.5 },

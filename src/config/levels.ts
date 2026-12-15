@@ -31,7 +31,7 @@ export interface ClutterSpec {
   run?: [number, number];
 }
 
-/** Opposing forces (not in the game yet: the next milestone reads this). */
+/** Opposing forces (police so far: `systems/PoliceSystem`). `max`: police = cruisers on the street at once. */
 export type ForceKind = 'police' | 'swat' | 'riot' | 'army' | 'tank';
 export interface ForceSpec {
   kind: ForceKind;
@@ -738,7 +738,7 @@ export const TEST_LEVEL: LevelDef = {
   intro: 'intro-1',
   outro: 'outro',
   map: { x: 0, y: 0 },
-  forces: [],
+  forces: [{ kind: 'police', max: 2 }],
   test: true,
 };
 

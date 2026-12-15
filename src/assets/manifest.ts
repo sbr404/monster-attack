@@ -2,7 +2,8 @@ import { Palette as P } from '../config/palette';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import type { AnimAsset, SheetAsset } from './types';
 import { MONSTER_FRAMES, drawMonster } from './art/monster';
-import { CIVILIAN_FRAMES, CIVILIAN_VARIANTS, drawCivilian } from './art/civilian';
+import { CIVILIAN_FRAMES, CIVILIAN_VARIANTS, COP, COP_VARIANT, drawCivilian } from './art/civilian';
+import { POLICE_FRAMES, WANTED_FRAMES, drawPoliceCar, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawHills, drawStreet, drawStreetDamage } from './art/environment';
@@ -66,6 +67,10 @@ export const SHEETS: SheetAsset[] = [
       draw: (pen, f) => drawCivilian(pen, f, v),
     }),
   ),
+  // police officers (a civilian sheet of their own)
+  { key: `civ${COP_VARIANT}`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
+  { key: 'police', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
+  { key: 'wanted', frameWidth: 9, frameHeight: 9, frames: [...WANTED_FRAMES], draw: (pen, f) => drawWanted(pen, f) },
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
   { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_run', url: 'sprites/maxine/run.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
@@ -231,6 +236,7 @@ const civAnims = (i: number): AnimAsset[] => [
   { key: `civ${i}_held`, sheet: `civ${i}`, frames: ['held0', 'held1'], frameRate: 14, repeat: -1 },
   { key: `civ${i}_fall`, sheet: `civ${i}`, frames: ['fall', 'held0'], frameRate: 10, repeat: -1 },
   { key: `civ${i}_cower`, sheet: `civ${i}`, frames: ['cower0', 'cower1'], frameRate: 14, repeat: -1 },
+  { key: `civ${i}_aim`, sheet: `civ${i}`, frames: ['aim0'], frameRate: 1, repeat: 0 },
 ];
 
 export const ANIMS: AnimAsset[] = [
@@ -367,5 +373,5 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_victory', sheet: 'jasiri_taunt', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5'], frameRate: 8, repeat: 0 },
   { key: 'monster_victory', sheet: 'monster', frames: ['punch1', 'punch2', 'punch1', 'punch2', 'idle0'], frameRate: 5, repeat: 0 },
   { key: 'monster_stomp', sheet: 'monster', frames: ['jump', 'jump', 'land', 'land', 'idle0'], frameRate: 12, repeat: 0 },
-  ...CIVILIAN_VARIANTS.flatMap((_, i) => civAnims(i)),
+  ...[...CIVILIAN_VARIANTS, COP].flatMap((_, i) => civAnims(i)),
 ];

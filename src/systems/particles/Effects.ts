@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { ParticleFrame } from '../../assets/art/particles';
-import { CIVILIAN_VARIANTS } from '../../assets/art/civilian';
+import { civColors } from '../../assets/art/civilian';
 import { GROUND_Y } from '../../config/game';
 import { Palette as P } from '../../config/palette';
 import type { Sfx } from '../audio/Sfx';
@@ -126,6 +126,19 @@ export class Effects {
         anim: Anim.Flicker,
         fade: false,
       });
+    }
+  }
+
+  /** A gunshot from (x0, y0) at (x1, y1): a muzzle flash and a quick tracer. */
+  gunshot(x0: number, y0: number, x1: number, y1: number) {
+    this.sfx?.play('shot', { x: x0, vol: 0.5 });
+    this.fx.emit({ frame: 'spark', x: x0, y: y0, tint: P.yellow, life: 0.06, fade: false });
+    const n = 4;
+    const d = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const sp = 900;
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      this.fx.emit({ frame: 'px1', x: x0 + (x1 - x0) * k * 0.3, y: y0 + (y1 - y0) * k * 0.3, vx: ((x1 - x0) / d) * sp, vy: ((y1 - y0) / d) * sp, tint: i ? P.yellow : P.white, life: (d / sp) * 0.85, fade: false });
     }
   }
 
@@ -315,7 +328,7 @@ export class Effects {
       });
     }
     // shirt scraps
-    const v = CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
+    const v = civColors(variant);
     this.debris(x, y, [v.shirt, v.pants], 5, power * 0.8, dir);
     this.blood(x, y, 45, power * 1.1, dir);
   }

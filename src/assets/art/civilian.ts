@@ -10,6 +10,14 @@ export const CIVILIAN_VARIANTS = [
   { shirt: P.monsterLight, pants: P.brickDark, hair: P.ink, skin: P.skinMid },
 ] as const;
 
+/** Police officers: their own civilian sheet (`civ${COP_VARIANT}`), black and white: cap, white shirt, black trousers. */
+export const COP = { shirt: P.white, pants: P.night, hair: P.night, skin: P.skinMid, cop: true } as const;
+export const COP_VARIANT = CIVILIAN_VARIANTS.length;
+/** Clothes colours of any variant (officers included). */
+export function civColors(variant: number): { shirt: number; pants: number; hair: number; skin: number } {
+  return variant === COP_VARIANT ? COP : CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
+}
+
 export const CIVILIAN_FRAMES = [
   'walk0', 'walk1',
   'panic0', 'panic1',
@@ -18,10 +26,12 @@ export const CIVILIAN_FRAMES = [
   'flat',
   // appended (keep existing frame indexes stable for real art)
   'cower0', 'cower1',
+  // officers: pistol out (aim1 fires)
+  'aim0', 'aim1',
 ] as const;
 
 /** Frame is 8x12; figure faces RIGHT, feet on y=10. */
-export function drawCivilian(pen: Pen, frame: string, v: (typeof CIVILIAN_VARIANTS)[number]) {
+export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants: number; hair: number; skin: number; cop?: boolean }) {
   const { shirt, pants, hair, skin } = v;
   if (frame === 'flat') {
     // pancake: smear of clothes and a lot of red
@@ -35,6 +45,7 @@ export function drawCivilian(pen: Pen, frame: string, v: (typeof CIVILIAN_VARIAN
     pen.hline(3, y, 3, hair);
     pen.rect(3, y + 1, 3, 2, skin);
     pen.px(3, y + 1, hair);
+    if (v.cop) pen.px(6, y, hair).px(4, y, P.yellow); // cap peak and badge
   };
 
   switch (frame) {
@@ -85,6 +96,16 @@ export function drawCivilian(pen: Pen, frame: string, v: (typeof CIVILIAN_VARIAN
       pen.px(1 + o, 10, pants).px(6 + o, 10, pants);
       break;
     }
+    case 'aim0':
+    case 'aim1': {
+      // feet apart, both arms out front, pistol up
+      head(1);
+      pen.rect(3, 4, 3, 3, shirt);
+      pen.vline(3, 7, 3, pants).vline(5, 7, 3, pants);
+      pen.hline(5, 4, 2, shirt).px(7, 4, skin).px(7, 3, P.steel);
+      if (frame === 'aim1') pen.px(7, 2, P.yellow);
+      break;
+    }
     case 'fall': {
       head(3);
       pen.rect(3, 6, 3, 2, shirt);
@@ -96,6 +117,6 @@ export function drawCivilian(pen: Pen, frame: string, v: (typeof CIVILIAN_VARIAN
   // dark outline keeps 4px people readable on any background
   pen.outline(P.ink);
   // eye + screaming mouth
-  if (frame.startsWith('walk')) pen.px(5, 2, P.ink);
+  if (frame.startsWith('walk') || frame.startsWith('aim')) pen.px(5, 2, P.ink);
   else if (frame !== 'fall') pen.px(5, frame.startsWith('panic') ? 3 : 2, P.ink).px(5, frame.startsWith('panic') ? 4 : 3, P.bloodDark);
 }

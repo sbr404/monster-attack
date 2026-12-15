@@ -29,6 +29,7 @@ import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { GooFlood } from '../systems/GooFlood';
 import { Stampede } from '../systems/Stampede';
+import { PoliceSystem } from '../systems/PoliceSystem';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
@@ -49,6 +50,7 @@ export class GameScene extends Phaser.Scene {
   private floods: GooFlood[] = [];
   /** Level 4's finale: the fans pouring out of the stadium. */
   stampede: Stampede | null = null;
+  police!: PoliceSystem;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -222,6 +224,8 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
+    this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events);
+
     events.onT('kill', (n, eaten) => {
       this.registry.inc(eaten ? 'eaten' : 'kills', n);
       this.monster.addCharge(n);
@@ -324,6 +328,7 @@ export class GameScene extends Phaser.Scene {
     this.updateEntrances(dt);
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
+    this.police.update(dt, !this.cutscene && !this.runner.active && !this.won && !this.monster.dead && !this.monster.locked);
     this.props.update(dt);
     for (const f of this.floods) f.update(dt);
     this.floods = this.floods.filter((f) => !f.done);

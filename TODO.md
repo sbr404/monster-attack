@@ -146,5 +146,10 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
   shaking the last car over her mouth (WASD), the win squeezes the train
 - [ ] El Train: playtest and tune (`ElTrainTuning`)
-- [ ] opposing forces (police, SWAT, army) after the campaign tuning
+- [x] opposing forces, step 1: police (`systems/PoliceSystem`): wanted stars, black-and-white cruisers, officers who shoot
+  and lose their nerve after too many kills near them (`PoliceTuning`)
+- [ ] police: playtest and tune `PoliceTuning`; art (`police.png` cruiser, officer sheet)
+- [ ] SWAT (level 3): armoured riot van (not crushed by walking or a squeeze; stomps to flatten scale with power: 1 at 5 stars,
+  2 at 3, 3 at 1-2; eating it shakes the crew out into her mouth, then it can be thrown, more damage than a car); braver (`panicKills` ~20)
+- [ ] army (level 4): tanks firing shells, soldiers with rockets
 

@@ -18,6 +18,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   /** A parked treat (hot dog cart, ice cream truck): no passengers, and she can eat it whole. */
   readonly isCart: boolean;
   readonly treat: 'hotdog' | 'icecream' | null;
+  /** A police cruiser (`systems/PoliceSystem`): black and white, lights flashing. */
+  readonly isPolice: boolean;
+  /** Police: its officers have got out. */
+  deployed = false;
   passengers: number;
   /** Squeezed into a ball (or crashed). */
   crumpled = false;
@@ -39,8 +43,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const isBus = model === 'bus';
     const treat = model === 'hotdog' || model === 'icecream' ? model : null;
     const isCart = treat !== null;
-    super(scene, x, y, isBus ? 'bus' : treat ?? 'vehicles', 0);
+    const isPolice = model === 'police';
+    super(scene, x, y, isBus ? 'bus' : isPolice ? 'police' : treat ?? 'vehicles', 0);
     this.treat = treat;
+    this.isPolice = isPolice;
     this.model = model;
     this.isBus = isBus;
     this.isCart = isCart;
@@ -95,6 +101,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
     else if (this.treat) this.setFrame(Assets.frame(this.treat, state));
+    else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');
       const frame = Assets.frame('vehicles', carFrame(this.model as CarModel, drive ? 'drive' : (state as CarState)));
@@ -104,6 +111,11 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
 
   /** Spin the wheels (carts) / bounce on the springs (cars) while driving. */
   animateWheels(dt: number) {
+    if (this.isPolice) {
+      // the light bar flashes, moving or not
+      this.wheelTime += dt;
+      return this.setFrameName(Math.floor(this.wheelTime * 6) % 2 ? 'drive1' : 'drive0');
+    }
     this.wheelTime += dt * Math.abs(this.body.velocity.x) * (this.treat ? 0.25 : 0.05);
     const up = this.treat ? Math.floor(this.wheelTime) % 2 === 1 : this.wheelTime % 1 < 0.22;
     this.setFrameName(up ? 'drive1' : 'drive0');
