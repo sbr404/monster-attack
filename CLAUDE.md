@@ -42,7 +42,7 @@ src/
   scenes/            Boot, Title, Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
-  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower)
+  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
@@ -87,6 +87,10 @@ src/
   over (`props.hitRange` / `hitRect`). Tuning: `PropTuning` in `config/game.ts`.
 - Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
   neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).
+- Parking garages: `LevelDef.garages` x targets restyle the nearest wide enough building to `garage` (open decks, parked
+  cars, P sign from `art/garage.ts`, owned by `entities/Garage`). F starts `ParkingGarage`: alternate A / D on the beat
+  (pads + closing ring), each deck pancakes after `GarageTuning.floorHp`; A+D for the final slam, which levels it and
+  flings real cars via `TrafficSystem.fling`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
@@ -95,8 +99,8 @@ src/
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox.
-  Mini-games use only F (`controls.mini`) as their action button (Lunch Break also steers with the arrows). Tuning: `SubwayTuning`,
-  `SkyBarTuning`, `LunchTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
+  Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
+  `SkyBarTuning`, `LunchTuning`, `GarageTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the

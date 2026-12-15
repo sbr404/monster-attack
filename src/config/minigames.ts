@@ -184,3 +184,62 @@ export const LunchTuning = {
   /** Seconds the set takes to fade while the camera pulls back. */
   strike: 0.35,
 };
+
+/** Parking garage: alternate A / D on the beat, pound the decks flat one by one. */
+export const GarageTuning = {
+  /** The garage gets this many floors (clamped) and at least this many columns; stays this far (px) from subway entrances. */
+  floors: [4, 6] as [number, number],
+  minCols: 9,
+  avoid: 60,
+  /** It can still be played while at least this many floors stand. */
+  minFloors: 3,
+  /** Close-up: zoom, camera centre this far above the deck, dutch angle, lens. */
+  zoom: 2,
+  focusLift: 16,
+  tilt: 0.04,
+  lens: 0.8,
+  /** Phase lengths (s): title + fists dropping in, the A+D slam prompt (fires by itself after slamTimeout), payoff. */
+  intro: 1.4,
+  slamTimeout: 2.2,
+  outro: 4.2,
+  hintTime: 2.4,
+  /** Seconds on the clock; run out and the garage stays. */
+  time: 20,
+  /** Damage a deck takes before it pancakes; per press: right key on the beat (perfect / good), anything else. */
+  floorHp: 6,
+  perfectHit: 2,
+  goodHit: 1,
+  sloppyHit: 0.5,
+  /** A sloppy press locks both fists this long (s), so mashing is slower than the beat. */
+  sloppyLock: 0.28,
+  /** Beat gap (s) on the top deck, ×accel per deck down to minGap; hit window ± this fraction of the gap; first `perfect` of it is PERFECT. */
+  firstGap: 0.6,
+  accel: 0.86,
+  minGap: 0.34,
+  window: 0.3,
+  perfect: 0.45,
+  /** Pause (s) after a deck pancakes before the beat starts again. */
+  floorPause: 0.5,
+  /** Fists: hover height above the deck, distance from the centre (fraction of the half-width), down time, rise time (s). */
+  hover: 34,
+  spread: 0.5,
+  downTime: 0.07,
+  riseTime: 0.16,
+  /** The forearm behind a custom fist (same as Sky High Bar's). */
+  armOffset: [6, 3] as [number, number],
+  /** A slam squishes tinies / crunches cars this far (px) from the fist's centre. */
+  reach: 16,
+  /** Parked cars per deck (as many as fit), tinies running about per deck (more trickle out of the stairwell). */
+  cars: [2, 3] as [number, number],
+  tinies: [3, 5] as [number, number],
+  trickle: 1.1,
+  maxTinies: 6,
+  tinySpeed: [14, 30] as [number, number],
+  /** Finale: wrecks launched out of the implosion (via traffic), their speed range, extra kills, score bonus. */
+  wrecks: 10,
+  wreckVx: [70, 220] as [number, number],
+  wreckVy: [-320, -180] as [number, number],
+  baseKills: 40,
+  bonus: 2500,
+  poseTime: 1.6,
+};

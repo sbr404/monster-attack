@@ -8,7 +8,7 @@ import { Cutscene } from '../systems/Cutscene';
 import { LevelStats } from '../systems/LevelStats';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { LunchTuning, SkyBarTuning } from '../config/minigames';
+import { GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster, quirkDebug } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -27,6 +27,7 @@ import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
+import { Garage } from '../entities/Garage';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
@@ -62,6 +63,7 @@ export class GameScene extends Phaser.Scene {
   private entrances: SubwayEntrance[] = [];
   private bars: RooftopBar[] = [];
   private towers: OfficeTower[] = [];
+  private garages: Garage[] = [];
   /** Radioactive barrels on the street (the giant picks them up from here). */
   readonly barrels: Barrel[] = [];
   lab: ScienceLab | null = null;
@@ -158,7 +160,8 @@ export class GameScene extends Phaser.Scene {
     if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, { fx, destruction: this.destruction, crowd: this.crowd, popups, events }, this.barrels);
     this.bars = this.placeBars();
     this.towers = this.placeTowers();
-    this.interactables = [...this.entrances, ...this.bars, ...this.towers];
+    this.garages = this.destruction.buildings.filter((b) => b.style === 'garage').map((b) => new Garage(this, b));
+    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages];
     this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,
@@ -359,6 +362,16 @@ export class GameScene extends Phaser.Scene {
       corp.style = 'corp';
       corp.floors = Math.max(corp.floors, LunchTuning.minFloors + 1);
     }
+    // parking garages: the nearest wide enough, ordinary building to each target
+    for (const gx of this.def.garages) {
+      const g = plan
+        .filter((p) => p !== lab && p.style !== 'corp' && p.style !== 'garage' && p.cols >= GarageTuning.minCols)
+        .filter((p) => subway.every((e) => e < p.x - GarageTuning.avoid || e > p.x + p.cols * 8 + GarageTuning.avoid))
+        .sort((a, b) => Math.abs(a.x + a.cols * 4 - gx) - Math.abs(b.x + b.cols * 4 - gx))[0];
+      if (!g) continue;
+      g.style = 'garage';
+      g.floors = Phaser.Math.Clamp(g.floors, GarageTuning.floors[0], GarageTuning.floors[1]);
+    }
     for (const p of plan) {
       const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
@@ -373,7 +386,7 @@ export class GameScene extends Phaser.Scene {
     const out: RooftopBar[] = [];
     for (const tx of this.def.bars) {
       const pick = this.destruction.buildings
-        .filter((b) => !used.has(b) && b !== this.labBuilding && b.style !== 'corp' && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
+        .filter((b) => !used.has(b) && b !== this.labBuilding && b.style !== 'corp' && b.style !== 'garage' && b.floors.length <= SkyBarTuning.maxFloors && b.width >= 56)
         .filter((b) => this.def.subway.every((e) => e < b.x - SkyBarTuning.avoid || e > b.right + SkyBarTuning.avoid))
         .sort((a, b) => Math.abs(a.x + a.width / 2 - tx) - Math.abs(b.x + b.width / 2 - tx))[0];
       if (!pick) continue;
@@ -410,6 +423,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
     for (const t of this.towers) t.update(this.time.now);
+    for (const g of this.garages) g.update();
     this.lab?.update(this.time.now, this.monster.x);
     for (let i = this.barrels.length - 1; i >= 0; i--) {
       const b = this.barrels[i];

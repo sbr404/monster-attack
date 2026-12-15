@@ -3,10 +3,10 @@ import { seeded, type Pen } from '../Pen';
 
 /** The suburb's houses: one painter, four colours of siding (each its own style). */
 export const HOUSE_STYLES = ['houseBlue', 'housePeach', 'houseMint', 'housePink'] as const;
-export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment'] as const;
+export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage'] as const;
 /** The original styles, in their sheet order; styles added later are appended after the stains. */
 const FIRST_STYLES = ['brick', 'concrete', 'office'] as const;
-const LATER_STYLES = ['lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment'] as const;
+const LATER_STYLES = ['lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage'] as const;
 export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 export const isHouse = (s: BuildingStyle) => s.startsWith('house');
 
@@ -63,6 +63,7 @@ const INTERIOR_COLORS: Record<BuildingStyle, { wall: number; stripe: number; flo
   housePink: { wall: P.sand, stripe: P.skinLight, floor: P.skinDark },
   shop: { wall: P.white, stripe: P.silver, floor: P.concrete },
   apartment: { wall: P.skinLight, stripe: P.sand, floor: P.skinMid },
+  garage: { wall: P.concreteDark, stripe: P.steel, floor: P.gray },
 };
 
 /** Science lab rooms: tanks of green goo, beakers, consoles, hazard signs. */
@@ -84,8 +85,27 @@ function drawLabInterior(pen: Pen, upper: boolean, v: number) {
   }
 }
 
+/** Parking decks: bare concrete, pillars, the odd car, ramp stripes, exit signs. */
+function drawGarageInterior(pen: Pen, upper: boolean, v: number) {
+  const c = INTERIOR_COLORS.garage;
+  pen.rect(0, 0, 8, 8, c.wall);
+  if (upper) {
+    pen.hline(0, 0, 8, P.ink).hline(0, 1, 8, P.slate); // slab above
+    if (v === 0) pen.rect(2, 1, 3, 7, c.stripe).vline(2, 1, 7, P.gray); // pillar
+    if (v === 1) pen.rect(1, 3, 5, 2, P.monster).px(2, 4, P.white).px(3, 4, P.white); // EXIT sign
+    if (v === 2) pen.vline(6, 1, 3, P.ink).px(5, 4, P.yellow).px(6, 4, P.white).px(7, 4, P.yellow); // strip light
+  } else {
+    pen.rect(0, 6, 8, 2, c.floor).hline(0, 6, 8, P.ink);
+    if (v === 0) pen.rect(0, 2, 8, 3, P.bloodLight).rect(1, 0, 5, 2, P.glassDark).rect(1, 5, 2, 1, P.ink).rect(5, 5, 2, 1, P.ink); // a parked car
+    if (v === 1) pen.rect(0, 2, 8, 3, P.glassLight).rect(2, 0, 5, 2, P.glassDark).rect(1, 5, 2, 1, P.ink).rect(5, 5, 2, 1, P.ink); // another
+    if (v === 2) pen.line(0, 5, 7, 1, P.yellow).line(0, 6, 7, 2, P.slate); // the ramp
+    if (v === 3) pen.rect(3, 0, 2, 6, c.stripe).hline(0, 7, 8, P.yellow); // pillar + bay line
+  }
+}
+
 function drawInterior(pen: Pen, style: BuildingStyle, upper: boolean, v: number) {
   if (style === 'lab') return drawLabInterior(pen, upper, v);
+  if (style === 'garage') return drawGarageInterior(pen, upper, v);
   const c = INTERIOR_COLORS[style];
   pen.rect(0, 0, 8, 8, c.wall);
   for (let x = 1; x < 8; x += 3) pen.vline(x, 0, 8, c.stripe);
@@ -125,6 +145,7 @@ const STYLE_COLORS: Record<BuildingStyle, { base: number; dark: number; light: n
   housePink: { base: P.pink, dark: P.dusk, light: P.white, trim: P.white },
   shop: { base: P.white, dark: P.silver, light: P.white, trim: P.bloodLight },
   apartment: { base: P.sand, dark: P.concrete, light: P.white, trim: P.brickLight },
+  garage: { base: P.concrete, dark: P.concreteDark, light: P.silver, trim: P.yellow },
 };
 
 /** House roofs: shingle colour (base, shadow lines, ridge highlight). */
@@ -148,6 +169,7 @@ export const STYLE_DEBRIS: Record<BuildingStyle, number[]> = {
   housePink: [P.pink, P.dusk, P.brickDark],
   shop: [P.white, P.silver, P.bloodLight],
   apartment: [P.sand, P.concrete, P.white],
+  garage: [P.concrete, P.concreteDark, P.gray],
 };
 
 function wallTexture(pen: Pen, style: BuildingStyle) {
@@ -175,6 +197,9 @@ function wallTexture(pen: Pen, style: BuildingStyle) {
   } else if (style === 'apartment') {
     // rendered walls with a band at every floor
     pen.hline(0, 7, 8, c.dark).hline(0, 6, 8, c.trim).px(2, 2, c.light).px(6, 4, c.dark);
+  } else if (style === 'garage') {
+    // the deck's concrete edge: a heavy band with stains running down
+    pen.hline(0, 0, 8, c.light).hline(0, 7, 8, c.dark).px(2, 3, c.dark).vline(5, 2, 3, c.dark).px(6, 5, c.dark);
   } else if (style === 'lab') {
     // clean white cladding panels with a green safety stripe
     pen.hline(0, 7, 8, c.dark).vline(7, 0, 7, c.dark).hline(0, 3, 8, P.monster).px(2, 1, P.silver);
@@ -197,6 +222,13 @@ function windowPane(pen: Pen, style: BuildingStyle, lit: boolean) {
     // a curtain wall of pale blue glass in silver frames; lit floors glow white
     pen.rect(1, 0, 6, 7, lit ? P.glassLight : P.glass).hline(1, 0, 6, P.silver).vline(4, 0, 7, P.silver);
     pen.px(2, 1, P.white).px(2, 2, lit ? P.white : P.glassLight).px(5, 3, lit ? P.white : P.glassLight).px(3, 5, lit ? P.glass : P.glassDark);
+    return;
+  }
+  if (style === 'garage') {
+    // an open bay: the dark deck behind; 'lit' bays have a car parked in them
+    pen.rect(0, 0, 8, 8, P.night).hline(0, 0, 8, P.ink).hline(0, 7, 8, P.slate);
+    if (lit) pen.rect(0, 3, 8, 3, P.brick).rect(1, 1, 5, 2, P.glassDark).px(2, 1, P.glass).px(0, 3, P.bloodLight).rect(1, 6, 2, 1, P.ink).rect(5, 6, 2, 1, P.ink).px(7, 4, P.yellow);
+    else pen.px(3, 6, P.yellow).px(4, 6, P.yellow);
     return;
   }
   if (style === 'office') {
@@ -291,6 +323,11 @@ export function drawTile(pen: Pen, frame: string, index: number) {
   if (type === 'door' && style === 'corp') {
     // a glass revolving-door front
     pen.rect(1, 1, 6, 7, P.glassLight).vline(4, 1, 7, P.silver).hline(1, 1, 6, P.silver).px(2, 3, P.white).px(5, 4, P.white);
+  } else if (type === 'door' && style === 'garage') {
+    // the way in: a dark mouth with a striped boom barrier
+    pen.rect(0, 1, 8, 7, P.night).hline(0, 1, 8, P.ink);
+    for (let x = 0; x < 8; x++) pen.px(x, 4, Math.floor(x / 2) % 2 ? P.white : P.bloodLight);
+    pen.rect(0, 4, 1, 4, P.yellow);
   } else if (type === 'door' && style === 'lab') {
     // sliding airlock doors under a hazard stripe
     pen.rect(1, 1, 6, 7, P.steel).vline(4, 2, 6, P.ink).rect(2, 2, 2, 6, P.gray).rect(5, 2, 1, 6, P.gray);
@@ -300,6 +337,9 @@ export function drawTile(pen: Pen, frame: string, index: number) {
   }
   if (type === 'roof' && style === 'corp') {
     pen.rect(0, 0, 8, 2, P.silver).hline(0, 0, 8, P.white).hline(0, 2, 8, P.glassLight).hline(0, 3, 8, P.ink);
+  } else if (type === 'roof' && style === 'garage') {
+    // the top deck's parapet, a yellow kerb line on it
+    pen.rect(0, 0, 8, 3, c.light).hline(0, 1, 8, P.yellow).hline(0, 3, 8, P.ink).px(3, 5, c.dark);
   } else if (type === 'roof' && style === 'lab') {
     // hazard-striped parapet
     pen.rect(0, 0, 8, 2, P.yellow).hline(0, 2, 8, P.ink);

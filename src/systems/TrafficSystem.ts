@@ -238,6 +238,11 @@ export class TrafficSystem {
     this.launch(v, vx, vy);
   }
 
+  /** Sent flying by something other than her (a set piece blowing apart): no WHEEE. */
+  fling(v: Vehicle, vx: number, vy: number) {
+    this.launch(v, vx, vy);
+  }
+
   private launch(v: Vehicle, vx: number, vy: number) {
     v.mode = 'thrown';
     v.flightDir = Math.sign(vx) || 1;

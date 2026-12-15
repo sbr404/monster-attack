@@ -137,6 +137,7 @@ export class Building {
           } else if (isTopRow && !house) type = 'roof';
           else if (f === 0 && r === 1 && (c === doorCol || c === doorCol + 1)) type = 'door';
           else if (style === 'shop' && f === 0) type = r === 0 ? 'awning' : 'display';
+          else if (style === 'garage') type = r === 1 || c === 0 || c === cols - 1 || c % 4 === 0 ? 'wall' : rnd.frac() < 0.5 ? 'windowLit' : 'window';
           else if (style === 'office' || style === 'corp') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
           else if (r === 0 && c % 2 === 1 && c < cols - 1) type = rnd.frac() < 0.3 ? 'windowLit' : 'window';
           else type = 'wall';

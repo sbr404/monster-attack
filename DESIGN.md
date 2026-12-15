@@ -148,6 +148,14 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   tower, grabs a squirming handful, stuffs it all in (blood everywhere), munches (the same
   squash-pulse chew as Ruòqiáng's inhale, `Monster.munch`), gulps (full HP and super), burps;
   then the tower collapses. Time up → BACK TO WORK (and a facepalm, if she has one).
+  **Parking garage** (`Garage` + `ParkingGarage`, levels 3 and 4, art `art/garage.ts`): a
+  concrete multi-storey car park (style `garage`: open decks, parked cars, a blue P sign).
+  F in front of it: a close-up of the top deck, a fist over each half, cars parked and people
+  running between them. The beat alternates left / right (A / D pads, a ring closing in):
+  right key on the beat = 2 (PERFECT) or 1 (GOOD), anything else 0.5 and a short lock, so
+  mashing is slower. 6 damage and the deck pancakes onto the one below (cars crunched, the
+  camera steps down, the beat speeds up). Down to the ground floor: A+D together, the garage
+  implodes and ~10 real wrecks fly out over the street. 20 s on the clock; time up → it stays.
   Every mini-game uses F only (`controls.mini`) and ends a win with the `victory` jingle
   (`MiniGame.victory()`). Combo shout-outs are muted while one runs.
   New

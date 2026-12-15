@@ -37,7 +37,8 @@ behind it shows.
 
 The later styles were appended after the stains, so the original cells keep their
 positions: **lab**, **corp** (Happy Food Corp.), the four houses (**houseBlue, housePeach,
-houseMint, housePink**), **shop** and **apartment**. Each one is its facade tiles (0-2 per
+houseMint, housePink**), **shop**, **apartment** and **garage** (open decks: `window` is an empty bay,
+`windowLit` a bay with a parked car). Each one is its facade tiles (0-2 per
 type) followed by its interiors. Houses add `shingle`, `eaveL`, `eaveR`, `chimney` (pitched
 roof: the eaves are cut at 45°); the shop adds `awning` and `display`. The exact cell of
 every frame is labelled in `docs/sprite-guides/tiles.png`.
@@ -50,7 +51,7 @@ every frame is labelled in `docs/sprite-guides/tiles.png`.
   any lower.
 
 ### `debris.png`: 16x16 cells, 2 columns
-One row per style (brick, concrete, office, lab, corp, the four houses, shop, apartment), two chunk variants each. These are the big
+One row per style (brick, concrete, office, lab, corp, the four houses, shop, apartment, garage), two chunk variants each. These are the big
 tumbling chunks from collapsing floors.
 
 ## Vehicles: `public/sprites/vehicles/`

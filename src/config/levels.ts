@@ -61,6 +61,8 @@ export interface LevelDef {
   bars: number[];
   /** Lunch Break (Happy Food Corp. towers) on the tall office nearest each x. */
   towers: number[];
+  /** Parking garages (alternate A / D on the beat) on the building nearest each x. */
+  garages: number[];
   /** Breakable props on the sidewalk. */
   clutter: ClutterSpec[];
   /** Hot dog carts parked along the street (pick up, throw, or eat whole for HP). */
@@ -121,6 +123,7 @@ export const LEVELS: LevelDef[] = [
     subway: [],
     bars: [],
     towers: [],
+    garages: [],
     clutter: SUBURB_CLUTTER,
     hotdogs: 0,
     icecream: 1,
@@ -144,6 +147,7 @@ export const LEVELS: LevelDef[] = [
     subway: [560, 1660, 2820],
     bars: [1100, 2250, 3250],
     towers: [],
+    garages: [],
     clutter: CITY_CLUTTER,
     hotdogs: 2,
     icecream: 2,
@@ -170,6 +174,7 @@ export const LEVELS: LevelDef[] = [
     subway: [600, 1900, 3300, 4300],
     bars: [1250, 2650, 3900],
     towers: [900, 3000],
+    garages: [1550, 3550],
     clutter: CITY_CLUTTER,
     hotdogs: 3,
     icecream: 0,
@@ -200,6 +205,7 @@ export const LEVELS: LevelDef[] = [
     subway: [600, 1800, 3000, 4300, 5400],
     bars: [1300, 2700, 4000, 5200],
     towers: [900, 2400, 3700, 4900],
+    garages: [1550, 3350],
     clutter: CITY_CLUTTER,
     hotdogs: 4,
     icecream: 0,
