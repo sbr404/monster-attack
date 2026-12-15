@@ -15,6 +15,14 @@ export const EL_SIDE = {
   right: 180,
 } as const;
 
+/** Side car fittings that break as the finger passes them (car px): windows, grab poles, bench seats. */
+export type ElBreak = { kind: 'window' | 'pole' | 'seat'; x: number; y: number; w: number; h: number };
+export const EL_BREAKS: ElBreak[] = [
+  ...[10, 40, 70, 100, 130, 160].map((x) => ({ kind: 'window' as const, x, y: 10, w: 22, h: 14 })),
+  ...[60, 120].map((x) => ({ kind: 'pole' as const, x, y: 8, w: 1, h: EL_SIDE.floor - 8 })),
+  ...[12, 72, 132].map((x) => ({ kind: 'seat' as const, x, y: 35, w: 40, h: 6 })),
+];
+
 export const EL_END = {
   w: 136,
   h: 128,
@@ -49,10 +57,16 @@ export function drawElSide(pen: Pen) {
   pen.rect(2, 2, w - 4, 5, BODY).hline(2, 7, w - 4, P.gray);
   pen.rect(2, 27, w - 4, 2, STRIPE);
   // windows out into the night
-  for (let x = 10; x < right - 18; x += 30) {
+  for (let x = 10; x < right - 12; x += 30) {
     pen.rect(x, 10, 22, 14, P.gray).rect(x + 1, 11, 20, 12, P.night);
     pen.px(x + 5, 14, P.yellow).px(x + 15, 18, P.white);
     pen.hline(x + 1, 11, 20, P.glassDark);
+  }
+  // bench seats along the back wall
+  for (const b of EL_BREAKS) {
+    if (b.kind !== 'seat') continue;
+    pen.rect(b.x, b.y, b.w, b.h, P.glassDark).rect(b.x, b.y, b.w, 2, P.glass);
+    pen.vline(b.x + 2, b.y + b.h, floor - b.y - b.h, P.gray).vline(b.x + b.w - 3, b.y + b.h, floor - b.y - b.h, P.gray);
   }
   // grab poles and the ceiling rail
   pen.hline(3, 8, w - 6, P.white);

@@ -243,12 +243,14 @@ Every level starts from zero (HP, growth, super, score).
 ## El Train
 A bonus stage (level 4, `LevelDef.eltrain`): an elevated train stopped over the street (placeholder rectangles). F
 next to it: she reaches for it and the camera cuts to the train, close up. Two small cars, cut open from the side, each
-packed with 20-30 riders in three layers (back wall, the finger's path, front wall; some ride on shoulders). Her hand,
+packed with about 60 riders in three layers (back wall, the finger's path, front wall; some ride on shoulders). Her hand,
 drawn 3x, is huge next to the car (the knuckles bend the frame out of the way). A pushes the finger in (the crowd
 resists, more the more it has piled up), D pulls it out, and the car tilts with the motion (counterclockwise going in,
 clockwise coming out). Riders in its path get shoved ahead (and squeezed against the far wall, worst at the
-fingertip) or slip aside; riders beside it are dragged along and ground against the walls, smearing blood, until they
-burst in a gore fountain and lie flattened. Their blood pools on the floor and runs downhill as the car tilts,
+fingertip) or slip aside; riders beside it are dragged along and ground against the walls, smearing blood. Anyone the finger has moved
+`ElTrainTuning.popAfter` px (either way) bursts in a gore fountain and lies flattened. The finger wrecks the car as it
+goes: windows burst, poles snap, seats split (`EL_BREAKS`), and the finished car blows its glass and metal out. Gore
+resting on the car floor drops off once the tilt moves the floor from under it. Their blood pools on the floor and runs downhill as the car tilts,
 and stains the walls. Once the finger is all the way in with 80% squished (or everyone is), the rest pop and the next car rolls in. The
 last car, seen end-on with its floor torn out, hangs over her open mouth: riders cling to straps, poles and seats,
 and WASD shakes the car until they lose their grip and drop in (each one heals). One clock for the whole ride. The

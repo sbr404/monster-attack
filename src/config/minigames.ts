@@ -323,17 +323,17 @@ export const ElTrainTuning = {
   /** Seconds on the clock for the whole ride (both cars and the finale). */
   time: 60,
   /** Tinies in each side car, and in the finale car. */
-  riders: [20, 30] as [number, number],
+  riders: [55, 65] as [number, number],
   finale: [7, 8] as [number, number],
   /** Where they stand: share behind the finger's path (back wall), in it, in front of it (front wall); share on others' shoulders. */
   lanes: [0.35, 0.4, 0.25] as [number, number, number],
-  stacked: 0.2,
+  stacked: 0.35,
   /** A car is done once the finger is all the way in and this share of its riders is squished (the rest pop). */
   clearShare: 0.8,
   /** The finger (A in, D out): speeds (px/s); it slows by 1 + resist × load (each rider shoved ahead = 1, each one rubbed along = rubLoad). */
   speed: 75,
   outSpeed: 110,
-  resist: 0.09,
+  resist: 0.04,
   rubLoad: 0.5,
   /** The car tilts with the finger: rad per px/s of finger speed (in = counterclockwise), spring stiffness, damping. */
   tiltPerSpeed: 0.0015,
@@ -343,12 +343,14 @@ export const ElTrainTuning = {
   slide: 120,
   gravity: 520,
   /** Riders shoved by the tip: spacing (px, they overlap), the tightest they squeeze to, chance per second one slips aside (to a wall). */
-  space: 6,
+  space: 3,
   squeezed: 2,
   slip: 1.6,
   /** Riders the finger slides past are dragged along with it (share of its move, in / out). */
   drag: 0.6,
   dragOut: 0.25,
+  /** A rider the finger has moved this far (px, shoved or dragged, in or out) pops. */
+  popAfter: 14,
   /** Rider HP; damage per px rubbed (relative to the finger), per second squeezed (× how squashed), falling off along the pile by `falloff` per rider. */
   hp: 10,
   rub: 0.16,
@@ -356,6 +358,10 @@ export const ElTrainTuning = {
   grind: 40,
   crush: 9,
   falloff: 0.55,
+  /** Fittings breaking as the finger passes: glass shards per window, metal bits per pole / seat; the blast when a car is done (per fitting). */
+  shards: 18,
+  scrap: 14,
+  blast: 10,
   /** A burst: gore fountain length (ms). */
   fountain: 900,
   /** Blood pool on the floor: flow rate (per step), the most a column holds (px), per landed drop, per burst. */

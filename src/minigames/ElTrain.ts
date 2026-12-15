@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { EL_END, EL_GRIPS, EL_SIDE } from '../assets/art/eltrain';
-import { Depth, GAME_HEIGHT, GAME_WIDTH, Score } from '../config/game';
+import { EL_BREAKS, EL_END, EL_GRIPS, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
+import { Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, Score } from '../config/game';
 import { ElTrainTuning as T } from '../config/minigames';
 import { Palette as P, hex } from '../config/palette';
 import type { ElStation } from '../entities/ElStation';
@@ -29,6 +29,8 @@ interface Rider {
   squash: number;
   /** Rubbed along since the last smear (px). */
   smear: number;
+  /** How far the finger has moved them (px): they pop at `popAfter`. */
+  moved: number;
 }
 
 /** A rider clinging on in the finale car (end view), then falling into her mouth. */
@@ -62,10 +64,10 @@ const POOL_KEY = 'elPool';
 
 /**
  * El Train: the train stopped on the elevated track gets the finger. Two cars cut open from the
- * side, packed with 20-30 riders in three layers: A pushes her (3x) finger in through the open end
+ * side, packed with about 60 riders in three layers: A pushes her (3x) finger in through the open end
  * (the crowd resists), D pulls it out, and the car tilts with the motion. The finger shoves the
- * riders in its path ahead, drags the ones beside it along and grinds them against the walls until
- * they burst in a fountain and lie flattened; the blood pools and sloshes with the tilt. Then the last car, seen end-on
+ * riders in its path ahead, drags the ones beside it along and grinds them against the walls; anyone
+ * it has moved far enough bursts in a fountain and lie flattened; the blood pools and sloshes with the tilt. Then the last car, seen end-on
  * with its floor torn out, hangs over her open mouth: WASD shakes it until the riders let go and
  * drop in. Eat them all before the clock runs out; the win squeezes the whole train.
  */
@@ -101,6 +103,9 @@ export class ElTrain extends MiniGame {
   private tipV = 0;
   private load = 0;
   private stains = 0;
+  private patches = 0;
+  /** This car's fittings still in one piece (they break as the finger passes). */
+  private fittings: ElBreak[] = [];
 
   // finale
   private endCar: Phaser.GameObjects.Container | null = null;
@@ -212,7 +217,7 @@ export class ElTrain extends MiniGame {
       const s = scene.add.sprite(0, 0, `civ${v}`).setOrigin(0.5, 1).setScale(2).play(`civ${v}_panic`);
       s.anims.setProgress(Math.random());
       s.setFlipX(Math.random() < 0.5);
-      const r: Rider = { s, v, u, lane, on, h: 0, vh: 0, hp: T.hp, squash: 0, smear: 0 };
+      const r: Rider = { s, v, u, lane, on, h: 0, vh: 0, hp: T.hp, squash: 0, smear: 0, moved: 0 };
       rs.push(r);
       if (!on) floor.push(r);
     }
@@ -223,6 +228,9 @@ export class ElTrain extends MiniGame {
     car.add(this.pool);
     this.carTotal = n;
     this.carSquished = 0;
+    this.stains = 0;
+    this.patches = 0;
+    this.fittings = [...EL_BREAKS];
     this.tilt = 0;
     this.tiltVel = 0;
     this.placeRiders();
@@ -318,7 +326,9 @@ export class ElTrain extends MiniGame {
     const was = this.tipU;
     if (this.phase === 'car') this.tipU = Phaser.Math.Clamp(this.tipU - this.tipV * dt, TIP_MIN, TIP_REST);
     this.moveRiders(dt, this.tipU - was, dir > 0);
+    this.breakFittings();
     this.placeFinger();
+    this.dropLoose();
     this.flowPool(dt);
     this.drawPool();
     if (live && this.carDone()) this.nextCar();
@@ -354,6 +364,7 @@ export class ElTrain extends MiniGame {
         load += T.rubLoad;
         const was = r.u;
         r.u = Math.max(uL, r.u + (du < 0 ? du * T.drag : du * T.dragOut));
+        r.moved += Math.abs(r.u - was);
         // against the far wall they can't give way: the finger grinds them
         const rub = Math.abs(du - (r.u - was)) + (pushing && r.u <= uL + 2 ? T.grind * dt : 0);
         r.hp -= rub * T.rub;
@@ -376,6 +387,7 @@ export class ElTrain extends MiniGame {
     for (let i = n - 1; i >= 0; i--) {
       const cap = i === n - 1 ? this.tipU - 5 : path[i + 1].u - T.space;
       if (path[i].u > cap) {
+        path[i].moved += path[i].u - cap;
         path[i].u = cap;
         shoved++;
       } else break;
@@ -411,7 +423,7 @@ export class ElTrain extends MiniGame {
       if (du < 0 && Math.random() < T.slip * dt) this.toLane(path[i], Math.random() < 0.55 ? 0 : 2);
     }
     this.load = load;
-    for (const r of [...rs]) if (r.hp <= 0) this.burst(r);
+    for (const r of [...rs]) if (r.hp <= 0 || r.moved >= T.popAfter) this.burst(r);
     this.placeRiders();
   }
 
@@ -420,7 +432,7 @@ export class ElTrain extends MiniGame {
     const from = r.s.parentContainer;
     from?.remove(r.s);
     if (lane === 2) this.front?.add(r.s);
-    else this.car?.addAt(r.s, 1 + this.stains);
+    else this.car?.addAt(r.s, 1 + this.stains + this.patches);
   }
 
   private placeRiders() {
@@ -433,6 +445,65 @@ export class ElTrain extends MiniGame {
         .setPosition(Math.round(this.lu(u)) + jig, Math.round(this.lv(base - r.h)))
         .setScale(2 * (1 - r.squash * 0.4), 2 * (1 - r.squash * 0.15));
     }
+  }
+
+  /** The finger (and the knuckles behind it) wrecks what it passes: windows burst, poles snap, seats split. */
+  private breakFittings() {
+    if (this.phase !== 'car') return;
+    for (const f of [...this.fittings]) {
+      if (this.tipU > f.x + f.w / 2) continue;
+      this.fittings.splice(this.fittings.indexOf(f), 1);
+      this.wreck(f, 1);
+    }
+  }
+
+  /** One fitting comes apart: bits fly out of the car, and a patch shows what's left. */
+  private wreck(f: ElBreak, power: number) {
+    const { fx, cam } = this.h;
+    const p = this.world(f.x + f.w / 2, f.y + f.h / 2);
+    const out = Math.random() < 0.5 ? -1 : 1;
+    if (f.kind === 'window') {
+      fx.glass(p.x, p.y, Math.round(T.shards * power), out);
+      fx.glass(p.x, p.y, Math.round(T.shards * power * 0.5), -out);
+      this.patch(f.x + 1, f.y + 1, f.w - 2, f.h - 2, P.night);
+      for (let i = 0; i < 4; i++) this.patch(f.x + 1 + ((Math.random() * (f.w - 3)) | 0), f.y + 1 + (i < 2 ? 0 : f.h - 3), 1, 1, P.glassLight);
+    } else if (f.kind === 'pole') {
+      fx.debris(p.x, p.y, [P.white, P.silver, P.gray], Math.round(T.scrap * power), 170 * power, out);
+      fx.sparks(p.x, p.y, 8);
+      this.patch(f.x, f.y + 6, 1, 13, P.steel);
+      this.patch(f.x, f.y + 21, 1, f.h - 27, P.steel);
+      this.patch(f.x + 1, f.y + 6, 1, 1, P.white);
+      this.patch(f.x - 1, f.y + f.h - 7, 1, 1, P.white);
+    } else {
+      fx.debris(p.x, p.y, [P.glassDark, P.glass, P.gray, P.ink], Math.round(T.scrap * power), 150 * power, out);
+      this.patch(f.x + 4, f.y, f.w - 8, f.h, P.steel);
+      this.patch(f.x + 4, f.y + f.h - 2, 5, 2, P.glassDark);
+      this.patch(f.x + f.w - 11, f.y + f.h - 3, 6, 3, P.glassDark);
+    }
+    cam.shake(0.15 * power);
+  }
+
+  /** A flat patch of colour over the car's art (car px), above the stains, behind the riders. */
+  private patch(u: number, v: number, w: number, h: number, c: number) {
+    const img = this.h.scene.add
+      .image(Math.round(this.lu(u)), Math.round(this.lv(v)), 'ui', Assets.frame('ui', 'hpFrame'))
+      .setOrigin(0)
+      .setDisplaySize(w, h)
+      .setTint(c)
+      .setTintMode(Phaser.TintModes.FILL);
+    this.car?.addAt(img, 1 + this.stains + this.patches);
+    this.patches++;
+  }
+
+  /** Bits resting on the car's floor fall off once the tilt moves the floor out from under them. */
+  private dropLoose() {
+    const car = this.car;
+    if (!car) return;
+    // anywhere in view: bits thrown clear of the car still think its floor is under them
+    this.h.fx.release(this.wx(-60), -400, this.wx(GAME_WIDTH + 60), GROUND_Y - 3, 0.3, (x, y) => {
+      const p = this.local(x, y);
+      return p.u >= EL_SIDE.left && p.u <= EL_SIDE.right && Math.abs(p.v - EL_SIDE.floor) <= 2;
+    });
   }
 
   /** A streak of blood on the wall where someone got rubbed along. */
@@ -498,11 +569,19 @@ export class ElTrain extends MiniGame {
     const { scene, sfx } = this.h;
     this.go('swap');
     for (const r of [...this.riders]) this.burst(r);
+    for (const f of this.fittings) this.wreck(f, 0.6);
+    this.fittings = [];
+    const car = this.car!;
+    for (let u = EL_SIDE.left + 10; u < EL_SIDE.right; u += 24) {
+      const p = this.world(u, 4 + Math.random() * 30);
+      this.h.fx.glass(p.x, p.y, T.blast, (Math.random() - 0.5) * 2);
+      this.h.fx.debris(p.x, p.y, [P.silver, P.steel, P.white, P.navy], T.blast, 220, (Math.random() - 0.5) * 2);
+    }
+    this.h.cam.shake(0.6);
     this.banner(this.carNo === 0 ? 'NEXT CAR!' : 'LAST CAR!', 0.6);
     sfx.play('crunch', { x: this.car!.x });
     scene.tweens.add({ targets: this, tipU: TIP_REST + 60, duration: 300, ease: 'Quad.In', onUpdate: () => this.placeFinger() });
     this.tipV = 0;
-    const car = this.car!;
     scene.time.delayedCall(450, () => {
       if (this.phase !== 'swap') return;
       scene.tweens.add({
