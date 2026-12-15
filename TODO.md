@@ -92,7 +92,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 
 ## Props & world
 
-- [ ] **subway entrance** `public/sprites/props/subway.png`, 48x32: `intact`, `wrecked`
+- [x] **subway entrance** `public/sprites/props/subway.png`, 48x32: `intact`, `wrecked`
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
