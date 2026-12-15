@@ -57,7 +57,12 @@ interface Clinger {
 /** Layout (view pixels): the side car's centre; the finale view's centre; the top of her face (2x) seen through the car's end. */
 const SIDE_C = { x: 6 + EL_SIDE.w / 2, y: 110 };
 const POV_C = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
-const FACE_TOP = 60;
+/** The set sits `ElTrainTuning.lift` px above the street; these are its world y's. */
+const LIFT = T.lift;
+const SIDE_Y = SIDE_C.y - LIFT;
+const POV_Y = POV_C.y - LIFT;
+/** Low enough that the face's bottom edge stays under the car floor, even shaken. */
+const FACE_TOP = 86 - LIFT;
 /** The hand sheet (121x67 frames, pointing right), drawn 3x: the finger's centre row. */
 const HAND = { w: 121, h: 67, fingerY: 18.5, scale: 3 };
 /** The finger's centre line in the car (car px), the fingertip's resting place outside, and how far in it goes. */
@@ -71,7 +76,7 @@ const SHOULDERS = 10;
 const SIDE_N = 4;
 const SIDE_H = 31;
 /** Depths: night, her face, the car, the finger, riders in front of it. */
-const D = { black: Depth.monster + 12, portrait: Depth.monster + 11, sky: Depth.monster + 3, face: Depth.monster + 3.5, car: Depth.monster + 5, rig: Depth.monster + 8, front: Depth.monster + 8.5, maw: Depth.monster + 3.6, fall: Depth.monster + 7 };
+const D = { black: Depth.monster + 12, portrait: Depth.monster + 11, sky: Depth.monster + 3, face: Depth.monster + 3.5, car: Depth.monster + 5, rig: Depth.monster + 8, front: Depth.monster + 8.5, maw: Depth.monster + 3.6 };
 
 /** Where loose bits land in here: below the bottom of the picture, so they fall out of it. */
 const OFF = GAME_HEIGHT + 60;
@@ -178,19 +183,19 @@ export class ElTrain extends MiniGame {
   /** The night behind the cars: sky, a far skyline, stars. */
   private backdrop() {
     const { scene } = this.h;
-    this.add(scene.add.rectangle(this.wx(GAME_WIDTH / 2), GAME_HEIGHT / 2, GAME_WIDTH + 40, GAME_HEIGHT + 40, P.night).setDepth(D.sky));
+    this.add(scene.add.rectangle(this.wx(GAME_WIDTH / 2), GAME_HEIGHT / 2 - LIFT, GAME_WIDTH + 40, GAME_HEIGHT + 80, P.night).setDepth(D.sky));
     let x = -10;
     while (x < GAME_WIDTH + 10) {
       const w = 20 + Math.round(Math.random() * 30);
       const h = 30 + Math.round(Math.random() * 70);
-      this.add(scene.add.rectangle(this.wx(x + w / 2), GAME_HEIGHT - h / 2, w, h, Math.random() < 0.5 ? P.navy : P.slate).setDepth(D.sky + 0.05));
+      this.add(scene.add.rectangle(this.wx(x + w / 2), GAME_HEIGHT - LIFT - h / 2, w, h, Math.random() < 0.5 ? P.navy : P.slate).setDepth(D.sky + 0.05));
       for (let i = 0; i < 3; i++) {
-        if (Math.random() < 0.6) this.add(scene.add.rectangle(this.wx(Math.round(x + 4 + Math.random() * (w - 8))), Math.round(GAME_HEIGHT - h + 6 + Math.random() * (h - 12)), 2, 2, P.yellow).setDepth(D.sky + 0.06));
+        if (Math.random() < 0.6) this.add(scene.add.rectangle(this.wx(Math.round(x + 4 + Math.random() * (w - 8))), Math.round(GAME_HEIGHT - LIFT - h + 6 + Math.random() * (h - 12)), 2, 2, P.yellow).setDepth(D.sky + 0.06));
       }
       x += w + 2;
     }
     for (let i = 0; i < 30; i++) {
-      this.add(scene.add.rectangle(this.wx(Math.round(Math.random() * GAME_WIDTH)), Math.round(Math.random() * 110), 1, 1, Math.random() < 0.5 ? P.white : P.yellow).setDepth(D.sky + 0.02));
+      this.add(scene.add.rectangle(this.wx(Math.round(Math.random() * GAME_WIDTH)), Math.round(Math.random() * 110) - LIFT, 1, 1, Math.random() < 0.5 ? P.white : P.yellow).setDepth(D.sky + 0.02));
     }
   }
 
@@ -227,10 +232,10 @@ export class ElTrain extends MiniGame {
     if (this.hand) this.hand.setTexture(this.handTexture(0));
     // in from the left: the finger waits on the right
     const x0 = this.wx(-EL_SIDE.w / 2 - 40);
-    const car = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.car));
+    const car = this.add(scene.add.container(x0, SIDE_Y).setDepth(D.car));
     this.car = car;
     this.front?.destroy();
-    this.front = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.front));
+    this.front = this.add(scene.add.container(x0, SIDE_Y).setDepth(D.front));
     car.add(scene.add.image(-EL_SIDE.w / 2, -EL_SIDE.h / 2, 'elSide', Assets.frame('elSide', 'main')).setOrigin(0));
     // the blood pool on the floor (drawn in front of their feet)
     if (!scene.textures.exists(POOL_KEY)) scene.textures.createCanvas(POOL_KEY, this.level.length * 2, 12);
@@ -279,7 +284,7 @@ export class ElTrain extends MiniGame {
   /** The hand and finger, one piece, 3x: rides the car's tilt, in from its open right end. */
   private buildRig() {
     const { scene } = this.h;
-    const rig = this.add(scene.add.container(this.wx(SIDE_C.x), SIDE_C.y).setDepth(D.rig));
+    const rig = this.add(scene.add.container(this.wx(SIDE_C.x), SIDE_Y).setDepth(D.rig));
     this.rig = rig;
     this.hand = scene.add.image(0, 0, this.handTexture()).setOrigin(0).setScale(HAND.scale);
     rig.add(this.hand);
@@ -317,6 +322,10 @@ export class ElTrain extends MiniGame {
         if (this.phaseTime > T.reach) {
           this.h.monster.setVisible(false);
           this.backdrop();
+          // up above the street, out of its noise: the camera cuts straight there
+          this.focus.y = GAME_HEIGHT / 2 - LIFT;
+          this.h.cam.focus(this.focus);
+          this.h.cam.snap();
           this.buildCar();
           this.buildRig();
           this.buildPortrait();
@@ -369,7 +378,7 @@ export class ElTrain extends MiniGame {
     car.rotation = this.tilt;
     this.front?.setPosition(car.x, car.y).setRotation(this.tilt);
     // the hand stays where the cars stop (it doesn't follow one rolling in or dropping away)
-    this.rig.setPosition(this.wx(SIDE_C.x), SIDE_C.y).setRotation(this.tilt);
+    this.rig.setPosition(this.wx(SIDE_C.x), SIDE_Y).setRotation(this.tilt);
     const was = this.tipU;
     if (this.phase === 'car') this.tipU = Phaser.Math.Clamp(this.tipU - this.tipV * dt, TIP_MIN, TIP_REST);
     this.moveRiders(dt, this.tipU - was, dir > 0);
@@ -616,7 +625,7 @@ export class ElTrain extends MiniGame {
     this.portrait = true;
     this.h.scene.registry.set('portrait', { key, mood });
     // the bubble's tail points at the panel's upper right (view px, as the panel sits on the HUD)
-    this.portraitMouth = { x: this.wx(T.portraitMouth.x), y: T.portraitMouth.y };
+    this.portraitMouth = { x: this.wx(T.portraitMouth.x), y: T.portraitMouth.y - LIFT };
   }
 
   private dropPortrait() {
@@ -707,7 +716,7 @@ export class ElTrain extends MiniGame {
       const last = this.carNo === 1;
       scene.tweens.add({
         targets: [car, front],
-        y: GAME_HEIGHT + 120,
+        y: GAME_HEIGHT + 120 - LIFT,
         rotation: 0.7,
         duration: 650,
         ease: 'Quad.In',
@@ -757,7 +766,7 @@ export class ElTrain extends MiniGame {
     const { scene } = this.h;
     const black = this.add(
       scene.add
-        .image(this.wx(-20), -20, 'ui', Assets.frame('ui', 'hpFrame'))
+        .image(this.wx(-20), -20 - LIFT, 'ui', Assets.frame('ui', 'hpFrame'))
         .setOrigin(0)
         .setDisplaySize(GAME_WIDTH + 40, GAME_HEIGHT + 40)
         .setTint(P.ink)
@@ -920,7 +929,7 @@ export class ElTrain extends MiniGame {
       face.add(this.maw);
     }
     // the car around us: everything is placed relative to the view's centre, so the shake can rock it
-    const car = this.add(scene.add.container(cx, POV_C.y).setDepth(D.car));
+    const car = this.add(scene.add.container(cx, POV_Y).setDepth(D.car));
     this.endCar = car;
     car.add(scene.add.image(-POV_C.x - EL_POV.pad, -POV_C.y - EL_POV.pad, 'elPov', Assets.frame('elPov', 'main')).setOrigin(0));
     const n = Math.min(EL_POV_GRIPS.length, Math.round(randIn(T.finale)));
@@ -973,7 +982,7 @@ export class ElTrain extends MiniGame {
     sh.y += sh.vy * dt;
     if (live) {
       const lim = EL_POV.pad - 2;
-      car.setPosition(Math.round(this.wx(POV_C.x) + Phaser.Math.Clamp(sh.x, -lim, lim)), Math.round(POV_C.y + Phaser.Math.Clamp(sh.y, -lim, lim))).setRotation(sh.vx * 0.0003);
+      car.setPosition(Math.round(this.wx(POV_C.x) + Phaser.Math.Clamp(sh.x, -lim, lim)), Math.round(POV_Y + Phaser.Math.Clamp(sh.y, -lim, lim))).setRotation(sh.vx * 0.0003);
     }
     // nothing rests in mid-air in here (bits from the side cars still think their floor is there)
     this.h.fx.release(this.wx(-60), -400, this.wx(GAME_WIDTH + 60), GAME_HEIGHT + 20, 0.3, undefined, OFF);
@@ -1005,13 +1014,25 @@ export class ElTrain extends MiniGame {
     return { x: car.x + x * cs - y * sn, y: car.y + x * sn + y * cs };
   }
 
+  /** World → POV container px. */
+  private povLocal(x: number, y: number) {
+    const car = this.endCar!;
+    const dx = (x - car.x) / car.scale;
+    const dy = (y - car.y) / car.scale;
+    const c = Math.cos(-car.rotation);
+    const s = Math.sin(-car.rotation);
+    return { x: dx * c - dy * s, y: dx * s + dy * c };
+  }
+
   /** Lost their grip: off they tumble, down the car and out of its end into her mouth. */
   private letGo(c: Clinger) {
     const car = this.endCar!;
     const p = this.povWorld(c.s.x, c.s.y - c.scale / 2);
-    car.remove(c.s);
-    this.add(c.s);
-    c.s.setPosition(Math.round(p.x), Math.round(p.y)).setDepth(D.fall).setOrigin(0.5, 0.5).setRotation(0).clearTint();
+    // behind everyone still hanging on (they're added back to front)
+    const holding = this.clingers.filter((o) => !o.falling && o !== c).map((o) => car.getIndex(o.s));
+    if (holding.length) car.moveTo(c.s, Math.min(...holding));
+    const l = this.povLocal(p.x, p.y);
+    c.s.setPosition(Math.round(l.x), Math.round(l.y)).setOrigin(0.5, 0.5).setRotation(0).clearTint();
     c.falling = true;
     c.t = 0;
     c.x0 = p.x;
@@ -1027,14 +1048,21 @@ export class ElTrain extends MiniGame {
     const y = c.y0 + (this.mouthY - c.y0) * e - Math.sin(Math.PI * c.t) * c.scale * 0.3;
     // shrinking with the distance, down to a mouthful
     const sc = 1 + (T.biteSize / c.scale - 1) * Math.sqrt(c.t);
-    c.s.setPosition(Math.round(x), Math.round(y)).setScale(sc);
     c.s.rotation += c.spin * dt;
     // out through the far end: now behind the car, in front of her face
     const h = EL_POV.hole;
     const vx = x - this.wx(0);
-    if (!c.inside && vx > h.x0 + 4 && vx < h.x1 - 4 && y > h.y0 + 4 && y < h.y1 - 4 && c.t > 0.3) {
+    const vy = y + LIFT;
+    if (!c.inside && vx > h.x0 + 4 && vx < h.x1 - 4 && vy > h.y0 + 4 && vy < h.y1 - 4 && c.t > 0.3) {
       c.inside = true;
+      this.endCar?.remove(c.s);
+      this.add(c.s);
       c.s.setDepth(D.face + 0.2);
+    }
+    if (c.inside || !this.endCar) c.s.setPosition(Math.round(x), Math.round(y)).setScale(sc);
+    else {
+      const l = this.povLocal(x, y);
+      c.s.setPosition(Math.round(l.x), Math.round(l.y)).setScale(sc / this.endCar.scale);
     }
     if (c.t >= 1) this.gulp(c);
   }

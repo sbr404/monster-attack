@@ -78,6 +78,13 @@ export class CameraFx {
     this.focusOn = f;
   }
 
+  /** Jump straight to the focus point (a cut instead of a pan). */
+  snap() {
+    if (!this.focusOn) return;
+    this.baseX = this.focusOn.x - GAME_WIDTH / 2;
+    this.baseY = this.focusOn.y - GAME_HEIGHT / 2;
+  }
+
   /** 0..1; adds trauma. Small hits ~0.15, punches ~0.25, collapses ~0.6. */
   shake(amount: number) {
     this.trauma = Math.min(1, this.trauma + amount);

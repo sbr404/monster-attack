@@ -286,6 +286,12 @@ export class Building {
     return top ? top.y : GROUND_Y;
   }
 
+  /** Draw the whole building at another depth (the El Train's end tower stands in front of the train). */
+  setDepth(d: number) {
+    for (const f of this.floors) f.blitter.setDepth(d);
+    return this;
+  }
+
   destroy() {
     for (const f of this.floors) f.blitter.destroy();
     this.floors = [];

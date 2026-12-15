@@ -126,6 +126,9 @@ src/
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
   very bloody, light then dark).
+  The whole set is shot `ElTrainTuning.lift` px above the street (the camera cuts up, `CameraFx.snap`), away from street noise.
+  Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
+  drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.
   Tuning `ElTrainTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.

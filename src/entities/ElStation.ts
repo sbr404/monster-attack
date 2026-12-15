@@ -12,6 +12,8 @@ import type { Interactable, MiniGame } from '../minigames/MiniGame';
  * the cinematic moments move: she reaches for it, and on a win crushes it car by car.
  */
 export class ElStation implements Interactable {
+  /** The tower at the track's right end: in front of the deck and the train, still behind props. */
+  static readonly towerDepth = Depth.buildings + 1;
   readonly x: number;
   readonly reach: number;
   spent = false;
@@ -35,23 +37,23 @@ export class ElStation implements Interactable {
     const [, , pw, ph] = EL_STATION_RECTS.pillar;
     const tall = Math.min(ph, GROUND_Y - deck);
     for (const px of [this.x - half + 2, this.x + half - pw - 2]) {
-      this.pillars.push(scene.add.image(px, GROUND_Y, 'elStation', Assets.frame('elStation', 'pillar')).setOrigin(0, 1).setCrop(0, ph - tall, pw, tall).setDepth(Depth.buildings + 1));
+      this.pillars.push(scene.add.image(px, GROUND_Y, 'elStation', Assets.frame('elStation', 'pillar')).setOrigin(0, 1).setCrop(0, ph - tall, pw, tall).setDepth(Depth.buildings + 0.4));
     }
     const [, , dw, dh] = EL_STATION_RECTS.deck;
     for (let x = this.x - half; x < this.x + half; x += dw) {
       const w = Math.min(dw, this.x + half - x);
-      this.decks.push(scene.add.image(x, deck, 'elStation', Assets.frame('elStation', 'deck')).setOrigin(0).setCrop(0, 0, w, dh).setDepth(Depth.buildings + 2));
+      this.decks.push(scene.add.image(x, deck, 'elStation', Assets.frame('elStation', 'deck')).setOrigin(0).setCrop(0, 0, w, dh).setDepth(Depth.buildings + 0.6));
     }
     // the track's ends (a signal post on each), the left one mirrored
     const [, , ew, eh] = EL_STATION_RECTS.deckEnd;
     for (const right of [false, true]) {
       const ex = right ? this.x + half - 2 : this.x - half + 2 - ew;
       this.decks.push(
-        scene.add.image(ex, deck - DECK_END_Y, 'elStation', Assets.frame('elStation', 'deckEnd')).setOrigin(0).setCrop(0, 0, ew, eh).setFlipX(!right).setDepth(Depth.buildings + 2),
+        scene.add.image(ex, deck - DECK_END_Y, 'elStation', Assets.frame('elStation', 'deckEnd')).setOrigin(0).setCrop(0, 0, ew, eh).setFlipX(!right).setDepth(Depth.buildings + 0.6),
       );
     }
     // the train: three cars
-    this.train = scene.add.container(this.x, deck).setDepth(Depth.buildings + 3);
+    this.train = scene.add.container(this.x, deck).setDepth(Depth.buildings + 0.8);
     const cw = EL_STREET_CAR.w;
     for (let i = 0; i < 3; i++) {
       const cx = (i - 1) * cw;

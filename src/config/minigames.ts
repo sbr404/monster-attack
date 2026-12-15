@@ -326,7 +326,7 @@ export const ElTrainTuning = {
   time: 60,
   /** Tinies in each side car, and in the finale car. */
   riders: [55, 65] as [number, number],
-  finale: [10, 14] as [number, number],
+  finale: [20, 24] as [number, number],
   /** Where they stand: share behind the finger's path (back wall), in it, in front of it (front wall); share on others' shoulders. */
   lanes: [0.35, 0.4, 0.25] as [number, number, number],
   stacked: 0.2,
@@ -380,6 +380,10 @@ export const ElTrainTuning = {
   bloodAt: [1 / 3, 2 / 3] as const,
   /** Seconds between two comic scream bursts (squishes in between just get a word). */
   screamGap: 0.35,
+  /** The whole set (cars, finale, backdrop) sits this many px above the street, out of its noise. */
+  lift: 100,
+  /** The tower standing just past the track's right end (the train drives off behind it): cols, floors. */
+  tower: { cols: 12, floors: 11, gap: 18 },
   /** A squished rider's gore fountain leans this way (-1 left .. 1 right; up is always up). */
   fountainDir: 0.9,
   lineChance: 0.06,

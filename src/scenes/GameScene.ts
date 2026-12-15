@@ -11,7 +11,7 @@ import { Tutorial } from '../systems/Tutorial';
 import { Reactions } from '../systems/Reactions';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { ApartmentTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
+import { ApartmentTuning, ElTrainTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster, quirkDebug } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -377,6 +377,19 @@ export class GameScene extends Phaser.Scene {
       plan.push({ x, cols, floors, style });
       x += cols * 8 + rnd.between(g0, g1);
     }
+    // a tall tower where each El Train's track ends (the train drives off behind it); whatever stood there moves out
+    const towers = new Set<(typeof plan)[number]>();
+    for (const sx of this.def.eltrain) {
+      const { cols, floors, gap } = ElTrainTuning.tower;
+      const tx = Math.round(sx) + Math.round(ElTrainTuning.trainW / 2) + 30 - 2;
+      for (let i = plan.length - 1; i >= 0; i--) {
+        const p = plan[i];
+        if (p.x < tx + cols * 8 + gap && p.x + p.cols * 8 > tx - gap) plan.splice(i, 1);
+      }
+      const t = { x: tx, cols, floors, style: 'office' as BuildingStyle };
+      plan.push(t);
+      towers.add(t);
+    }
     // one of them (somewhere along the street, picked fresh each game) is the science lab
     const labAt = this.def.labAt ?? LabTuning.minX + Math.random() * (World.width - LabTuning.minX - 300);
     const lab = !this.def.lab
@@ -421,6 +434,8 @@ export class GameScene extends Phaser.Scene {
     for (const p of plan) {
       const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
+      // in front of the El Train's deck and train
+      if (towers.has(p)) b.setDepth(ElStation.towerDepth);
       if (this.flatPlans.has(p)) this.flatBuildings.push(b);
     }
     // (counted from what was built: houses add an attic storey)
