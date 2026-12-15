@@ -160,7 +160,7 @@ export class CameraFx {
       this.chroma.active = on;
       this.vignette.active = on;
       this.chroma.amount = 0.007 * l;
-      this.vignette.strength = 0.3 * Math.min(1, l);
+      this.vignette.strength = CameraTuning.vignette * Math.min(1, l);
     }
   }
 

@@ -21,7 +21,7 @@ export class SubwayEntrance implements Interactable {
 
   private prompt: Phaser.GameObjects.Image | null = null;
 
-  /** The flashing "F!" bubble over the sign while the giant could stomp it. */
+  /** The flashing "F" bubble over the sign while the giant could stomp it. */
   showPrompt(on: boolean, now: number) {
     if (!on || this.spent) {
       this.prompt?.setVisible(false);

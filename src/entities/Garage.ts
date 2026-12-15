@@ -41,7 +41,7 @@ export class Garage implements Interactable {
     return !b.leveled && !b.doomed && b.floors.length >= T.minFloors && !b.floors[b.floors.length - 1]?.dropping;
   }
 
-  /** The flashing F! bubble above the top deck. */
+  /** The flashing F bubble above the top deck. */
   showPrompt(on: boolean, now: number) {
     if (!on || this.spent) {
       this.prompt?.setVisible(false);

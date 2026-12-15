@@ -106,7 +106,7 @@ export class RooftopBar implements Interactable {
     return this.roofY >= m.body.top - 6;
   }
 
-  /** The flashing F! bubble over the sign. */
+  /** The flashing F bubble over the sign. */
   showPrompt(on: boolean, now: number) {
     if (!on || this.spent) {
       this.prompt?.setVisible(false);

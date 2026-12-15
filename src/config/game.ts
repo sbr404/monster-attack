@@ -88,8 +88,8 @@ export const SprintTuning = {
 export const StatTuning = {
   /** Stars that give the `at3` values (today's feel). */
   mid: 3,
-  punchDamage: { at3: 3, per: 0.6 },
-  stompMul: { at3: 1, per: 0.2 },
+  punchDamage: { at3: 4.5, per: 0.9 },
+  stompMul: { at3: 1.5, per: 0.3 },
   walkSpeed: { at3: 62, per: 8 },
   jumpVelocity: { at3: -255, per: -12 },
   maxHp: { at3: 100, per: 20 },
@@ -207,6 +207,9 @@ export const ThrowTuning = {
 /** Levels: the city is won once this share of all its storeys is gone. */
 export const LevelTuning = {
   winRatio: 0.9,
+  /** People killed count towards the destruction %: 1% per this many, up to `killCap` (a share, 0..1). */
+  killsPerPercent: 100,
+  killCap: 0.1,
   /** Seconds between the last storey falling and the win screen. */
   winDelay: 1.6,
   /** The victory lap: a big shake, then a dutch angle (radians) with the lens look for this long (s). */
@@ -343,6 +346,8 @@ export const TrafficTuning = {
 
 /** The follow camera. */
 export const CameraTuning = {
+  /** How dark the lens look's vignette gets at full strength. */
+  vignette: 0.15,
   /** Grown past this size, the camera pulls back to `wideZoom` (street and head both in view). */
   wideAt: 1.5,
   wideZoom: 0.5,

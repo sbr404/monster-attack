@@ -96,7 +96,7 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from
   G8 she levels every building she passes (`growDamageLevel` / `growLevelLevel`).
-- **Winning a city**: once 90% of the street's storeys are gone (`LevelTuning.winRatio`),
+- **Winning a city**: once 90% of the street is wrecked (`LevelTuning.winRatio`: storeys gone, plus 1% per 100 people killed up to 10%, `killsPerPercent` / `killCap`),
   the victory riff plays and a CITY FLATTENED! screen shows the score; Enter starts the next
   city (a new street layout; score and kill counts carry over). The HUD shows
   `CITY n: x% WRECKED`. Dying starts again from city 1.

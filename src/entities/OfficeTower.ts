@@ -41,7 +41,7 @@ export class OfficeTower implements Interactable {
     return !b.leveled && !b.doomed && b.floors.length >= T.minFloors && !b.floors[b.floors.length - 1]?.dropping;
   }
 
-  /** The flashing F! bubble on the facade, above her head height. */
+  /** The flashing F bubble on the facade, above her head height. */
   showPrompt(on: boolean, now: number) {
     if (!on || this.spent) {
       this.prompt?.setVisible(false);

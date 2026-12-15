@@ -312,9 +312,10 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('superMax', this.monster.def.superAttack.kills);
     this.registry.set('particles', this.fxLayer.alive + this.decalLayer.alive);
 
-    // the city falls: 90% of its storeys gone wins the level
+    // the city falls: 90% wrecked wins the level (storeys gone, plus 1% per 100 people killed, up to 10%)
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
-    const gone = 1 - standing / this.storeys;
+    const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
+    const gone = Math.min(1, 1 - standing / this.storeys + Math.min(LevelTuning.killCap, people / LevelTuning.killsPerPercent / 100));
     this.registry.set('cityDestroyed', gone);
     if (gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
 

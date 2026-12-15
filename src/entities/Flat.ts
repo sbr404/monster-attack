@@ -44,7 +44,7 @@ export class Flat implements Interactable {
     return !b.leveled && !b.doomed && b.floors.length > this.floor + 1 && !b.floors[b.floors.length - 1]?.dropping;
   }
 
-  /** The flashing F! bubble above the roof. */
+  /** The flashing F bubble above the roof. */
   showPrompt(on: boolean, now: number) {
     if (!on || this.spent) {
       this.prompt?.setVisible(false);
