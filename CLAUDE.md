@@ -160,7 +160,10 @@ src/
   the popup (registry `tutorial`, keycaps from the `keys` sheet). `LevelDef.layout` places buildings, props, crowds and
   ice cream trucks by hand (level 1) instead of the random zones; `quietUntil` keeps people out of its empty start and
   `trafficFrom` / `trafficDir` hold the traffic back until the shops (`World` carries them). A step with `all` needs every
-  one of its `done` acts, `stay` never times out (the goal).
+  one of its `done` acts, `stay` never times out (the goal). Levels 1 and 2 (Fort Plaine) are hand-placed; a layout building
+  with `shopFront` gets a store on its ground floor (`Tile.look` = 'shop'), `layout.centerpieces` place a level's
+  centerpiece (a breakable prop from the `centerpiece` sheet, `art/centerpiece.ts`, e.g. Fort Plaine's statue). The
+  tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts). The lab comes in from level 3.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks, big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`,
@@ -197,7 +200,7 @@ the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined,
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
-Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck, the rooftop bar's furniture (`props/skybar.png`) and the subway entrance are user-editable PNGs
+Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck, the rooftop bar's furniture (`props/skybar.png`), the centerpieces (`props/centerpiece.png`) and the subway entrance are user-editable PNGs
 (`public/sprites/buildings|vehicles|props/`, layout in `docs/SPRITES.md`); their code painters
 are only a fallback. When adding frames to one of those sheets, append them and extend the
 PNG too (regenerate `docs/sprite-guides/`).

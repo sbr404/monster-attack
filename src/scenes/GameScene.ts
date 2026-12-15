@@ -208,7 +208,10 @@ export class GameScene extends Phaser.Scene {
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;
       const e = this.interactables.find((k) => !k.spent && Math.abs(k.x - x) < k.reach + r && (k.canTrigger?.(this.monster) ?? true));
-      if (e) this.runner.start(e.play());
+      if (e) {
+        this.runner.start(e.play());
+        events.emitT('act', 'mini');
+      }
     });
 
     events.onT('kill', (n, eaten) => {
@@ -370,7 +373,7 @@ export class GameScene extends Phaser.Scene {
     const subway = this.def.subway;
     let x = 190;
     let seed = 1;
-    const plan: { x: number; cols: number; floors: number; style: BuildingStyle }[] = this.def.layout ? this.def.layout.buildings.map((b) => ({ ...b })) : [];
+    const plan: { x: number; cols: number; floors: number; style: BuildingStyle; shopFront?: boolean }[] = this.def.layout ? this.def.layout.buildings.map((b) => ({ ...b })) : [];
     while (!this.def.layout) {
       const zone = this.def.zones.find((z) => x < z.until * World.width) ?? this.def.zones[this.def.zones.length - 1];
       const style = zone.styles[rnd.between(0, zone.styles.length - 1)];
@@ -439,7 +442,7 @@ export class GameScene extends Phaser.Scene {
       this.flatPlans.add(a);
     }
     for (const p of plan) {
-      const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
+      const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000, p.shopFront && p.style !== 'garage');
       if (p === lab) this.labBuilding = b;
       // in front of the El Train's deck and train
       if (towers.has(p)) b.setDepth(ElStation.towerDepth);

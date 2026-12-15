@@ -72,7 +72,7 @@ export class Tutorial {
 
   private publish(done: boolean) {
     const s = this.step;
-    const card = s && CARDS[s.id];
+    const card = s && CARDS[s.id.toLowerCase()];
     this.registry.set('tutorial', card ? ({ ...card, id: this.viewId, done } satisfies TutorialView) : null);
   }
 

@@ -51,8 +51,8 @@ export class DestructionSystem {
     scene.matter.add.rectangle(World.width / 2, GROUND_Y + 14, World.width * 3, 20, { isStatic: true, friction: 0.9 });
   }
 
-  addBuilding(x: number, cols: number, floors: number, style: BuildingStyle, seed: number) {
-    const b = new Building(this.scene, x, cols, floors, style, seed);
+  addBuilding(x: number, cols: number, floors: number, style: BuildingStyle, seed: number, shopFront = false) {
+    const b = new Building(this.scene, x, cols, floors, style, seed, shopFront);
     this.buildings.push(b);
     this.state.set(b, { busy: false });
     return b;

@@ -13,3 +13,5 @@ goal   |           | DESTROY 90% OF THE TOWN TO CONTINUE
 climb  | W         | CLIMB THE BUILDING
 treat  | E         | ICE CREAM! STEP ON THE TRUCK OR EAT IT FOR HP
 super  | Q         | SUPER ATTACK READY!
+newGarage | F | NEW: PARKING GARAGE! STAND BY IT AND PRESS F
+newBar    | F | NEW: SKY HIGH BAR! STAND BY IT AND PRESS F

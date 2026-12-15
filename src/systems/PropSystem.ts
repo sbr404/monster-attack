@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
+import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, type CenterpieceKind } from '../assets/art/centerpiece';
 import { CLUTTER_DEBRIS, type ClutterKind } from '../assets/art/clutter';
 import { Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
 import type { LevelDef } from '../config/levels';
@@ -13,7 +14,8 @@ import type { Popups } from './Popups';
 import type { TrafficSystem } from './TrafficSystem';
 
 /** Hit box of each kind: width, and height above the street (px). */
-const SIZE: Record<ClutterKind, { w: number; h: number }> = {
+const SIZE: Record<PropKind, { w: number; h: number }> = {
+  ...CENTERPIECE_SIZE,
   pine: { w: 12, h: 37 },
   fence: { w: 16, h: 10 },
   postbox: { w: 7, h: 11 },
@@ -25,8 +27,12 @@ const SIZE: Record<ClutterKind, { w: number; h: number }> = {
 };
 
 /** A piece of street clutter. */
+/** Street clutter, or a level's centerpiece (a statue on the square, …). */
+export type PropKind = ClutterKind | CenterpieceKind;
+const isCenter = (k: PropKind): k is CenterpieceKind => k in CENTERPIECE_SIZE;
+
 export interface Prop {
-  kind: ClutterKind;
+  kind: PropKind;
   x: number;
   sprite: Phaser.GameObjects.Image;
   broken: boolean;
@@ -36,7 +42,8 @@ export interface Prop {
   log?: Phaser.GameObjects.Image;
 }
 
-const frame = (kind: ClutterKind, broken: boolean) => Assets.frame('clutter', `${kind}_${broken ? 1 : 0}`);
+const sheet = (kind: PropKind) => (isCenter(kind) ? 'centerpiece' : 'clutter');
+const frame = (kind: PropKind, broken: boolean) => Assets.frame(sheet(kind), `${kind}_${broken ? 1 : 0}`);
 
 /**
  * Breakable stuff on the sidewalk (pines, fences, lamps, mailboxes, trash cans, hydrants,
@@ -70,6 +77,7 @@ export class PropSystem {
     const L = def.layout;
     if (L) {
       for (const p of L.props) for (let k = 0; k < (p.run ?? 1); k++) this.add(p.kind, p.x + k * SIZE[p.kind].w);
+      for (const c of L.centerpieces ?? []) this.add(c.kind, c.x);
       for (const g of L.crowds) for (let k = 0; k < g.n; k++) crowd.spawn(g.x + rnd.between(-(g.spread ?? 24), g.spread ?? 24));
     }
     for (const spec of L ? [] : def.clutter) {
@@ -105,8 +113,8 @@ export class PropSystem {
     }
   }
 
-  private add(kind: ClutterKind, x: number) {
-    const sprite = this.scene.add.image(x, GROUND_Y + 1, 'clutter', frame(kind, false)).setOrigin(0.5, 1).setDepth(Depth.props);
+  private add(kind: PropKind, x: number) {
+    const sprite = this.scene.add.image(x, GROUND_Y + 1, sheet(kind), frame(kind, false)).setOrigin(0.5, 1).setDepth(Depth.props);
     this.props.push({ kind, x, sprite, broken: false, age: 0 });
   }
 
@@ -149,6 +157,15 @@ export class PropSystem {
     p.sprite.setFrame(frame(p.kind, true));
     const s = SIZE[p.kind];
     const midY = GROUND_Y - s.h / 2;
+    if (isCenter(p.kind)) {
+      // the town's pride: down in a heap of bronze and stone
+      this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS[p.kind], 30, 160, dir * 0.6);
+      this.fx.dust(p.x, GROUND_Y - 4, 14);
+      this.cam.shake(0.3);
+      this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.prop * 20, p.x, GROUND_Y - s.h - 6);
+      return;
+    }
     this.fx.debris(p.x, midY, CLUTTER_DEBRIS[p.kind], p.kind === 'fence' ? 6 : 9, 110, dir * 0.5);
     this.cam.shake(0.06);
     this.events.emitT('score', p.kind === 'pine' ? Score.prop * 3 : Score.prop, p.x, GROUND_Y - s.h - 6);

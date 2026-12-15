@@ -126,7 +126,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
 - [ ] tutorial: playtest the trigger positions and texts
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
-- [ ] tuning levels 2-4
+- [x] level 2 Fort Plaine hand-placed (homes, apartments, the square with the founder's statue, 2 garages, 2 sky bars, store-front mid-rises; no lab / subway)
+- [ ] level 3 and 4 layouts (waiting for the rough layouts; their mini-game lists are already split: L3 2 Lunch Break, 2 subway, 1 garage, 1 bar, lab; L4 2 El Train + one of each)
+- [ ] centerpiece art (`props/centerpiece.png`; the statue is a placeholder)
 - [x] character select screen between Title and Map: line-up, framed face, stat stars, bio (`SelectScene`)
 - [x] stats (power, speed, jump, toughness, appetite) build each giant's tuning (`StatTuning`); bios in `content/bios.txt`
 - [ ] balance the giants' stars; replace the draft bios

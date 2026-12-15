@@ -1,3 +1,4 @@
+import type { CenterpieceKind } from '../assets/art/centerpiece';
 import type { ClutterKind } from '../assets/art/clutter';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
 import type { ActKind } from '../systems/GameEvents';
@@ -40,14 +41,16 @@ export interface ForceSpec {
 
 /** A hand-placed street (instead of the random zones): buildings, clutter, crowds and trucks. */
 export interface LevelLayout {
-  /** Left to right; cols are 8 px each. */
-  buildings: { x: number; cols: number; floors: number; style: BuildingStyle }[];
+  /** Left to right; cols are 8 px each. `shopFront`: a store on the ground floor. */
+  buildings: { x: number; cols: number; floors: number; style: BuildingStyle; shopFront?: boolean }[];
   /** Clutter at exact x (`run`: that many touching pieces, fences). */
   props: { kind: ClutterKind; x: number; run?: number }[];
   /** A group of `n` people around x (spread px either side, default 24). */
   crowds: { x: number; n: number; spread?: number }[];
   /** Ice cream trucks (with their queue) at these x. */
   icecream: number[];
+  /** The level's centerpieces (a statue on the square, …) at these x. */
+  centerpieces?: { kind: CenterpieceKind; x: number }[];
   /** Nobody about left of this x: no one is placed, walks in or steps out of a door there. */
   quietUntil?: number;
   /** Cars and buses only from this x on (none at the start, none come in left of it). */
@@ -224,6 +227,104 @@ const SLEEPY_PINES: LevelLayout = {
   trafficDir: -1,
 };
 
+/**
+ * Level 2, placed by hand: suburb homes, apartment houses, the town square (stores, trees, the founder's statue), a
+ * parking garage, mid-rises with a rooftop bar, mid-rises with stores, a second garage and bar, homes again.
+ */
+const FORT_PLAINE: LevelLayout = {
+  buildings: [
+    // homes with fences
+    { x: 180, cols: 6, floors: 1, style: 'houseBlue' },
+    { x: 250, cols: 7, floors: 2, style: 'housePink' },
+    { x: 340, cols: 6, floors: 1, style: 'houseMint' },
+    { x: 420, cols: 8, floors: 2, style: 'housePeach' },
+    { x: 520, cols: 6, floors: 1, style: 'houseBlue' },
+    { x: 600, cols: 7, floors: 2, style: 'houseMint' },
+    // apartment houses
+    { x: 740, cols: 9, floors: 5, style: 'apartment' },
+    { x: 840, cols: 8, floors: 4, style: 'apartment' },
+    { x: 940, cols: 10, floors: 5, style: 'apartment' },
+    // the square: a store on each side, trees and the statue in between
+    { x: 1080, cols: 9, floors: 2, style: 'shop' },
+    { x: 1460, cols: 9, floors: 2, style: 'shop' },
+    { x: 1540, cols: 7, floors: 1, style: 'shop' },
+    // parking garage 1
+    { x: 1640, cols: 12, floors: 5, style: 'concrete' },
+    // mid-rises, then the rooftop bar
+    { x: 1790, cols: 9, floors: 5, style: 'brick' },
+    { x: 1880, cols: 8, floors: 6, style: 'concrete' },
+    { x: 1965, cols: 10, floors: 4, style: 'brick' },
+    { x: 2065, cols: 8, floors: 6, style: 'concrete' },
+    { x: 2160, cols: 10, floors: 5, style: 'brick' },
+    // mid-rises with stores on the ground floor
+    { x: 2290, cols: 9, floors: 5, style: 'brick', shopFront: true },
+    { x: 2378, cols: 8, floors: 4, style: 'concrete', shopFront: true },
+    { x: 2456, cols: 10, floors: 6, style: 'brick', shopFront: true },
+    { x: 2550, cols: 8, floors: 5, style: 'concrete', shopFront: true },
+    { x: 2630, cols: 9, floors: 4, style: 'brick', shopFront: true },
+    { x: 2715, cols: 8, floors: 6, style: 'concrete', shopFront: true },
+    { x: 2800, cols: 9, floors: 5, style: 'brick', shopFront: true },
+    // parking garage 2, then the second bar
+    { x: 2930, cols: 12, floors: 5, style: 'concrete' },
+    { x: 3080, cols: 9, floors: 4, style: 'brick' },
+    { x: 3175, cols: 8, floors: 5, style: 'concrete', shopFront: true },
+    // homes to finish
+    { x: 3320, cols: 6, floors: 1, style: 'houseMint' },
+    { x: 3390, cols: 7, floors: 2, style: 'houseBlue' },
+    { x: 3480, cols: 6, floors: 1, style: 'housePeach' },
+    { x: 3560, cols: 8, floors: 2, style: 'housePink' },
+    { x: 3660, cols: 6, floors: 1, style: 'houseBlue' },
+    { x: 3740, cols: 7, floors: 2, style: 'houseMint' },
+  ],
+  props: [
+    { kind: 'pine', x: 150 },
+    { kind: 'fence', x: 232, run: 1 },
+    { kind: 'postbox', x: 318 },
+    { kind: 'fence', x: 392, run: 1 },
+    { kind: 'pine', x: 500 },
+    { kind: 'fence', x: 572, run: 1 },
+    { kind: 'lamp', x: 700 },
+    { kind: 'trash', x: 826 },
+    { kind: 'lamp', x: 1040 },
+    // the square
+    { kind: 'pine', x: 1175 },
+    { kind: 'bench', x: 1200 },
+    { kind: 'pine', x: 1225 },
+    { kind: 'lamp', x: 1255 },
+    { kind: 'lamp', x: 1357 },
+    { kind: 'pine', x: 1385 },
+    { kind: 'bench', x: 1410 },
+    { kind: 'pine', x: 1435 },
+    { kind: 'hydrant', x: 1622 },
+    { kind: 'lamp', x: 1775 },
+    { kind: 'mailbox', x: 1956 },
+    { kind: 'trash', x: 2055 },
+    { kind: 'lamp', x: 2275 },
+    { kind: 'hydrant', x: 2446 },
+    { kind: 'bench', x: 2620 },
+    { kind: 'lamp', x: 2790 },
+    { kind: 'trash', x: 2900 },
+    { kind: 'lamp', x: 3060 },
+    { kind: 'mailbox', x: 3260 },
+    { kind: 'pine', x: 3300 },
+    { kind: 'fence', x: 3446, run: 2 },
+    { kind: 'postbox', x: 3640 },
+    { kind: 'pine', x: 3830 },
+  ],
+  crowds: [
+    { x: 300, n: 4 },
+    { x: 880, n: 6 },
+    { x: 1306, n: 14, spread: 90 },
+    { x: 1850, n: 6 },
+    { x: 2400, n: 8, spread: 40 },
+    { x: 2700, n: 8, spread: 40 },
+    { x: 3120, n: 6 },
+    { x: 3500, n: 4 },
+  ],
+  icecream: [1215, 2600],
+  centerpieces: [{ kind: 'statue', x: 1306 }],
+};
+
 export const LEVELS: LevelDef[] = [
   {
     id: 1,
@@ -273,18 +374,18 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: 2,
-    name: 'GRUMBLOR CITY',
-    backdrop: 'city',
-    tagline: 'DOWNTOWN AT RUSH HOUR',
-    blurb: 'RUSH HOUR IN GRUMBLOR CITY. THE SUBWAY IS PACKED, THE BARS ARE FULL AND THE POLICE ARE ON THEIR COFFEE BREAK. NOT FOR LONG.',
-    width: 3600,
-    seed: 'grumblor-street',
+    name: 'FORT PLAINE',
+    backdrop: 'suburb',
+    tagline: 'A SLEEPY LITTLE TOWN WITH BIG PLANS',
+    blurb: 'FORT PLAINE HAS A NEW PARKING GARAGE, A ROOFTOP BAR AND A STATUE OF ITS FOUNDER. THE TOWN COUNCIL IS VERY PROUD. FOR NOW.',
+    width: 3900,
+    seed: 'fort-plaine',
     zones: [CITY],
-    lab: true,
-    subway: [560, 1660, 2820],
-    bars: [1100, 2250, 3250],
+    lab: false,
+    subway: [],
+    bars: [2200, 3116],
     towers: [],
-    garages: [],
+    garages: [1688, 2978],
     apartments: [],
     eltrain: [],
     clutter: CITY_CLUTTER,
@@ -292,6 +393,11 @@ export const LEVELS: LevelDef[] = [
     icecream: 2,
     crowd: 1,
     traffic: 1,
+    layout: FORT_PLAINE,
+    tutorial: [
+      { id: 'newGarage', at: 1500, done: ['mini'] },
+      { id: 'newBar', at: 2040, done: ['mini'] },
+    ],
     intro: 'intro-2',
     outro: 'outro',
     map: { x: 146, y: 104 },
@@ -310,10 +416,10 @@ export const LEVELS: LevelDef[] = [
       { until: 1, styles: ['concrete', 'office', 'office'], floors: [5, 9] },
     ],
     lab: true,
-    subway: [600, 1900, 3300, 4300],
-    bars: [1250, 2650, 3900],
-    towers: [900, 3000],
-    garages: [1550, 3550],
+    subway: [700, 2800],
+    bars: [1900],
+    towers: [1200, 3600],
+    garages: [2300],
     apartments: [],
     eltrain: [],
     clutter: CITY_CLUTTER,
@@ -343,12 +449,12 @@ export const LEVELS: LevelDef[] = [
       { until: 1, styles: ['concrete', 'office', 'office'], floors: [6, 10] },
     ],
     lab: true,
-    subway: [600, 1800, 3000, 4300, 5400],
-    bars: [1300, 2700, 4000, 5200],
-    towers: [900, 2400, 3700, 4900],
-    garages: [1550, 3350],
+    subway: [1000],
+    bars: [3000],
+    towers: [3600],
+    garages: [5200],
     apartments: [],
-    eltrain: [2050],
+    eltrain: [2050, 4400],
     clutter: CITY_CLUTTER,
     hotdogs: 4,
     icecream: 0,

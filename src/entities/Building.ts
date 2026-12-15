@@ -24,6 +24,8 @@ export interface Tile {
   state: number;
   /** Facade bob. */
   bob: Phaser.GameObjects.Bob;
+  /** Drawn in another style's tiles (a store front on a brick building's ground floor). */
+  look?: BuildingStyle;
   /** Facade torn away (inhale wind): the room shows, but the wall still stands and takes hits. */
   peeled?: boolean;
   /** Room behind the facade, revealed by holes. */
@@ -100,6 +102,8 @@ export class Building {
     floorCount: number,
     readonly style: BuildingStyle,
     seed: number,
+    /** A store on the ground floor (awning and display windows from the `shop` tiles). */
+    shopFront = false,
   ) {
     this.width = cols * TILE;
     this.occupants = floorCount * 6;
@@ -136,18 +140,19 @@ export class Building {
             type = c === edge ? 'eaveL' : c === cols - 1 - edge ? 'eaveR' : r === 0 && c === chimney ? 'chimney' : 'shingle';
           } else if (isTopRow && !house) type = 'roof';
           else if (f === 0 && r === 1 && (c === doorCol || c === doorCol + 1)) type = 'door';
-          else if (style === 'shop' && f === 0) type = r === 0 ? 'awning' : 'display';
+          else if ((style === 'shop' || shopFront) && f === 0) type = r === 0 ? 'awning' : 'display';
           else if (style === 'garage') type = r === 1 || c === 0 || c === cols - 1 || c % 4 === 0 ? 'wall' : rnd.frac() < 0.5 ? 'windowLit' : 'window';
           else if (style === 'office' || style === 'corp') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
           else if (r === 0 && c % 2 === 1 && c < cols - 1) type = rnd.frac() < 0.3 ? 'windowLit' : 'window';
           else type = 'wall';
           const hp = house ? Math.max(1, Math.round(TILE_HP[type] * BuildingTuning.houseHp)) : TILE_HP[type];
-          const bob = floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', tileFrame(style, type, 0)));
+          const look: BuildingStyle | undefined = shopFront && f === 0 && (type === 'awning' || type === 'display') ? 'shop' : undefined;
+          const bob = floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', tileFrame(look ?? style, type, 0)));
           const interior = interiors[r][c];
           // nothing shows outside the roof's slope (no room behind an eave, nothing at all in an empty spot)
           if (type === 'eaveL' || type === 'eaveR' || empty) interior.setVisible(false);
           if (empty) bob.setVisible(false);
-          row.push({ type, hp: empty ? 0 : hp, maxHp: hp, state: empty ? 3 : 0, bob, interior, stains: [], lx: c * TILE, ly: r * TILE });
+          row.push({ type, look, hp: empty ? 0 : hp, maxHp: hp, state: empty ? 3 : 0, bob, interior, stains: [], lx: c * TILE, ly: r * TILE });
         }
         floor.tiles.push(row);
       }
@@ -170,7 +175,7 @@ export class Building {
       for (const st of t.stains) st.setVisible(false);
       return;
     }
-    t.bob.setFrame(Assets.frame('tiles', tileFrame(this.style, t.type, t.state)));
+    t.bob.setFrame(Assets.frame('tiles', tileFrame(t.look ?? this.style, t.type, t.state)));
     t.bob.setVisible(!t.peeled);
   }
 
