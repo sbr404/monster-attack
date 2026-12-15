@@ -78,12 +78,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       this.glow = this.scene.add.image(0, 0, makeSirenGlow(this.scene)).setScale(1 / SIREN_GLOW.res).setDepth(Depth.vehicles - 0.5);
       this.once(Phaser.GameObjects.Events.DESTROY, () => this.glow?.destroy());
     }
-    // over the lamp that's lit (the bar sits at x 12-18, y 3-4 in the frame, which faces right)
+    // centred over the lamp that's lit (the bar sits at x 12-18, y 3-4 in the frame, which faces right), a bit higher up the facades
     const fx = blue ? 17 : 13;
     this.glow
-      .setPosition(Math.round(this.x + (fx - 16) * (this.flipX ? -1 : 1)), Math.round(this.y - 12))
+      .setPosition(Math.round(this.x + (fx - 16) * (this.flipX ? -1 : 1)), Math.round(this.y - 34))
       .setTint(blue ? P.glass : P.bloodLight)
-      .setAlpha(on ? 0.8 : 0.45)
+      .setAlpha(on ? 0.6 : 0.35)
       .setVisible(true);
   }
 

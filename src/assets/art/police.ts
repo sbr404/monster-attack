@@ -51,9 +51,9 @@ export function drawWanted(pen: Pen, frame: string) {
   pen.outline(P.ink);
 }
 
-/** The light bar's glow: a smooth radial gradient (white, tinted red / blue at runtime), 56x32 game px, made at twice
- * that and filtered smoothly so it isn't pixelated. Texture `sirenGlow`. */
-export const SIREN_GLOW = { key: 'sirenGlow', w: 56, h: 32, res: 2 } as const;
+/** The light bar's glow: a smooth radial gradient (white, tinted red / blue at runtime), 176x128 game px, washing over
+ * the buildings around the car; made at twice that and filtered smoothly so it isn't pixelated. Texture `sirenGlow`. */
+export const SIREN_GLOW = { key: 'sirenGlow', w: 176, h: 128, res: 2 } as const;
 
 export function makeSirenGlow(scene: Phaser.Scene): string {
   const { key, w, h, res } = SIREN_GLOW;
