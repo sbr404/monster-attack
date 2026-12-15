@@ -368,6 +368,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'fernanda',
     skin: 'dark',
     face: 'sprites/fernanda/face.png',
+    // El Train finale: her shout (open) and face.png (chomp), cropped to 64x64
+    mouth: { url: 'sprites/fernanda/mouth.png', x: 33, y: 48 },
     reactions: {
       gloat: ['sprites/fernanda/faces/gloat.png', 'sprites/fernanda/faces/cackle.png'],
       happy: 'sprites/fernanda/faces/laugh.png',

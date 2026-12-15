@@ -1404,7 +1404,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Visual-only stomp for mini-games: anim, squash, sound, shake. Returns the foot position. */
   minigameStomp(power = 1): { x: number; y: number } {
-    this.startAction('stomp');
+    // a `<anim>_stomp_quick` anim, if defined, starts with the foot already coming down (in time with the key)
+    this.startAction('stomp', this.scene.anims.exists(`${this.def.anim}_stomp_quick`) ? 'stomp_quick' : 'stomp');
     this.actionFired = true; // the mini-game resolves the hit itself
     this.squash(1.2, 0.85);
     this.d.cam.shake(0.15 + 0.2 * power);

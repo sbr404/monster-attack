@@ -90,7 +90,7 @@ export class ParticleSystem {
    * Set by a mini-game set (El Train's car): the floor under a particle emitted at (x, y), or null for the
    * usual one. While set it overrides `roofAt`.
    */
-  floorAt: ((x: number, y: number) => number | null) | null = null;
+  floorAt: ((x: number, y: number, ground: GroundMode) => number | null) | null = null;
   /** Set by a mini-game set: a splat landed at (x, y); return true if the set took it (no decal). */
   onSplat: ((x: number, y: number, tint: number) => boolean) | null = null;
 
@@ -179,7 +179,7 @@ export class ParticleSystem {
     this.gravity[i] = c.gravity ?? 0;
     this.drag[i] = c.drag ?? 0;
     this.bounce[i] = c.bounce ?? 0.3;
-    this.floorY[i] = c.floorY ?? this.floorAt?.(c.x, c.y) ?? GROUND_Y + Math.random() * 16;
+    this.floorY[i] = c.floorY ?? this.floorAt?.(c.x, c.y, c.ground ?? GroundMode.None) ?? GROUND_Y + Math.random() * 16;
     this.baseAlpha[i] = c.alpha ?? 1;
     this.tint[i] = c.tint ?? 0xffffff;
     this.splatTint[i] = c.splatTint ?? this.tint[i];
@@ -251,7 +251,8 @@ export class ParticleSystem {
             if (!this.onSplat?.(x[i], y[i], this.splatTint[i])) this.splatTarget.splat(x[i], y[i], this.splatTint[i]);
             this.kill(i);
             continue;
-          } else if (gm === GroundMode.Die) {
+          } else if (gm === GroundMode.Die || this.floorY[i] > GROUND_Y + 40) {
+            // (a floor below the picture: nothing there to see bounce)
             this.kill(i);
             continue;
           }

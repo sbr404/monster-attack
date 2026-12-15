@@ -121,10 +121,10 @@ src/
   cars (`elSide`), broken fittings (`elBreaks`), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
   the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
   and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
-  open / chomp strip, `mouth_<id>`; Maxine's and Jasiri's `public/sprites/<id>/mouth.png`), else the face portrait; the hand from the side
+  open / chomp strip, `mouth_<id>`; Maxine's, Jasiri's and Fernanda's `public/sprites/<id>/mouth.png`), else the face portrait (lifted so its mouth sits at `ElTrainTuning.povMouthY`); the hand from the side
   is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
-  pool), everything else lands below the picture and anything resting drops out of it (`fx.release(…, floor)`), and
+  pool); gibs and bones just fall out of the picture (no floor; a floor below the street kills them), and
   `stainScreen` sticks blood to its walls. Her framed face stands in the HUD's lower left (registry `portrait`, switching on
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
@@ -203,7 +203,7 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle, `stance.png` an idle fidget; Maxine's and Jasiri's `jump.png` are 16-frame jump sequences, cut into jump / fall / land in the
-manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
+manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_stomp_quick` anim, if defined, is the mini-game stomp (`Monster.minigameStomp`: the foot comes down on the key; Jasiri's). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
 (`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`, `fernanda/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.

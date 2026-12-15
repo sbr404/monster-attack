@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
+import { GroundMode } from '../systems/particles/ParticleSystem';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { EL_BREAKS, EL_POV, EL_POV_GRIPS, EL_RIDER_CELL, EL_RIDER_COUNT, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
 import { Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, Score } from '../config/game';
@@ -313,8 +314,12 @@ export class ElTrain extends MiniGame {
     const { scene } = this.h;
     const rig = this.add(scene.add.container(this.wx(SIDE_C.x), SIDE_Y).setDepth(D.rig));
     this.rig = rig;
+    // all three blood stages made (and the finger measured) up front: no hitch the first time it goes in
+    this.handTexture(1);
+    this.handTexture(2);
     this.hand = scene.add.image(0, 0, this.handTexture()).setOrigin(0).setScale(HAND.scale);
     rig.add(this.hand);
+    this.measureFinger();
     this.tipU = TIP_REST + 40;
     this.tipV = 0;
     this.placeFinger();
@@ -439,17 +444,19 @@ export class ElTrain extends MiniGame {
   /** The finger's outline in the hand art: its top and bottom row per column, out from the centre line. */
   private measureFinger() {
     if (this.underside) return;
-    const key = this.hand.texture.key;
+    // one read of the whole hand picture (per-pixel lookups would hitch)
+    const tex = this.h.scene.textures.get(this.hand.texture.key) as Phaser.Textures.CanvasTexture;
+    const data = tex.getContext().getImageData(0, 0, HAND.w, HAND.h).data;
+    const solid = (x: number, y: number) => data[(y * HAND.w + x) * 4 + 3] > 0;
     this.underside = [];
     this.topside = [];
     for (let x = 0; x <= HAND.w / 2; x++) {
-      const solid = (yy: number) => (this.h.scene.textures.getPixelAlpha(x, yy, key) ?? 0) > 0;
       let lo = Math.round(HAND.fingerY);
       let hi = lo;
-      if (!solid(lo)) lo = hi = -1;
+      if (!solid(x, lo)) lo = hi = -1;
       else {
-        while (lo < HAND.h - 1 && solid(lo + 1)) lo++;
-        while (hi > 0 && solid(hi - 1)) hi--;
+        while (lo < HAND.h - 1 && solid(x, lo + 1)) lo++;
+        while (hi > 0 && solid(x, hi - 1)) hi--;
       }
       this.underside.push(lo);
       this.topside.push(hi);
@@ -555,7 +562,6 @@ export class ElTrain extends MiniGame {
     this.moveRiders(dt, this.tipU - was, dir > 0);
     this.breakFittings();
     this.placeFinger();
-    this.dropLoose();
     this.flowPool(dt);
     this.drawPool();
     if (live && this.carDone()) this.nextCar();
@@ -723,14 +729,6 @@ export class ElTrain extends MiniGame {
     const img = this.h.scene.add.image(Math.round(this.lu(f.x)), Math.round(this.lv(f.y)), 'elBreaks', Assets.frame('elBreaks', f.kind)).setOrigin(0);
     this.car?.addAt(img, 1 + this.stains + this.patches);
     this.patches++;
-  }
-
-  /** Bits resting on the car's floor fall off once the tilt moves the floor out from under them. */
-  private dropLoose() {
-    const car = this.car;
-    if (!car) return;
-    // nothing stays put in here: whatever comes to rest drops out of the picture (blood feeds the pool as it lands)
-    this.h.fx.release(this.wx(-60), -400, this.wx(GAME_WIDTH + 60), GAME_HEIGHT + 20, 0.3, undefined, OFF);
   }
 
   /** A streak of blood on the wall where someone got rubbed along. */
@@ -980,7 +978,7 @@ export class ElTrain extends MiniGame {
   /** While a car is on screen, blood lands on its floor (into the pool) and sticks to its walls. */
   private hookParticles() {
     const { fx, destruction } = this.h;
-    fx.fx.floorAt = (x, y) => this.floorAt(x, y);
+    fx.fx.floorAt = (x, y, g) => (g === GroundMode.Splat ? this.floorAt(x, y) : OFF);
     fx.fx.onSplat = (x, y) => this.catchDrop(x, y);
     destruction.stainScreen = (x, y, tint) => this.stain(x, y, tint);
   }
@@ -1102,11 +1100,13 @@ export class ElTrain extends MiniGame {
       if (scene.textures.exists(faceKey)) {
         const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
         const m = monster.def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
-        const img = scene.add.image(Math.round(cx - tex.width), FACE_TOP, faceKey).setOrigin(0).setScale(2);
+        // lifted so her mouth sits where a mouth sheet's would (a portrait's mouth is often lower down)
+        const top = FACE_TOP - Math.max(0, m.y * 2 - T.povMouthY);
+        const img = scene.add.image(Math.round(cx - tex.width), top, faceKey).setOrigin(0).setScale(2);
         face.add(img);
         this.faceImg = img;
         this.mouthX = cx - tex.width + m.x * 2;
-        this.mouthY = FACE_TOP + m.y * 2;
+        this.mouthY = top + m.y * 2;
       } else {
         this.mouthX = cx;
         this.mouthY = FACE_TOP + 94;

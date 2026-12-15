@@ -361,6 +361,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_stomp', sheet: 'maxine_walk', frames: ['f1', 'f2', 'f2', 'maxine_pickup:f2', 'maxine_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
   // stomp.png: knee up (1-3), the foot comes down on frame 4 (the impact, 0.22 s in), squat and recover (5-7)
   { key: 'jasiri_stomp', sheet: 'jasiri_stompseq', frames: [...EIGHT], frameRate: 18, repeat: 0 },
+  // mini-game stomps: the foot comes down right away (from the knee up)
+  { key: 'jasiri_stomp_quick', sheet: 'jasiri_stompseq', frames: ['f4', 'f5', 'f5', 'f6', 'f7'], frameRate: 18, repeat: 0 },
   { key: 'maxine_victory', sheet: 'maxine_flex', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f5', 'f5', 'f4', 'f5', 'f5'], frameRate: 8, repeat: 0 },
   { key: 'jasiri_victory', sheet: 'jasiri_taunt', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5'], frameRate: 8, repeat: 0 },
   { key: 'monster_victory', sheet: 'monster', frames: ['punch1', 'punch2', 'punch1', 'punch2', 'idle0'], frameRate: 5, repeat: 0 },

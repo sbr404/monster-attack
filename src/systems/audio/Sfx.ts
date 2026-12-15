@@ -33,6 +33,7 @@ export class Sfx {
   private buffers = new Map<SfxKey, AudioBuffer>();
   private last = new Map<SfxKey, number>();
   private voices = 0;
+  private warming = false;
   private master: GainNode | null = null;
   private camera: Phaser.Cameras.Scene2D.Camera | null = null;
   muted: boolean;
@@ -67,6 +68,21 @@ export class Sfx {
     return this.muted;
   }
 
+  /** Synthesises the buffers not made yet, one every few frames in the background, so no first play hitches. */
+  private warm() {
+    if (this.warming || !this.ctx) return;
+    this.warming = true;
+    const ctx = this.ctx;
+    const keys = (Object.keys(RECIPES) as SfxKey[]).filter((k) => !this.buffers.has(k));
+    const next = () => {
+      const k = keys.shift();
+      if (!k) return;
+      if (!this.buffers.has(k)) this.buffers.set(k, render(ctx, RECIPES[k]));
+      setTimeout(next, 60);
+    };
+    setTimeout(next, 60);
+  }
+
   play(key: SfxKey, o: PlayOpts = {}) {
     const ctx = this.ctx;
     if (!ctx || !this.master || this.muted || ctx.state !== 'running') return;
@@ -85,6 +101,7 @@ export class Sfx {
       if (Math.abs(dx) > 1) vol *= Math.max(0.15, 1 - (Math.abs(dx) - 1) * 0.8); // off screen: quieter
     }
 
+    this.warm();
     let buf = this.buffers.get(key);
     if (!buf) {
       buf = render(ctx, RECIPES[key]);
