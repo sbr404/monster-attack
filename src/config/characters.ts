@@ -47,10 +47,10 @@ export type CharacterStats = Record<StatKey, number>;
 
 /** Stars → tuning (`StatTuning` in config/game.ts). */
 export function statsTuning(st: CharacterStats): typeof MonsterTuning {
-  const v = (k: keyof typeof StatTuning, stars: number) => StatTuning[k].base + StatTuning[k].per * stars;
+  const v = (k: Exclude<keyof typeof StatTuning, 'mid'>, stars: number) => StatTuning[k].at3 + StatTuning[k].per * (stars - StatTuning.mid);
   return {
     ...MonsterTuning,
-    punchDamage: Math.round(v('punchDamage', st.power)),
+    punchDamage: v('punchDamage', st.power),
     stompMul: v('stompMul', st.power),
     walkSpeed: Math.round(v('walkSpeed', st.speed)),
     jumpVelocity: Math.round(v('jumpVelocity', st.jump)),
@@ -223,7 +223,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
     deathLift: 28,
     portrait: { key: 'maxine_portrait', frame: 0 },
-    stats: { power: 2, speed: 1, jump: 3, toughness: 3, appetite: 3 },
+    stats: { power: 3, speed: 2, jump: 2, toughness: 3, appetite: 3 },
     bio: bioFor('maxine'),
     quirks: ['flick'],
     lines: linesFor('maxine'),
@@ -264,7 +264,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
     deathLift: 28,
     portrait: { key: 'ruoqiang_idle', frame: 0 },
-    stats: { power: 2, speed: 3, jump: 3, toughness: 3, appetite: 3 },
+    stats: { power: 1, speed: 4, jump: 3, toughness: 2, appetite: 3 },
     bio: bioFor('ruoqiang'),
     quirks: ['juggle'],
     lines: linesFor('ruoqiang'),
@@ -308,7 +308,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     grabGround: { dx: 0, w: 32, low: -4, high: 30 },
     deathLift: 26,
     portrait: { key: 'jasiri_idle', frame: 0 },
-    stats: { power: 3, speed: 2, jump: 4, toughness: 3, appetite: 3 },
+    stats: { power: 5, speed: 1, jump: 2, toughness: 4, appetite: 1 },
     bio: bioFor('jasiri'),
     quirks: ['squish', 'zap'],
     lines: linesFor('jasiri'),
@@ -347,7 +347,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     deathLift: 30,
     portrait: { key: 'kabira_idle', frame: 0 },
     // heavy: slower, lower jumps, hits hard, gets hungry slower
-    stats: { power: 4, speed: 1, jump: 1, toughness: 3, appetite: 2 },
+    stats: { power: 4, speed: 1, jump: 1, toughness: 4, appetite: 5 },
     bio: bioFor('kabira'),
     quirks: ['handful', 'spike'],
     lines: linesFor('kabira'),
@@ -390,7 +390,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     deathLift: 28,
     portrait: { key: 'fernanda_idle', frame: 0 },
     // a dancer: light on her feet, quick, high jumps, softer punches
-    stats: { power: 2, speed: 5, jump: 5, toughness: 3, appetite: 3 },
+    stats: { power: 2, speed: 4, jump: 4, toughness: 3, appetite: 3 },
     bio: bioFor('fernanda'),
     quirks: ['juggle'],
     lines: linesFor('fernanda'),

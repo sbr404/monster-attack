@@ -81,18 +81,20 @@ export const SprintTuning = {
 };
 
 /**
- * Character stats (1-5 stars each, `CharacterDef.stats`) → her tuning: each value is `base + per * stars`.
+ * Character stats (1-5 stars each, `CharacterDef.stats`) → her tuning: each value is `at3 + per * (stars - mid)`.
  * power: punch damage and stomp damage (×); speed: walk speed; jump: jump strength; toughness: max HP;
  * appetite: hunger drain and the HP an eaten person gives.
  */
 export const StatTuning = {
-  punchDamage: { base: 1, per: 1 },
-  stompMul: { base: 0.8, per: 0.1 },
-  walkSpeed: { base: 55, per: 3 },
-  jumpVelocity: { base: -220, per: -11 },
-  maxHp: { base: 70, per: 10 },
-  hungerPerSecond: { base: 0.6, per: 0.2 },
-  eatHeal: { base: 9, per: 3 },
+  /** Stars that give the `at3` values (today's feel). */
+  mid: 3,
+  punchDamage: { at3: 3, per: 0.6 },
+  stompMul: { at3: 1, per: 0.2 },
+  walkSpeed: { at3: 62, per: 8 },
+  jumpVelocity: { at3: -255, per: -12 },
+  maxHp: { at3: 100, per: 20 },
+  hungerPerSecond: { at3: 1.2, per: 0.2 },
+  eatHeal: { at3: 18, per: 3 },
 };
 
 export const MonsterTuning = {
