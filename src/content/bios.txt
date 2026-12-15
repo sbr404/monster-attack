@@ -2,20 +2,20 @@
 # One [id] section per giant; its lines are joined and shown in capitals. Keep it to about 3 short sentences.
 
 [maxine]
-Personal trainer from the coast. One protein shake too many and now the gym fits in her pocket.
-She still counts every rep. And every citizen.
+Personal trainer from the west coast.
+One day she picked the wrong protein shake, now she's here to show off her gains to the world.
 
 [jasiri]
-Marathon champion. She outgrew the track, then the stadium, then the city limits.
-Likes her snacks squished.
+Bodybuilding champion. She outgrew her competition, then the stadium, then the city limits.
+Likes her snacks finely pasted.
 
 [fernanda]
-Circus acrobat who fell into the wrong barrel. Now her backflips level whole blocks.
-The fastest giant alive, and she knows it.
+Like most Brazilian women, she is an avid dancer.
+Unlike most Brazilian women, she is now 50 feet tall and rampaging through the city.
 
 [ruoqiang]
-Retired librarian who finally ran out of patience with overdue books. And with everyone.
-She shushes by stomping.
+Used to need a stool to reach the upper shelfs of her lab.
+Now the lab is gone. So are the stools.
 
 [kabira]
 Wrestling legend, back from retirement. Slow, heavy and impossible to pin.
