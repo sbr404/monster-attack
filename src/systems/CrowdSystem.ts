@@ -217,7 +217,8 @@ export class CrowdSystem {
 
       if (c.mode === 'thrown') this.updateThrown(c);
       else if (c.mode === 'falling' && c.body.blocked.down) {
-        if (c.lastVy > CivilianTuning.fatalFallSpeed) this.splat(c, 0, 90);
+        // dropped from higher than the third floor: splat
+        if (c.y - c.fallTop > CivilianTuning.fatalFallFloors * FLOOR_HEIGHT) this.splat(c, 0, 90);
         else {
           c.mode = 'panic';
           c.panicTime = 5;

@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { GROUND_Y, StadiumTuning as T } from '../config/game';
 import type { Civilian } from '../entities/Civilian';
 import type { CrowdSystem } from './CrowdSystem';
+import type { GameEvents } from './GameEvents';
 import type { Effects } from './particles/Effects';
 import type { Popups } from './Popups';
 
@@ -26,8 +27,9 @@ export class Stampede {
     private crowd: CrowdSystem,
     private fx: Effects,
     private popups: Popups,
+    private events: GameEvents,
   ) {
-    registry.set('fansLeft', T.fans);
+    registry.set('fansLeft', T.fans * T.countAs);
   }
 
   update(dt: number) {
@@ -51,7 +53,9 @@ export class Stampede {
     // who's still on the street
     for (const c of this.fans) {
       if (c.mode === 'dead') {
+        // (its own kill was already counted: pad it out)
         this.fans.delete(c);
+        this.events.emitT('kill', T.countAs - 1, false);
         continue;
       }
       if (c.mode !== 'panic') continue; // held, thrown, stuck...: still on her plate
@@ -62,7 +66,7 @@ export class Stampede {
       }
     }
     const left = this.inside + this.fans.size;
-    this.registry.set('fansLeft', left);
+    this.registry.set('fansLeft', left * T.countAs);
     if (left === 0) this.done = true;
   }
 }

@@ -174,7 +174,8 @@ export const CivilianTuning = {
   walkSpeed: 14,
   panicSpeed: 46,
   panicRadius: 110,
-  fatalFallSpeed: 190,
+  /** Falling from higher than this many storeys splats them on the street. */
+  fatalFallFloors: 3,
 };
 
 export const BuildingTuning = {
@@ -341,7 +342,9 @@ export const CenterpieceTuning = {
 /** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */
 export const StadiumTuning = {
   /** Fans in the stadium. When every one of them is out (squished or escaped), a `finale` level is won. */
-  fans: 10000,
+  fans: 1000,
+  /** ...but each one counts this many times (kills and the HUD's FANS LEFT): the papers say 10,000. */
+  countAs: 10,
   /** Fans out of the gate per second, and at most this many on the street at once. */
   rate: 45,
   alive: 160,

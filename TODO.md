@@ -133,7 +133,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 4 The Capital hand-placed: downtown + subway plaza, El Train 1, government quarter, bar, towers + Lunch Break,
   lab, El Train 2, garage, the stadium finale (`finale`: won when the stampede is over, not by %)
 - [ ] government quarter: its own stately `civic` building style (plain concrete for now)
-- [ ] stadium stampede: replace with a mini-game; tune `StadiumTuning` (10,000 fans takes several minutes of stomping)
+- [ ] stadium stampede: replace with a mini-game; tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] centerpiece art (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`; all placeholders)
 - [ ] animated backgrounds
 - [x] finale prop: the football stadium at the end of level 4, destroyed in stages like the chemical plant; 10,000 fans pour out

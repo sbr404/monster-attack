@@ -143,6 +143,8 @@ export class ElTrain extends MiniGame {
   // her face in the corner, her running commentary, pop streaks
   /** The framed face in the HUD's lower left is up (registry `portrait`). */
   private portrait = false;
+  /** The finger's lowest pixel row per column of the hand art (for the drips), worked out once. */
+  private underside: number[] | null = null;
   /** How bloody the finger is in this car (0 clean, 1, 2). */
   private handBlood = 0;
   /** Scream bursts: when the last one went up. */
@@ -304,6 +306,29 @@ export class ElTrain extends MiniGame {
     this.hand.setPosition(Math.round(this.lu(this.tipU)), Math.round(this.lv(FINGER_V) - HAND.fingerY * HAND.scale) - 5);
   }
 
+  /** A bloody finger drips: gore falls off its underside (more the bloodier it is) onto the car floor below. */
+  private dripFinger(dt: number) {
+    if (!this.rig?.visible || this.handBlood === 0) return;
+    if (Math.random() > dt * T.drip[this.handBlood - 1]) return;
+    // somewhere along the finger's underside (read from the hand art), from the tip back towards the knuckles
+    if (!this.underside) {
+      const key = this.hand.texture.key;
+      this.underside = [];
+      for (let x = 0; x <= T.dripLength; x++) {
+        // down from the finger's centre line while still on the finger
+        const solid = (yy: number) => (this.h.scene.textures.getPixelAlpha(x, yy, key) ?? 0) > 0;
+        let y = Math.round(HAND.fingerY);
+        if (!solid(y)) y = -1;
+        else while (y < HAND.h - 1 && solid(y + 1)) y++;
+        this.underside.push(y);
+      }
+    }
+    const u = Phaser.Math.Between(2, T.dripLength);
+    if (this.underside[u] < 0) return;
+    const p = this.rig.getWorldTransformMatrix().transformPoint(this.hand.x + u * HAND.scale, this.hand.y + (this.underside[u] + 1) * HAND.scale);
+    this.h.fx.blood(p.x, p.y, Phaser.Math.Between(2, 4), 14, 0, 0.1);
+  }
+
   // ------------------------------------------------------------------ loop
 
   protected update(dt: number) {
@@ -317,6 +342,7 @@ export class ElTrain extends MiniGame {
       }
       if (this.timeLeft <= 0) return this.lose();
     }
+    if (this.phase === 'car') this.dripFinger(dt);
     switch (this.phase) {
       case 'reach':
         if (this.phaseTime > T.reach) {

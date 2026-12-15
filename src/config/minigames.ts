@@ -421,4 +421,7 @@ export const ElTrainTuning = {
   /** Win: riders squeezed out of the rest of the train (kills), bonus score. */
   trainKills: 30,
   bonus: 2000,
+  /** The bloody finger drips: drips per second at the two blood stages, and how far back from the tip (hand px, unscaled). */
+  drip: [6, 16] as [number, number],
+  dripLength: 40,
 };

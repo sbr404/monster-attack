@@ -228,7 +228,7 @@ export class GameScene extends Phaser.Scene {
     });
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
     events.onT('stampede', (x) => {
-      this.stampede = new Stampede(this.registry, x, this.crowd, fx, popups);
+      this.stampede = new Stampede(this.registry, x, this.crowd, fx, popups, events);
       News.breaking(this.registry, 'stadium');
       popups.comment('STAMPEDE!', x, GROUND_Y - 130);
       this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));

@@ -26,6 +26,9 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   flightDir = 0;
   /** Set while standing in a hole in a building. */
   home: Home | null = null;
+  /** While falling: the highest point (feet y) of the fall, for the fatal-height check. */
+  fallTop = 0;
+  private wasFalling = false;
   /** A stadium fan's own running speed (px/s), else the usual panic speed. */
   runSpeed = 0;
   /** Caught in the goo flood: seconds of struggling left (`systems/GooFlood`). */
@@ -69,6 +72,9 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   /** Per-frame behaviour for free (non-held, non-flying) states. */
   tick(dt: number) {
     this.lastVy = this.body.velocity.y;
+    const falling = this.mode === 'falling';
+    if (falling) this.fallTop = this.wasFalling ? Math.min(this.fallTop, this.y) : this.y;
+    this.wasFalling = falling;
     if (this.mode === 'held' || this.mode === 'dead') return;
     if (this.mode === 'inside') {
       this.setAnim('panic');

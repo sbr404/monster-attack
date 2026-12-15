@@ -128,7 +128,7 @@ src/
   `stainScreen` sticks blood to its walls. Her framed face stands in the HUD's lower left (registry `portrait`, switching on
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
-  very bloody, light then dark).
+  very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art).
   The whole set is shot `ElTrainTuning.lift` px above the street (the camera cuts up, `CameraFx.snap`), away from street noise.
   Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
   drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.
@@ -166,7 +166,7 @@ src/
   each its sheet and damage stages). Level 3's chemical plant (`chemplant` sheet, `art/chemplant.ts`) takes `CenterpieceTuning.hitsPerStage`
   hits per stage (walking into it doesn't count), then bursts: event `flood` → `systems/GooFlood` (a glowing band along the street;
   `CenterpieceTuning.floodPeople` run out of the buildings and ruins around it; people caught in it go `stuck` and dissolve, the giant soaks up HP, it drains and leaves goo stains). Level 4's stadium (`stadium` sheet, `art/stadium.ts`) bursts the same way into
-  event `stampede` → `systems/Stampede`: `StadiumTuning.fans` tinies pour out of the gate (HUD `FANS LEFT`, registry `fansLeft`);
+  event `stampede` → `systems/Stampede`: `StadiumTuning.fans` tinies pour out of the gate, each counted `countAs` times (kills and HUD `FANS LEFT`, registry `fansLeft`);
   a `LevelDef.finale` level is won when the last one is out, not by % wrecked. The
   tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts). The lab comes in from level 3.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
