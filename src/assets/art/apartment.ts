@@ -19,6 +19,18 @@ export const FURNITURE = {
 export type FurnitureKind = keyof typeof FURNITURE;
 export const FURNITURE_KINDS = Object.keys(FURNITURE) as FurnitureKind[];
 
+/**
+ * The room set (one 400x232 frame: the 384x216 view plus an 8px margin all round, for the shake):
+ * wallpaper, floor and rug, the hole torn in the back wall left transparent (blood only stains the
+ * opaque part). In view coordinates: the floor starts at `floorTop`, the hole is the ragged oval `hole`.
+ */
+export const ROOM = { w: 400, h: 232, pad: 8, floorTop: 150, hole: { cx: 192, cy: 72, rx: 166, ry: 62 } } as const;
+
+export function drawRoomFrame(pen: Pen) {
+  const { w, h, pad, floorTop, hole } = ROOM;
+  drawRoom(pen, w, h, floorTop + pad, { cx: hole.cx + pad, cy: hole.cy + pad, rx: hole.rx, ry: hole.ry });
+}
+
 export const APARTMENT_FRAMES = [
   ...FURNITURE_KINDS.flatMap((k) => [k, `${k}Wreck`]),
   'cactus',

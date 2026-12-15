@@ -221,13 +221,13 @@ export const GarageTuning = {
   /** HUD pads: a pad flashes this long (s) either side of its tick; the ring stays this long past the tick before moving on. */
   tickFlash: 0.08,
   ringLinger: 0.04,
-  accel: 0.86,
+  accel: 0.9,
   minGap: 0.34,
   window: 0.45,
   minWindow: 0.15,
   perfect: 0.5,
-  /** Pause (s) after a deck pancakes before the beat starts again. */
-  floorPause: 0.5,
+  /** Seconds after a deck pancakes before the next one gets its cars and people (the beat never stops). */
+  restock: 0.25,
   /** Fists: hover height above the deck, distance from the centre (fraction of the half-width), down time, rise time (s). */
   hover: 34,
   spread: 0.5,

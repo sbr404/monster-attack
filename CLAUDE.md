@@ -105,9 +105,9 @@ src/
   (pads + closing ring), each deck pancakes after `GarageTuning.floorHp`; A+D for the final slam, which levels it and
   flings real cars via `TrafficSystem.fling`. Her face (`MiniGame.backdropFace`, shared with Sky High Bar) sits behind the
   top deck and sinks with it.
-- Apartment Squish: `LevelDef.apartments` x targets restyle the nearest building to `apartment` (`entities/Flat`, F
-  starts `minigames/ApartmentSquish`). A full-screen room set (`art/apartment.ts`: `drawRoom` canvas texture + the
-  `apartment` sheet of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
+- Apartment Squish (only in the test level for now): `LevelDef.apartments` x targets restyle the nearest building to `apartment` (`entities/Flat`, F
+  starts `minigames/ApartmentSquish`). A full-screen room set (`public/sprites/apartment/room.png`, sheet `aptRoom`, hole = transparent; fallback
+  `drawRoom`; plus the `apartment` sheet `furniture.png` of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
   the pointing hand (`pokeHand`, `pokeFinger`; per giant via `CharacterDef.poke`, see TODO in DESIGN.md) in the hole.
   While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper, floor and furniture (stains on a piece move with it). Tuning `ApartmentTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,

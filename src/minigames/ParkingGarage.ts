@@ -86,7 +86,6 @@ export class ParkingGarage extends MiniGame {
   /** A hit pad stays lit until then (scene time, ms). */
   private flashSide: Side = -1;
   private flashUntil = 0;
-  private pause = 0;
   private dmg = 0;
   private timeLeft = T.time;
   private decks = 0;
@@ -249,11 +248,6 @@ export class ParkingGarage extends MiniGame {
     this.drawClock();
     if (this.timeLeft <= 0) return this.timeUp();
     this.lock = Math.max(0, this.lock - dt);
-    if (this.pause > 0) {
-      this.pause -= dt;
-      this.showBeat(false);
-      return;
-    }
     this.t += dt;
     if (this.t >= this.beatAt && this.ticked < this.beat) {
       this.ticked = this.beat;
@@ -298,7 +292,7 @@ export class ParkingGarage extends MiniGame {
   }
 
   private press(side: Side) {
-    if (this.lock > 0 || this.pause > 0) return;
+    if (this.lock > 0) return;
     const w = this.window;
     // a little early for the next beat (this one slipped by): that one counts
     if (side !== this.side && !this.beatHit && Math.abs(this.t - (this.beatAt + this.gap)) <= w) this.nextBeat();
@@ -440,7 +434,7 @@ export class ParkingGarage extends MiniGame {
   // ------------------------------------------------------------------ people
 
   private updateTinies(dt: number) {
-    if (this.phase === 'pound' && this.pause <= 0) {
+    if (this.phase === 'pound') {
       this.trickle -= dt;
       if (this.trickle <= 0 && this.tinies.length < T.maxTinies) {
         this.trickle = T.trickle;
@@ -493,14 +487,8 @@ export class ParkingGarage extends MiniGame {
     popups.comment(`DECK ${this.decks} DOWN!`, this.garage.x, y - 40);
     cam.focus(this.focusOn(y));
     cam.wobble(0.06 * (Math.random() < 0.5 ? -1 : 1));
+    // the beat keeps going (no pause, no restart): only the tempo picks up, from the beat after next
     this.gap = Math.max(T.minGap, this.gap * T.accel);
-    this.pause = T.floorPause;
-    // restart the beat on the left after the pause
-    this.t = 0;
-    this.beat = 0;
-    this.ticked = -1;
-    this.beatAt = this.gap;
-    this.beatHit = false;
     if (b.floors.length <= 1) {
       this.go('slam');
       this.banner('BOTH FISTS!', 0.8);
@@ -509,7 +497,7 @@ export class ParkingGarage extends MiniGame {
       this.hint = true;
       sfx.play('power', { x: this.garage.x });
     } else {
-      scene.time.delayedCall(T.floorPause * 500, () => this.stockDeck());
+      scene.time.delayedCall(T.restock * 1000, () => this.stockDeck());
     }
   }
 

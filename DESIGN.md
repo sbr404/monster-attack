@@ -248,6 +248,6 @@ little further on its own. People hide in the furniture; a piece with someone in
 Poking it wrecks it (big pieces take two pokes) and squishes whoever was inside; the rest bolt for another hiding
 place, or the door when nothing is left. Wrecking a piece with someone inside sprays a fountain of gore over the
 wallpaper, floor and nearby furniture, and she laughs (`[id.laugh]` lines). Two pieces hide a cactus: poking one stuns
-the finger and costs HP. Squish `ApartmentTuning.goal` (4) before the 10 s clock runs out. Levels 1 and 2 (`LevelDef.apartments`).
+the finger and costs HP. Squish `ApartmentTuning.goal` (4) before the 10 s clock runs out. Only in the test level for now (`LevelDef.apartments`).
 
 Open work: see `TODO.md`.

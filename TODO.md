@@ -71,8 +71,8 @@ Done: idle (1), walk (14), face.
 ## Mini-games
 - [ ] **Apartment Squish**: a pointing hand + fingertip per giant (`CharacterDef.poke`; everyone uses the shared
   `public/sprites/hands/point.png` / `finger.png` for now)
-- [ ] Apartment Squish: a finger-length piece linking the fingertip to the hand (the tip floats on its own now)
-- [ ] Apartment Squish: room, furniture (whole + wrecked), cactus, aim marker as a PNG (procedural in `art/apartment.ts`)
+- [ ] Apartment Squish: repaint `public/sprites/apartment/room.png` (hole = transparent) and `furniture.png` (see `docs/SPRITES.md`)
+- [ ] Apartment Squish: rework, then put it back in levels 1 and 2 (`LevelDef.apartments`; only in the test level for now)
 - [ ] campaign map background (`MAP_IMAGE`)
 
 ## People & vehicles

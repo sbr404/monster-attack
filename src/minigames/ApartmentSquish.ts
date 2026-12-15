@@ -1,8 +1,7 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import { FURNITURE, FURNITURE_KINDS, drawRoom, type FurnitureKind } from '../assets/art/apartment';
+import { FURNITURE, FURNITURE_KINDS, ROOM, type FurnitureKind } from '../assets/art/apartment';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { Pen } from '../assets/Pen';
 import { Depth, GAME_HEIGHT, GAME_WIDTH, Score } from '../config/game';
 import { ApartmentTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
@@ -41,11 +40,11 @@ interface Tiny {
 }
 
 /** Layout of the shot (view pixels at zoom 1; the view is GAME_WIDTH x GAME_HEIGHT). */
-const PAD = 8;
-const FLOOR_TOP = 150;
+const PAD = ROOM.pad;
+const FLOOR_TOP = ROOM.floorTop;
 const BASE = 176;
 const LANE: [number, number] = [184, 194];
-const HOLE = { cx: GAME_WIDTH / 2, cy: 72, rx: 166, ry: 62 };
+const HOLE = ROOM.hole;
 /** Her face (2x portrait centre) and the hand (centre) relative to the hole's centre: eyes up top, the fist low (its lower half behind the wall). */
 const FACE_Y = -6;
 const HAND_Y = 64;
@@ -58,7 +57,6 @@ const BIG: FurnitureKind[] = ['sofa', 'wardrobe', 'fridge', 'bed'];
 const D = { sky: Depth.monster + 3, face: Depth.monster + 3.2, hand: Depth.monster + 3.5, room: Depth.monster + 5, piece: Depth.monster + 6, tiny: Depth.monster + 7, finger: Depth.monster + 9 };
 
 const randIn = ([a, b]: [number, number]) => a + Math.random() * (b - a);
-const ROOM_KEY = 'aptRoom';
 
 /**
  * Apartment Squish: the camera is inside a tiny flat; her hand pokes in through a hole torn in
@@ -137,15 +135,7 @@ export class ApartmentSquish extends MiniGame {
 
   private buildRoom() {
     const { scene, monster } = this.h;
-    if (!scene.textures.exists(ROOM_KEY)) {
-      const w = GAME_WIDTH + PAD * 2;
-      const h = GAME_HEIGHT + PAD * 2;
-      const tex = scene.textures.createCanvas(ROOM_KEY, w, h)!;
-      const pen = new Pen(tex.getContext(), w, h);
-      drawRoom(pen, w, h, FLOOR_TOP + PAD, { cx: HOLE.cx + PAD, cy: HOLE.cy + PAD, rx: HOLE.rx, ry: HOLE.ry });
-      tex.refresh();
-    }
-    this.add(scene.add.image(this.wx(-PAD), this.wy(-PAD), ROOM_KEY).setOrigin(0).setDepth(D.room));
+    this.add(scene.add.image(this.wx(-PAD), this.wy(-PAD), 'aptRoom', Assets.frame('aptRoom', 'main')).setOrigin(0).setDepth(D.room));
     // through the hole: the night, her face looking in, her hand
     this.add(scene.add.rectangle(this.wx(HOLE.cx), this.wy(HOLE.cy), HOLE.rx * 2 + 30, HOLE.ry * 2 + 30, P.night).setDepth(D.sky));
     for (let i = 0; i < 34; i++) {
@@ -181,8 +171,9 @@ export class ApartmentSquish extends MiniGame {
       p.splats.push(mark().setDepth(D.piece + 0.05));
       return true;
     }
-    // not on the night showing through the hole
-    if (vy < FLOOR_TOP && Math.hypot((vx - HOLE.cx) / HOLE.rx, (vy - HOLE.cy) / HOLE.ry) < 0.95) return false;
+    // not on the night showing through the hole (the room sheet's transparent part)
+    const a = this.h.scene.textures.getPixelAlpha(Math.round(vx + PAD), Math.round(vy + PAD), 'aptRoom', Assets.frame('aptRoom', 'main'));
+    if (!a || a < 128) return false;
     this.stains++;
     mark().setDepth(D.room + 0.05);
     return true;

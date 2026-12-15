@@ -1,4 +1,4 @@
-# Editable sprite sheets: buildings, vehicles, props
+# Editable sprite sheets: buildings, vehicles, props, apartment
 
 These sheets used to be drawn by code. They are now plain PNGs in `public/sprites/` that
 the game loads directly, so you can repaint them in Aseprite (or any pixel editor).
@@ -76,3 +76,18 @@ For `bus_wrung`, the lower-left corner is the bit that goes in her mouth.
 
 ### `subway.png`: 48x32 cells, 2 columns
 `intact` (stairs, railing, lamps, sign) and `wrecked` (after the Rush Hour mini-game).
+
+## Apartment Squish: `public/sprites/apartment/`
+
+### `room.png`: one 400x232 frame
+The whole room set: wallpaper, skirting board, floor and rug. It is the 384x216 view plus an 8px margin on every side
+(for the screen shake). The hole torn in the back wall is the **transparent** part: repaint it any shape you like.
+The night sky, her face and her hand show through it, and blood only stains the opaque part. The floor line, where
+the furniture stands, is 158px from the top of the image (150 in the view).
+
+### `furniture.png`: 56x48 cells, 8 columns
+Each piece of furniture whole and wrecked (`sofa sofaWreck armchair armchairWreck wardrobe wardrobeWreck fridge
+fridgeWreck bed bedWreck tv tvWreck basket basketWreck plant plantWreck`), then `cactus` and the aim marker
+(`reticle reticleHot reticleOuch`). Each piece stands on the bottom edge of its cell, centred. The game pokes them
+with a box the size of the original drawing (`FURNITURE` in `src/assets/art/apartment.ts`), so keep a piece about
+the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.png`.

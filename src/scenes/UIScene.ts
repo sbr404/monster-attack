@@ -248,7 +248,7 @@ export class UIScene extends Phaser.Scene {
     // up in the top strip, between the HP bar and the score, so the action stays clear
     const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? 22 : a.weight >= 0.4 ? 20 : 18, depth: 2 });
     const y = 22;
-    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2);
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2).setDepth(BAR_DEPTH + 1);
     this.shout = t;
     // slam in: integer scale steps, a jolt, then a 1px wobble
     this.time.delayedCall(50, () => t.active && t.setScale(1).setY(y + 3));
@@ -300,12 +300,13 @@ export class UIScene extends Phaser.Scene {
       .setOrigin(0)
       .setDisplaySize(GAME_WIDTH, 44)
       .setTint(P.blood)
-      .setTintMode(Phaser.TintModes.FILL);
+      .setTintMode(Phaser.TintModes.FILL)
+      .setDepth(BAR_DEPTH + 1);
     const edge = [y - 24, y + 22].map((ey) =>
-      this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL),
+      this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1),
     );
-    const shadow = this.add.bitmapText(GAME_WIDTH / 2 + 2, y + 2, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.ink);
-    const t = this.add.bitmapText(GAME_WIDTH / 2, y, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.yellow);
+    const shadow = this.add.bitmapText(GAME_WIDTH / 2 + 2, y + 2, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.ink).setDepth(BAR_DEPTH + 1);
+    const t = this.add.bitmapText(GAME_WIDTH / 2, y, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
     for (const [k, s] of [[60, 5], [120, 4]] as const) {
       this.time.delayedCall(k, () => {
         t.setScale(s);
