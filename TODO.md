@@ -35,9 +35,9 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait.
 - [ ] **super: Titan Stampede** charge/sprint 6–10 (now: walk)
 
 ### Jasiri (`public/sprites/jasiri/`)
-- [ ] **reaction face, angry** `faces/shout.png` 64x64 (her regular face stands in)
 Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 
+- [ ] **reaction face, angry** `faces/shout.png` 64x64 (her regular face stands in)
 - [ ] **punch** 3–4 (now: idle f2, f0, f1)
 - [ ] **low smash** 4–6 (now: pickup f1–f3)
 - [ ] **stomp** 5–6 (now: walk f1/f2 + pickup f2)
