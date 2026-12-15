@@ -151,7 +151,7 @@ export const LunchTuning = {
   intro: 1.2,
   hintTime: 2.4,
   /** Eat this many points' worth to win (a fat guy counts as fatPoints); this many get away and it's over. */
-  goal: 2,
+  goal: 8,
   fatPoints: 2,
   fatChance: 0.2,
   maxMisses: 5,
@@ -186,7 +186,7 @@ export const LunchTuning = {
   handful: 14,
   baseKills: 60,
   bonus: 3000,
-  poseTime: 5,
+  poseTime: 1.6,
   /** Seconds the set takes to fade while the camera pulls back. */
   strike: 0.35,
 };
