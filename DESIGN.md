@@ -252,8 +252,11 @@ fingertip) or slip aside; riders beside it are dragged along and ground against 
 goes: windows burst, poles snap, seats split (`EL_BREAKS`), and the finished car blows its glass and metal out. Gore
 resting on the car floor drops off once the tilt moves the floor from under it. Their blood pools on the floor and runs downhill as the car tilts,
 and stains the walls. Once the finger is all the way in with 80% squished (or everyone is), the rest pop and the next car rolls in. The
-last car, seen end-on with its floor torn out, hangs over her open mouth: riders cling to straps, poles and seats,
-and WASD shakes the car until they lose their grip and drop in (each one heals). One clock for the whole ride. The
+last car is seen from inside, looking down its length at the torn-open far end, with her face below the train
+seen through it (a 2x mouth close-up, `CharacterDef.mouth`, open / chomp). 10-15 riders hang on in layers (big near
+ones at the edges hold hardest, smaller far ones by the hole, some on straps); WASD jolts the car until they lose
+their grip and tumble down the car (shrinking with the distance, spinning) into her mouth: chomp, a spray of blood,
+and her lips and chin get bloodier with every bite (each one heals). Blood sticks to the car walls round us too. One clock for the whole ride. The
 win cuts back to the street, where she wrings the whole train out (full HP and super).
 
 ## Apartment Squish

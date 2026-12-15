@@ -324,7 +324,7 @@ export const ElTrainTuning = {
   time: 60,
   /** Tinies in each side car, and in the finale car. */
   riders: [55, 65] as [number, number],
-  finale: [7, 8] as [number, number],
+  finale: [10, 15] as [number, number],
   /** Where they stand: share behind the finger's path (back wall), in it, in front of it (front wall); share on others' shoulders. */
   lanes: [0.35, 0.4, 0.25] as [number, number, number],
   stacked: 0.35,
@@ -369,12 +369,17 @@ export const ElTrainTuning = {
   poolMax: 7,
   drop: 0.35,
   burstPool: 6,
-  /** Finale: grip each rider starts with (by spot), grip lost per second at full shake, a jolt (px/s per WASD press), the car's spring. */
-  grip: { strap: 1, pole: 1.5, seat: 0.8 } as Record<'strap' | 'pole' | 'seat', number>,
+  /** Finale (inside the last car): grip each rider starts with (by layer: the near ones hold on hardest), grip lost per second at full shake, a jolt (px/s per WASD press), the view's spring. */
+  grip: { near: 2, mid: 1.4, far: 1, strap: 0.9 } as Record<'near' | 'mid' | 'far' | 'strap', number>,
   gripLoss: 1,
-  jolt: 170,
+  jolt: 120,
   shakeStiff: 60,
   shakeDamp: 6,
+  /** A rider who lets go takes this long (s, near ones a bit longer) to tumble into her mouth; the chomp frame shows this long. */
+  fallTime: 0.65,
+  chompTime: 0.22,
+  /** Blood stains left round her mouth per chomp. */
+  lipStains: 14,
   /** Each rider swallowed heals this much. */
   gulpHeal: 4,
   /** Win: riders squeezed out of the rest of the train (kills), bonus score. */

@@ -23,25 +23,26 @@ export const EL_BREAKS: ElBreak[] = [
   ...[12, 72, 132].map((x) => ({ kind: 'seat' as const, x, y: 35, w: 40, h: 6 })),
 ];
 
-export const EL_END = {
-  w: 136,
-  h: 128,
-  /** The torn-open bottom (car pixels): tinies who let go drop out between these. */
-  hole: { x0: 40, x1: 96, y: 112 },
+/**
+ * The finale: inside the last car, looking down its length at the torn-open far end, with her face
+ * below the train seen through it. Frame px (the view plus `pad` all round, for the shake).
+ */
+export const EL_POV = {
+  w: 424,
+  h: 256,
+  pad: 20,
+  /** The far end (view px): the car's end ring, and the hole torn out of it (transparent). */
+  far: { x0: 110, y0: 28, x1: 274, y1: 196 },
+  hole: { x0: 118, y0: 36, x1: 266, y1: 190 },
 } as const;
 
-/** Where tinies cling in the end view (car pixels, their feet / hands) and how stubborn that spot is. */
-export const EL_GRIPS: { x: number; y: number; kind: 'strap' | 'pole' | 'seat' }[] = [
-  { x: 30, y: 52, kind: 'strap' },
-  { x: 106, y: 52, kind: 'strap' },
-  { x: 54, y: 52, kind: 'strap' },
-  { x: 82, y: 52, kind: 'strap' },
-  { x: 48, y: 80, kind: 'pole' },
-  { x: 88, y: 80, kind: 'pole' },
-  { x: 48, y: 104, kind: 'pole' },
-  { x: 88, y: 104, kind: 'pole' },
-  { x: 20, y: 92, kind: 'seat' },
-  { x: 116, y: 92, kind: 'seat' },
+export type ElGripLayer = 'near' | 'mid' | 'far' | 'strap';
+/** Where riders hang on in the POV (view px: feet, or hands for straps), how big they're drawn and which layer. */
+export const EL_POV_GRIPS: { x: number; y: number; scale: number; layer: ElGripLayer }[] = [
+  ...[130, 162, 222, 254].map((x) => ({ x, y: 189, scale: 3, layer: 'far' as const })),
+  ...[150, 234, 192].map((x) => ({ x, y: 38, scale: 3, layer: 'strap' as const })),
+  ...[92, 136, 248, 292].map((x) => ({ x, y: 200, scale: 4, layer: 'mid' as const })),
+  ...[30, 78, 306, 354].map((x) => ({ x, y: 210, scale: 6, layer: 'near' as const })),
 ];
 
 export const EL_MAW_FRAMES = ['open', 'gulp'] as const;
@@ -86,31 +87,86 @@ export function drawElSide(pen: Pen) {
   pen.vline(0, 0, floor + 4, P.ink).vline(w - 1, 0, 20, P.ink);
 }
 
-/** End-on: shell, windows, straps, poles, benches; the floor torn open in the middle. */
-export function drawElEnd(pen: Pen) {
-  const { w, hole } = EL_END;
-  const r = seeded(11);
-  // shell
-  pen.rect(6, 4, w - 12, 112, BODY).rect(4, 8, w - 8, 104, BODY);
-  pen.rect(12, 10, w - 24, 100, P.slate);
-  pen.rect(4, 64, w - 8, 3, STRIPE);
-  // side windows
-  pen.rect(14, 22, 16, 26, P.night).rect(w - 30, 22, 16, 26, P.night).px(20, 30, P.yellow).px(w - 22, 38, P.white);
-  // ceiling rail and straps
-  pen.hline(12, 16, w - 24, P.white);
-  for (const g of EL_GRIPS) if (g.kind === 'strap') pen.vline(g.x, 17, g.y - 22, P.gray).ellipse(g.x, g.y - 4, 2, 2, P.yellow);
-  // poles
-  for (const x of [48, 88]) pen.vline(x, 17, 96, P.white).vline(x + 1, 17, 96, P.silver);
-  // benches against the walls
-  pen.rect(12, 90, 18, 6, P.glassDark).rect(12, 90, 18, 2, P.glass).rect(w - 30, 90, 18, 6, P.glassDark).rect(w - 30, 90, 18, 2, P.glass);
-  // floor, torn open in the middle
-  pen.rect(4, 110, w - 8, 6, P.concreteDark).hline(4, 110, w - 8, P.concrete);
-  for (let x = hole.x0; x < hole.x1; x++) {
-    const d = Math.min(x - hole.x0, hole.x1 - x);
-    const top = 108 - Math.min(4, d) + Math.round(r() * 3);
-    pen.clear(x, top, 1, 128 - top);
-    pen.px(x, top - 1, r() < 0.5 ? P.gray : P.concrete);
+/** Inside the car, in perspective: ceiling, floor, side walls with windows and poles, the torn far end. */
+export function drawElPov(pen: Pen) {
+  const { w, h, pad, far, hole } = EL_POV;
+  const r = seeded(23);
+  const n = { x0: -pad, y0: -pad, x1: w - pad, y1: h - pad };
+  const f = far;
+  // jagged edge of the hole, per column / row
+  const jagTop: number[] = [];
+  const jagBot: number[] = [];
+  for (let x = 0; x <= hole.x1 - hole.x0; x++) {
+    jagTop.push(Math.round(r() * 4));
+    jagBot.push(Math.round(r() * 3));
   }
+  const jagL: number[] = [];
+  const jagR: number[] = [];
+  for (let y = 0; y <= hole.y1 - hole.y0; y++) {
+    jagL.push(Math.round(r() * 4));
+    jagR.push(Math.round(r() * 4));
+  }
+  for (let py = 0; py < h; py++) {
+    for (let px = 0; px < w; px++) {
+      const x = px - pad;
+      const y = py - pad;
+      if (x >= f.x0 && x < f.x1 && y >= f.y0 && y < f.y1) {
+        // the far end: a ring of torn metal round the hole
+        const hx = x - hole.x0;
+        const hy = y - hole.y0;
+        const inHole =
+          hx >= jagL[Math.max(0, Math.min(jagL.length - 1, hy))] &&
+          x < hole.x1 - jagR[Math.max(0, Math.min(jagR.length - 1, hy))] &&
+          hy >= jagTop[Math.max(0, Math.min(jagTop.length - 1, hx))] &&
+          y < hole.y1 - jagBot[Math.max(0, Math.min(jagBot.length - 1, hx))];
+        if (!inHole) pen.px(px, py, (x + y) % 5 === 0 ? P.gray : P.steel);
+        continue;
+      }
+      // which surface: the one whose edge reaches this pixel first going down the car
+      const sl = (x - n.x0) / (f.x0 - n.x0);
+      const st = (y - n.y0) / (f.y0 - n.y0);
+      const sr = (n.x1 - x) / (n.x1 - f.x1);
+      const sb = (n.y1 - y) / (n.y1 - f.y1);
+      const s = Math.min(sl, st, sr, sb);
+      const lerp = (a: number, b: number) => a + (b - a) * s;
+      const top = lerp(n.y0, f.y0);
+      const bot = lerp(n.y1, f.y1);
+      const lx = lerp(n.x0, f.x0);
+      const rx = lerp(n.x1, f.x1);
+      const sorted = [sl, st, sr, sb].sort((a, b) => a - b);
+      const seam = sorted[1] - sorted[0] < 0.012;
+      let c: number;
+      if (s === st) {
+        const u = (x - lx) / (rx - lx);
+        c = Math.abs(u - 0.5) < 0.06 ? (Math.floor(s * 12) % 2 ? P.white : P.glassLight) : s < 0.5 ? P.silver : P.gray;
+      } else if (s === sb) {
+        c = Math.floor(s * 10) % 3 === 0 && Math.abs(((s * 10) % 1) - 0.5) < 0.12 ? P.concrete : s < 0.5 ? P.slate : P.concreteDark;
+      } else {
+        // side walls: windows, a stripe, seats along the bottom
+        const v = (y - top) / (bot - top);
+        const win = (s > 0.12 && s < 0.42) || (s > 0.55 && s < 0.8);
+        if (win && v > 0.22 && v < 0.55) c = v < 0.25 || v > 0.52 ? P.glassDark : P.night;
+        else if (v > 0.58 && v < 0.62) c = P.navy;
+        else if (v > 0.72 && v < 0.82) c = v < 0.74 ? P.glass : P.glassDark;
+        else c = s < 0.35 ? P.silver : P.steel;
+      }
+      pen.px(px, py, seam ? P.ink : c);
+    }
+  }
+  // grab poles, floor to ceiling, near and halfway down
+  for (const [x, wdt] of [
+    [62, 4],
+    [322, 4],
+    [104, 2],
+    [280, 2],
+  ] as const) {
+    const s = wdt === 4 ? 0.15 : 0.6;
+    const top = Math.round(n.y0 + (f.y0 - n.y0) * s) + pad;
+    const bot = Math.round(n.y1 + (f.y1 - n.y1) * s) + pad;
+    pen.rect(x + pad, top, wdt, bot - top, P.white).vline(x + pad + wdt - 1, top, bot - top, P.silver).vline(x + pad - 1, top, bot - top, P.ink).vline(x + pad + wdt, top, bot - top, P.ink);
+  }
+  // the ceiling rail by the far end
+  pen.hline(hole.x0 + pad, f.y0 + pad - 6, hole.x1 - hole.x0, P.white);
   pen.outline(P.ink);
 }
 

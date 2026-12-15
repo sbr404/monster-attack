@@ -91,3 +91,15 @@ fridgeWreck bed bedWreck tv tvWreck basket basketWreck plant plantWreck`), then 
 (`reticle reticleHot reticleOuch`). Each piece stands on the bottom edge of its cell, centred. The game pokes them
 with a box the size of the original drawing (`FURNITURE` in `src/assets/art/apartment.ts`), so keep a piece about
 the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.png`.
+
+## El Train: `public/sprites/eltrain/`
+
+### `pov.png`: one 424x256 frame
+The finale, inside the last car looking down its length: ceiling, floor, side walls, poles and the torn far end.
+It is the 384x216 view plus a 20px margin on every side (for the shake). The hole at the far end is the
+**transparent** part (about x 138-286, y 56-210 in the image): the night sky and her face show through it, and blood
+only stains the opaque part. Riders hang on at `EL_POV_GRIPS` (`src/assets/art/eltrain.ts`, view px).
+
+### Mouth close-ups: `public/sprites/<giant>/mouth.png`
+Two 64x64 frames side by side: `open`, `chomp`. Drawn 2x through the hole; set `mouth: { url, x, y }` in
+`characters.ts` (x / y = the mouth in a frame, where the riders drop in).

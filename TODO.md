@@ -76,7 +76,8 @@ Done: idle (1), walk (14), face.
 - [ ] campaign map background (`MAP_IMAGE`)
 
 - [ ] **El Train**: the street model (elevated track, station, three-car train; placeholder rectangles in
-  `entities/ElStation.ts` now), the side-cut car and the end view (procedural in `art/eltrain.ts`), her open mouth
+  `entities/ElStation.ts` now), the side-cut car (procedural in `art/eltrain.ts`); the inside view is a PNG now
+- [ ] El Train: mouth close-ups (`CharacterDef.mouth`) for Jasiri, Ruòqiáng, Fernanda (Maxine has one)
 - [ ] El Train: per-giant side hands (`public/sprites/hands/side.png` has light and dark for now, picked by `skin`)
 
 ## People & vehicles

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { EL_BREAKS, EL_END, EL_GRIPS, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
+import { EL_BREAKS, EL_POV, EL_POV_GRIPS, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
 import { Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, Score } from '../config/game';
 import { ElTrainTuning as T } from '../config/minigames';
 import { Palette as P, hex } from '../config/palette';
@@ -33,20 +33,27 @@ interface Rider {
   moved: number;
 }
 
-/** A rider clinging on in the finale car (end view), then falling into her mouth. */
+/** A rider clinging on in the finale car (seen from inside), then tumbling into her mouth. */
 interface Clinger {
   s: Phaser.GameObjects.Sprite;
+  /** Where they hang on (relative to the view's centre) and how big they're drawn there. */
   gx: number;
   gy: number;
+  scale: number;
   grip: number;
   falling: boolean;
-  vy: number;
+  /** The tumble: progress 0..1, where it started (world), spin, and whether it's out of the car yet. */
+  t: number;
+  x0: number;
+  y0: number;
+  spin: number;
+  inside: boolean;
 }
 
-/** Layout (view pixels): the side car's centre; the end car's centre; her mouth. */
+/** Layout (view pixels): the side car's centre; the finale view's centre; the top of her face (2x) seen through the car's end. */
 const SIDE_C = { x: 6 + EL_SIDE.w / 2, y: 124 };
-const END_C = { x: GAME_WIDTH / 2, y: 74 };
-const MOUTH_Y = 182;
+const POV_C = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 };
+const FACE_TOP = 60;
 /** The hand sheet (121x67 frames, pointing right), drawn 3x: the finger's centre row. */
 const HAND = { w: 121, h: 67, fingerY: 18.5, scale: 3 };
 /** The finger's centre line in the car (car px), the fingertip's resting place outside, and how far in it goes. */
@@ -67,9 +74,9 @@ const POOL_KEY = 'elPool';
  * side, packed with about 60 riders in three layers: A pushes her (3x) finger in through the open end
  * (the crowd resists), D pulls it out, and the car tilts with the motion. The finger shoves the
  * riders in its path ahead, drags the ones beside it along and grinds them against the walls; anyone
- * it has moved far enough bursts in a fountain and lie flattened; the blood pools and sloshes with the tilt. Then the last car, seen end-on
- * with its floor torn out, hangs over her open mouth: WASD shakes it until the riders let go and
- * drop in. Eat them all before the clock runs out; the win squeezes the whole train.
+ * it has moved far enough bursts in a fountain and lie flattened; the blood pools and sloshes with the tilt. Then the last car, seen from inside
+ * looking out of its torn-open end at her open mouth below: WASD shakes it until the riders let go
+ * and tumble in. Eat them all before the clock runs out; the win squeezes the whole train.
  */
 export class ElTrain extends MiniGame {
   readonly title = 'END OF THE LINE!';
@@ -111,6 +118,10 @@ export class ElTrain extends MiniGame {
   private endCar: Phaser.GameObjects.Container | null = null;
   private maw: Phaser.GameObjects.Image | null = null;
   private mouthX = GAME_WIDTH / 2;
+  private mouthY = 150;
+  private faceBox: Phaser.GameObjects.Container | null = null;
+  private faceImg: Phaser.GameObjects.Image | null = null;
+  private lipStains = 0;
   private clingers: Clinger[] = [];
   private shake = { x: 0, y: 0, vx: 0, vy: 0 };
   private eaten = 0;
@@ -638,6 +649,7 @@ export class ElTrain extends MiniGame {
   }
 
   private stain(x: number, y: number, tint: number, sure = false): boolean {
+    if (this.endCar) return this.stainPov(x, y, tint);
     if (!this.car || this.stains > 900 || (!sure && Math.random() < 0.3)) return false;
     const p = this.local(x, y);
     if (p.u < 2 || p.u > EL_SIDE.w - 2 || p.v < 3 || p.v > EL_SIDE.floor - 1) return false;
@@ -647,6 +659,32 @@ export class ElTrain extends MiniGame {
     // over the walls, behind the riders
     this.car.addAt(img, 1);
     return true;
+  }
+
+  /** Finale: blood sticks to the car's walls around us, or to her face through the hole. */
+  private stainPov(x: number, y: number, tint: number): boolean {
+    const car = this.endCar!;
+    if (this.stains > 900 || Math.random() < 0.3) return false;
+    const dx = (x - car.x) / car.scale;
+    const dy = (y - car.y) / car.scale;
+    const c = Math.cos(-car.rotation);
+    const s = Math.sin(-car.rotation);
+    const lx = dx * c - dy * s;
+    const ly = dx * s + dy * c;
+    const fx = Math.floor(lx + POV_C.x + EL_POV.pad);
+    const fy = Math.floor(ly + POV_C.y + EL_POV.pad);
+    const img = (big: boolean) => this.h.scene.add.image(0, 0, 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(tint);
+    if (fx >= 0 && fy >= 0 && fx < EL_POV.w && fy < EL_POV.h && (this.h.scene.textures.getPixelAlpha(fx, fy, 'elPov', Assets.frame('elPov', 'main')) ?? 0) > 128) {
+      car.addAt(img(Math.random() < 0.3).setPosition(Math.round(lx), Math.round(ly)), 1);
+      this.stains++;
+      return true;
+    }
+    if (this.faceBox && this.onFace(x, y)) {
+      this.faceBox.add(img(false).setPosition(Math.round(x), Math.round(y)));
+      this.stains++;
+      return true;
+    }
+    return false;
   }
 
   /** The pool's surface stays level in the world: it runs downhill along the tilted floor. */
@@ -683,113 +721,213 @@ export class ElTrain extends MiniGame {
   // ------------------------------------------------------------------ finale
 
   /** The last car, end-on and floor torn out, hangs over her open mouth. */
+  /** The last car, from inside: the riders hang on, her face waits below the torn-open far end. */
   private buildFinale() {
     const { scene, monster } = this.h;
     this.rig?.setVisible(false);
     this.go('finale');
+    const cx = this.wx(GAME_WIDTH / 2);
+    const face = this.add(scene.add.container(0, 0).setDepth(D.face));
+    this.faceBox = face;
+    const mouth = monster.def.mouth;
+    const mouthKey = `mouth_${monster.def.id}`;
     const faceKey = `face_${monster.def.id}`;
-    if (scene.textures.exists(faceKey)) {
-      const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
-      const m = monster.def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
-      const face = this.add(scene.add.image(this.wx(GAME_WIDTH / 2), MOUTH_Y - m.y * 3, faceKey).setOrigin(0.5, 0).setScale(3).setDepth(D.face));
-      this.mouthX = this.wx(GAME_WIDTH / 2 + (m.x - tex.width / 2) * 3);
-      face.y = Math.round(face.y);
-    } else this.mouthX = this.wx(GAME_WIDTH / 2);
-    this.maw = this.add(scene.add.image(this.mouthX, MOUTH_Y, 'elMaw', Assets.frame('elMaw', 'open')).setDepth(D.maw));
-    const car = this.add(scene.add.container(this.wx(END_C.x), -80).setDepth(D.car));
+    if (mouth && scene.textures.exists(mouthKey)) {
+      const img = scene.add.image(Math.round(cx - 64), FACE_TOP, mouthKey, 0).setOrigin(0).setScale(2);
+      face.add(img);
+      this.faceImg = img;
+      this.mouthX = cx - 64 + mouth.x * 2;
+      this.mouthY = FACE_TOP + mouth.y * 2;
+    } else {
+      if (scene.textures.exists(faceKey)) {
+        const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
+        const m = monster.def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
+        const img = scene.add.image(Math.round(cx - tex.width), FACE_TOP, faceKey).setOrigin(0).setScale(2);
+        face.add(img);
+        this.faceImg = img;
+        this.mouthX = cx - tex.width + m.x * 2;
+        this.mouthY = FACE_TOP + m.y * 2;
+      } else {
+        this.mouthX = cx;
+        this.mouthY = FACE_TOP + 94;
+      }
+      this.maw = scene.add.image(Math.round(this.mouthX), Math.round(this.mouthY), 'elMaw', Assets.frame('elMaw', 'open'));
+      face.add(this.maw);
+    }
+    // the car around us: everything is placed relative to the view's centre, so the shake can rock it
+    const car = this.add(scene.add.container(cx, POV_C.y).setDepth(D.car));
     this.endCar = car;
-    car.add(scene.add.image(0, 0, 'elEnd', Assets.frame('elEnd', 'main')));
-    const n = Math.round(randIn(T.finale));
-    const spots = Phaser.Utils.Array.Shuffle([...EL_GRIPS]).slice(0, n);
-    this.clingers = spots.map((g) => {
+    car.add(scene.add.image(-POV_C.x - EL_POV.pad, -POV_C.y - EL_POV.pad, 'elPov', Assets.frame('elPov', 'main')).setOrigin(0));
+    const n = Math.min(EL_POV_GRIPS.length, Math.round(randIn(T.finale)));
+    const pick = new Set(Phaser.Utils.Array.Shuffle([...EL_POV_GRIPS.keys()]).slice(0, n));
+    this.clingers = [];
+    EL_POV_GRIPS.forEach((g, i) => {
+      if (!pick.has(i)) return;
       const v = (Math.random() * CIVILIAN_VARIANTS.length) | 0;
-      const hang = g.kind === 'strap';
+      const hang = g.layer === 'strap';
       const s = scene.add
-        .sprite(g.x - EL_END.w / 2, g.y - EL_END.h / 2, `civ${v}`)
+        .sprite(g.x - POV_C.x, g.y - POV_C.y, `civ${v}`)
         .setOrigin(0.5, hang ? 0.1 : 1)
-        .setScale(2)
+        .setScale(g.scale)
+        .setFlipX(g.x > POV_C.x)
         .play(`civ${v}_${hang ? 'held' : 'panic'}`);
+      s.anims.setProgress(Math.random());
+      if (g.layer === 'far' || hang) s.setTint(P.silver);
       car.add(s);
-      return { s, gx: g.x - EL_END.w / 2, gy: g.y - EL_END.h / 2, grip: T.grip[g.kind] * (0.8 + Math.random() * 0.4), falling: false, vy: 0 };
+      this.clingers.push({ s, gx: g.x - POV_C.x, gy: g.y - POV_C.y, scale: g.scale, grip: T.grip[g.layer] * (0.8 + Math.random() * 0.4), falling: false, t: 0, x0: 0, y0: 0, spin: 0, inside: false });
     });
-    this.finaleTotal = n;
+    this.finaleTotal = this.clingers.length;
     this.eaten = 0;
-    scene.tweens.add({ targets: car, y: END_C.y, duration: T.roll * 1000, ease: 'Back.Out' });
+    this.lipStains = 0;
+    this.stains = 0;
+    car.setScale(1.3);
+    scene.tweens.add({ targets: car, scale: 1, duration: T.roll * 1000, ease: 'Quad.Out' });
     this.showHint('W A S D: SHAKE THEM LOOSE!');
     this.hint = true;
     this.banner('DINNER TIME!', 0.7);
   }
 
   private updateFinale(dt: number) {
-    const { input } = this.h;
+    const { input, cam } = this.h;
     const car = this.endCar;
     if (!car) return;
     const live = this.phaseTime > T.roll;
     const sh = this.shake;
     if (live) {
-      if (input.pressed('left')) sh.vx -= T.jolt;
-      if (input.pressed('right')) sh.vx += T.jolt;
-      if (input.pressed('up')) sh.vy -= T.jolt;
-      if (input.pressed('down')) sh.vy += T.jolt;
+      let hit = false;
+      if (input.pressed('left')) (sh.vx -= T.jolt), (hit = true);
+      if (input.pressed('right')) (sh.vx += T.jolt), (hit = true);
+      if (input.pressed('up')) (sh.vy -= T.jolt), (hit = true);
+      if (input.pressed('down')) (sh.vy += T.jolt), (hit = true);
+      if (hit) {
+        cam.wobble((Math.random() < 0.5 ? -1 : 1) * 0.015);
+        this.h.sfx.play('crunch', { x: car.x, vol: 0.25 });
+      }
     }
     sh.vx += (-sh.x * T.shakeStiff - sh.vx * T.shakeDamp) * dt;
     sh.vy += (-sh.y * T.shakeStiff - sh.vy * T.shakeDamp) * dt;
     sh.x += sh.vx * dt;
     sh.y += sh.vy * dt;
-    if (live) car.setPosition(Math.round(this.wx(END_C.x) + sh.x), Math.round(END_C.y + sh.y)).setRotation(sh.vx * 0.0006);
+    if (live) {
+      const lim = EL_POV.pad - 2;
+      car.setPosition(Math.round(this.wx(POV_C.x) + Phaser.Math.Clamp(sh.x, -lim, lim)), Math.round(POV_C.y + Phaser.Math.Clamp(sh.y, -lim, lim))).setRotation(sh.vx * 0.0003);
+    }
+    // nothing rests in mid-air in here (bits from the side cars still think their floor is there)
+    this.h.fx.release(this.wx(-60), -400, this.wx(GAME_WIDTH + 60), GROUND_Y - 3, 0.3);
     const energy = Math.min(1.5, Math.hypot(sh.vx, sh.vy) / T.jolt);
     for (const c of [...this.clingers]) {
       if (c.falling) {
         this.fall(c, dt);
         continue;
       }
-      // they swing against the shake, and slip
-      c.s.setPosition(Math.round(c.gx - sh.vx * 0.03), Math.round(c.gy - sh.vy * 0.02));
+      // they swing against the shake (the big near ones most), and slip
+      const k = c.scale / 4;
+      c.s.setPosition(Math.round(c.gx - sh.vx * 0.04 * k), Math.round(c.gy - sh.vy * 0.03 * k)).setRotation(-sh.vx * 0.0015);
       if (!live) continue;
       c.grip -= energy * T.gripLoss * dt;
-      if (energy > 0.6 && Math.random() < dt * 3) this.h.popups.squeal(Math.random() < 0.5 ? 'HOLD ON!' : 'NOOO!', car.x + c.gx, car.y + c.gy - 20);
+      if (energy > 0.6 && Math.random() < dt * 1.5) {
+        const p = this.povWorld(c.s.x, c.s.y - 12 * c.scale);
+        this.h.popups.squeal(Math.random() < 0.5 ? 'HOLD ON!' : 'NOOO!', p.x, p.y);
+      }
       if (c.grip <= 0) this.letGo(c);
     }
     if (this.eaten >= this.finaleTotal) this.win();
   }
 
-  /** Lost their grip: out through the floor. */
+  /** POV container px → world. */
+  private povWorld(x: number, y: number) {
+    const car = this.endCar!;
+    const cs = Math.cos(car.rotation) * car.scale;
+    const sn = Math.sin(car.rotation) * car.scale;
+    return { x: car.x + x * cs - y * sn, y: car.y + x * sn + y * cs };
+  }
+
+  /** Lost their grip: off they tumble, down the car and out of its end into her mouth. */
   private letGo(c: Clinger) {
     const car = this.endCar!;
-    const cs = Math.cos(car.rotation);
-    const sn = Math.sin(car.rotation);
-    const p = { x: car.x + c.s.x * cs - c.s.y * sn, y: car.y + c.s.x * sn + c.s.y * cs };
+    const p = this.povWorld(c.s.x, c.s.y - (c.s.originY > 0.5 ? 6 * c.scale : -4 * c.scale));
     car.remove(c.s);
     this.add(c.s);
-    c.s.setPosition(Math.round(p.x), Math.round(p.y)).setDepth(D.fall).setOrigin(0.5, 0.5);
+    c.s.setPosition(Math.round(p.x), Math.round(p.y)).setDepth(D.fall).setOrigin(0.5, 0.5).setRotation(0).clearTint();
     c.s.play(`${c.s.texture.key}_held`);
     c.falling = true;
-    c.vy = 20;
-    this.h.popups.squeal('AAAH!', p.x, p.y - 16);
+    c.t = 0;
+    c.x0 = p.x;
+    c.y0 = p.y;
+    c.spin = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 6);
+    this.h.popups.squeal('AAAH!', p.x, p.y - 8 * c.scale);
   }
 
   private fall(c: Clinger, dt: number) {
-    c.vy += 520 * dt;
-    const x = c.s.x + (this.mouthX - c.s.x) * Math.min(1, dt * 4);
-    const y = c.s.y + c.vy * dt;
-    c.s.setPosition(Math.round(x), Math.round(y)).setFlipY(Math.floor(this.time * 8) % 2 === 0);
-    if (y >= MOUTH_Y - 6) this.gulp(c);
+    c.t = Math.min(1, c.t + dt / (T.fallTime * (0.7 + c.scale / 10)));
+    const e = c.t * c.t;
+    const x = c.x0 + (this.mouthX - c.x0) * e;
+    const y = c.y0 + (this.mouthY - c.y0) * e - Math.sin(Math.PI * c.t) * 4 * c.scale;
+    const sc = c.scale + (1 - c.scale) * Math.sqrt(c.t);
+    c.s.setPosition(Math.round(x), Math.round(y)).setScale(Math.max(1, Math.round(sc * 2) / 2));
+    c.s.rotation += c.spin * dt;
+    // out through the far end: now behind the car, in front of her face
+    const h = EL_POV.hole;
+    const vx = x - this.wx(0);
+    if (!c.inside && vx > h.x0 + 4 && vx < h.x1 - 4 && y > h.y0 + 4 && y < h.y1 - 4 && c.t > 0.3) {
+      c.inside = true;
+      c.s.setDepth(D.face + 0.2);
+    }
+    if (c.t >= 1) this.gulp(c);
   }
 
+  /** Chomp. */
   private gulp(c: Clinger) {
     const { scene, fx, popups, events, monster } = this.h;
     c.s.destroy();
     this.clingers.splice(this.clingers.indexOf(c), 1);
     this.eaten++;
-    this.maw?.setFrame(Assets.frame('elMaw', 'gulp'));
-    scene.time.delayedCall(140, () => this.maw?.active && this.maw.setFrame(Assets.frame('elMaw', 'open')));
-    fx.blood(this.mouthX, MOUTH_Y - 4, 8, 90, 0, 1);
-    popups.word('eat', this.mouthX, MOUTH_Y - 30);
+    const mx = this.mouthX;
+    const my = this.mouthY;
+    if (this.maw) this.maw.setFrame(Assets.frame('elMaw', 'gulp'));
+    else this.faceImg?.setFrame(1);
+    scene.time.delayedCall(T.chompTime * 1000, () => {
+      if (this.maw?.active) this.maw.setFrame(Assets.frame('elMaw', 'open'));
+      else if (this.faceImg?.active && !this.maw) this.faceImg.setFrame(0);
+    });
+    fx.blood(mx, my, 40, 200, 0, 1.4);
+    fx.bloodFountain(mx, my - 4, 500);
+    fx.gibs(mx, my, (Math.random() * 3) | 0, Math.random() * 2 - 1, 180);
+    this.bloodyLips();
+    popups.word('eat', mx, my - 40);
     events.emitT('kill', 1, true);
-    events.emitT('score', Score.eat, this.mouthX, MOUTH_Y - 20);
+    events.emitT('score', Score.eat, mx, my - 30);
     monster.heal(T.gulpHeal);
-    popups.text(`+${T.gulpHeal} HP`, this.mouthX + 20, MOUTH_Y - 16, P.monsterLight);
-    this.h.cam.shake(0.2);
+    popups.text(`+${T.gulpHeal} HP`, mx + 30, my - 20, P.monsterLight);
+    this.h.cam.shake(0.3);
+    this.h.hitStop.trigger(2);
+  }
+
+  /** Each bite leaves her lips and chin bloodier. */
+  private bloodyLips() {
+    const face = this.faceBox;
+    if (!face || this.lipStains > 400) return;
+    for (let i = 0; i < T.lipStains; i++) {
+      const a = Math.random() * Math.PI;
+      const r = 6 + Math.random() * 18;
+      const x = this.mouthX + Math.cos(a) * r * 1.3;
+      const y = this.mouthY + Math.sin(a) * r * (Math.random() < 0.3 ? 1.6 : 0.8) - 2;
+      if (!this.onFace(x, y)) continue;
+      const big = Math.random() < 0.4;
+      face.add(this.h.scene.add.image(Math.round(x), Math.round(y), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(Math.random() < 0.6 ? P.blood : P.bloodDark));
+      this.lipStains++;
+    }
+  }
+
+  /** Is this world point on her face (not the transparent around it)? */
+  private onFace(x: number, y: number): boolean {
+    const img = this.faceImg;
+    if (!img) return false;
+    const fx = Math.floor((x - img.x) / img.scaleX);
+    const fy = Math.floor((y - img.y) / img.scaleY);
+    if (fx < 0 || fy < 0 || fx >= img.frame.width || fy >= img.frame.height) return false;
+    const a = this.h.scene.textures.getPixelAlpha(fx, fy, img.texture.key, img.frame.name);
+    return (a ?? 0) > 128;
   }
 
   // ------------------------------------------------------------------ endings
@@ -882,6 +1020,8 @@ export class ElTrain extends MiniGame {
     this.rig = null;
     this.endCar = null;
     this.maw = null;
+    this.faceBox = null;
+    this.faceImg = null;
     this.pool = null;
     this.riders = [];
     this.clingers = [];

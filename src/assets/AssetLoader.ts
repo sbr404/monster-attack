@@ -87,6 +87,7 @@ export const Assets = {
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
+      if (c.mouth) scene.load.spritesheet(`mouth_${c.id}`, c.mouth.url, { frameWidth: 64, frameHeight: 64 });
       if (c.poke) {
         scene.load.image(`pokeHand_${c.id}`, c.poke.hand);
         scene.load.image(`pokeFinger_${c.id}`, c.poke.finger);

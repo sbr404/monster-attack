@@ -129,6 +129,8 @@ export interface CharacterDef {
   hidden?: boolean;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
   faceMouth?: { x: number; y: number };
+  /** El Train finale: a 2-frame strip of 64x64 mouth close-ups (open, chomp; texture `mouth_<id>`) and where the mouth is in a frame. Without it the face portrait and a drawn mouth stand in. */
+  mouth?: { url: string; x: number; y: number };
   /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
   fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
@@ -139,6 +141,7 @@ export const CHARACTERS: CharacterDef[] = [
     skin: 'light',
     face: 'sprites/maxine/face.png',
     faceMouth: { x: 32, y: 51 },
+    mouth: { url: 'sprites/maxine/mouth.png', x: 33, y: 47 },
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
     name: 'MAXINE',
     nameColor: Palette.pink,

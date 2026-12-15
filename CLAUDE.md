@@ -112,7 +112,9 @@ src/
   While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper, floor and furniture (stains on a piece move with it). Tuning `ApartmentTuning`.
 - El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (placeholder rectangles: pillars, deck, a
   three-car `train` container used for the cinematic moments); F starts `minigames/ElTrain`. Side-cut cars (`elSide`),
-  the end view (`elEnd`, grip spots `EL_GRIPS`) and her mouth (`elMaw`) from `art/eltrain.ts`; the hand from the side
+  the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
+  and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
+  open / chomp strip, `mouth_<id>`; Maxine's `public/sprites/maxine/mouth.png`), else the face portrait; the hand from the side
   is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool) and `stainScreen` sticks it to its walls. Tuning `ElTrainTuning`.
