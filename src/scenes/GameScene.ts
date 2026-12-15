@@ -234,7 +234,7 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));
     });
     events.onT('flood', (x) => {
-      this.floods.push(new GooFlood(this, x, fx, popups, events, this.crowd, this.monster));
+      this.floods.push(new GooFlood(this, x, fx, popups, events, this.crowd, this.monster, this.destruction.buildings.map((b) => b.doorX)));
       News.breaking(this.registry, 'chemplant');
       popups.comment('TOXIC!', x, GROUND_Y - 120);
       this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));

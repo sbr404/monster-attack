@@ -26,6 +26,9 @@ export class GooFlood {
   private glow: Phaser.GameObjects.Image;
   private surface: Phaser.GameObjects.Image;
   private stuck = new Set<Civilian>();
+  /** People still to come out of the buildings and ruins around the plant. */
+  private toSpawn = T.floodPeople;
+  private spawnAcc = 0;
   done = false;
 
   constructor(
@@ -36,7 +39,10 @@ export class GooFlood {
     private events: GameEvents,
     private crowd: CrowdSystem,
     private monster: Monster,
+    /** Front doors (x) of the buildings around: people pour out of them. */
+    private doors: number[],
   ) {
+    this.doors = doors.filter((d) => Math.abs(d - x) < T.floodReach);
     this.left = this.right = x;
     const strip = (c: number, a: number, d: number) =>
       scene.add.image(x, GROUND_Y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0, 0).setTint(c).setTintMode(Phaser.TintModes.FILL).setAlpha(a).setDepth(Depth.civilians + d);
@@ -63,6 +69,7 @@ export class GooFlood {
       }
     }
     this.draw();
+    this.spawnPeople(dt);
 
     // bubbles
     const w = this.right - this.left;
@@ -94,6 +101,28 @@ export class GooFlood {
     if (!m.dead && this.depth > 1 && m.x > this.left && m.x < this.right && m.body.bottom > GROUND_Y - 6) m.heal(T.gooHeal * dt);
 
     if (draining && this.depth <= 0 && this.stuck.size === 0) this.destroy();
+  }
+
+  /** Everyone in the buildings and ruins nearby runs out, panicking, straight into the goo. */
+  private spawnPeople(dt: number) {
+    if (this.toSpawn <= 0) return;
+    this.spawnAcc += (dt * T.floodPeople) / T.floodPeopleTime;
+    while (this.spawnAcc >= 1 && this.toSpawn > 0) {
+      this.spawnAcc -= 1;
+      this.toSpawn--;
+      const r = Math.random();
+      const reach = Math.max(40, this.right - this.left);
+      const at = this.left + Math.random() * reach;
+      if (r < 0.35) {
+        // out of a low window, into it
+        this.crowd.eject(at, GROUND_Y - Phaser.Math.Between(16, 32), Math.random() < 0.5 ? -1 : 1);
+      } else {
+        // out of a front door, or crawling out of the rubble
+        const x = r < 0.75 && this.doors.length ? this.doors[(Math.random() * this.doors.length) | 0] + Phaser.Math.Between(-4, 4) : at;
+        const c = this.crowd.spawn(x);
+        c.panic(this.monster.x);
+      }
+    }
   }
 
   private melt(c: Civilian) {

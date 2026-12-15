@@ -165,7 +165,7 @@ src/
   centerpiece (a breakable prop from the `centerpiece` sheet, `art/centerpiece.ts`, e.g. Fort Plaine's statue; `CENTERPIECE_SPEC` gives
   each its sheet and damage stages). Level 3's chemical plant (`chemplant` sheet, `art/chemplant.ts`) takes `CenterpieceTuning.hitsPerStage`
   hits per stage (walking into it doesn't count), then bursts: event `flood` → `systems/GooFlood` (a glowing band along the street;
-  people caught in it go `stuck` and dissolve, the giant soaks up HP, it drains and leaves goo stains). Level 4's stadium (`stadium` sheet, `art/stadium.ts`) bursts the same way into
+  `CenterpieceTuning.floodPeople` run out of the buildings and ruins around it; people caught in it go `stuck` and dissolve, the giant soaks up HP, it drains and leaves goo stains). Level 4's stadium (`stadium` sheet, `art/stadium.ts`) bursts the same way into
   event `stampede` → `systems/Stampede`: `StadiumTuning.fans` tinies pour out of the gate (HUD `FANS LEFT`, registry `fansLeft`);
   a `LevelDef.finale` level is won when the last one is out, not by % wrecked. The
   tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts). The lab comes in from level 3.

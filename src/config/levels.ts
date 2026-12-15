@@ -327,7 +327,7 @@ const FORT_PLAINE: LevelLayout = {
   centerpieces: [{ kind: 'statue', x: 1306 }],
 };
 
-/** Level 3: mid-rises and a rooftop bar, office towers, a square over the subway, the lab and the chemical plant, more towers. */
+/** Level 3: mid-rises and a rooftop bar, office towers, a square over the subway, the chemical plant, garage 2, the lab, more towers. */
 const PORT_ORLEANDER: LevelLayout = {
   buildings: [
     // mid-rises
@@ -360,7 +360,7 @@ const PORT_ORLEANDER: LevelLayout = {
     { x: 1982, cols: 9, floors: 4, style: 'brick', shopFront: true },
     { x: 2450, cols: 9, floors: 5, style: 'brick', shopFront: true },
     { x: 2535, cols: 8, floors: 6, style: 'concrete', shopFront: true },
-    // mid-rises, the lab among them
+    // mid-rises
     { x: 2615, cols: 9, floors: 5, style: 'brick' },
     { x: 2700, cols: 8, floors: 6, style: 'concrete' },
     { x: 2780, cols: 9, floors: 5, style: 'brick' },
@@ -369,9 +369,9 @@ const PORT_ORLEANDER: LevelLayout = {
     // parking garage 2
     { x: 3140, cols: 9, floors: 5, style: 'concrete' },
     { x: 3225, cols: 12, floors: 5, style: 'concrete' },
-    // office towers to the end, Lunch Break 2 near it
+    // a mid-rise, the lab, then office towers to the end, Lunch Break 2 near it
     { x: 3340, cols: 8, floors: 6, style: 'concrete' },
-    { x: 3420, cols: 9, floors: 8, style: 'office' },
+    { x: 3420, cols: 9, floors: 5, style: 'brick' }, // the lab
     { x: 3502, cols: 8, floors: 10, style: 'office' },
     { x: 3576, cols: 10, floors: 9, style: 'office' },
     { x: 3666, cols: 9, floors: 8, style: 'office' },
@@ -635,7 +635,7 @@ export const LEVELS: LevelDef[] = [
     seed: 'port-orleander',
     zones: [CITY],
     lab: true,
-    labAt: 2780,
+    labAt: 3420,
     subway: [2250],
     bars: [700],
     towers: [1470, 4200],

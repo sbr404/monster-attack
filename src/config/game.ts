@@ -333,6 +333,9 @@ export const CenterpieceTuning = {
   dissolve: 1.6,
   /** HP per second the giant soaks up standing in it. */
   gooHeal: 3,
+  /** When it bursts, this many people come running out of the buildings and ruins around it (over this many seconds), into the goo. */
+  floodPeople: 90,
+  floodPeopleTime: 3,
 };
 
 /** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */

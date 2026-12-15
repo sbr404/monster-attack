@@ -128,7 +128,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
 - [x] level 2 Fort Plaine hand-placed (homes, apartments, the square with the founder's statue, 2 garages, 2 sky bars, store-front mid-rises; no lab / subway)
 - [x] level 3 Port Orleander (outskirts) hand-placed: mid-rises + sky bar, office towers + Lunch Break, garage, the square over
-  the subway, the lab, the chemical plant, garage 2, towers + Lunch Break 2
+  the subway, the chemical plant, garage 2, the lab, towers + Lunch Break 2
 - [x] chemical plant centerpiece: 3 damage stages, then the goo flood (people stuck, dissolving; the giant soaks up HP) (`GooFlood`, `CenterpieceTuning`)
 - [x] level 4 The Capital hand-placed: downtown + subway plaza, El Train 1, government quarter, bar, towers + Lunch Break,
   lab, El Train 2, garage, the stadium finale (`finale`: won when the stampede is over, not by %)
