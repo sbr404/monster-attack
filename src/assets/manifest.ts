@@ -112,7 +112,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'elStation', url: 'sprites/eltrain/station.png', frameWidth: EL_STATION_CELL.w, frameHeight: EL_STATION_CELL.h, frames: [...EL_STATION_FRAMES], rects: EL_STATION_RECTS, draw: (pen, f) => drawElStation(pen, f) },
   { key: 'corpsign', frameWidth: 72, frameHeight: 16, frames: [...CORP_SIGN_FRAMES], draw: (pen, f) => drawCorpSign(pen, f) },
   { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
-  { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
+  { key: 'skybar', url: 'sprites/props/skybar.png', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },

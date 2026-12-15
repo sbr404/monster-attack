@@ -127,7 +127,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] tutorial: playtest the trigger positions and texts
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
 - [ ] tuning levels 2-4
-- [ ] character select screen (with per-giant stats) between Title and Map
+- [x] character select screen between Title and Map: line-up, framed face, stat stars, bio (`SelectScene`)
+- [x] stats (power, speed, jump, toughness, appetite) build each giant's tuning (`StatTuning`); bios in `content/bios.txt`
+- [ ] balance the giants' stars; replace the draft bios
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
   shaking the last car over her mouth (WASD), the win squeezes the train
 - [ ] El Train: playtest and tune (`ElTrainTuning`)

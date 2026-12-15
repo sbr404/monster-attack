@@ -1,0 +1,22 @@
+# CHARACTER BIOS (character select screen)
+# One [id] section per giant; its lines are joined and shown in capitals. Keep it to about 3 short sentences.
+
+[maxine]
+Personal trainer from the coast. One protein shake too many and now the gym fits in her pocket.
+She still counts every rep. And every citizen.
+
+[jasiri]
+Marathon champion. She outgrew the track, then the stadium, then the city limits.
+Likes her snacks squished.
+
+[fernanda]
+Circus acrobat who fell into the wrong barrel. Now her backflips level whole blocks.
+The fastest giant alive, and she knows it.
+
+[ruoqiang]
+Retired librarian who finally ran out of patience with overdue books. And with everyone.
+She shushes by stomping.
+
+[kabira]
+Wrestling legend, back from retirement. Slow, heavy and impossible to pin.
+Eats like she trains: seldom, but a lot.

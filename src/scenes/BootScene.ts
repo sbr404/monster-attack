@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { Progress } from '../systems/Progress';
 import { Assets } from '../assets/AssetLoader';
 import { pixelView } from '../systems/View';
 
@@ -15,6 +16,7 @@ export class BootScene extends Phaser.Scene {
   create() {
     pixelView(this);
     Assets.create(this);
+    if (!this.registry.has('character') && Progress.character) this.registry.set('character', Progress.character);
     const params = new URLSearchParams(window.location.search);
     if (params.has('art')) this.scene.start('ArtPreview');
     else if (params.has('play')) this.scene.start('Game', { level: Number(params.get('play')) || 1 });

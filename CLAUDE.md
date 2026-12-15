@@ -45,7 +45,7 @@ src/
     AssetLoader.ts   loads PNGs with `url`, else generates the procedural placeholder
     art/*.ts         procedural placeholder painters (pixel-by-pixel, palette colours only)
     Pen.ts           tiny pixel drawing helper
-  scenes/            Boot, Title, Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
+  scenes/            Boot, Title, Select (character), Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
   minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage, ApartmentSquish, ElTrain
@@ -58,8 +58,9 @@ src/
   losing: GameOver (Enter retry, Esc map). `TEST_LEVEL` (id 0, `test: true`; V on the title screen) lines up every
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
-  `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set. A character-select
-  screen (with per-giant stats) will go between Title and Map.
+  `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set (384x216 PNG; the bottom 44 px sit
+  under the info panel). Title → Select (`SelectScene`: the line-up, her framed face, stat stars and bio; the pick is
+  saved as `Progress.character`) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
   stats fade out; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
@@ -68,7 +69,9 @@ src/
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
   line, body, hand points (plus `handFrames`: the fist per sheet frame, which held things follow), reach boxes, anim prefix, tuning. `Monster` reads everything
-  from the def; never hard-code a character's pixel offsets in `Monster.ts`. `hidden` keeps a giant off the title
+  from the def; never hard-code a character's pixel offsets in `Monster.ts`. Her `stats` (power, speed, jump,
+  toughness, appetite: 1-5 stars) build her `tuning` (`statsTuning`, values per star in `StatTuning`, `config/game.ts`):
+  balance the giants there, not in `tuning`. Her `bio` comes from `src/content/bios.txt` (user-editable). `hidden` keeps a giant off the title
   screen (`PLAYABLE` is the list on offer; `getCharacter` falls back to its first). The chosen
   id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
@@ -194,7 +197,7 @@ the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined,
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
-Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck and the subway entrance are user-editable PNGs
+Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck, the rooftop bar's furniture (`props/skybar.png`) and the subway entrance are user-editable PNGs
 (`public/sprites/buildings|vehicles|props/`, layout in `docs/SPRITES.md`); their code painters
 are only a fallback. When adding frames to one of those sheets, append them and extend the
 PNG too (regenerate `docs/sprite-guides/`).

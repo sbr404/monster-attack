@@ -80,8 +80,25 @@ export const SprintTuning = {
   damage: 1,
 };
 
+/**
+ * Character stats (1-5 stars each, `CharacterDef.stats`) → her tuning: each value is `base + per * stars`.
+ * power: punch damage and stomp damage (×); speed: walk speed; jump: jump strength; toughness: max HP;
+ * appetite: hunger drain and the HP an eaten person gives.
+ */
+export const StatTuning = {
+  punchDamage: { base: 1, per: 1 },
+  stompMul: { base: 0.8, per: 0.1 },
+  walkSpeed: { base: 55, per: 3 },
+  jumpVelocity: { base: -220, per: -11 },
+  maxHp: { base: 70, per: 10 },
+  hungerPerSecond: { base: 0.6, per: 0.2 },
+  eatHeal: { base: 9, per: 3 },
+};
+
 export const MonsterTuning = {
   maxHp: 100,
+  /** Stomp damage multiplier (from her power). */
+  stompMul: 1,
   hungerPerSecond: 1.2,
   walkSpeed: 70,
   jumpVelocity: -230,
@@ -187,7 +204,7 @@ export const ThrowTuning = {
 
 /** Levels: the city is won once this share of all its storeys is gone. */
 export const LevelTuning = {
-  winRatio: 0.95,
+  winRatio: 0.9,
   /** Seconds between the last storey falling and the win screen. */
   winDelay: 1.6,
   /** The victory lap: a big shake, then a dutch angle (radians) with the lens look for this long (s). */

@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { Progress } from '../systems/Progress';
-import { makeLabel, makeShout } from '../assets/art/shout';
+import { makeShout } from '../assets/art/shout';
 import { PLAYABLE, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
@@ -15,15 +15,12 @@ const COL_W = 196;
 const COL_CX = COL_X + COL_W / 2;
 
 /**
- * Start screen: title, credit, character select (Left/Right or the arrows), a short
- * blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
+ * Start screen: title, credit, the last chosen giant, a short blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
  */
 export class TitleScene extends Phaser.Scene {
   private input2!: InputMap;
   private index = 0;
   private hero!: Phaser.GameObjects.Sprite;
-  private heroName!: Phaser.GameObjects.Image;
-  private namePlate!: Phaser.GameObjects.Rectangle;
   private popup: Phaser.GameObjects.Container | null = null;
   private keyC!: Phaser.Input.Keyboard.Key;
   /** Secret: V jumps to the test street with every mini-game building. */
@@ -63,14 +60,6 @@ export class TitleScene extends Phaser.Scene {
       },
     });
 
-    // name plate with arrows
-    const plateY = 100;
-    this.namePlate = this.add.rectangle(COL_CX, plateY, COL_W - 36, 24, P.ink, 0.9).setStrokeStyle(1, P.white);
-    this.heroName = this.add.image(COL_CX, plateY, '__DEFAULT').setOrigin(0.5);
-    if (PLAYABLE.length > 1) {
-      this.arrow(COL_X + 8, plateY, '<', -1);
-      this.arrow(COL_X + COL_W - 8, plateY, '>', 1);
-    }
     this.showCharacter();
 
     // the pitch
@@ -132,27 +121,12 @@ export class TitleScene extends Phaser.Scene {
       });
   }
 
-  private arrow(x: number, y: number, ch: string, dir: number) {
-    const t = this.add.bitmapText(x, y - 7, 'font', ch).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
-    t.setInteractive({ useHandCursor: true }).on('pointerdown', () => !this.popup && this.cycle(dir));
-    this.tweens.add({ targets: t, x: x + dir, duration: 300, yoyo: true, repeat: -1, onUpdate: () => (t.x = Math.round(t.x)) });
-  }
-
-  private cycle(dir: number) {
-    const n = PLAYABLE.length;
-    this.index = (this.index + n + dir) % n;
-    this.showCharacter();
-    Sfx.of(this).play('select');
-  }
-
+  /** The giant picked last stands on the street (she's chosen on the next screen). */
   private showCharacter() {
     const def = PLAYABLE[this.index];
-    this.registry.set('character', def.id);
     // small sprites are doubled so every giant looks giant on the title
     const scale = def.frameHeight <= 64 ? 2 : 1;
     this.hero.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setScale(scale).play(`${def.anim}_idle`);
-    this.heroName.setTexture(makeLabel(this, def.name, 18, def.nameColor));
-    this.namePlate.setStrokeStyle(1, def.nameColor);
   }
 
   /** The controls list in a popup panel over everything. */
@@ -184,8 +158,7 @@ export class TitleScene extends Phaser.Scene {
 
   private start() {
     if (this.popup) return;
-    // (a character-select screen with stats will sit between here and the map)
-    this.scene.start('Map');
+    this.scene.start('Select');
   }
 
   update() {
@@ -195,8 +168,6 @@ export class TitleScene extends Phaser.Scene {
       this.scene.start('Game', { level: 0 });
       return;
     }
-    if (this.input2.pressed('left')) this.cycle(-1);
-    else if (this.input2.pressed('right')) this.cycle(1);
     if (this.input2.pressed('start')) this.start();
   }
 }

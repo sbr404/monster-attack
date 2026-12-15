@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
 import { makeShout } from '../assets/art/shout';
@@ -202,27 +203,9 @@ export class UIScene extends Phaser.Scene {
 
   /** A comic-panel frame round her face, built about its centre (so it can pop and tilt); `W` is its size. */
   private facePanel(key: string, mood: ReactionShot['mood']): { box: Phaser.GameObjects.Container; W: number } {
-    const S = 64;
-    const B = 4; // ink, white, white, ink
-    const W = S + B * 2;
-    const back = mood === 'angry' ? P.bloodLight : mood === 'gloat' ? P.yellow : P.pink;
-    const shade = mood === 'angry' ? P.blood : mood === 'gloat' ? P.orange : P.dusk;
-    const rect = (c: number, x: number, y: number, w: number, h: number) =>
-      this.add.image(x, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(w, h).setTint(c).setTintMode(Phaser.TintModes.FILL);
-    const h = W / 2;
-    const parts: Phaser.GameObjects.GameObject[] = [
-      rect(P.ink, -h + 2, -h + 2, W, W), // drop shadow
-      rect(P.ink, -h, -h, W, W),
-      rect(P.white, -h + 1, -h + 1, W - 2, W - 2),
-      rect(P.ink, -h + 3, -h + 3, W - 6, W - 6),
-      rect(back, -h + B, -h + B, S, S),
-    ];
-    // comic stripes behind her
-    for (let i = 0; i < 4; i++) parts.push(rect(shade, -h + B, -h + B + 6 + i * 16, S, 4));
-    const tex = this.textures.get(key).getSourceImage();
-    const cx = Math.max(0, (tex.width - S) >> 1);
-    parts.push(this.add.image(-h + B - cx, -h + B, key).setOrigin(0).setCrop(cx, 0, S, S));
-    return { box: this.add.container(0, 0, parts).setDepth(BAR_DEPTH + 2), W };
+    const p = facePanel(this, key, mood);
+    p.box.setDepth(BAR_DEPTH + 2);
+    return p;
   }
 
   /** Where the panel's centre sits: the lower left, above the ticker and the bars (`low`: a standing portrait, its face down on the screen's edge). */

@@ -3,6 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH, RES } from './config/game';
 import { hex, Palette } from './config/palette';
 import { BootScene } from './scenes/BootScene';
 import { ArtPreviewScene } from './scenes/ArtPreviewScene';
+import { SelectScene } from './scenes/SelectScene';
 import { TitleScene } from './scenes/TitleScene';
 import { GameScene } from './scenes/GameScene';
 import { UIScene } from './scenes/UIScene';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
     zoom: fitZoom(),
   },
   // Physics systems are configured per scene (see GameScene).
-  scene: [BootScene, TitleScene, MapScene, GameScene, UIScene, GameOverScene, ResultsScene, EndScene, ArtPreviewScene],
+  scene: [BootScene, TitleScene, SelectScene, MapScene, GameScene, UIScene, GameOverScene, ResultsScene, EndScene, ArtPreviewScene],
 });
 
 // Keep the zoom filling the window as it resizes.

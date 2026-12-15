@@ -115,7 +115,7 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('kills', 0);
     this.registry.set('eaten', 0);
     this.registry.set('cityDestroyed', 0);
-    this.registry.set('hp', MonsterTuning.maxHp);
+    this.registry.set('hp', getCharacter(this.registry.get('character')).tuning.maxHp);
     this.registry.set('cinematic', false);
     this.registry.set('portrait', null);
 
@@ -312,7 +312,7 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('superMax', this.monster.def.superAttack.kills);
     this.registry.set('particles', this.fxLayer.alive + this.decalLayer.alive);
 
-    // the city falls: 95% of its storeys gone wins the level
+    // the city falls: 90% of its storeys gone wins the level
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
     const gone = 1 - standing / this.storeys;
     this.registry.set('cityDestroyed', gone);
@@ -360,6 +360,9 @@ export class GameScene extends Phaser.Scene {
 
   /** Lay out the street from the level's zones: a row of buildings of random size and style with gaps between. */
   private buildCity() {
+    // (left over from the last level otherwise: a stale lab and its sign)
+    this.labBuilding = null;
+    this.lab = null;
     this.flatPlans.clear();
     this.flatBuildings = [];
     const rnd = new Phaser.Math.RandomDataGenerator([this.def.seed]);

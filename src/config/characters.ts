@@ -1,5 +1,6 @@
 import type { FistTone } from '../assets/art/skybar';
-import { MonsterTuning } from './game';
+import { MonsterTuning, StatTuning } from './game';
+import RAW_BIOS from '../content/bios.txt?raw';
 import { Palette } from './palette';
 import RAW_LINES from '../content/lines.txt?raw';
 
@@ -38,6 +39,46 @@ const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
     }
     cur?.push(line.toUpperCase());
   }
+}
+
+export const STAT_KEYS = ['power', 'speed', 'jump', 'toughness', 'appetite'] as const;
+export type StatKey = (typeof STAT_KEYS)[number];
+export type CharacterStats = Record<StatKey, number>;
+
+/** Stars → tuning (`StatTuning` in config/game.ts). */
+export function statsTuning(st: CharacterStats): typeof MonsterTuning {
+  const v = (k: keyof typeof StatTuning, stars: number) => StatTuning[k].base + StatTuning[k].per * stars;
+  return {
+    ...MonsterTuning,
+    punchDamage: Math.round(v('punchDamage', st.power)),
+    stompMul: v('stompMul', st.power),
+    walkSpeed: Math.round(v('walkSpeed', st.speed)),
+    jumpVelocity: Math.round(v('jumpVelocity', st.jump)),
+    maxHp: Math.round(v('maxHp', st.toughness)),
+    hungerPerSecond: v('hungerPerSecond', st.appetite),
+    eatHeal: Math.round(v('eatHeal', st.appetite)),
+  };
+}
+
+/** Bios from `src/content/bios.txt` (`[id]` sections, lines joined). */
+const BIOS: Record<string, string> = {};
+{
+  let cur: string | null = null;
+  for (const raw of RAW_BIOS.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const head = /^\[(\w+)\]$/.exec(line);
+    if (head) {
+      cur = head[1].toLowerCase();
+      BIOS[cur] = '';
+      continue;
+    }
+    if (cur) BIOS[cur] = (BIOS[cur] ? BIOS[cur] + ' ' : '') + line.toUpperCase();
+  }
+}
+
+function bioFor(id: string): string {
+  return BIOS[id] ?? '';
 }
 
 function linesFor(id: string): Record<SayKind, string[]> {
@@ -115,7 +156,12 @@ export interface CharacterDef {
   deathLift: number;
   /** Portrait for the title screen. */
   portrait: { key: string; frame: number | string };
+  /** Her tuning, built from `stats` (`statsTuning`). */
   tuning: typeof MonsterTuning;
+  /** 1-5 stars each, shown on the character select screen; they set her tuning. */
+  stats: CharacterStats;
+  /** A short bio for the character select screen (`content/bios.txt`). */
+  bio: string;
   /** Her signature quirks (see `QuirkKind`). */
   quirks: QuirkKind[];
   lines: Record<SayKind, string[]>;
@@ -140,7 +186,7 @@ export interface CharacterDef {
   fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
 
-export const CHARACTERS: CharacterDef[] = [
+const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'maxine',
     skin: 'light',
@@ -177,7 +223,8 @@ export const CHARACTERS: CharacterDef[] = [
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
     deathLift: 28,
     portrait: { key: 'maxine_portrait', frame: 0 },
-    tuning: { ...MonsterTuning, walkSpeed: 58, jumpVelocity: -250, punchDamage: 3 },
+    stats: { power: 2, speed: 1, jump: 3, toughness: 3, appetite: 3 },
+    bio: bioFor('maxine'),
     quirks: ['flick'],
     lines: linesFor('maxine'),
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
@@ -217,7 +264,8 @@ export const CHARACTERS: CharacterDef[] = [
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
     deathLift: 28,
     portrait: { key: 'ruoqiang_idle', frame: 0 },
-    tuning: { ...MonsterTuning, walkSpeed: 64, jumpVelocity: -255, punchDamage: 3 },
+    stats: { power: 2, speed: 3, jump: 3, toughness: 3, appetite: 3 },
+    bio: bioFor('ruoqiang'),
     quirks: ['juggle'],
     lines: linesFor('ruoqiang'),
     superAttack: { kind: 'inhale', name: 'DEEP BREATH!', kills: 250, anim: 'idle', reach: 80 },
@@ -260,7 +308,8 @@ export const CHARACTERS: CharacterDef[] = [
     grabGround: { dx: 0, w: 32, low: -4, high: 30 },
     deathLift: 26,
     portrait: { key: 'jasiri_idle', frame: 0 },
-    tuning: { ...MonsterTuning, walkSpeed: 62, jumpVelocity: -260, punchDamage: 4 },
+    stats: { power: 3, speed: 2, jump: 4, toughness: 3, appetite: 3 },
+    bio: bioFor('jasiri'),
     quirks: ['squish', 'zap'],
     lines: linesFor('jasiri'),
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
@@ -298,7 +347,8 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 30,
     portrait: { key: 'kabira_idle', frame: 0 },
     // heavy: slower, lower jumps, hits hard, gets hungry slower
-    tuning: { ...MonsterTuning, walkSpeed: 56, jumpVelocity: -215, punchDamage: 5, hungerPerSecond: 1 },
+    stats: { power: 4, speed: 1, jump: 1, toughness: 3, appetite: 2 },
+    bio: bioFor('kabira'),
     quirks: ['handful', 'spike'],
     lines: linesFor('kabira'),
     superAttack: { kind: 'stomp', name: 'BODY SLAM!', kills: 280, anim: 'jump', reach: 100 },
@@ -340,12 +390,15 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'fernanda_idle', frame: 0 },
     // a dancer: light on her feet, quick, high jumps, softer punches
-    tuning: { ...MonsterTuning, walkSpeed: 70, jumpVelocity: -275, punchDamage: 3 },
+    stats: { power: 2, speed: 5, jump: 5, toughness: 3, appetite: 3 },
+    bio: bioFor('fernanda'),
     quirks: ['juggle'],
     lines: linesFor('fernanda'),
     superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
 ];
+
+export const CHARACTERS: CharacterDef[] = DEFS.map((d) => ({ ...d, tuning: statsTuning(d.stats) }));
 
 /** The giants on offer (not hidden). */
 export const PLAYABLE: CharacterDef[] = CHARACTERS.filter((c) => !c.hidden);

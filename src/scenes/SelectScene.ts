@@ -1,0 +1,133 @@
+import * as Phaser from 'phaser';
+import { makeLabel, makeShout } from '../assets/art/shout';
+import { PLAYABLE, STAT_KEYS, getCharacter, type CharacterDef } from '../config/characters';
+import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
+import { Palette as P } from '../config/palette';
+import { Sfx } from '../systems/audio/Sfx';
+import { facePanel } from '../systems/FacePanel';
+import { InputMap } from '../systems/Input';
+import { Progress } from '../systems/Progress';
+import { reactionFace } from '../systems/Reactions';
+import { pixelView } from '../systems/View';
+
+/** The info panel on the right. */
+const PANEL = { x: 222, y: 26, w: 158, h: 166 };
+/** Where the line-up stands: first giant's x and the step between them. */
+const LINE = { x0: 34, step: 52 };
+const STARS = 5;
+
+/**
+ * Character select (Title → here → Map): the giants line up on the street, the chosen one lit, and the panel shows
+ * her name, framed face, stats (1-5 stars) and bio. A / D or the arrows (or a click) choose, Enter goes, Esc back.
+ */
+export class SelectScene extends Phaser.Scene {
+  private input2!: InputMap;
+  private index = 0;
+  private giants: Phaser.GameObjects.Sprite[] = [];
+  private info: Phaser.GameObjects.GameObject[] = [];
+
+  constructor() {
+    super('Select');
+  }
+
+  create() {
+    pixelView(this);
+    this.input2 = new InputMap(this);
+    this.giants = [];
+    this.info = [];
+    this.add.image(0, 0, 'sky').setOrigin(0);
+    this.add.tileSprite(0, GROUND_Y - 96, GAME_WIDTH, 110, 'skylineFar').setOrigin(0);
+    this.add.tileSprite(0, GROUND_Y - 86, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setTilePosition(140, 0);
+    this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
+    this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0);
+
+    PLAYABLE.forEach((def, i) => {
+      // small sprites are doubled so every giant looks giant
+      const scale = def.frameHeight <= 64 ? 2 : 1;
+      const s = this.add
+        .sprite(LINE.x0 + i * LINE.step, GROUND_Y, 'monster')
+        .setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight)
+        .setScale(scale)
+        // out of step with each other
+        .play({ key: `${def.anim}_idle`, startFrame: i % Math.max(1, this.anims.get(`${def.anim}_idle`)?.frames.length ?? 1) });
+      s.setInteractive({ useHandCursor: true, pixelPerfect: true }).on('pointerdown', () => (i === this.index ? this.go() : this.pick(i)));
+      this.giants.push(s);
+    });
+
+    this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0);
+    this.add
+      .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 9, 'font', 'A / D: CHOOSE    ENTER: GO!    ESC: BACK')
+      .setOrigin(0.5, 0)
+      .setLetterSpacing(-1)
+      .setTint(P.silver)
+      .setDepth(5);
+
+    this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
+    this.pick(this.index, true);
+  }
+
+  private pick(i: number, quiet = false) {
+    this.index = i;
+    const def = PLAYABLE[i];
+    this.registry.set('character', def.id);
+    this.giants.forEach((s, k) => {
+      const on = k === i;
+      // the chosen one steps up in front, the rest wait in the shade
+      s.setDepth(on ? 2 : 1);
+      if (on) s.clearTint();
+      else s.setTint(P.slate);
+    });
+    if (!quiet) {
+      Sfx.of(this).play('select');
+      const s = this.giants[i];
+      const sx = s.scaleX;
+      this.tweens.add({ targets: s, scaleY: s.scaleY * 1.04, scaleX: sx * 0.97, duration: 90, yoyo: true });
+    }
+    this.showInfo(def);
+  }
+
+  /** Name, framed face, stat stars and bio in the right-hand panel. */
+  private showInfo(def: CharacterDef) {
+    for (const o of this.info) o.destroy();
+    this.info = [];
+    const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => (this.info.push(o), o);
+    const { x, y, w, h } = PANEL;
+    keep(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(1, def.nameColor));
+    keep(this.add.image(x + w / 2, y + 10, makeLabel(this, def.name, 18, def.nameColor)).setOrigin(0.5));
+
+    // her face, framed (a random one of her faces)
+    const key = reactionFace(this.textures, def, 'happy');
+    if (key) {
+      const { box, W } = facePanel(this, key, 'happy');
+      box.setPosition(x + 6 + W / 2, y + 22 + W / 2);
+      keep(box);
+    }
+
+    // stats: label, then a row of stars (pips)
+    const sx = x + 86;
+    STAT_KEYS.forEach((k, i) => {
+      const ry = y + 24 + i * 14;
+      keep(this.add.bitmapText(sx, ry, 'fontPlain', k.toUpperCase()).setLetterSpacing(-1).setTint(P.silver));
+      for (let p = 0; p < STARS; p++) {
+        const lit = p < def.stats[k];
+        keep(this.add.rectangle(sx + p * 13, ry + 7, 11, 4, lit ? P.yellow : P.slate).setOrigin(0));
+      }
+    });
+
+    keep(this.add.bitmapText(x + 6, y + 102, 'font', def.bio).setLetterSpacing(-1).setMaxWidth(w - 12).setTint(P.peach));
+  }
+
+  private go() {
+    Progress.character = PLAYABLE[this.index].id;
+    Sfx.of(this).play('select');
+    this.scene.start('Map');
+  }
+
+  update() {
+    const n = PLAYABLE.length;
+    if (this.input2.pressed('left')) this.pick((this.index + n - 1) % n);
+    else if (this.input2.pressed('right')) this.pick((this.index + 1) % n);
+    else if (this.input2.pressed('start')) this.go();
+    else if (this.input2.pressed('menu')) this.scene.start('Title');
+  }
+}

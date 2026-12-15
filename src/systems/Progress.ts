@@ -32,6 +32,7 @@ interface SaveData {
 }
 
 const KEY = 'monster-attack.save';
+const CHAR_KEY = 'monster-attack.character';
 
 function fresh(): SaveData {
   return { v: 1, unlocked: 1, last: {}, best: {} };
@@ -40,6 +41,23 @@ function fresh(): SaveData {
 /** The campaign save (localStorage): unlocked levels and results. Survives a reload. */
 export const Progress = {
   data: load(),
+
+  /** The giant picked last on the character select screen (null: never picked). */
+  get character(): string | null {
+    try {
+      return localStorage.getItem(CHAR_KEY);
+    } catch {
+      return null;
+    }
+  },
+
+  set character(id: string | null) {
+    try {
+      if (id) localStorage.setItem(CHAR_KEY, id);
+    } catch {
+      // no storage: it just isn't remembered
+    }
+  },
 
   get unlocked(): number {
     return Math.min(LEVELS.length, this.data.unlocked);

@@ -82,6 +82,11 @@ See `docs/sprite-guides/hotdog.png` and `icecream.png`.
 ### `subway.png`: 48x32 cells, 2 columns
 `intact` (stairs, railing, lamps, sign) and `wrecked` (after the Rush Hour mini-game).
 
+### `skybar.png`: 32x24 cells, 18 in a row
+Sky High Bar's rooftop furniture, each whole then broken: `counter counterBroken table tableBroken sign signBroken`,
+then `door lights` (no broken versions), `chair chairBroken lounger loungerBroken plant plantBroken bucket bucketBroken
+post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sprite-guides/skybar.png`.
+
 ## Apartment Squish: `public/sprites/apartment/`
 
 ### `room.png`: one 400x232 frame
