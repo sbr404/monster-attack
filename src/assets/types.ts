@@ -17,6 +17,11 @@ export interface SheetAsset {
   frames: readonly string[];
   /** Optional URL (relative to /public) of a real spritesheet PNG. */
   url?: string;
+  /**
+   * For a `url` sheet that isn't a fixed grid: each frame's box in the PNG, [x, y, w, h], by name.
+   * (The procedural fallback still draws a grid of frameWidth x frameHeight cells, from each cell's top-left.)
+   */
+  rects?: Record<string, readonly [number, number, number, number]>;
   /** Columns used when generating the sheet procedurally. */
   columns?: number;
   /** Procedural placeholder painter, called once per frame. */

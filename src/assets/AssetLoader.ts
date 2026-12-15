@@ -104,7 +104,8 @@ export const Assets = {
   preload(scene: Phaser.Scene) {
     scene.load.font(SHOUT_FONT, 'fonts/Anton-Regular.ttf', 'truetype');
     for (const s of SHEETS) {
-      if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+      if (s.url && s.rects) scene.load.image(s.key, s.url);
+      else if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
     // Apartment Squish: the pointing hand and the fingertip (shared until each giant has her own, `CharacterDef.poke`)
     scene.load.image('pokeHand', 'sprites/hands/point.png');
@@ -129,6 +130,14 @@ export const Assets = {
   create(scene: Phaser.Scene) {
     for (const s of SHEETS) {
       if (!scene.textures.exists(s.key)) generateSheet(scene, s);
+      else if (s.rects) {
+        // a free-form sheet: cut the named boxes out of the loaded image
+        const tex = scene.textures.get(s.key);
+        s.frames.forEach((name, i) => {
+          const r = s.rects![name];
+          if (r && !tex.has(String(i))) tex.add(i, 0, r[0], r[1], r[2], r[3]);
+        });
+      }
     }
     if (!scene.textures.exists(BOUNCE_KEY)) raisedCopy(scene, 'vehicles', BOUNCE_KEY);
     // character fist art is drawn big; shrink it to close-up scale (box filter, crisp alpha)

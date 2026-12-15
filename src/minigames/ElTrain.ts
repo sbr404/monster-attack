@@ -509,7 +509,7 @@ export class ElTrain extends MiniGame {
 
   /** The broken fitting's sprite over the car's art, above the stains, behind the riders. */
   private patch(f: ElBreak) {
-    const img = this.h.scene.add.image(Math.round(this.lu(f.x - 1)), Math.round(this.lv(f.y)), 'elBreaks', Assets.frame('elBreaks', f.kind)).setOrigin(0);
+    const img = this.h.scene.add.image(Math.round(this.lu(f.x)), Math.round(this.lv(f.y)), 'elBreaks', Assets.frame('elBreaks', f.kind)).setOrigin(0);
     this.car?.addAt(img, 1 + this.stains + this.patches);
     this.patches++;
   }
@@ -1157,6 +1157,7 @@ export class ElTrain extends MiniGame {
       this.h.cam.shake(1);
       this.h.cam.wobble(0.06);
       popups.comment('SQUEEZED!', st.x, st.deckY - 40);
+      st.breakTrack();
       this.victory();
     });
     // a crowd gathers below to gawk; she picks the wreckage up and drops it on them

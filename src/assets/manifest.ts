@@ -13,7 +13,7 @@ import { KEY_FRAMES, drawKey } from './art/keys';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
 import { APARTMENT_FRAMES, ROOM, drawApartment, drawRoomFrame } from './art/apartment';
-import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_MAW_FRAMES, EL_POV, EL_SIDE, EL_STATION_CELL, EL_STATION_FRAMES, drawElBreak, drawElMaw, drawElPov, drawElSide, drawElStation } from './art/eltrain';
+import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_BREAK_RECTS, EL_STATION_RECTS, EL_MAW_FRAMES, EL_POV, EL_SIDE, EL_STATION_CELL, EL_STATION_FRAMES, drawElBreak, drawElMaw, drawElPov, drawElSide, drawElStation } from './art/eltrain';
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
@@ -104,8 +104,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'elSide', url: 'sprites/eltrain/side.png', frameWidth: EL_SIDE.w, frameHeight: EL_SIDE.h, frames: ['main'], draw: (pen) => drawElSide(pen) },
   { key: 'elPov', url: 'sprites/eltrain/pov.png', frameWidth: EL_POV.w, frameHeight: EL_POV.h, frames: ['main'], draw: (pen) => drawElPov(pen) },
   { key: 'elMaw', url: 'sprites/eltrain/maw.png', frameWidth: 64, frameHeight: 40, frames: [...EL_MAW_FRAMES], draw: (pen, f) => drawElMaw(pen, f) },
-  { key: 'elBreaks', url: 'sprites/eltrain/breaks.png', frameWidth: EL_BREAK_CELL, frameHeight: EL_BREAK_CELL, frames: [...EL_BREAK_FRAMES], draw: (pen, f) => drawElBreak(pen, f) },
-  { key: 'elStation', url: 'sprites/eltrain/station.png', frameWidth: EL_STATION_CELL.w, frameHeight: EL_STATION_CELL.h, frames: [...EL_STATION_FRAMES], draw: (pen, f) => drawElStation(pen, f) },
+  { key: 'elBreaks', url: 'sprites/eltrain/breaks.png', frameWidth: EL_BREAK_CELL, frameHeight: EL_BREAK_CELL, frames: [...EL_BREAK_FRAMES], rects: EL_BREAK_RECTS, draw: (pen, f) => drawElBreak(pen, f) },
+  { key: 'elStation', url: 'sprites/eltrain/station.png', frameWidth: EL_STATION_CELL.w, frameHeight: EL_STATION_CELL.h, frames: [...EL_STATION_FRAMES], rects: EL_STATION_RECTS, draw: (pen, f) => drawElStation(pen, f) },
   { key: 'corpsign', frameWidth: 72, frameHeight: 16, frames: [...CORP_SIGN_FRAMES], draw: (pen, f) => drawCorpSign(pen, f) },
   { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
   { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },

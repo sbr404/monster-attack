@@ -16,11 +16,12 @@ export const EL_SIDE = {
 } as const;
 
 /** Side car fittings that break as the finger passes them (car px): windows, grab poles, bench seats. */
+/** Each is also where its broken sprite goes (its box in `breaks.png`, top-left at x, y). */
 export type ElBreak = { kind: 'window' | 'pole' | 'seat'; x: number; y: number; w: number; h: number };
 export const EL_BREAKS: ElBreak[] = [
-  ...[10, 40, 70, 100, 130, 160].map((x) => ({ kind: 'window' as const, x, y: 10, w: 22, h: 14 })),
-  ...[60, 120].map((x) => ({ kind: 'pole' as const, x, y: 8, w: 1, h: EL_SIDE.floor - 8 })),
-  ...[12, 72, 132].map((x) => ({ kind: 'seat' as const, x, y: 35, w: 40, h: 6 })),
+  ...[6, 41, 76, 111, 146].map((x) => ({ kind: 'window' as const, x, y: 9, w: 32, h: 19 })),
+  ...[55, 116].map((x) => ({ kind: 'pole' as const, x, y: 13, w: 11, h: 35 })),
+  ...[12, 72, 132].map((x) => ({ kind: 'seat' as const, x, y: 25, w: 41, h: 23 })),
 ];
 
 /**
@@ -51,14 +52,23 @@ export const EL_POV_GRIPS: { x: number; y: number; n: 1 | 2 | 3; layer: ElGripLa
 
 export const EL_MAW_FRAMES = ['open', 'gulp'] as const;
 
-/** The side car's broken fittings (one cell each, drawn from the cell's top-left = the fitting's `x - 1, y`). */
+/** The side car's broken fittings: their boxes in `breaks.png` (the fallback draws 40x40 cells). */
 export const EL_BREAK_CELL = 40;
 export const EL_BREAK_FRAMES = ['window', 'pole', 'seat'] as const;
+export const EL_BREAK_RECTS = { window: [0, 0, 32, 19], pole: [32, 0, 11, 35], seat: [44, 12, 41, 23] } as const;
 
-/** The street model: one cell each for a car, a crushed car, a pillar and a piece of the track deck. */
-export const EL_STATION_CELL = { w: 52, h: 100 };
-export const EL_STATION_FRAMES = ['car', 'wreck', 'pillar', 'deck'] as const;
-export const EL_STREET_CAR = { w: 50, h: 22 };
+/** The street model (`station.png`, free-form): a car, a crushed car, the track deck and a pillar, whole and broken. */
+export const EL_STATION_CELL = { w: 57, h: 100 };
+export const EL_STATION_FRAMES = ['car', 'wreck', 'pillar', 'deck', 'deckBroken', 'pillarBroken'] as const;
+export const EL_STATION_RECTS = {
+  car: [0, 0, 50, 24],
+  wreck: [52, 1, 31, 21],
+  deck: [0, 31, 52, 7],
+  deckBroken: [0, 47, 57, 17],
+  pillar: [84, 0, 25, 100],
+  pillarBroken: [110, 45, 25, 55],
+} as const;
+export const EL_STREET_CAR = { w: 50, h: 24 };
 
 const BODY = P.silver;
 const STRIPE = P.navy;
@@ -249,9 +259,16 @@ export function drawElStation(pen: Pen, frame: string) {
     }
     pen.rect(6, 17, 3, 3, P.blood).rect(19, 18, 4, 2, P.bloodDark).px(12, 19, P.blood);
     pen.outline(P.ink);
-  } else if (frame === 'pillar') {
-    pen.rect(0, 0, 8, 100, P.slate).vline(1, 0, 100, P.steel).vline(7, 0, 100, P.ink);
-    for (let y = 8; y < 100; y += 16) pen.hline(0, y, 8, P.navy);
+  } else if (frame === 'pillar' || frame === 'pillarBroken') {
+    const [, , pw, ph] = EL_STATION_RECTS[frame];
+    for (const x of [2, 14]) {
+      pen.rect(x, 0, 9, ph - 3, P.slate).vline(x + 1, 0, ph - 3, P.steel).vline(x + 8, 0, ph - 3, P.ink);
+      for (let y = 8; y < ph; y += 16) pen.hline(x, y, 9, P.navy);
+    }
+    pen.rect(0, ph - 3, pw, 3, P.gray);
+    if (frame === 'pillarBroken') pen.clear(0, 0, pw, 4);
+  } else if (frame === 'deckBroken') {
+    pen.line(0, 2, 20, 4, P.steel, 4).line(20, 4, 40, 13, P.steel, 4).line(40, 13, 56, 12, P.steel, 3).outline(P.ink);
   } else {
     pen.rect(0, 0, 52, 6, P.steel).hline(0, 0, 52, P.gray).hline(0, 5, 52, P.ink);
     for (let x = 3; x < 52; x += 8) pen.px(x, 3, P.gray);

@@ -97,17 +97,18 @@ the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.pn
 ### `side.png`: one 184x60 frame
 The car cut open from the side (stages 1 and 2): back wall with windows, poles, bench seats, floor (top at y 48),
 bogies. The far (left) end is closed, the right end open above y 20 (the finger comes in there). The fittings that
-break sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): windows every 30px from x 10 (22x14 at y 10), poles at x 60
-and 120, seats (40x6 at y 35) from x 12, 72, 132.
+break sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): five windows (32x19 at y 9) from x 6, 41, 76, 111, 146; poles
+(11x35 at y 13) at x 55 and 116; seats (41x23 at y 25) at x 12, 72, 132.
 
-### `breaks.png`: 40x40 cells: `window pole seat`
-Each fitting broken, drawn over the car where the finger passed. A cell's top-left goes on the fitting's
-`x - 1, y` (so the window's frame is drawn 1px in from the cell's left edge).
+### `breaks.png` (free-form, boxes in `EL_BREAK_RECTS`): `window pole seat`
+Each fitting broken, drawn over the car where the finger passed: the box's top-left goes on the fitting's `x, y`
+in `EL_BREAKS`. Boxes: window 0,0 32x19; pole 32,0 11x35; seat 44,12 41x23. If you move or resize a piece,
+update its box and its spots.
 
-### `station.png`: 52x100 cells: `car wreck pillar deck`
-The train on the street: a car (50x22 from the cell's top-left), a car crushed into a ball (30x21), a pillar
-(8 wide, the full 100 = the deck's height above the street; cropped to fit), and a 52x6 piece of the track deck
-(tiled).
+### `station.png` (free-form, boxes in `EL_STATION_RECTS`): `car wreck pillar deck deckBroken pillarBroken`
+The train on the street. Boxes: car 0,0 50x24; wreck (a car crushed into a ball) 52,1 31x21; deck 0,31 52x7 (tiled
+along the track); deckBroken 0,47 57x17; pillar 84,0 25x100 (feet on the street, cropped at the deck); pillarBroken
+110,45 25x55. On a win the pillars snap and the deck pieces fall into a heap.
 
 ### `riders.png`: 128x128 cells, 8 people
 Who rides the train: one pose each, feet on the bottom edge. Shrunk at load (averaged, crisp alpha) to a quarter for
