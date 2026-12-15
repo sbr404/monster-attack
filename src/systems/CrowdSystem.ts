@@ -229,7 +229,8 @@ export class CrowdSystem {
     if (this.spawnTimer <= 0) {
       this.spawnTimer = 0.15 + Math.random() * 0.25;
       if (this.all.length < CivilianTuning.maxAlive * World.crowd) {
-        const camX = this.scene.cameras.main.scrollX;
+        const view = this.scene.cameras.main.worldView;
+        const camX = view.x;
         const door = Math.random() < 0.5 ? this.pickDoor(camX) : null;
         if (door !== null) {
           // someone steps out of a front door
@@ -237,7 +238,7 @@ export class CrowdSystem {
           c.dir = Math.random() < 0.5 ? -1 : 1;
         } else {
           const left = Math.random() < 0.5;
-          const x = left ? Math.max(4, camX - 20) : Math.min(World.width - 4, camX + this.scene.scale.width + 20);
+          const x = left ? Math.max(4, camX - 20) : Math.min(World.width - 4, camX + view.width + 20);
           const c = this.spawn(x);
           c.dir = left ? 1 : -1;
         }

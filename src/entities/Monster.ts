@@ -1007,7 +1007,6 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const { fx, popups, cam, hitStop } = this.d;
     const f = this.facing;
     const hand = this.world(this.fistPoint());
-    const mouth = this.world(this.def.hands.mouth);
     this.say('quirk');
     switch (kind) {
       case 'squish': {
@@ -1047,10 +1046,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         break;
       }
       case 'juggle': {
-        // up she goes, and straight down into the open mouth
+        // flicked straight up out of the fist, and down into the open mouth
         const s = this.decoy(c);
-        const x0 = mouth.x;
-        const y0 = mouth.y + 6;
+        const x0 = hand.x;
+        const y0 = hand.y;
         this.sfx?.play('woosh', { x: this.x, rate: 1.3, vol: 0.5 });
         popups.word('throw', x0, y0 - 20, P.white);
         this.squash(1.12, 0.9);
@@ -1192,7 +1191,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const h = this.holding!;
     const hands = this.def.hands;
     let p: FramePoint;
-    if (this.action === 'eat' && (!this.quirk || this.quirk === 'juggle')) p = hands.mouth;
+    if (this.action === 'eat' && !this.quirk) p = hands.mouth;
     else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
@@ -1201,7 +1200,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     } else if (this.loco === 'ground' && Math.abs(this.body.velocity.x) > 1) p = hands.walk;
     else p = hands.hold;
     // ...but where the fist really is in this frame wins (except on the way to her mouth)
-    const toMouth = this.action === 'eat' && (!this.quirk || this.quirk === 'juggle');
+    const toMouth = this.action === 'eat' && !this.quirk;
     const fp = toMouth ? null : this.def.handFrames?.[this.texture.key]?.[Number(this.frame.name)];
     if (fp) p = fp;
     const w = this.world(p);
@@ -1810,15 +1809,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const cx = this.x;
     const cy = this.y - (this.def.body.h * this.size) / 2;
     const speed = this.T.blastSpeed;
-    const reach = Math.max(cx - cam.scrollX, cam.scrollX + cam.width - cx) + 40;
+    const reach = Math.max(cx - cam.worldView.x, cam.worldView.right - cx) + 40;
     this.squash(1.4, 0.7);
     this.d.cam.shake(1);
     this.d.hitStop.trigger(6);
     this.d.fx.shockRing(cx, cy, speed, reach);
     this.d.events.emitT('quake', cx, cy, 600);
     const delay = (x: number, y: number) => (Math.hypot(x - cx, y - cy) / speed) * 1000;
-    const left = cam.scrollX - 20;
-    const right = cam.scrollX + cam.width + 20;
+    const left = cam.worldView.x - 20;
+    const right = cam.worldView.right + 20;
     for (const bld of this.d.destruction.buildings) {
       if (!bld.floors.length || bld.doomed || bld.right < left || bld.x > right) continue;
       bld.doomed = true;
@@ -1842,8 +1841,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const cam = this.scene.cameras.main;
     const cx = this.x;
     const cy = this.y - (this.def.body.h * this.size) / 2;
-    const left = cam.scrollX - 20;
-    const right = cam.scrollX + cam.width + 20;
+    const left = cam.worldView.x - 20;
+    const right = cam.worldView.right + 20;
     const speed = this.T.blastSpeed;
     this.d.cam.shake(0.8);
     this.d.fx.shockRing(cx, cy, speed, Math.max(cx - left, right - cx) + 40);

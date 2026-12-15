@@ -81,6 +81,10 @@ export interface LevelDef {
   map: { x: number; y: number };
   /** Opposing forces (future). */
   forces: ForceSpec[];
+  /** Put the science lab on the building nearest this x (default: somewhere random). */
+  labAt?: number;
+  /** Dev test street (not on the map, nothing saved; Esc / winning go back to the title). */
+  test?: boolean;
 }
 
 /** The classic street mix (level 2's look). */
@@ -224,7 +228,46 @@ export const LEVELS: LevelDef[] = [
   },
 ];
 
+/**
+ * Secret test street (V on the title screen): every mini-game building lined up near the
+ * start, one zone each so the right kind of building is there. Level id 0.
+ */
+export const TEST_LEVEL: LevelDef = {
+  id: 0,
+  name: 'TEST LEVEL',
+  tagline: 'EVERY MINI-GAME IN A ROW',
+  blurb: '',
+  backdrop: 'city',
+  width: 2000,
+  seed: 'test-street',
+  zones: [
+    // the Sky High Bar's low block, the Happy Food Corp. tower, the parking garage, the lab
+    { until: 0.24, styles: ['concrete'], floors: [4, 5], cols: [8, 9], gap: [14, 20] },
+    { until: 0.36, styles: ['office'], floors: [7, 8], cols: [9, 10], gap: [14, 20] },
+    { until: 0.5, styles: ['brick'], floors: [5, 6], cols: [10, 11], gap: [14, 20] },
+    { until: 0.62, styles: ['concrete'], floors: [5, 6], cols: [8, 9], gap: [14, 20] },
+    CITY,
+  ],
+  lab: true,
+  labAt: 1100,
+  subway: [240],
+  bars: [400],
+  towers: [610],
+  garages: [880],
+  clutter: CITY_CLUTTER,
+  hotdogs: 1,
+  icecream: 1,
+  crowd: 0.7,
+  traffic: 0.6,
+  intro: 'intro-1',
+  outro: 'outro',
+  map: { x: 0, y: 0 },
+  forces: [],
+  test: true,
+};
+
 export function getLevel(id: number): LevelDef {
+  if (id === 0) return TEST_LEVEL;
   return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, id - 1))];
 }
 

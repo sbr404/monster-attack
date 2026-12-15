@@ -8,7 +8,8 @@ never reference existing monsters, games or franchises.
 - **Phaser 4** (4.3+) + **TypeScript** (strict) + **Vite**, npm.
 - Internal resolution **384x216**, integer-scaled (`Scale.NONE` + `MAX_ZOOM`, recomputed
   on resize), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
-  rises to keep the giant's head in view) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
+  rises to keep the giant's head in view; grown past `CameraTuning.wideAt` it zooms out to `wideZoom` with the street
+  kept at the bottom, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
 - **Arcade physics**: monster, civilians, vehicles (and future enemies).
 - **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
 - **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one
@@ -20,7 +21,7 @@ never reference existing monsters, games or franchises.
 ## Commands
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (?play=N plays level N, ?map / ?end open those screens, ?art shows every sheet)
+npm run dev        # http://localhost:5173  (?play=N plays level N, ?map / ?end open those screens, ?art shows every sheet; V on the title screen: the test street)
 npm run build      # tsc --noEmit + vite build → dist/
 npm run typecheck
 npm run preview
@@ -49,7 +50,8 @@ src/
   positions, crowd & traffic density, intro/outro cutscene ids, map node and `blurb` (story text on the map panel), future `forces`). GameScene builds the
   level from it and sets `World` (width, crowd, traffic; use `World.width`, never a fixed street length).
   Flow: Title → Map → Game (intro cutscene → play → outro) → Results → Map (… → End after the last level);
-  losing: GameOver (Enter retry, Esc map). Every level starts from zero; `systems/Progress.ts` saves unlocked
+  losing: GameOver (Enter retry, Esc map). `TEST_LEVEL` (id 0, `test: true`; V on the title screen) lines up every
+  mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
   `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set. A character-select
   screen (with per-giant stats) will go between Title and Map.

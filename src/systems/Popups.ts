@@ -106,7 +106,7 @@ export class Popups {
     const tail = b.box.list[1] as Phaser.GameObjects.Image;
     // the bubble sits beside & above the mouth on the side the speaker faces, kept on screen
     let x = a.dir > 0 ? a.x + 2 : a.x - b.w - 2;
-    x = Phaser.Math.Clamp(x, cam.scrollX + 2, cam.scrollX + cam.width - b.w - 2);
+    x = Phaser.Math.Clamp(x, cam.worldView.x + 2, cam.worldView.right - b.w - 2);
     const y = Math.max(cam.scrollY + 2, a.y - b.h - 9);
     b.box.setPosition(Math.round(x), Math.round(y));
     tail.x = Phaser.Math.Clamp(Math.round(a.x - x - 4), 2, b.w - 11);

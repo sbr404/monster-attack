@@ -25,6 +25,8 @@ export class TitleScene extends Phaser.Scene {
   private namePlate!: Phaser.GameObjects.Rectangle;
   private popup: Phaser.GameObjects.Container | null = null;
   private keyC!: Phaser.Input.Keyboard.Key;
+  /** Secret: V jumps to the test street with every mini-game building. */
+  private keyV!: Phaser.Input.Keyboard.Key;
   private keyEsc!: Phaser.Input.Keyboard.Key;
 
   constructor() {
@@ -35,6 +37,7 @@ export class TitleScene extends Phaser.Scene {
     this.popup = null;
     this.input2 = new InputMap(this);
     this.keyC = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C);
+    this.keyV = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.V);
     this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.add.image(0, 0, 'sky').setOrigin(0);
     this.add.tileSprite(0, GROUND_Y - 96, GAME_WIDTH, 110, 'skylineFar').setOrigin(0);
@@ -186,6 +189,10 @@ export class TitleScene extends Phaser.Scene {
   update() {
     if (Phaser.Input.Keyboard.JustDown(this.keyC) || (this.popup && Phaser.Input.Keyboard.JustDown(this.keyEsc))) this.toggleControls();
     if (this.popup) return;
+    if (Phaser.Input.Keyboard.JustDown(this.keyV)) {
+      this.scene.start('Game', { level: 0 });
+      return;
+    }
     if (this.input2.pressed('left')) this.cycle(-1);
     else if (this.input2.pressed('right')) this.cycle(1);
     if (this.input2.pressed('start')) this.start();

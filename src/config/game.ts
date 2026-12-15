@@ -257,3 +257,12 @@ export const TrafficTuning = {
   wreckLife: 45,
   maxWrecks: 24,
 };
+
+/** The follow camera. */
+export const CameraTuning = {
+  /** Grown past this size, the camera pulls back to `wideZoom` (street and head both in view). */
+  wideAt: 1.5,
+  wideZoom: 0.5,
+  /** How fast the zoom eases (per second). */
+  zoomEase: 4,
+};

@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { ChromaFilter } from './render/ChromaFilter';
-import { GAME_HEIGHT, GAME_WIDTH, World } from '../config/game';
+import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, World } from '../config/game';
 
 /** A cinematic close-up (mini-games): centre on (x, y) at an integer zoom. */
 export interface CamFocus {
@@ -78,15 +78,26 @@ export class CameraFx {
     return Math.round(this.baseY);
   }
 
-  /** `topY` = world Y of the top of the giant's head. */
-  update(dt: number, targetX: number, facing: number, topY = 0) {
-    // zoom: ease towards the target, then lock onto the exact integer (crisp pixels)
+  /** The current zoom (eased). */
+  get zoomNow(): number {
+    return this.zoom;
+  }
+
+  /** Scroll Y that puts the street at the bottom of the view at the current zoom (0 at zoom 1). */
+  get streetY(): number {
+    return GAME_HEIGHT / 2 - GAME_HEIGHT / (2 * this.zoom);
+  }
+
+  /** `topY` = world Y of the top of the giant's head; `size` = her size (grown big, the view widens). */
+  update(dt: number, targetX: number, facing: number, topY = 0, size = 1) {
+    // zoom: ease towards the target, then lock onto the exact value (crisp pixels)
     this.moodTime = Math.max(0, this.moodTime - dt);
     const mood = this.moodTime > 0;
-    // tilted at zoom 1 the corners would show past the world: zoom in just enough to cover them
+    // tilted, the corners would show past the world: zoom in just enough to cover them
     const a = Math.abs(this.moodTilt);
-    const zTarget = this.focusOn?.zoom ?? (mood ? Math.cos(a) + (GAME_WIDTH / GAME_HEIGHT) * Math.sin(a) + 0.01 : 1);
-    this.zoom += (zTarget - this.zoom) * Math.min(1, dt * 8);
+    const base = size > CameraTuning.wideAt ? CameraTuning.wideZoom : 1;
+    const zTarget = this.focusOn?.zoom ?? base * (mood ? Math.cos(a) + (GAME_WIDTH / GAME_HEIGHT) * Math.sin(a) + 0.01 : 1);
+    this.zoom += (zTarget - this.zoom) * Math.min(1, dt * (this.focusOn ? 8 : CameraTuning.zoomEase));
     if (Math.abs(zTarget - this.zoom) < 0.02) this.zoom = zTarget;
     this.cam.setZoom(this.zoom);
     this.updateLens(dt);
@@ -100,7 +111,9 @@ export class CameraFx {
       this.applyShake(dt);
       return;
     }
-    const goalY = Math.min(0, topY - 14);
+    // the street stays at the bottom; rise further if the head would leave the top
+    const half = GAME_HEIGHT / (2 * this.zoom) - GAME_HEIGHT / 2;
+    const goalY = Math.min(this.streetY, topY - 14 + half);
     this.baseY += (goalY - this.baseY) * Math.min(1, dt * 4);
     this.lookAhead += (facing * 40 - this.lookAhead) * Math.min(1, dt * 2);
     const goal = this.clamp(targetX + this.lookAhead - GAME_WIDTH / 2);
@@ -137,6 +150,8 @@ export class CameraFx {
   }
 
   private clamp(x: number) {
-    return Math.max(0, Math.min(World.width - GAME_WIDTH, x));
+    // zoomed out, the view is wider than the scroll suggests (it zooms around the centre)
+    const m = Math.max(0, GAME_WIDTH / (2 * this.zoom) - GAME_WIDTH / 2);
+    return Math.max(m, Math.min(World.width - GAME_WIDTH - m, x));
   }
 }

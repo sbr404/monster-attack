@@ -346,9 +346,10 @@ export class TrafficSystem {
       this.spawnTimer = rand(T.spawnMin, T.spawnMax);
       const driving = this.all.filter((v) => v.mode === 'drive').length;
       if (driving < T.maxCars * World.traffic) {
-        const camX = this.scene.cameras.main.scrollX;
+        const view = this.scene.cameras.main.worldView;
+        const camX = view.x;
         const left = Math.random() < 0.5;
-        const x = left ? Math.max(40, camX - 40) : Math.min(World.width - 40, camX + this.scene.scale.width + 40);
+        const x = left ? Math.max(40, camX - 40) : Math.min(World.width - 40, camX + view.width + 40);
         const busFree = !this.all.some((v) => v.isBus && v.mode === 'drive');
         const bus = busFree && this.busCooldown <= 0 && Math.random() < T.busChance;
         if (bus) this.busCooldown = T.busCooldown;

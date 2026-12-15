@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, World } from '../config/game';
+import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -45,6 +45,7 @@ export class GameScene extends Phaser.Scene {
   private camFx!: CameraFx;
   private hitStop!: HitStop;
   private frozen = false;
+  private sky!: Phaser.GameObjects.Image;
   private skylineFar!: Phaser.GameObjects.TileSprite;
   private skylineNear!: Phaser.GameObjects.TileSprite;
   private gameOver = false;
@@ -104,7 +105,7 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('cinematic', false);
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
-    this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(Depth.sky);
+    this.sky = this.add.image(0, 0, 'sky').setScrollFactor(0).setDepth(Depth.sky);
     const sub = this.def.backdrop === 'suburb';
     this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, sub ? 'hillsFar' : 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
     this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, sub ? 'hillsNear' : 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
@@ -194,7 +195,7 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.won) return; // the results screen has it
       this.scene.stop('GameOver');
-      this.scene.start('Map');
+      this.scene.start(this.def.test ? 'Title' : 'Map');
     });
     // G + 1..9, 0: growth level (1 = normal size, 0 = level 10 = twice the size)
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -255,14 +256,8 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50) / 1000;
     this.setFrozen(this.hitStop.tick());
-    this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.body.y);
-    const sx = this.cameras.main.scrollX;
-    this.skylineFar.tilePositionX = Math.round(sx * 0.15);
-    this.skylineNear.tilePositionX = Math.round(sx * 0.35);
-    // when the camera rises, the skyline sinks a little (parallax)
-    const sy = Math.min(0, this.camFx.scrollY);
-    this.skylineFar.y = GROUND_Y - 110 + 4 - Math.round(sy * 0.15);
-    this.skylineNear.y = GROUND_Y - 110 + 14 - Math.round(sy * 0.3);
+    this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.body.y, this.monster.size);
+    this.placeBackdrop();
     if (this.frozen) return;
 
     this.cutscene?.update(dt);
@@ -316,6 +311,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Level won: save the result, freeze the street and put the results on top. */
   private showResults() {
+    // the test street keeps no score: straight back to the title
+    if (this.def.test) return this.scene.start('Title');
     const result = this.stats.result(this.monster.def.id);
     const records = Progress.complete(this.level, result);
     this.scene.pause();
@@ -343,7 +340,7 @@ export class GameScene extends Phaser.Scene {
       x += cols * 8 + rnd.between(g0, g1);
     }
     // one of them (somewhere along the street, picked fresh each game) is the science lab
-    const labAt = LabTuning.minX + Math.random() * (World.width - LabTuning.minX - 300);
+    const labAt = this.def.labAt ?? LabTuning.minX + Math.random() * (World.width - LabTuning.minX - 300);
     const lab = !this.def.lab
       ? undefined
       : plan
@@ -410,6 +407,28 @@ export class GameScene extends Phaser.Scene {
       out.push(new OfficeTower(this, pick));
     }
     return out;
+  }
+
+  /**
+   * The camera-fixed backdrop: scrolled by hand, and when the camera zooms out (a grown
+   * giant) widened and moved so it still fills the view and sits on the street.
+   */
+  private placeBackdrop() {
+    const z = this.camFx.zoomNow;
+    const sx = this.cameras.main.scrollX;
+    // camera-fixed objects are zoomed around the view centre too
+    const left = Math.floor(GAME_WIDTH / 2 - GAME_WIDTH / (2 * z));
+    const w = Math.ceil(GAME_WIDTH / z) + 2;
+    const down = GAME_HEIGHT / (2 * z) - GAME_HEIGHT / 2;
+    const k = 1 / Math.min(1, z);
+    this.sky.setScale(k * 1.2).setPosition(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+    // when the camera rises past the street view, the skyline sinks a little (parallax)
+    const sy = Math.min(0, this.camFx.scrollY - this.camFx.streetY);
+    for (const [layer, lift, px, py] of [[this.skylineFar, 4, 0.15, 0.15], [this.skylineNear, 14, 0.35, 0.3]] as const) {
+      layer.tilePositionX = Math.round(sx * px);
+      layer.setX(left - 1).setSize(w, 110);
+      layer.y = Math.round(GROUND_Y - 110 + lift + down - sy * py);
+    }
   }
 
   /** Commuters drift up out of the subway now and then. */

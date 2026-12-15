@@ -14,6 +14,9 @@ import { Palette as P } from '../config/palette';
 const TICKER_H = 9;
 const TICKER_SPEED = 42;
 
+/** Seconds the letterbox bars take to slide in or out. */
+const CINE_SLIDE = 0.3;
+
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
   private score!: Phaser.GameObjects.BitmapText;
@@ -26,6 +29,8 @@ export class UIScene extends Phaser.Scene {
   private comboText!: Phaser.GameObjects.BitmapText;
   private comboBar!: Phaser.GameObjects.Image;
   private bars: Phaser.GameObjects.Image[] = [];
+  /** Letterbox 0 (out) .. 1 (in): the bars slide in and out. */
+  private cineK = 0;
   private showDebug = false;
 
   constructor() {
@@ -99,7 +104,11 @@ export class UIScene extends Phaser.Scene {
     this.comboText.setText(combo >= 3 ? `COMBO X${combo}` : '');
     this.comboBar.setVisible(combo >= 3).setCrop(68 - Math.round(68 * ct), 0, Math.round(68 * ct), 4);
     const cine = !!this.registry.get('cinematic');
-    for (const b of this.bars) b.setVisible(cine);
+    this.cineK = Phaser.Math.Clamp(this.cineK + ((cine ? 1 : -1) * delta) / 1000 / CINE_SLIDE, 0, 1);
+    const k = Phaser.Math.Easing.Cubic.Out(this.cineK);
+    const bh = Math.round(18 * k);
+    this.bars[0].setVisible(bh > 0).setY(bh - 18);
+    this.bars[1].setVisible(bh > 0).setY(GAME_HEIGHT - bh);
     this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
