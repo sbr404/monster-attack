@@ -11,6 +11,8 @@ import { Palette as P } from '../config/palette';
 import type { MiniPads } from '../minigames/MiniGame';
 import { pixelView } from '../systems/View';
 import type { TutorialView } from '../systems/Tutorial';
+import type { ReactionShot } from '../systems/Reactions';
+import { ReactionTuning } from '../config/game';
 import { KEY_CAP_W, KEY_FACE_H, KEY_WIDE_W } from '../assets/art/keys';
 import { TutorialTuning } from '../config/game';
 
@@ -105,12 +107,16 @@ export class UIScene extends Phaser.Scene {
     this.tut = null;
     this.tutOut = [];
     this.registry.events.on('changedata-tutorial', this.onTutorial, this);
+    this.shot?.destroy();
+    this.shot = null;
+    this.registry.events.on('changedata-reaction', this.onReaction, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
       this.registry.events.off('changedata-news', this.onNews, this);
       this.registry.events.off('changedata-miniJudge', this.onJudge, this);
       this.registry.events.off('changedata-tutorial', this.onTutorial, this);
+      this.registry.events.off('changedata-reaction', this.onReaction, this);
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
@@ -186,6 +192,56 @@ export class UIScene extends Phaser.Scene {
   }
 
   private shout: Phaser.GameObjects.Image | null = null;
+
+  // ---------------------------------------------------------------- reaction shots
+  private shot: Phaser.GameObjects.Container | null = null;
+
+  /** Her face in a comic-panel frame, popping up in the lower left (above the ticker and the bars). */
+  private onReaction(_p: unknown, v: ReactionShot | null) {
+    if (!v) return;
+    this.shot?.destroy();
+    const S = 64;
+    const B = 4; // ink, white, white, ink
+    const W = S + B * 2;
+    const back = v.mood === 'angry' ? P.bloodLight : v.mood === 'gloat' ? P.yellow : P.pink;
+    const shade = v.mood === 'angry' ? P.blood : v.mood === 'gloat' ? P.orange : P.dusk;
+    const rect = (c: number, x: number, y: number, w: number, h: number) =>
+      this.add.image(x, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(w, h).setTint(c).setTintMode(Phaser.TintModes.FILL);
+    const h = W / 2;
+    // the panel, built round its centre (so it can pop and tilt)
+    const parts: Phaser.GameObjects.GameObject[] = [
+      rect(P.ink, -h + 2, -h + 2, W, W), // drop shadow
+      rect(P.ink, -h, -h, W, W),
+      rect(P.white, -h + 1, -h + 1, W - 2, W - 2),
+      rect(P.ink, -h + 3, -h + 3, W - 6, W - 6),
+      rect(back, -h + B, -h + B, S, S),
+    ];
+    // comic halftone rays behind her: a few darker stripes
+    for (let i = 0; i < 4; i++) parts.push(rect(shade, -h + B, -h + B + 6 + i * 16, S, 4));
+    const tex = this.textures.get(v.key).getSourceImage();
+    const face = this.add.image(-h + B, -h + B, v.key).setOrigin(0).setCrop(Math.max(0, (tex.width - S) >> 1), 0, S, S);
+    face.setX(-h + B - Math.max(0, (tex.width - S) >> 1));
+    parts.push(face);
+    const x = 6 + h;
+    const y = GAME_HEIGHT - TICKER_H - 4 - h;
+    const box = this.add.container(-W, y, parts).setDepth(BAR_DEPTH + 2).setAngle(Math.random() < 0.5 ? -4 : 4);
+    this.shot = box;
+    box.setScale(0.6);
+    this.tweens.add({ targets: box, x, scale: 1, duration: 260, ease: 'Back.Out' });
+    this.tweens.add({ targets: box, angle: box.angle * -0.5, duration: 180, delay: 260, ease: 'Sine.InOut', yoyo: true });
+    this.tweens.add({
+      targets: box,
+      x: -W,
+      angle: box.angle * 2,
+      duration: 220,
+      delay: 260 + ReactionTuning.hold * 1000,
+      ease: 'Quad.In',
+      onComplete: () => {
+        box.destroy();
+        if (this.shot === box) this.shot = null;
+      },
+    });
+  }
 
   // ---------------------------------------------------------------- tutorial popup
   private tut: { box: Phaser.GameObjects.Container; w: number; id: number; caps: Phaser.GameObjects.Image[]; text: Phaser.GameObjects.BitmapText; t: number } | null = null;

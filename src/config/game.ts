@@ -225,6 +225,20 @@ export const LabTuning = {
   splashRadius: 30,
 };
 
+/** Reaction shots: how long the framed face stays up (s), the gap between two, and what sets one off. */
+export const ReactionTuning = {
+  hold: 1.4,
+  cooldown: 5,
+  /** Eaten this many within `eatWindow` s: a happy face. */
+  eatStreak: 4,
+  eatWindow: 4,
+  /** A hit of at least this much damage, or HP falling under `lowHp` of the max: an angry face. */
+  hurt: 8,
+  lowHp: 0.3,
+  /** Combo tiers from this one (0-based) up get a face; the last tier gloats. */
+  comboFrom: 1,
+};
+
 export const ComboTuning = {
   /** Seconds without a kill before the combo ends. */
   window: 3,

@@ -128,6 +128,7 @@ only stains the opaque part. Riders hang on at `EL_POV_GRIPS` (`src/assets/art/e
 Two 64x64 frames side by side: `open`, `chomp`. Drawn 2x through the hole; set `mouth: { url, x, y }` in
 `characters.ts` (x / y = the mouth in a frame, where the riders drop in).
 
-## Spare face portraits (64x64, not used yet)
-Extra expressions, kept for mini-games and cutscenes: `public/sprites/maxine/faces/` (`laugh`, `cackle` head thrown
-back, `shout`) and `public/sprites/jasiri/faces/` (`laugh`, `grin`).
+## Reaction faces (64x64, transparent background)
+Pop up framed in the HUD's lower left (`CharacterDef.reactions`): `public/sprites/maxine/faces/` (`cackle` = gloat,
+`laugh` = happy, `shout` = angry) and `public/sprites/jasiri/faces/` (`laugh` = gloat, `grin` = happy; no angry one
+yet, her `face.png` stands in).

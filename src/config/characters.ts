@@ -77,6 +77,9 @@ export interface SuperAttack {
  * Everything that differs between playable giants. Add a new character by
  * adding sheets + anims to the asset manifest and an entry here.
  */
+/** Reaction shots (the framed face that pops up on the HUD): gloating, pleased, furious. */
+export type ReactionMood = 'gloat' | 'happy' | 'angry';
+
 export interface CharacterDef {
   id: string;
   /** Shown in the HUD, title and game-over screens. */
@@ -121,6 +124,8 @@ export interface CharacterDef {
   skin: FistTone;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
+  /** Reaction-shot faces (64x64 PNGs, texture `react_<id>_<mood>`); a missing mood shows `face`. */
+  reactions?: Partial<Record<ReactionMood, string>>;
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
   /** Apartment Squish: her own pointing hand + fingertip (else the shared `sprites/hands/` pair). */
@@ -140,6 +145,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'maxine',
     skin: 'light',
     face: 'sprites/maxine/face.png',
+    reactions: { gloat: 'sprites/maxine/faces/cackle.png', happy: 'sprites/maxine/faces/laugh.png', angry: 'sprites/maxine/faces/shout.png' },
     faceMouth: { x: 32, y: 51 },
     mouth: { url: 'sprites/maxine/mouth.png', x: 35, y: 47 },
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
@@ -220,6 +226,7 @@ export const CHARACTERS: CharacterDef[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
+    reactions: { gloat: 'sprites/jasiri/faces/laugh.png', happy: 'sprites/jasiri/faces/grin.png' },
     faceMouth: { x: 30, y: 51 },
     mouth: { url: 'sprites/jasiri/mouth.png', x: 37, y: 45 },
     faceLift: 5,

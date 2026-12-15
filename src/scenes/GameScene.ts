@@ -8,6 +8,7 @@ import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
 import { LevelStats } from '../systems/LevelStats';
 import { Tutorial } from '../systems/Tutorial';
+import { Reactions } from '../systems/Reactions';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
 import { ApartmentTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
@@ -58,6 +59,7 @@ export class GameScene extends Phaser.Scene {
   private def!: LevelDef;
   private stats!: LevelStats;
   private tutorial: Tutorial | null = null;
+  private reactions!: Reactions;
   /** The intro / outro playing (the giant is locked meanwhile). */
   private cutscene: Cutscene | null = null;
   private input2!: InputMap;
@@ -258,6 +260,7 @@ export class GameScene extends Phaser.Scene {
       }
     });
     this.stats = new LevelStats(this.registry, events);
+    this.reactions = new Reactions(this.registry, events, this.monster.def, this.textures);
     this.tutorial = this.def.tutorial
       ? new Tutorial(this.registry, events, this.def.tutorial, { crowd: this.crowd, traffic: this.traffic, charge: () => this.monster.addCharge(this.monster.def.superAttack.kills) })
       : null;
@@ -285,6 +288,7 @@ export class GameScene extends Phaser.Scene {
     if (this.frozen) return;
 
     this.cutscene?.update(dt);
+    this.reactions.update(dt, this.monster.hp, this.monster.def.tuning.maxHp);
     this.tutorial?.update(dt, this.monster.x, this.monster.facing, !!this.cutscene || !!this.runner.active || this.won || this.monster.dead);
     if (!this.cutscene && !this.won && !this.monster.dead) this.stats.update(dt);
     this.monster.update(dt);

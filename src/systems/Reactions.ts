@@ -1,0 +1,68 @@
+import { ReactionTuning as T } from '../config/game';
+import type { CharacterDef, ReactionMood } from '../config/characters';
+import type { GameEvents } from './GameEvents';
+
+/** What the HUD shows (registry `reaction`): the face texture and the mood (the frame's colour). */
+export interface ReactionShot {
+  id: number;
+  key: string;
+  mood: ReactionMood;
+}
+
+let shotId = 0;
+
+/**
+ * Reaction shots: on big moments (a mini-game won or lost, a building leveled, a bus busted,
+ * combo tiers, eating streaks, getting hurt) her framed face pops up in the HUD's lower left.
+ * One at a time, with a cooldown; a mini-game's result always gets one.
+ */
+export class Reactions {
+  private cool = 0;
+  private eats: number[] = [];
+  private time = 0;
+  private low = false;
+
+  constructor(
+    private registry: Phaser.Data.DataManager,
+    events: GameEvents,
+    private def: CharacterDef,
+    private textures: Phaser.Textures.TextureManager,
+  ) {
+    registry.set('reaction', null);
+    events.onT('minigame', (won) => this.show(won ? 'gloat' : 'angry', true));
+    events.onT('leveled', () => this.show('gloat'));
+    events.onT('busted', () => this.show('happy'));
+    events.onT('combo', (tier, tiers) => tier >= T.comboFrom && this.show(tier >= tiers - 1 ? 'gloat' : 'happy'));
+    events.onT('hurt', (n) => n >= T.hurt && this.show('angry'));
+    events.onT('kill', (n, eaten) => {
+      if (!eaten) return;
+      for (let i = 0; i < n; i++) this.eats.push(this.time);
+      this.eats = this.eats.filter((t) => this.time - t < T.eatWindow);
+      if (this.eats.length >= T.eatStreak) {
+        this.eats = [];
+        this.show('happy');
+      }
+    });
+  }
+
+  update(dt: number, hp: number, maxHp: number) {
+    this.time += dt;
+    this.cool -= dt;
+    const low = hp < maxHp * T.lowHp;
+    if (low && !this.low) this.show('angry');
+    this.low = low;
+  }
+
+  /** Pop her face up (skipped while one is up or cooling down, unless `force`; never in cutscenes). */
+  show(mood: ReactionMood, force = false) {
+    if (this.registry.get('cinematic') === 'cut') return;
+    if (this.cool > 0 && !force) return;
+    // mini-games keep their own faces on screen: only their result gets a shot
+    if (this.registry.get('cinematic') && !force) return;
+    const own = `react_${this.def.id}_${mood}`;
+    const key = this.textures.exists(own) ? own : `face_${this.def.id}`;
+    if (!this.textures.exists(key)) return;
+    this.cool = T.cooldown;
+    this.registry.set('reaction', { id: ++shotId, key, mood } satisfies ReactionShot);
+  }
+}

@@ -30,6 +30,10 @@ export interface GameEventMap {
   treat: [hp: number, x: number, y: number];
   /** The giant did something the tutorial teaches (`systems/Tutorial`). */
   act: [kind: ActKind];
+  /** A combo tier was reached (0-based, of `tiers`). */
+  combo: [tier: number, tiers: number];
+  /** The giant got hurt (HP lost). */
+  hurt: [amount: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

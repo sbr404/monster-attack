@@ -183,6 +183,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.dead || this.hurtTime > 0 || this.god || this.mega > 0) return;
     this.hp = Math.max(0, this.hp - amount);
     this.hurtTime = 0.5;
+    this.d.events.emitT('hurt', amount);
     this.d.cam.shake(0.3);
     this.d.hitStop.trigger(3);
     if (this.loco !== 'climb') this.body.setVelocity(Math.sign(this.x - fromX || 1) * 80, -90);

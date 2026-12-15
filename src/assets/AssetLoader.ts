@@ -114,6 +114,7 @@ export const Assets = {
     scene.load.image('elRidersSrc', 'sprites/eltrain/riders.png');
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
+      for (const [mood, url] of Object.entries(c.reactions ?? {})) scene.load.image(`react_${c.id}_${mood}`, url);
       if (c.mouth) scene.load.spritesheet(`mouth_${c.id}`, c.mouth.url, { frameWidth: 64, frameHeight: 64 });
       if (c.poke) {
         scene.load.image(`pokeHand_${c.id}`, c.poke.hand);

@@ -52,6 +52,7 @@ export class ComboSystem {
         announce(this.registry, C.tiers[this.tier].text, weight);
         this.sfx.play('fanfare', { rate: 0.9 + weight * 0.3 });
       }
+      this.events.emitT('combo', this.tier, C.tiers.length);
       this.tier++;
     }
   }
