@@ -92,7 +92,7 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
       this.setAnim('walk');
       if (this.mode === 'idle') this.anims.pause();
       else if (this.anims.isPaused) this.anims.resume();
-      if (this.x < 8) this.dir = 1;
+      if (this.x < Math.max(8, World.quietUntil)) this.dir = 1; // strolling, nobody wanders into level 1's empty start
       if (this.x > World.width - 8) this.dir = -1;
     }
     this.setFlipX(this.dir < 0);

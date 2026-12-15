@@ -20,7 +20,17 @@ export const GROUND_Y = 196;
  * The street being played: set by GameScene from the level (`config/levels.ts`) before anything
  * is built. `width` in px; `crowd` / `traffic` scale how many people and cars there are.
  */
-export const World = { width: 3600, crowd: 1, traffic: 1 };
+export const World = {
+  width: 3600,
+  crowd: 1,
+  traffic: 1,
+  /** Nobody spawns left of this x (level 1's empty start). */
+  quietUntil: 0,
+  /** No traffic spawns left of this x. */
+  trafficFrom: 0,
+  /** 0: both ways; -1 / 1: all traffic drives that way. */
+  trafficDir: 0,
+};
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
 export const FLOOR_COLLAPSE_RATIO = 0.5;

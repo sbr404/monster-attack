@@ -40,6 +40,8 @@ export class Tutorial {
   /** Seconds the tick stays up after a step is done (then the next one may come). */
   private tick = 0;
   private viewId = 0;
+  /** For `all` steps: the kinds done so far. */
+  private seen = new Set<ActKind>();
 
   constructor(
     private registry: Phaser.Data.DataManager,
@@ -58,8 +60,12 @@ export class Tutorial {
 
   private onAct(kind: ActKind) {
     const s = this.step;
+    if (kind === 'leap' && s && !s.done.includes('leap')) kind = 'jump';
     if (!this.shown || this.tick > 0 || !s?.done.includes(kind)) return;
-    if (++this.count < (s.count ?? 1)) return;
+    if (s.all) {
+      this.seen.add(kind);
+      if (s.done.some((k) => !this.seen.has(k))) return;
+    } else if (++this.count < (s.count ?? 1)) return;
     this.tick = T.tickHold;
     this.publish(true);
   }
@@ -88,6 +94,7 @@ export class Tutorial {
       this.shown = true;
       this.time = 0;
       this.count = 0;
+      this.seen.clear();
       this.viewId++;
       this.bring(s, x, facing);
       this.publish(false);
@@ -95,7 +102,7 @@ export class Tutorial {
     }
     if (this.registry.get('tutorial') === null) this.publish(false); // back from a mini-game / cutscene
     this.time += dt;
-    if (this.time > T.timeout) this.next();
+    if (this.time > T.timeout && !s.stay) this.next();
   }
 
   private next() {

@@ -105,6 +105,9 @@ export class GameScene extends Phaser.Scene {
     World.width = this.def.width;
     World.crowd = this.def.crowd;
     World.traffic = this.def.traffic;
+    World.quietUntil = this.def.layout?.quietUntil ?? 0;
+    World.trafficFrom = this.def.layout?.trafficFrom ?? 0;
+    World.trafficDir = this.def.layout?.trafficDir ?? 0;
     this.registry.set('level', this.level);
     this.registry.set('levelName', this.def.name);
     // every level starts from zero (its results are kept in the save)

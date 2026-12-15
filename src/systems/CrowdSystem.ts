@@ -29,7 +29,8 @@ export class CrowdSystem {
     events.onT('quake', (x, _y, r) => this.panicAround(x, r));
     events.onT('eject', (x, y, dir) => this.eject(x, y, dir));
     events.onT('insider', (b, floor, col) => this.spawnInsider(b, floor, col));
-    for (let i = 0; i < Math.round(CivilianTuning.initial * World.crowd); i++) this.spawn(40 + Math.random() * (World.width - 80));
+    const x0 = Math.max(40, World.quietUntil);
+    for (let i = 0; i < Math.round(CivilianTuning.initial * World.crowd); i++) this.spawn(x0 + Math.random() * (World.width - 40 - x0));
   }
 
   get all(): Civilian[] {
@@ -44,6 +45,7 @@ export class CrowdSystem {
 
   /** Someone tumbles out of a building, flailing. */
   eject(x: number, y: number, dir: number) {
+    if (x < World.quietUntil) return;
     const c = this.spawn(x, y);
     c.mode = 'falling';
     c.body.setVelocity(dir * (20 + Math.random() * 40), -60 - Math.random() * 60);
@@ -52,6 +54,7 @@ export class CrowdSystem {
 
   /** A person standing in a hole punched in a building, waving for help. */
   spawnInsider(building: Building, floor: Floor, col: number) {
+    if (building.x < World.quietUntil) return;
     if (this.all.some((c) => c.mode === 'inside' && c.home?.floor === floor && c.home.col === col)) return;
     const c = this.spawn(building.x + col * 8 + 4, floor.y + FLOOR_HEIGHT);
     c.mode = 'inside';
@@ -233,11 +236,13 @@ export class CrowdSystem {
         const door = Math.random() < 0.5 ? this.pickDoor(camX) : null;
         if (door !== null) {
           // someone steps out of a front door
+          if (door < World.quietUntil) return;
           const c = this.spawn(door);
           c.dir = Math.random() < 0.5 ? -1 : 1;
         } else {
           const left = Math.random() < 0.5;
           const x = left ? Math.max(4, camX - 20) : Math.min(World.width - 4, camX + view.width + 20);
+          if (x < World.quietUntil) return;
           const c = this.spawn(x);
           c.dir = left ? 1 : -1;
         }

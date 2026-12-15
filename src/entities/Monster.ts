@@ -459,9 +459,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
         else if (v?.treat) (this.quirk = null), this.startAction('eat'), this.act('treat');
-        else if (v && v.isBus && v.passengers > 0) this.startDrink();
+        else if (v && v.isBus && v.passengers > 0) this.startDrink(), this.act('crushCar');
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
-        else if (v) this.startAction('squeeze');
+        else if (v) this.startAction('squeeze'), this.act('crushCar');
         else if (this.holding) {
           this.act('eat');
           this.quirk = this.holding instanceof Civilian && !this.bundle.length ? this.rollQuirk(false) : null;
@@ -546,6 +546,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private startSlam() {
     this.slamming = true;
+    this.act('slam');
     this.leapVx = 0;
     this.squash(0.8, 1.25);
     this.sfx?.play('woosh', { x: this.x, rate: 0.8 });

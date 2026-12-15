@@ -48,6 +48,12 @@ export interface LevelLayout {
   crowds: { x: number; n: number; spread?: number }[];
   /** Ice cream trucks (with their queue) at these x. */
   icecream: number[];
+  /** Nobody about left of this x: no one is placed, walks in or steps out of a door there. */
+  quietUntil?: number;
+  /** Cars and buses only from this x on (none at the start, none come in left of it). */
+  trafficFrom?: number;
+  /** All traffic drives this way (-1: in from the right, driving left). */
+  trafficDir?: -1 | 1;
 }
 
 /**
@@ -65,6 +71,10 @@ export interface TutorialStep {
   car?: boolean;
   /** Fill her super meter. */
   charge?: boolean;
+  /** Done only once she has done every one of `done` (a leap counts as a jump). */
+  all?: boolean;
+  /** Never times out (and is never ticked): the level's goal. */
+  stay?: boolean;
 }
 
 export interface LevelDef {
@@ -142,66 +152,76 @@ const CITY_CLUTTER: ClutterSpec[] = [
   { kind: 'bench', every: 300 },
 ];
 
-/** Level 1, placed by hand to go with the tutorial: houses, a little main street of shops, more houses, midrises. */
+/**
+ * Level 1, placed by hand to go with the tutorial (1 screen = 384 px): an empty street, two bungalows, a house with
+ * people, an empty stretch to sprint, houses, a row of shops (where the traffic starts), two apartment blocks.
+ */
 const SLEEPY_PINES: LevelLayout = {
   buildings: [
-    { x: 190, cols: 6, floors: 1, style: 'houseBlue' },
-    { x: 266, cols: 7, floors: 2, style: 'housePink' },
-    // the house to punch
-    { x: 362, cols: 7, floors: 1, style: 'houseMint' },
-    { x: 452, cols: 5, floors: 1, style: 'housePeach' },
-    { x: 520, cols: 8, floors: 2, style: 'houseBlue' },
-    { x: 640, cols: 6, floors: 1, style: 'housePink' },
-    { x: 710, cols: 7, floors: 2, style: 'houseMint' },
-    { x: 800, cols: 6, floors: 1, style: 'housePeach' },
-    // main street
-    { x: 880, cols: 8, floors: 2, style: 'shop' },
-    { x: 952, cols: 7, floors: 1, style: 'shop' },
-    { x: 1016, cols: 9, floors: 2, style: 'shop' },
-    { x: 1098, cols: 6, floors: 2, style: 'shop' },
-    { x: 1156, cols: 8, floors: 1, style: 'shop' },
-    { x: 1226, cols: 7, floors: 2, style: 'shop' },
-    // more houses (the ice cream truck parks among them)
-    { x: 1320, cols: 6, floors: 1, style: 'houseMint' },
-    { x: 1390, cols: 7, floors: 2, style: 'houseBlue' },
-    { x: 1520, cols: 6, floors: 1, style: 'housePink' },
-    { x: 1590, cols: 8, floors: 2, style: 'housePeach' },
-    { x: 1690, cols: 5, floors: 1, style: 'houseMint' },
-    // midrises: the climbing wall
-    { x: 1850, cols: 8, floors: 5, style: 'apartment' },
-    { x: 1950, cols: 9, floors: 6, style: 'apartment' },
-    { x: 2060, cols: 7, floors: 4, style: 'apartment' },
-    { x: 2150, cols: 10, floors: 7, style: 'apartment' },
+    // the bungalows to stomp
+    { x: 780, cols: 6, floors: 1, style: 'houseBlue' },
+    { x: 860, cols: 5, floors: 1, style: 'housePeach' },
+    // the first people
+    { x: 960, cols: 7, floors: 2, style: 'housePink' },
+    // (the sprint stretch) then houses, the ice cream truck among them
+    { x: 1400, cols: 6, floors: 1, style: 'houseMint' },
+    { x: 1470, cols: 7, floors: 2, style: 'houseBlue' },
+    { x: 1560, cols: 6, floors: 1, style: 'housePink' },
+    { x: 1640, cols: 8, floors: 2, style: 'housePeach' },
+    { x: 1760, cols: 5, floors: 1, style: 'houseMint' },
+    { x: 1900, cols: 7, floors: 2, style: 'houseBlue' },
+    { x: 1990, cols: 6, floors: 1, style: 'housePink' },
+    { x: 2070, cols: 7, floors: 2, style: 'houseMint' },
+    { x: 2160, cols: 6, floors: 1, style: 'housePeach' },
+    { x: 2240, cols: 8, floors: 2, style: 'houseBlue' },
+    // main street: shops, cars
+    { x: 2380, cols: 8, floors: 2, style: 'shop' },
+    { x: 2452, cols: 7, floors: 1, style: 'shop' },
+    { x: 2516, cols: 9, floors: 2, style: 'shop' },
+    { x: 2598, cols: 6, floors: 2, style: 'shop' },
+    { x: 2656, cols: 8, floors: 1, style: 'shop' },
+    { x: 2726, cols: 7, floors: 2, style: 'shop' },
+    { x: 2790, cols: 9, floors: 2, style: 'shop' },
+    { x: 2870, cols: 8, floors: 1, style: 'shop' },
+    // the apartment block to punch, and a second one (mini-games, later)
+    { x: 3020, cols: 9, floors: 6, style: 'apartment' },
+    { x: 3200, cols: 10, floors: 7, style: 'apartment' },
   ],
   props: [
-    { kind: 'pine', x: 160 },
-    { kind: 'postbox', x: 250 },
-    { kind: 'fence', x: 330, run: 2 },
-    { kind: 'pine', x: 432 },
-    { kind: 'lamp', x: 505 },
-    { kind: 'fence', x: 595, run: 3 },
-    { kind: 'pine', x: 690 },
-    { kind: 'postbox', x: 780 },
-    { kind: 'lamp', x: 860 },
-    { kind: 'pine', x: 1300 },
-    { kind: 'fence', x: 1360, run: 2 },
-    { kind: 'postbox', x: 1505 },
-    { kind: 'pine', x: 1650 },
-    { kind: 'fence', x: 1740, run: 4 },
-    { kind: 'pine', x: 1815 },
-    { kind: 'lamp', x: 1935 },
-    { kind: 'lamp', x: 2120 },
-    { kind: 'pine', x: 2300 },
+    { kind: 'pine', x: 180 },
+    { kind: 'fence', x: 300, run: 3 },
+    { kind: 'pine', x: 420 },
+    { kind: 'postbox', x: 520 },
+    { kind: 'pine', x: 610 },
+    { kind: 'fence', x: 680, run: 2 },
+    { kind: 'lamp', x: 750 },
+    { kind: 'postbox', x: 940 },
+    { kind: 'pine', x: 1100 },
+    { kind: 'lamp', x: 1220 },
+    { kind: 'pine', x: 1330 },
+    { kind: 'fence', x: 1530, run: 2 },
+    { kind: 'pine', x: 1720 },
+    { kind: 'postbox', x: 1960 },
+    { kind: 'fence', x: 2130, run: 3 },
+    { kind: 'pine', x: 2320 },
+    { kind: 'lamp', x: 2500 },
+    { kind: 'lamp', x: 2700 },
+    { kind: 'lamp', x: 2960 },
+    { kind: 'pine', x: 3150 },
+    { kind: 'pine', x: 3330 },
   ],
   crowds: [
-    { x: 320, n: 4 },
-    { x: 620, n: 8, spread: 30 },
-    { x: 1000, n: 6 },
-    { x: 1250, n: 6 },
-    { x: 1800, n: 6 },
-    { x: 2100, n: 10, spread: 40 },
+    { x: 990, n: 8, spread: 20 },
+    { x: 1600, n: 5 },
+    { x: 2110, n: 6 },
+    { x: 2560, n: 6 },
+    { x: 2830, n: 6 },
+    { x: 3120, n: 10, spread: 40 },
   ],
-  icecream: [1460],
+  icecream: [1840],
+  quietUntil: 930,
+  trafficFrom: 2380,
+  trafficDir: -1,
 };
 
 export const LEVELS: LevelDef[] = [
@@ -210,7 +230,7 @@ export const LEVELS: LevelDef[] = [
     name: 'SLEEPY PINES',
     tagline: 'A QUIET LITTLE NEIGHBORHOOD',
     blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
-    width: 2400,
+    width: 3450,
     seed: 'sleepy-pines',
     backdrop: 'suburb',
     zones: [
@@ -238,16 +258,13 @@ export const LEVELS: LevelDef[] = [
     layout: SLEEPY_PINES,
     tutorial: [
       { id: 'walk', at: 0, done: ['walk', 'run'], count: 40 },
-      { id: 'run', at: 230, done: ['sprint'] },
-      { id: 'punch', at: 0, done: ['punch'], count: 3 },
-      { id: 'stomp', at: 560, done: ['stomp'], count: 2, people: 6 },
-      { id: 'grab', at: 0, done: ['grab'], people: 4 },
-      { id: 'eat', at: 0, done: ['eat'] },
-      { id: 'car', at: 900, done: ['throwCar'], car: true },
-      { id: 'jump', at: 1150, done: ['leap', 'jump'], count: 2 },
-      { id: 'treat', at: 1380, done: ['treat'] },
-      { id: 'climb', at: 1800, done: ['climb'] },
-      { id: 'super', at: 1980, done: ['super'], charge: true },
+      { id: 'stomp', at: 740, done: ['stomp'], count: 2 },
+      { id: 'grab', at: 930, done: ['eat', 'throw'] },
+      { id: 'sprint', at: 1040, done: ['sprint'] },
+      { id: 'car', at: 2360, done: ['throwCar', 'crushCar'], car: true },
+      { id: 'jump', at: 2560, done: ['jump', 'slam'], all: true },
+      { id: 'punch', at: 2980, done: ['punch', 'eat'], all: true },
+      { id: 'goal', at: 3240, done: [], stay: true },
     ],
     intro: 'intro-1',
     outro: 'outro',

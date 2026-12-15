@@ -72,6 +72,11 @@ intact, `m1` rear, `m2` middle, `m3` rear+middle, `m4` front, `m5` rear+front,
 The bus crumpled in her fist on pick-up, then wrung out while she drinks (`bus_wrung` frame 2: that wreck flattened underfoot, feet on the bottom row like frame 1).
 For `bus_wrung`, the lower-left corner is the bit that goes in her mouth.
 
+### `hotdog.png` (32x24 cells) and `icecream.png` (40x24 cells): 4 columns each
+The hot dog cart and the ice cream truck: `drive0`, `drive1` (the two driving frames, wheels turned), `flat` (stepped on),
+`crumpled` (punched, squeezed or thrown). Both face **right** (flipped when driving left); wheels on the bottom row.
+See `docs/sprite-guides/hotdog.png` and `icecream.png`.
+
 ## Props: `public/sprites/props/`
 
 ### `subway.png`: 48x32 cells, 2 columns

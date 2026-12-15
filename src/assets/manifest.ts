@@ -116,8 +116,8 @@ export const SHEETS: SheetAsset[] = [
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
-  { key: 'hotdog', frameWidth: 32, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
-  { key: 'icecream', frameWidth: 40, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
+  { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 32, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
+  { key: 'icecream', url: 'sprites/vehicles/icecream.png', frameWidth: 40, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
   { key: 'bus_bent', url: 'sprites/vehicles/bus_bent.png', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },

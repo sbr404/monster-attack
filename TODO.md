@@ -123,6 +123,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 
 ## Game (not art)
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
+- [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
 - [ ] tutorial: playtest the trigger positions and texts
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
 - [ ] tuning levels 2-4

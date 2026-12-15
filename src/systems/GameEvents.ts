@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import type { Building, Floor } from '../entities/Building';
 
 /** Things the giant does that the tutorial ticks off. */
-export type ActKind = 'walk' | 'run' | 'sprint' | 'jump' | 'leap' | 'punch' | 'stomp' | 'grab' | 'eat' | 'throw' | 'throwCar' | 'climb' | 'super' | 'grabCar' | 'treat';
+export type ActKind = 'walk' | 'run' | 'sprint' | 'jump' | 'leap' | 'punch' | 'stomp' | 'grab' | 'eat' | 'throw' | 'throwCar' | 'climb' | 'super' | 'grabCar' | 'crushCar' | 'slam' | 'treat';
 
 /** Typed gameplay event bus shared by systems & entities within GameScene. */
 export interface GameEventMap {

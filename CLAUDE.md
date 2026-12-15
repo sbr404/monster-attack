@@ -155,7 +155,9 @@ src/
 - Tutorial (level 1): `LevelDef.tutorial` steps (`at` x, `done` acts) run by `systems/Tutorial`; Monster emits `act`
   (`ActKind`) for every move. Keys and text per step live in `src/content/tutorial.txt` (user-editable); the HUD draws
   the popup (registry `tutorial`, keycaps from the `keys` sheet). `LevelDef.layout` places buildings, props, crowds and
-  ice cream trucks by hand (level 1) instead of the random zones.
+  ice cream trucks by hand (level 1) instead of the random zones; `quietUntil` keeps people out of its empty start and
+  `trafficFrom` / `trafficDir` hold the traffic back until the shops (`World` carries them). A step with `all` needs every
+  one of its `done` acts, `stay` never times out (the goal).
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks, big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`,
@@ -192,7 +194,7 @@ the real idle, `stance.png` an idle fidget). A `<anim>_fidget` anim, if defined,
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
-Building tiles, debris, cars, bus (all states) and the subway entrance are user-editable PNGs
+Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck and the subway entrance are user-editable PNGs
 (`public/sprites/buildings|vehicles|props/`, layout in `docs/SPRITES.md`); their code painters
 are only a fallback. When adding frames to one of those sheets, append them and extend the
 PNG too (regenerate `docs/sprite-guides/`).
