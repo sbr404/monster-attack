@@ -187,7 +187,7 @@ src/
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
 - Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`; `max` = cruisers at once): a wanted heat from kills,
   wrecks and leveled buildings gives 0-3 stars (registry `wanted`, HUD stars from the `wanted` sheet); black-and-white
-  cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`) drive in, pull up and their officers get out. Officers
+  cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`; flashing emergency lights throw a red / blue glow, sheet `siren`) drive in, pull up and their officers get out. Officers
   are civilians (`COP_VARIANT` sheet, mode 'cop', `armed`), so squish / grab / eat / throw all work on them; on duty they keep
   their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger). Kills near her while they're close
   add to their `fear`; at `panicKills` they drop it and act like any panicking tiny. They hold fire in cutscenes and

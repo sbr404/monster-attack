@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
 import { Depth } from '../config/game';
+import { Palette as P } from '../config/palette';
 
 export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead';
 
@@ -68,6 +69,28 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(dir < 0);
   }
 
+  /** Police: the emergency lights' glow (red and blue, washed over the street around it). */
+  private glow: Phaser.GameObjects.Image | null = null;
+
+  private flashLights(blue: boolean, on: boolean) {
+    if (!this.glow) {
+      this.glow = this.scene.add.image(0, 0, 'siren', Assets.frame('siren', 'glow')).setDepth(Depth.vehicles - 0.5);
+      this.once(Phaser.GameObjects.Events.DESTROY, () => this.glow?.destroy());
+    }
+    // over the lamp that's lit (the bar sits at x 12-18, y 3-4 in the frame, which faces right)
+    const fx = blue ? 17 : 13;
+    this.glow
+      .setPosition(Math.round(this.x + (fx - 16) * (this.flipX ? -1 : 1)), Math.round(this.y - 12))
+      .setTint(blue ? P.glass : P.bloodLight)
+      .setAlpha(on ? 0.75 : 0.35)
+      .setVisible(true);
+  }
+
+  /** Police: lights off (wrecked, crushed, picked up). */
+  lightsOut() {
+    this.glow?.setVisible(false);
+  }
+
   /** Bus only: wrung out in a fist (own sprite, `bus_wrung`). */
   wrung = false;
   /** Bus only: crumpled in a fist on pick-up (own sprite, `bus_bent`). */
@@ -112,9 +135,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   /** Spin the wheels (carts) / bounce on the springs (cars) while driving. */
   animateWheels(dt: number) {
     if (this.isPolice) {
-      // the light bar flashes, moving or not
+      // the light bar flashes, moving or not: red, then blue, each throwing a glow around the car
       this.wheelTime += dt;
-      return this.setFrameName(Math.floor(this.wheelTime * 6) % 2 ? 'drive1' : 'drive0');
+      const blue = Math.floor(this.wheelTime * 6) % 2 === 1;
+      this.setFrameName(blue ? 'drive1' : 'drive0');
+      this.flashLights(blue, Math.floor(this.wheelTime * 24) % 4 !== 3);
+      return;
     }
     this.wheelTime += dt * Math.abs(this.body.velocity.x) * (this.treat ? 0.25 : 0.05);
     const up = this.treat ? Math.floor(this.wheelTime) % 2 === 1 : this.wheelTime % 1 < 0.22;

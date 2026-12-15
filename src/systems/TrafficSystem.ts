@@ -323,6 +323,7 @@ export class TrafficSystem {
   update(dt: number, monsterX: number) {
     this.honkCooldown -= dt;
     for (const v of [...this.all]) {
+      if (v.mode !== 'drive') v.lightsOut();
       switch (v.mode) {
         case 'drive':
           this.updateDriving(v, dt, monsterX);

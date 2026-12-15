@@ -49,3 +49,18 @@ export function drawWanted(pen: Pen, frame: string) {
   pen.px(4, 2, hi);
   pen.outline(P.ink);
 }
+
+/** The light bar's glow (`siren` sheet, 56x32, drawn white: tinted red / blue and laid over the scene, half see-through, at runtime), dithered thinner outwards. */
+export const SIREN_FRAMES = ['glow'] as const;
+
+export function drawSirenGlow(pen: Pen) {
+  const cx = 27.5;
+  const cy = 15.5;
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 56; x++) {
+      const d = Math.hypot((x - cx) / 27, (y - cy) / 15);
+      const on = d < 0.35 || (d < 0.65 && (x + y) % 2 === 0) || (d < 1 && x % 2 === 0 && y % 2 === 0);
+      if (on) pen.px(x, y, P.white);
+    }
+  }
+}
