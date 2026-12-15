@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { CivilianTuning, Depth, World } from '../config/game';
 import type { Building, Floor } from './Building';
 
-export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'dead';
+export type CivState = 'walk' | 'idle' | 'panic' | 'held' | 'thrown' | 'falling' | 'inside' | 'stuck' | 'dead';
 
 /** Where an 'inside' civilian is standing: a hole in a building storey. */
 export interface Home {
@@ -26,6 +26,8 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   flightDir = 0;
   /** Set while standing in a hole in a building. */
   home: Home | null = null;
+  /** Caught in the goo flood: seconds of struggling left (`systems/GooFlood`). */
+  stuckTime = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, variant: number) {
     super(scene, x, y, `civ${variant}`, 0);
@@ -72,6 +74,13 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
     }
     if (this.mode === 'thrown' || this.mode === 'falling') {
       this.setAnim('fall');
+      return;
+    }
+    if (this.mode === 'stuck') {
+      // knee-deep in goo, flailing, sinking
+      this.body.setVelocityX(0);
+      this.setAnim('panic');
+      if (Math.random() < dt * 6) this.setFlipX(!this.flipX);
       return;
     }
 

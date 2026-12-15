@@ -92,6 +92,17 @@ Each level's centerpiece, whole then toppled: `statue_0 statue_1` (Fort Plaine's
 on the bottom edge of its cell, centred; its hit box is about 28x60 (`CENTERPIECE_SIZE` in `src/assets/art/centerpiece.ts`).
 New centerpieces get a new row (tell Claude the name). See `docs/sprite-guides/centerpiece.png`.
 
+### `chemplant.png`: 128x112 cells, 4 columns
+Level 3's chemical plant, one cell per damage stage: `chemplant_0` whole, `chemplant_1` dented and leaking,
+`chemplant_2` cracked (the smokestack snapped off), `chemplant_3` burst open (the goo is out; this ruin stays). It stands
+on the bottom edge, centred; hit box about 116x100. See `docs/sprite-guides/chemplant.png`.
+
+### `office.png`: 24x16 cells, one row (Lunch Break)
+`room0-3`, `desk0-2`, `fat0 fat1 fatDuck` (see the comment at the top of `src/assets/art/office.ts`), `tongue0 tongue1`
+(the aiming reticle, two frames), `tongueBody` (the tongue shooting out: the same in every column, so it can be stretched),
+`tongueTip`, `jawTop jawBot` (the teeth chomping down over a room: upper and lower row), `cursor` (corner brackets round
+the target room). See `docs/sprite-guides/office.png`.
+
 ## Apartment Squish: `public/sprites/apartment/`
 
 ### `room.png`: one 400x232 frame

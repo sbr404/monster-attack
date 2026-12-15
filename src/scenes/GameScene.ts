@@ -27,6 +27,7 @@ import { TrafficSystem } from '../systems/TrafficSystem';
 import { Sfx } from '../systems/audio/Sfx';
 import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
+import { GooFlood } from '../systems/GooFlood';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
@@ -44,6 +45,7 @@ export class GameScene extends Phaser.Scene {
   private crowd!: CrowdSystem;
   private traffic!: TrafficSystem;
   props!: PropSystem;
+  private floods: GooFlood[] = [];
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -99,6 +101,7 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.frozen = false;
     this.won = false;
+    this.floods = [];
     this.def = getLevel(data?.level ?? 1);
     this.level = this.def.id;
     this.cutscene = null;
@@ -219,6 +222,12 @@ export class GameScene extends Phaser.Scene {
       this.monster.addCharge(n);
     });
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
+    events.onT('flood', (x) => {
+      this.floods.push(new GooFlood(this, x, fx, popups, events, this.crowd, this.monster));
+      News.breaking(this.registry, 'chemplant');
+      popups.comment('TOXIC!', x, GROUND_Y - 120);
+      this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));
+    });
     events.onT('busted', () => this.time.delayedCall(350, () => !this.monster.dead && this.monster.say('bus')));
 
     // Esc: back to the campaign map
@@ -305,6 +314,8 @@ export class GameScene extends Phaser.Scene {
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
     this.props.update(dt);
+    for (const f of this.floods) f.update(dt);
+    this.floods = this.floods.filter((f) => !f.done);
     this.destruction.update(this.time.now);
     this.decalLayer.update(dt);
     this.fxLayer.update(dt);

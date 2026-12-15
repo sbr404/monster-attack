@@ -495,7 +495,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (walking || falling) {
         for (const c of people) this.d.crowd.squish(c);
         if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw);
-        if (b.bottom > GROUND_Y - 4) this.d.props.hitRange(fx, fx + fw, this.x);
+        if (b.bottom > GROUND_Y - 4) this.d.props.hitRange(fx, fx + fw, this.x, undefined, walking);
       } else if (this.loco === 'ground') {
         for (const c of people) c.panic(this.x);
         for (const v of cars) this.d.traffic.bump(v, Math.sign(v.x - this.x) || 1);

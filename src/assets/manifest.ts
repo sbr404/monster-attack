@@ -18,6 +18,7 @@ import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_BREAK_RECTS, EL_STATION_RECTS, EL_MA
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
+import { CHEMPLANT_FRAMES, CHEMPLANT_H, CHEMPLANT_W, drawChemplant } from './art/chemplant';
 import { CENTERPIECE_FRAMES, CENTERPIECE_H, CENTERPIECE_W, drawCenterpiece } from './art/centerpiece';
 import { CLUTTER_FRAMES, HOTDOG_FRAMES, ICECREAM_FRAMES, drawClutter, drawHotdog, drawIcecream } from './art/clutter';
 import type { Pen } from './Pen';
@@ -112,12 +113,13 @@ export const SHEETS: SheetAsset[] = [
   { key: 'elBreaks', url: 'sprites/eltrain/breaks.png', frameWidth: EL_BREAK_CELL, frameHeight: EL_BREAK_CELL, frames: [...EL_BREAK_FRAMES], rects: EL_BREAK_RECTS, draw: (pen, f) => drawElBreak(pen, f) },
   { key: 'elStation', url: 'sprites/eltrain/station.png', frameWidth: EL_STATION_CELL.w, frameHeight: EL_STATION_CELL.h, frames: [...EL_STATION_FRAMES], rects: EL_STATION_RECTS, draw: (pen, f) => drawElStation(pen, f) },
   { key: 'corpsign', frameWidth: 72, frameHeight: 16, frames: [...CORP_SIGN_FRAMES], draw: (pen, f) => drawCorpSign(pen, f) },
-  { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
+  { key: 'office', url: 'sprites/props/office.png', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
   { key: 'skybar', url: 'sprites/props/skybar.png', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
   { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 2, draw: (pen, f) => drawCenterpiece(pen, f) },
+  { key: 'chemplant', url: 'sprites/props/chemplant.png', frameWidth: CHEMPLANT_W, frameHeight: CHEMPLANT_H, frames: CHEMPLANT_FRAMES, columns: 4, draw: (pen, f) => drawChemplant(pen, f) },
   { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 32, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
   { key: 'icecream', url: 'sprites/vehicles/icecream.png', frameWidth: 40, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },

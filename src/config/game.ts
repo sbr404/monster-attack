@@ -306,6 +306,31 @@ export const Score = {
   prop: 20,
   hotdog: 300,
   icecream: 400,
+  /** The chemical plant bursting. */
+  chemplant: 5000,
+  /** Someone dissolving in the goo flood. */
+  dissolve: 60,
+};
+
+/** The big staged centerpieces (the chemical plant) and its goo flood (`systems/GooFlood`). */
+export const CenterpieceTuning = {
+  /** Hits to break each stage (punches, stomps, landings, sprints, thrown cars, supers; walking into it doesn't count). */
+  hitsPerStage: 5,
+  /** A hit counts at most this often (s). */
+  hitCooldown: 0.35,
+  /** Leaking drips per second, per damage stage. */
+  leaks: 3,
+  /** The flood: how far it reaches each way (px), how fast its edges run (px/s), its depth (px). */
+  floodReach: 384,
+  floodSpeed: 110,
+  floodDepth: 8,
+  /** Seconds it stays at full reach, then seconds to drain away. */
+  hold: 10,
+  drain: 4,
+  /** Seconds someone caught in it struggles before dissolving. */
+  dissolve: 1.6,
+  /** HP per second the giant soaks up standing in it. */
+  gooHeal: 3,
 };
 
 /** Street clutter (`systems/PropSystem`) and the hot dog cart. */

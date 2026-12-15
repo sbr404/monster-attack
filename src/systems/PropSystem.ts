@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, type CenterpieceKind } from '../assets/art/centerpiece';
+import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, CENTERPIECE_SPEC, type CenterpieceKind } from '../assets/art/centerpiece';
 import { CLUTTER_DEBRIS, type ClutterKind } from '../assets/art/clutter';
-import { Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
+import { CenterpieceTuning as CT, Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
 import type { LevelDef } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
@@ -26,7 +26,6 @@ const SIZE: Record<PropKind, { w: number; h: number }> = {
   bench: { w: 12, h: 6 },
 };
 
-/** A piece of street clutter. */
 /** Street clutter, or a level's centerpiece (a statue on the square, …). */
 export type PropKind = ClutterKind | CenterpieceKind;
 const isCenter = (k: PropKind): k is CenterpieceKind => k in CENTERPIECE_SIZE;
@@ -40,10 +39,16 @@ export interface Prop {
   age: number;
   /** A toppled pine: the fallen tree. */
   log?: Phaser.GameObjects.Image;
+  /** A big centerpiece (`stages` > 1, the chemical plant): damage stage, hits taken in it, seconds until the next hit counts. */
+  stage: number;
+  hits: number;
+  cool: number;
 }
 
-const sheet = (kind: PropKind) => (isCenter(kind) ? 'centerpiece' : 'clutter');
-const frame = (kind: PropKind, broken: boolean) => Assets.frame(sheet(kind), `${kind}_${broken ? 1 : 0}`);
+const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : 'clutter');
+const stagesOf = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].stages : 1);
+const frameAt = (kind: PropKind, stage: number) => Assets.frame(sheet(kind), `${kind}_${stage}`);
+const frame = (kind: PropKind, broken: boolean) => frameAt(kind, broken ? stagesOf(kind) : 0);
 
 /**
  * Breakable stuff on the sidewalk (pines, fences, lamps, mailboxes, trash cans, hydrants,
@@ -115,20 +120,60 @@ export class PropSystem {
 
   private add(kind: PropKind, x: number) {
     const sprite = this.scene.add.image(x, GROUND_Y + 1, sheet(kind), frame(kind, false)).setOrigin(0.5, 1).setDepth(Depth.props);
-    this.props.push({ kind, x, sprite, broken: false, age: 0 });
+    this.props.push({ kind, x, sprite, broken: false, age: 0, stage: 0, hits: 0, cool: 0 });
+  }
+
+  /** A staged centerpiece takes one hit (at most every `CT.hitCooldown` s); true once it has given way. */
+  private wear(p: Prop, dir: number): boolean {
+    if (p.cool > 0) return false;
+    p.cool = CT.hitCooldown;
+    p.hits++;
+    const s = SIZE[p.kind];
+    p.sprite.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
+    this.scene.time.delayedCall(60, () => p.sprite.clearTint());
+    this.fx.debris(p.x - dir * s.w * 0.3, GROUND_Y - s.h * 0.4, CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 5, 90, dir * 0.4);
+    if (p.hits < CT.hitsPerStage) return false;
+    p.hits = 0;
+    p.stage++;
+    if (p.stage >= stagesOf(p.kind)) return true;
+    p.sprite.setFrame(frameAt(p.kind, p.stage));
+    this.events.emitT('score', Score.prop * 10, p.x, GROUND_Y - s.h - 6);
+    this.events.emitT('quake', p.x, GROUND_Y - 20, 140);
+    if (p.stage === 1) {
+      // dented: the pipes spring leaks
+      this.fx.debris(p.x, GROUND_Y - s.h / 2, CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 20, 140, dir * 0.4);
+      this.fx.goo(p.x + 8, GROUND_Y - 58, 30, 90, 0, 0.6);
+      this.cam.shake(0.25);
+      this.popups.word('clang', p.x, GROUND_Y - s.h - 8);
+    } else {
+      // cracked: the stack comes down, the tanks spray
+      this.fx.debris(p.x - 40, GROUND_Y - 70, [P.white, P.blood, P.gray], 34, 170, -0.5);
+      this.fx.dust(p.x - 40, GROUND_Y - 10, 16);
+      this.fx.goo(p.x + 14, GROUND_Y - 74, 50, 150, 0.3, 1);
+      this.cam.shake(0.4);
+      this.popups.word('collapse', p.x - 30, GROUND_Y - s.h - 8);
+    }
+    return false;
   }
 
   // ------------------------------------------------------------ getting hit
 
-  /** Everything standing in [x0, x1] goes over, away from `from`. `delay` (ms by x) staggers a blast. */
-  hitRange(x0: number, x1: number, from: number, delay?: (x: number) => number): number {
+  /**
+   * Everything standing in [x0, x1] goes over, away from `from`. `delay` (ms by x) staggers a blast. A `soft` hit
+   * (just walking into it) doesn't hurt the big staged centerpieces.
+   */
+  hitRange(x0: number, x1: number, from: number, delay?: (x: number) => number, soft = false): number {
     let n = 0;
     for (const p of this.props) {
       if (p.broken) continue;
       const w = SIZE[p.kind].w / 2;
       if (p.x + w < x0 || p.x - w > x1) continue;
-      n++;
       const dir = Math.sign(p.x - from) || 1;
+      if (stagesOf(p.kind) > 1) {
+        if (!soft && this.wear(p, dir)) this.knock(p, dir);
+        continue;
+      }
+      n++;
       if (delay) {
         p.broken = true; // claimed now, knocked over when the blast gets there
         this.scene.time.delayedCall(delay(p.x), () => this.knock(p, dir));
@@ -144,8 +189,14 @@ export class PropSystem {
       if (p.broken) continue;
       const s = SIZE[p.kind];
       if (p.x + s.w / 2 < x || p.x - s.w / 2 > x + w || GROUND_Y < y || GROUND_Y - s.h > y + h) continue;
+      const dir = Math.sign(p.x - from) || 1;
+      if (stagesOf(p.kind) > 1) {
+        if (this.wear(p, dir)) this.knock(p, dir);
+        n++;
+        continue;
+      }
       n++;
-      this.knock(p, Math.sign(p.x - from) || 1);
+      this.knock(p, dir);
     }
     return n;
   }
@@ -157,6 +208,18 @@ export class PropSystem {
     p.sprite.setFrame(frame(p.kind, true));
     const s = SIZE[p.kind];
     const midY = GROUND_Y - s.h / 2;
+    if (p.kind === 'chemplant') {
+      // burst: the tanks split and the goo gets out
+      this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS.chemplant, 50, 220, dir * 0.3);
+      this.fx.goo(p.x, GROUND_Y - 50, 120, 220, 0, 1.1);
+      this.fx.dust(p.x, GROUND_Y - 4, 24);
+      this.cam.shake(0.7);
+      this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.chemplant, p.x, GROUND_Y - s.h - 6);
+      this.events.emitT('quake', p.x, GROUND_Y - 20, 400);
+      this.events.emitT('flood', p.x);
+      return;
+    }
     if (isCenter(p.kind)) {
       // the town's pride: down in a heap of bronze and stone
       this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS[p.kind], 30, 160, dir * 0.6);
@@ -230,10 +293,14 @@ export class PropSystem {
       const b = v.bounds();
       this.hitRect(b.x, b.y, b.w, b.h, v.x - v.flightDir);
     }
-    // wrecks fade away after a while
+    // wrecks fade away after a while (a big centerpiece's ruin stays); a damaged plant leaks
     for (let i = this.props.length - 1; i >= 0; i--) {
       const p = this.props[i];
-      if (!p.broken) continue;
+      p.cool = Math.max(0, p.cool - dt);
+      if (!p.broken && p.stage > 0 && Math.random() < dt * CT.leaks * p.stage) {
+        this.fx.goo(p.x + Phaser.Math.Between(-40, 50), GROUND_Y - Phaser.Math.Between(20, 70), 3, 40, 0, 0.3);
+      }
+      if (!p.broken || stagesOf(p.kind) > 1) continue;
       p.age += dt;
       if (p.age < T.life) continue;
       const a = 1 - (p.age - T.life) / 1.5;
