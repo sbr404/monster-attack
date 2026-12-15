@@ -99,7 +99,7 @@ export const Assets = {
         repeat: a.repeat,
       });
     }
-    for (const key of ['font', 'fontInk']) {
+    for (const key of ['font', 'fontInk', 'fontPlain']) {
       if (scene.cache.bitmapFont.exists(key)) continue;
       scene.cache.bitmapFont.add(
         key,

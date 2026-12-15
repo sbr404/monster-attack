@@ -73,14 +73,14 @@ const DRAW: Record<ClutterKind, (pen: Pen, broken: boolean) => void> = {
 
   postbox(pen, broken) {
     if (broken) {
-      pen.rect(7, B - 4, 2, 5, P.skinDark).px(7, B - 5, P.sand);
-      pen.rect(9, B - 4, 7, 5, P.silver).hline(9, B - 4, 7, P.white).rect(10, B - 3, 1, 3, P.blood);
+      pen.rect(7, B - 3, 2, 4, P.skinDark).px(7, B - 4, P.sand);
+      pen.rect(9, B - 3, 6, 4, P.silver).hline(9, B - 3, 6, P.white).rect(10, B - 2, 1, 2, P.blood);
       return;
     }
-    pen.rect(7, B - 12, 2, 13, P.skinDark);
-    pen.rect(3, B - 18, 10, 6, P.silver).hline(4, B - 19, 8, P.silver).hline(4, B - 18, 8, P.white);
-    pen.vline(3, B - 17, 5, P.gray).hline(3, B - 12, 10, P.gray);
-    pen.rect(13, B - 22, 1, 6, P.gray).rect(13, B - 22, 2, 2, P.blood);
+    pen.rect(7, B - 9, 2, 10, P.skinDark);
+    pen.rect(4, B - 14, 8, 5, P.silver).hline(5, B - 15, 6, P.silver).hline(5, B - 14, 6, P.white);
+    pen.vline(4, B - 13, 4, P.gray).hline(4, B - 9, 8, P.gray);
+    pen.rect(12, B - 17, 1, 5, P.gray).rect(12, B - 17, 2, 2, P.blood);
   },
 
   lamp(pen, broken) {
@@ -98,14 +98,14 @@ const DRAW: Record<ClutterKind, (pen: Pen, broken: boolean) => void> = {
 
   mailbox(pen, broken) {
     if (broken) {
-      pen.rect(1, B - 5, 14, 6, P.navy).hline(2, B - 6, 12, P.navy).hline(2, B - 5, 12, P.glassDark);
-      pen.hline(4, B - 3, 6, P.ink).rect(10, B - 3, 3, 2, P.white);
+      pen.rect(2, B - 4, 12, 5, P.navy).hline(3, B - 5, 10, P.navy).hline(3, B - 4, 10, P.glassDark);
+      pen.hline(4, B - 2, 5, P.ink).rect(10, B - 2, 2, 2, P.white);
       return;
     }
-    pen.rect(4, B - 2, 2, 3, P.steel).rect(10, B - 2, 2, 3, P.steel);
-    pen.rect(3, B - 14, 10, 12, P.navy).hline(4, B - 15, 8, P.navy).hline(4, B - 14, 8, P.glassDark);
-    pen.vline(3, B - 13, 11, P.glassDark);
-    pen.hline(5, B - 11, 6, P.ink).rect(5, B - 7, 6, 2, P.white);
+    pen.rect(5, B - 2, 2, 3, P.steel).rect(9, B - 2, 2, 3, P.steel);
+    pen.rect(4, B - 10, 8, 8, P.navy).hline(5, B - 11, 6, P.navy).hline(5, B - 10, 6, P.glassDark);
+    pen.vline(4, B - 9, 7, P.glassDark);
+    pen.hline(6, B - 8, 4, P.ink).rect(6, B - 5, 4, 1, P.white);
   },
 
   trash(pen, broken) {

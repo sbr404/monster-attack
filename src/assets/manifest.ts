@@ -181,6 +181,15 @@ export const SHEETS: SheetAsset[] = [
     columns: FONT_CHARS.length,
     draw: (pen, f) => drawFontSheet(pen, f, true),
   },
+  {
+    // the same letters with no outline, drawn white (tint them): small labels on busy backgrounds
+    key: 'fontPlain',
+    frameWidth: FONT_CELL_W,
+    frameHeight: FONT_CELL_H,
+    frames: FONT_CHARS.split(''),
+    columns: FONT_CHARS.length,
+    draw: (pen, f) => drawFontSheet(pen, f, true, P.white),
+  },
 ];
 
 const civAnims = (i: number): AnimAsset[] => [

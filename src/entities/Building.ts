@@ -10,7 +10,7 @@ import {
   type BuildingStyle,
   type TileType,
 } from '../assets/art/tiles';
-import { Depth, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, TILE } from '../config/game';
+import { BuildingTuning, Depth, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, TILE } from '../config/game';
 
 const TILE_HP: Record<TileType, number> = { wall: 6, window: 3, windowLit: 3, door: 4, roof: 7, shingle: 5, eaveL: 4, eaveR: 4, chimney: 6, awning: 3, display: 3 };
 /** Max blood stains kept per facade tile (oldest is recycled). */
@@ -82,6 +82,8 @@ export interface TileHit {
 export class Building {
   /** Already being brought down by a super attack. */
   doomed = false;
+  /** Houses: stomps taken next to it (it comes down at `StompTuning.houseStomps`). */
+  stomps = 0;
   /** Mini-game scenery: takes stains and collapses, but holds nobody and scores nothing. */
   fake = false;
   floors: Floor[] = [];
@@ -138,7 +140,7 @@ export class Building {
           else if (style === 'office' || style === 'corp') type = c === 0 || c === cols - 1 ? 'wall' : rnd.frac() < 0.25 ? 'windowLit' : 'window';
           else if (r === 0 && c % 2 === 1 && c < cols - 1) type = rnd.frac() < 0.3 ? 'windowLit' : 'window';
           else type = 'wall';
-          const hp = TILE_HP[type];
+          const hp = house ? Math.max(1, Math.round(TILE_HP[type] * BuildingTuning.houseHp)) : TILE_HP[type];
           const bob = floor.blitter.create(c * TILE, r * TILE, Assets.frame('tiles', tileFrame(style, type, 0)));
           const interior = interiors[r][c];
           // nothing shows outside the roof's slope (no room behind an eave, nothing at all in an empty spot)

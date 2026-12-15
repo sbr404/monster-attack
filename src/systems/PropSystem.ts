@@ -16,9 +16,9 @@ import type { TrafficSystem } from './TrafficSystem';
 const SIZE: Record<ClutterKind, { w: number; h: number }> = {
   pine: { w: 12, h: 37 },
   fence: { w: 16, h: 10 },
-  postbox: { w: 10, h: 22 },
+  postbox: { w: 8, h: 17 },
   lamp: { w: 6, h: 36 },
-  mailbox: { w: 10, h: 15 },
+  mailbox: { w: 8, h: 11 },
   trash: { w: 9, h: 14 },
   hydrant: { w: 8, h: 12 },
   bench: { w: 14, h: 10 },
@@ -159,7 +159,7 @@ export class PropSystem {
       case 'postbox':
       case 'mailbox':
         // the mail goes everywhere
-        this.fx.debris(p.x, GROUND_Y - s.h, [P.white, P.white, P.sand], 10, 130, dir * 0.4);
+        this.fx.letters(p.x, GROUND_Y - s.h + 3, 26, dir);
         this.popups.word('clang', p.x, GROUND_Y - s.h - 8, P.white);
         break;
       case 'trash':

@@ -110,7 +110,7 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
       }
       let drop = -1;
       for (let k = 1; k <= d; k++) if (letter(x - k, y - k)) { drop = k; break; }
-      if (drop > 0) { put(px, py, red ? (drop === d ? P.ink : P.bloodDark) : drop === d ? P.skinMid : P.orange); continue; }
+      if (drop > 0) { put(px, py, red ? (drop === d ? P.ink : P.brickDark) : drop === d ? P.brickDark : P.brick); continue; }
       // ink rim round letters + drop, for contrast on the glass
       if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) put(px, py, P.ink);
     }

@@ -9,6 +9,27 @@ import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat } from './ResultsScene';
 
+/** Bottom panel height (px), and how many characters a line of the story holds. */
+const PANEL_H = 44;
+const BLURB_CHARS = 88;
+
+/** Break text into lines of at most `n` characters (on spaces). */
+function wrap(text: string, n: number): string {
+  const lines: string[] = [];
+  let line = '';
+  for (const w of text.split(' ')) {
+    if (line && line.length + 1 + w.length > n) {
+      lines.push(line);
+      line = w;
+    } else line = line ? `${line} ${w}` : w;
+  }
+  if (line) lines.push(line);
+  return lines.join('\n');
+}
+
+/** 129083 -> 129.083 */
+const thousands = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
 /**
  * The campaign map: one node per level along a path. Won levels are marked (and can be
  * replayed), the next one blinks, the rest are locked. Coming back from a win, her marker
@@ -21,8 +42,9 @@ export class MapScene extends Phaser.Scene {
   private nodes: Phaser.GameObjects.Rectangle[] = [];
   private marker!: Phaser.GameObjects.Container;
   private walking = false;
-  private info!: Phaser.GameObjects.BitmapText;
-  private info2!: Phaser.GameObjects.BitmapText;
+  private title!: Phaser.GameObjects.BitmapText;
+  private blurb!: Phaser.GameObjects.BitmapText;
+  private record!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('Map');
@@ -62,8 +84,8 @@ export class MapScene extends Phaser.Scene {
       const { x, y } = lv.map;
       this.add.rectangle(x - 6, y - 6, 12, 12, P.ink).setOrigin(0);
       const n = this.add.rectangle(x - 5, y - 5, 10, 10, won(lv.id) ? P.monsterLight : open ? P.yellow : P.gray).setOrigin(0);
-      this.add.bitmapText(x, y + 9, 'font', open ? lv.name : '???').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(open ? P.white : P.gray);
-      this.add.bitmapText(x, y - 3, 'font', String(lv.id)).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.ink);
+      this.add.bitmapText(x, y + 8, 'fontPlain', open ? lv.name : '???').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(open ? P.white : P.silver);
+      this.add.bitmapText(x + 1, y - 3, 'fontPlain', String(lv.id)).setOrigin(0.5, 0).setTint(P.ink);
       n.setInteractive({ useHandCursor: open }).on('pointerdown', () => open && !this.walking && (this.sel === lv.id ? this.play() : this.select(lv.id)));
       this.nodes.push(n);
     }
@@ -75,14 +97,22 @@ export class MapScene extends Phaser.Scene {
       this.add.rectangle(-2, -15, 5, 5, def.nameColor).setOrigin(0),
       this.add.rectangle(-1, -9, 3, 3, P.ink).setOrigin(0),
       this.add.rectangle(0, -9, 1, 3, def.nameColor).setOrigin(0),
-      this.add.bitmapText(0, -26, 'font', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
+      this.add.bitmapText(0, -25, 'fontPlain', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
     ];
     this.marker = this.add.container(0, 0, pin);
 
     // --- what's selected
-    this.add.rectangle(0, GAME_HEIGHT - 34, GAME_WIDTH, 34, P.ink, 0.85).setOrigin(0);
-    this.info = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 30, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1);
-    this.info2 = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 19, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
+    // bottom panel: name & tagline, the story, then ESC / best time & high score / ENTER
+    const top = GAME_HEIGHT - PANEL_H;
+    this.add.rectangle(0, top, GAME_WIDTH, PANEL_H, P.ink).setOrigin(0);
+    this.add.rectangle(0, top + 1, GAME_WIDTH, PANEL_H - 1, P.night).setOrigin(0);
+    this.add.rectangle(0, top + 1, GAME_WIDTH, 1, P.steel).setOrigin(0);
+    const text = (x: number, y: number, ox: number, tint: number) => this.add.bitmapText(x, y, 'fontPlain', '').setOrigin(ox, 0).setLetterSpacing(-1).setTint(tint);
+    this.title = text(GAME_WIDTH / 2, top + 5, 0.5, P.yellow);
+    this.blurb = text(GAME_WIDTH / 2, top + 15, 0.5, P.white).setCenterAlign();
+    this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
+    text(6, GAME_HEIGHT - 10, 0, P.silver).setText('[ESC] TITLE SCREEN');
+    text(GAME_WIDTH - 6, GAME_HEIGHT - 10, 1, P.silver).setText('[ENTER] START RAMPAGE');
 
     // arriving from a win: walk on to the next node
     const from = data?.from;
@@ -122,7 +152,7 @@ export class MapScene extends Phaser.Scene {
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.navy).setOrigin(0);
     for (let x = 0; x < GAME_WIDTH; x += 24) this.add.rectangle(x, 0, 1, GAME_HEIGHT, P.night).setOrigin(0);
     for (let y = 0; y < GAME_HEIGHT; y += 24) this.add.rectangle(0, y, GAME_WIDTH, 1, P.night).setOrigin(0);
-    this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 44, 'font', 'MAP ART COMING SOON').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.slate);
+    this.add.bitmapText(GAME_WIDTH - 4, 30, 'fontPlain', 'MAP ART COMING SOON').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.slate);
   }
 
   private select(id: number, moveMarker = true) {
@@ -130,8 +160,10 @@ export class MapScene extends Phaser.Scene {
     const lv = LEVELS[id - 1];
     if (moveMarker) this.marker.setPosition(lv.map.x, lv.map.y - 6);
     const r = Progress.data.last[id];
-    this.info.setText(`${lv.id}. ${lv.name}  -  ${lv.tagline}`).setTint(P.yellow);
-    this.info2.setText(r ? `CLEARED  BEST SCORE ${formatStat('score', Progress.data.best[id]?.score ?? r.score)}   ENTER: PLAY AGAIN` : 'ENTER: RAMPAGE   ESC: TITLE');
+    const best = Progress.data.best[id];
+    this.title.setText(`${lv.id}. ${lv.name} -- ${lv.tagline}`);
+    this.blurb.setText(wrap(lv.blurb, BLURB_CHARS));
+    this.record.setText(r ? `BEST TIME ${formatStat('time', best?.time ?? r.time)}    HIGH SCORE ${thousands(best?.score ?? r.score)}` : 'NOT CLEARED YET').setTint(r ? P.white : P.gray);
   }
 
   private play() {

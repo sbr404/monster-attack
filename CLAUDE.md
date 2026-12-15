@@ -46,7 +46,7 @@ src/
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
-  positions, crowd & traffic density, intro/outro cutscene ids, map node, future `forces`). GameScene builds the
+  positions, crowd & traffic density, intro/outro cutscene ids, map node and `blurb` (story text on the map panel), future `forces`). GameScene builds the
   level from it and sets `World` (width, crowd, traffic; use `World.width`, never a fixed street length).
   Flow: Title → Map → Game (intro cutscene → play → outro) → Results → Map (… → End after the last level);
   losing: GameOver (Enter retry, Esc map). Every level starts from zero; `systems/Progress.ts` saves unlocked
@@ -109,10 +109,14 @@ src/
   (with a cooldown) to do her own thing instead; the payloads are small functions in `Monster.runQuirk` / `chompHandful`
   that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
-- Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel).
+- Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`).
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.
+- Bitmap fonts (3x5 glyphs, `art/font.ts`): `font` (white, ink outline), `fontInk` (ink, no outline: speech
+  bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
+- Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
+  `StompTuning.houseStomps` stomps and their tiles have `BuildingTuning.houseHp` of the normal HP.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.
 
 ### Replacing placeholder art with Aseprite sprites

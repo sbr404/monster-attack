@@ -117,6 +117,19 @@ export const BuildingTuning = {
   /** People killed inside every storey that collapses. */
   floorKillsMin: 30,
   floorKillsMax: 50,
+  /** Suburb houses are flimsy: their tiles get this share of the normal HP. */
+  houseHp: 0.6,
+};
+
+/** What a stomp (F) does to the buildings next to her foot. */
+export const StompTuning = {
+  /** Damage to every tile in reach, and how high the reach goes (px, scaled with her size). */
+  damage: 5,
+  height: 32,
+  /** Reach to each side of the foot, as a multiple of the squish radius. */
+  widthMul: 1.5,
+  /** A house comes down completely on this many stomps. */
+  houseStomps: 2,
 };
 
 /** Damage thrown things do to the building tiles they hit. */

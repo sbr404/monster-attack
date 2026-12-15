@@ -231,6 +231,25 @@ export class Effects {
     }
   }
 
+  /** A burst mailbox: letters fly up and flutter down. */
+  letters(x: number, y: number, count = 24, dir = 0) {
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px2', 'chunk3', 'chunk3']),
+        x: x + rand(-3, 3),
+        y: y + rand(-2, 2),
+        vx: rand(-110, 110) + dir * 40,
+        vy: -rand(90, 220),
+        drag: 2.5,
+        gravity: 70,
+        tint: pick([P.white, P.white, P.white, P.sand, P.silver]),
+        life: rand(2.5, 4),
+        ground: GroundMode.Bounce,
+        anim: Anim.Tumble,
+      });
+    }
+  }
+
   /** A big wet smear of blood straight onto whatever wall is at (x, y). */
   wallSplat(x: number, y: number, count = 10, radius = 7) {
     const hit = this.fx.wallHit;

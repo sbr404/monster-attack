@@ -1,10 +1,10 @@
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, StompTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
-import { STYLE_DEBRIS } from '../assets/art/tiles';
+import { STYLE_DEBRIS, isHouse } from '../assets/art/tiles';
 import type { Building } from './Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from '../systems/CameraFx';
@@ -1359,7 +1359,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (Math.abs(v.x - f.x) <= squishR + v.width / 2) this.d.traffic.stomp(v, f.x - squishR, f.x + squishR);
       else if (!v.isBus) this.d.traffic.punch(v, Math.sign(v.x - f.x) || 1, v.x);
     }
-    this.d.destruction.hitRect(f.x - squishR, f.y - 12 * k, squishR * 2, 12 * k, 2, 0);
+    // the lowest storeys of the building next to her foot cave in...
+    const reach = squishR * StompTuning.widthMul;
+    this.d.destruction.hitRect(f.x - reach, GROUND_Y - StompTuning.height * k, reach * 2, StompTuning.height * k, StompTuning.damage, 0);
+    // ...and a flimsy suburb house doesn't survive many of these
+    for (const bld of this.d.destruction.buildings) {
+      if (!isHouse(bld.style) || bld.doomed || !bld.floors.length || bld.right < f.x - reach || bld.x > f.x + reach) continue;
+      if (++bld.stomps >= StompTuning.houseStomps) {
+        bld.doomed = true;
+        this.d.destruction.levelBuilding(bld, 90);
+        this.d.popups.word('collapse', bld.x + bld.width / 2, GROUND_Y - 40, P.yellow);
+      } else this.d.cam.shake(0.3);
+    }
   }
 
   /** Growth 5+: buildings crack as she shoulders past; 8+: they come down. */

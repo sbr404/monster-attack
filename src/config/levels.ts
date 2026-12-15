@@ -44,6 +44,8 @@ export interface LevelDef {
   name: string;
   /** One line under the name. */
   tagline: string;
+  /** A short story for the campaign map (wrapped to fit). */
+  blurb: string;
   /** What's behind the street: the city skyline or the suburb's hills and pines. */
   backdrop: 'city' | 'suburb';
   /** Street length (px). */
@@ -100,7 +102,8 @@ export const LEVELS: LevelDef[] = [
   {
     id: 1,
     name: 'SLEEPY PINES',
-    tagline: 'A QUIET LITTLE SUBURB',
+    tagline: 'A QUIET LITTLE NEIGHBORHOOD',
+    blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
     width: 2400,
     seed: 'sleepy-pines',
     backdrop: 'suburb',
@@ -133,6 +136,7 @@ export const LEVELS: LevelDef[] = [
     name: 'GRUMBLOR CITY',
     backdrop: 'city',
     tagline: 'DOWNTOWN AT RUSH HOUR',
+    blurb: 'RUSH HOUR IN GRUMBLOR CITY. THE SUBWAY IS PACKED, THE BARS ARE FULL AND THE POLICE ARE ON THEIR COFFEE BREAK. NOT FOR LONG.',
     width: 3600,
     seed: 'grumblor-street',
     zones: [CITY],
@@ -155,6 +159,7 @@ export const LEVELS: LevelDef[] = [
     name: 'NEW GRUMBLOR',
     backdrop: 'city',
     tagline: 'THE BIG CITY. THEY ARE READY THIS TIME',
+    blurb: 'THE BIG CITY HAS SEEN THE NEWS. SWAT TEAMS AND RIOT VANS LINE THE AVENUES. THE TOWERS ARE TALLER. SO IS THE MONSTER.',
     width: 4800,
     seed: 'new-grumblor',
     zones: [
@@ -184,6 +189,7 @@ export const LEVELS: LevelDef[] = [
     name: 'THE CAPITAL',
     backdrop: 'city',
     tagline: 'THE ARMY IS WAITING',
+    blurb: 'THE ARMY HAS DUG IN AROUND THE CAPITAL: TANKS, SOLDIERS AND THE WHOLE GOVERNMENT HIDING BEHIND THEM. ONE LAST RAMPAGE.',
     width: 6000,
     seed: 'the-capital',
     zones: [

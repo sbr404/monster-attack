@@ -10,7 +10,7 @@ import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
 import { LunchTuning, SkyBarTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
-import { Monster } from '../entities/Monster';
+import { Monster, quirkDebug } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
 import { CrowdSystem } from '../systems/CrowdSystem';
 import { DestructionSystem } from '../systems/destruction/DestructionSystem';
@@ -198,7 +198,7 @@ export class GameScene extends Phaser.Scene {
       const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
-    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation
+    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation, 6 force a quirk
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       const m = this.monster;
       if (m.dead || input.down('grow')) return;
@@ -219,6 +219,14 @@ export class GameScene extends Phaser.Scene {
         case 'Numpad5':
           m.startMega();
           break;
+        case 'Numpad6': {
+          // cycle the forced signature quirk: off -> each of hers -> off
+          const qs = m.def.quirks;
+          const i = quirkDebug.force ? qs.indexOf(quirkDebug.force) : -1;
+          quirkDebug.force = i + 1 < qs.length ? qs[i + 1] : null;
+          popups.text(quirkDebug.force ? `QUIRK: ${quirkDebug.force.toUpperCase()}` : 'QUIRK: RANDOM', m.x, m.body.y - 14, Palette.yellow, 1, 16);
+          break;
+        }
       }
     });
     this.stats = new LevelStats(this.registry, events);
