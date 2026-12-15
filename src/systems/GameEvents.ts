@@ -36,6 +36,8 @@ export interface GameEventMap {
   hurt: [amount: number];
   /** The chemical plant burst at x: the goo flood starts (`systems/GooFlood`). */
   flood: [x: number];
+  /** The stadium's gate burst at x: the fans pour out (`systems/Stampede`). */
+  stampede: [x: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

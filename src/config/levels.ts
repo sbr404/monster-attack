@@ -119,6 +119,8 @@ export interface LevelDef {
   /** How busy the street is: multiplies the number of people / cars. */
   crowd: number;
   traffic: number;
+  /** The level's centerpiece is its finale (the stadium): it's won when the stampede is over, not by % wrecked. */
+  finale?: boolean;
   /** Share of all storeys that must fall to win (default `LevelTuning.winRatio`). */
   winRatio?: number;
   /** Cutscenes (`content/cutscenes.ts`) before and after the level. */
@@ -428,6 +430,123 @@ const PORT_ORLEANDER: LevelLayout = {
   centerpieces: [{ kind: 'chemplant', x: 3060 }],
 };
 
+/** Level 4: old downtown and the subway, El Train 1, the government quarter, the bar, towers and Lunch Break, the lab,
+ * El Train 2, the garage, and the football stadium as the finale. */
+const THE_CAPITAL: LevelLayout = {
+  buildings: [
+    // old downtown
+    { x: 150, cols: 9, floors: 5, style: 'brick', shopFront: true },
+    { x: 235, cols: 8, floors: 6, style: 'concrete', shopFront: true },
+    { x: 312, cols: 10, floors: 5, style: 'brick', shopFront: true },
+    { x: 405, cols: 8, floors: 6, style: 'concrete', shopFront: true },
+    { x: 482, cols: 9, floors: 4, style: 'brick', shopFront: true },
+    { x: 568, cols: 9, floors: 5, style: 'concrete', shopFront: true },
+    { x: 655, cols: 8, floors: 6, style: 'brick', shopFront: true },
+    { x: 732, cols: 10, floors: 5, style: 'concrete', shopFront: true },
+    { x: 820, cols: 8, floors: 6, style: 'brick', shopFront: true },
+    // (the subway plaza, 890-1110)
+    // mid-rises growing into office towers
+    { x: 1110, cols: 9, floors: 6, style: 'concrete' },
+    { x: 1195, cols: 8, floors: 7, style: 'concrete' },
+    { x: 1270, cols: 10, floors: 6, style: 'brick' },
+    { x: 1360, cols: 9, floors: 8, style: 'office' },
+    { x: 1442, cols: 8, floors: 9, style: 'office' },
+    { x: 1516, cols: 10, floors: 8, style: 'office' },
+    { x: 1606, cols: 9, floors: 9, style: 'office' },
+    { x: 1688, cols: 10, floors: 10, style: 'office' },
+    // behind El Train 1 (its tower stands just past the track)
+    { x: 1785, cols: 9, floors: 8, style: 'office' },
+    { x: 1870, cols: 8, floors: 9, style: 'office' },
+    { x: 1945, cols: 10, floors: 7, style: 'concrete' },
+    { x: 2035, cols: 9, floors: 8, style: 'office' },
+    // the government quarter: wide, low, stately
+    { x: 2285, cols: 14, floors: 3, style: 'concrete' },
+    { x: 2410, cols: 12, floors: 4, style: 'concrete' },
+    { x: 2520, cols: 14, floors: 3, style: 'concrete' },
+    { x: 2650, cols: 12, floors: 4, style: 'concrete' },
+    { x: 2760, cols: 10, floors: 3, style: 'concrete' },
+    // the Sky High Bar among mid-rises
+    { x: 2860, cols: 9, floors: 5, style: 'brick' },
+    { x: 2945, cols: 10, floors: 5, style: 'brick' },
+    { x: 3035, cols: 8, floors: 6, style: 'concrete' },
+    // high-rises, Lunch Break in the middle
+    { x: 3110, cols: 9, floors: 9, style: 'office' },
+    { x: 3192, cols: 8, floors: 11, style: 'office' },
+    { x: 3266, cols: 10, floors: 10, style: 'office' },
+    { x: 3356, cols: 9, floors: 11, style: 'office' },
+    { x: 3438, cols: 8, floors: 9, style: 'office' },
+    { x: 3512, cols: 10, floors: 11, style: 'office' },
+    { x: 3602, cols: 9, floors: 10, style: 'office' },
+    { x: 3684, cols: 8, floors: 9, style: 'office' },
+    { x: 3758, cols: 10, floors: 10, style: 'office' },
+    // the lab
+    { x: 3860, cols: 9, floors: 5, style: 'brick' },
+    // behind El Train 2
+    { x: 3945, cols: 8, floors: 8, style: 'office' },
+    { x: 4020, cols: 10, floors: 9, style: 'office' },
+    { x: 4110, cols: 9, floors: 10, style: 'office' },
+    { x: 4192, cols: 8, floors: 8, style: 'office' },
+    { x: 4266, cols: 10, floors: 9, style: 'office' },
+    { x: 4356, cols: 9, floors: 8, style: 'office' },
+    // dense towers, the parking garage
+    { x: 4640, cols: 9, floors: 10, style: 'office' },
+    { x: 4722, cols: 8, floors: 11, style: 'office' },
+    { x: 4796, cols: 10, floors: 10, style: 'office' },
+    { x: 4886, cols: 9, floors: 11, style: 'office' },
+    { x: 4968, cols: 8, floors: 10, style: 'office' },
+    { x: 5042, cols: 10, floors: 9, style: 'office' },
+    { x: 5140, cols: 12, floors: 5, style: 'concrete' },
+    { x: 5255, cols: 9, floors: 8, style: 'office' },
+    // (the open approach, then the stadium at 5760)
+  ],
+  props: [
+    { kind: 'lamp', x: 230 },
+    { kind: 'hydrant', x: 400 },
+    { kind: 'trash', x: 650 },
+    // the subway plaza
+    { kind: 'lamp', x: 905 },
+    { kind: 'bench', x: 935 },
+    { kind: 'pine', x: 960 },
+    { kind: 'pine', x: 1040 },
+    { kind: 'bench', x: 1065 },
+    { kind: 'lamp', x: 1095 },
+    { kind: 'mailbox', x: 1265 },
+    { kind: 'lamp', x: 1600 },
+    { kind: 'hydrant', x: 2270 },
+    { kind: 'pine', x: 2402 },
+    { kind: 'lamp', x: 2515 },
+    { kind: 'pine', x: 2642 },
+    { kind: 'trash', x: 2853 },
+    { kind: 'lamp', x: 3105 },
+    { kind: 'hydrant', x: 3432 },
+    { kind: 'lamp', x: 3752 },
+    { kind: 'trash', x: 3940 },
+    { kind: 'lamp', x: 4635 },
+    { kind: 'mailbox', x: 4962 },
+    { kind: 'hydrant', x: 5250 },
+    // the approach
+    { kind: 'lamp', x: 5360 },
+    { kind: 'bench', x: 5390 },
+    { kind: 'lamp', x: 5440 },
+    { kind: 'trash', x: 5470 },
+    { kind: 'lamp', x: 5520 },
+    { kind: 'bench', x: 5550 },
+    { kind: 'lamp', x: 5600 },
+  ],
+  crowds: [
+    { x: 450, n: 8, spread: 40 },
+    { x: 1000, n: 14, spread: 80 },
+    { x: 1500, n: 8, spread: 40 },
+    { x: 2550, n: 12, spread: 100 },
+    { x: 3400, n: 10, spread: 40 },
+    { x: 4200, n: 8, spread: 40 },
+    { x: 4900, n: 10, spread: 40 },
+    { x: 5480, n: 14, spread: 80 },
+  ],
+  icecream: [],
+  centerpieces: [{ kind: 'stadium', x: 5760 }],
+};
+
 export const LEVELS: LevelDef[] = [
   {
     id: 1,
@@ -546,19 +665,17 @@ export const LEVELS: LevelDef[] = [
     id: 4,
     name: 'THE CAPITAL',
     backdrop: 'city',
-    tagline: 'THE ARMY IS WAITING',
-    blurb: 'THE ARMY HAS DUG IN AROUND THE CAPITAL: TANKS, SOLDIERS AND THE WHOLE GOVERNMENT HIDING BEHIND THEM. ONE LAST RAMPAGE.',
+    tagline: 'THE ARMY IS WAITING. SO IS THE BIG GAME',
+    blurb: 'THE ARMY HAS DUG IN AROUND THE CAPITAL: TANKS, SOLDIERS AND THE WHOLE GOVERNMENT HIDING BEHIND THEM. AT THE END OF THE AVENUE, 10,000 FANS ARE WATCHING THE BIG GAME. ONE LAST RAMPAGE.',
     width: 6000,
     seed: 'the-capital',
-    zones: [
-      { until: 0.2, styles: ['brick', 'concrete', 'office'] },
-      { until: 1, styles: ['concrete', 'office', 'office'], floors: [6, 10] },
-    ],
+    zones: [CITY],
     lab: true,
+    labAt: 3860,
     subway: [1000],
-    bars: [3000],
-    towers: [3600],
-    garages: [5200],
+    bars: [2985],
+    towers: [3640],
+    garages: [5188],
     apartments: [],
     eltrain: [2050, 4400],
     clutter: CITY_CLUTTER,
@@ -566,6 +683,12 @@ export const LEVELS: LevelDef[] = [
     icecream: 0,
     crowd: 1.3,
     traffic: 1.4,
+    layout: THE_CAPITAL,
+    finale: true,
+    tutorial: [
+      { id: 'newTrain', at: 1800, done: ['mini'] },
+      { id: 'finale', at: 5330, done: [] },
+    ],
     intro: 'intro-4',
     outro: 'outro-final',
     map: { x: 326, y: 80 },

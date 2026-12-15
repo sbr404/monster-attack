@@ -310,6 +310,8 @@ export const Score = {
   chemplant: 5000,
   /** Someone dissolving in the goo flood. */
   dissolve: 60,
+  /** The stadium's gate bursting. */
+  stadium: 8000,
 };
 
 /** The big staged centerpieces (the chemical plant) and its goo flood (`systems/GooFlood`). */
@@ -331,6 +333,19 @@ export const CenterpieceTuning = {
   dissolve: 1.6,
   /** HP per second the giant soaks up standing in it. */
   gooHeal: 3,
+};
+
+/** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */
+export const StadiumTuning = {
+  /** Fans in the stadium. When every one of them is out (squished or escaped), a `finale` level is won. */
+  fans: 10000,
+  /** Fans out of the gate per second, and at most this many on the street at once. */
+  rate: 45,
+  alive: 160,
+  /** A fan this far (px) past the gate has got away. */
+  escape: 520,
+  /** Speed (px/s) range of a running fan. */
+  speed: [40, 70] as [number, number],
 };
 
 /** Street clutter (`systems/PropSystem`) and the hot dog cart. */

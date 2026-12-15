@@ -97,6 +97,11 @@ Level 3's chemical plant, one cell per damage stage: `chemplant_0` whole, `chemp
 `chemplant_2` cracked (the smokestack snapped off), `chemplant_3` burst open (the goo is out; this ruin stays). It stands
 on the bottom edge, centred; hit box about 116x100. See `docs/sprite-guides/chemplant.png`.
 
+### `stadium.png`: 224x120 cells, 4 columns
+Level 4's finale, one cell per damage stage: `stadium_0` whole, `stadium_1` cracked (a floodlight out), `stadium_2` the
+left floodlight mast and part of the roof gone, `stadium_3` the gate burst open (the fans pour out of it, at the centre;
+this ruin stays). Bottom edge, centred; hit box about 200x100. See `docs/sprite-guides/stadium.png`.
+
 ### `office.png`: 24x16 cells, one row (Lunch Break)
 `room0-3`, `desk0-2`, `fat0 fat1 fatDuck` (see the comment at the top of `src/assets/art/office.ts`), `tongue0 tongue1`
 (the aiming reticle, two frames), `tongueBody` (the tongue shooting out: the same in every column, so it can be stretched),

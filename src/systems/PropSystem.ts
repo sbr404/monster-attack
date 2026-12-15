@@ -139,7 +139,16 @@ export class PropSystem {
     p.sprite.setFrame(frameAt(p.kind, p.stage));
     this.events.emitT('score', Score.prop * 10, p.x, GROUND_Y - s.h - 6);
     this.events.emitT('quake', p.x, GROUND_Y - 20, 140);
-    if (p.stage === 1) {
+    if (p.kind === 'stadium') {
+      // cracked, then the left floodlight mast and half the roof come down; the crowd inside screams
+      const left = p.stage === 2 ? p.x - 80 : p.x;
+      this.fx.debris(left, GROUND_Y - 70, CENTERPIECE_DEBRIS.stadium, p.stage === 2 ? 40 : 24, 170, dir * 0.4);
+      this.fx.dust(left, GROUND_Y - 10, p.stage === 2 ? 20 : 10);
+      if (p.stage === 2) this.fx.sparks(p.x - 94, GROUND_Y - 100, 24);
+      this.cam.shake(p.stage === 2 ? 0.45 : 0.25);
+      this.popups.word(p.stage === 2 ? 'collapse' : 'clang', left, GROUND_Y - s.h - 8);
+      this.popups.squeal('AAAAAAAH!', p.x, GROUND_Y - 60);
+    } else if (p.stage === 1) {
       // dented: the pipes spring leaks
       this.fx.debris(p.x, GROUND_Y - s.h / 2, CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 20, 140, dir * 0.4);
       this.fx.goo(p.x + 8, GROUND_Y - 58, 30, 90, 0, 0.6);
@@ -220,6 +229,16 @@ export class PropSystem {
       this.events.emitT('flood', p.x);
       return;
     }
+    if (p.kind === 'stadium') {
+      // the gate bursts: out come the fans (`systems/Stampede`)
+      this.fx.debris(p.x, GROUND_Y - 30, CENTERPIECE_DEBRIS.stadium, 60, 230, 0);
+      this.fx.dust(p.x, GROUND_Y - 4, 30);
+      this.cam.shake(0.8);
+      this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.stadium, p.x, GROUND_Y - s.h - 6);
+      this.events.emitT('stampede', p.x);
+      return;
+    }
     if (isCenter(p.kind)) {
       // the town's pride: down in a heap of bronze and stone
       this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS[p.kind], 30, 160, dir * 0.6);
@@ -297,7 +316,7 @@ export class PropSystem {
     for (let i = this.props.length - 1; i >= 0; i--) {
       const p = this.props[i];
       p.cool = Math.max(0, p.cool - dt);
-      if (!p.broken && p.stage > 0 && Math.random() < dt * CT.leaks * p.stage) {
+      if (p.kind === 'chemplant' && !p.broken && p.stage > 0 && Math.random() < dt * CT.leaks * p.stage) {
         this.fx.goo(p.x + Phaser.Math.Between(-40, 50), GROUND_Y - Phaser.Math.Between(20, 70), 3, 40, 0, 0.3);
       }
       if (!p.broken || stagesOf(p.kind) > 1) continue;

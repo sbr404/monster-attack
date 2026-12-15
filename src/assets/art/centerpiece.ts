@@ -5,7 +5,7 @@ import type { Pen } from '../Pen';
  * Each level's centerpiece (a statue on the town square, …): whole and toppled, one 48x64 cell each, standing on the
  * cell's bottom edge, centred. Placeholders until the PNG (`public/sprites/props/centerpiece.png`) arrives.
  */
-export const CENTERPIECE_KINDS = ['statue', 'chemplant'] as const;
+export const CENTERPIECE_KINDS = ['statue', 'chemplant', 'stadium'] as const;
 export type CenterpieceKind = (typeof CENTERPIECE_KINDS)[number];
 /** The `centerpiece` sheet's frames (the small ones; the chemical plant has its own `chemplant` sheet). */
 export const CENTERPIECE_FRAMES: string[] = ['statue_0', 'statue_1'];
@@ -13,15 +13,17 @@ export const CENTERPIECE_W = 48;
 export const CENTERPIECE_H = 64;
 
 /** Hit box (width, height above the street) and the colours of the bits that fly off. */
-export const CENTERPIECE_SIZE: Record<CenterpieceKind, { w: number; h: number }> = { statue: { w: 28, h: 60 }, chemplant: { w: 116, h: 100 } };
+export const CENTERPIECE_SIZE: Record<CenterpieceKind, { w: number; h: number }> = { statue: { w: 28, h: 60 }, chemplant: { w: 116, h: 100 }, stadium: { w: 200, h: 100 } };
 export const CENTERPIECE_DEBRIS: Record<CenterpieceKind, readonly number[]> = {
   statue: [P.monsterDark, P.monster, P.concrete, P.concreteDark],
   chemplant: [P.silver, P.gray, P.white, P.steel, P.concrete],
+  stadium: [P.concrete, P.concreteDark, P.blood, P.white, P.silver],
 };
 /** Its sheet, and how many damage stages it has (frames `<kind>_0` whole … `<kind>_<stages>` wrecked). */
 export const CENTERPIECE_SPEC: Record<CenterpieceKind, { sheet: string; stages: number }> = {
   statue: { sheet: 'centerpiece', stages: 1 },
   chemplant: { sheet: 'chemplant', stages: 3 },
+  stadium: { sheet: 'stadium', stages: 3 },
 };
 
 export function drawCenterpiece(pen: Pen, frame: string) {

@@ -28,6 +28,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import { ComboSystem } from '../systems/ComboSystem';
 import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { GooFlood } from '../systems/GooFlood';
+import { Stampede } from '../systems/Stampede';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
@@ -46,6 +47,8 @@ export class GameScene extends Phaser.Scene {
   private traffic!: TrafficSystem;
   props!: PropSystem;
   private floods: GooFlood[] = [];
+  /** Level 4's finale: the fans pouring out of the stadium. */
+  stampede: Stampede | null = null;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -113,6 +116,8 @@ export class GameScene extends Phaser.Scene {
     World.trafficDir = this.def.layout?.trafficDir ?? 0;
     this.registry.set('level', this.level);
     this.registry.set('levelName', this.def.name);
+    this.registry.set('fansLeft', null);
+    this.stampede = null;
     // every level starts from zero (its results are kept in the save)
     this.registry.set('score', 0);
     this.registry.set('kills', 0);
@@ -222,6 +227,12 @@ export class GameScene extends Phaser.Scene {
       this.monster.addCharge(n);
     });
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
+    events.onT('stampede', (x) => {
+      this.stampede = new Stampede(this.registry, x, this.crowd, fx, popups);
+      News.breaking(this.registry, 'stadium');
+      popups.comment('STAMPEDE!', x, GROUND_Y - 130);
+      this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));
+    });
     events.onT('flood', (x) => {
       this.floods.push(new GooFlood(this, x, fx, popups, events, this.crowd, this.monster));
       News.breaking(this.registry, 'chemplant');
@@ -316,6 +327,7 @@ export class GameScene extends Phaser.Scene {
     this.props.update(dt);
     for (const f of this.floods) f.update(dt);
     this.floods = this.floods.filter((f) => !f.done);
+    this.stampede?.update(dt);
     this.destruction.update(this.time.now);
     this.decalLayer.update(dt);
     this.fxLayer.update(dt);
@@ -331,7 +343,8 @@ export class GameScene extends Phaser.Scene {
     const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
     const gone = Math.min(1, 1 - standing / this.storeys + Math.min(LevelTuning.killCap, people / LevelTuning.killsPerPercent / 100));
     this.registry.set('cityDestroyed', gone);
-    if (gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
+    // a finale level (the stadium) is won when the last fan is out instead
+    if (this.def.finale ? !!this.stampede?.done : gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;

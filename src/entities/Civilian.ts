@@ -26,6 +26,8 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   flightDir = 0;
   /** Set while standing in a hole in a building. */
   home: Home | null = null;
+  /** A stadium fan's own running speed (px/s), else the usual panic speed. */
+  runSpeed = 0;
   /** Caught in the goo flood: seconds of struggling left (`systems/GooFlood`). */
   stuckTime = 0;
 
@@ -88,7 +90,7 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
     if (this.mode === 'panic') {
       this.panicTime -= dt;
       if (this.panicTime <= 0) this.mode = 'walk';
-      this.body.setVelocityX(this.dir * CivilianTuning.panicSpeed * (0.85 + (this.variant % 3) * 0.1));
+      this.body.setVelocityX(this.dir * (this.runSpeed || CivilianTuning.panicSpeed * (0.85 + (this.variant % 3) * 0.1)));
       this.setAnim('panic');
     } else {
       if (this.think <= 0) {
