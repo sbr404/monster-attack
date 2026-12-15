@@ -63,6 +63,8 @@ export interface LevelDef {
   towers: number[];
   /** Parking garages (alternate A / D on the beat) on the building nearest each x. */
   garages: number[];
+  /** Apartment Squish (a finger hunt inside a flat) on the building nearest each x. */
+  apartments: number[];
   /** Breakable props on the sidewalk. */
   clutter: ClutterSpec[];
   /** Hot dog carts parked along the street (pick up, throw, or eat whole for HP). */
@@ -128,6 +130,7 @@ export const LEVELS: LevelDef[] = [
     bars: [],
     towers: [],
     garages: [],
+    apartments: [2000],
     clutter: SUBURB_CLUTTER,
     hotdogs: 0,
     icecream: 1,
@@ -152,6 +155,7 @@ export const LEVELS: LevelDef[] = [
     bars: [1100, 2250, 3250],
     towers: [],
     garages: [],
+    apartments: [2000],
     clutter: CITY_CLUTTER,
     hotdogs: 2,
     icecream: 2,
@@ -179,6 +183,7 @@ export const LEVELS: LevelDef[] = [
     bars: [1250, 2650, 3900],
     towers: [900, 3000],
     garages: [1550, 3550],
+    apartments: [],
     clutter: CITY_CLUTTER,
     hotdogs: 3,
     icecream: 0,
@@ -210,6 +215,7 @@ export const LEVELS: LevelDef[] = [
     bars: [1300, 2700, 4000, 5200],
     towers: [900, 2400, 3700, 4900],
     garages: [1550, 3350],
+    apartments: [],
     clutter: CITY_CLUTTER,
     hotdogs: 4,
     icecream: 0,
@@ -254,6 +260,7 @@ export const TEST_LEVEL: LevelDef = {
   bars: [400],
   towers: [610],
   garages: [880],
+  apartments: [1420],
   clutter: CITY_CLUTTER,
   hotdogs: 1,
   icecream: 1,

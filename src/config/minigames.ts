@@ -253,3 +253,46 @@ export const GarageTuning = {
   bonus: 2500,
   poseTime: 1.6,
 };
+
+/** Apartment Squish: inside a tiny flat, a giant finger hunts the people hiding in the furniture. */
+export const ApartmentTuning = {
+  /** The flat is on the apartment building nearest each `LevelDef.apartments` x (restyled; floors clamped). */
+  floors: [4, 7] as [number, number],
+  minCols: 7,
+  avoid: 60,
+  /** Close-up: the room fills the view at this zoom; lens. */
+  zoom: 1,
+  lens: 0.25,
+  /** Phase lengths (s): title + hand arriving, the payoff, the street pose after a win. */
+  intro: 1.3,
+  outro: 2.6,
+  hintTime: 3.5,
+  poseTime: 2.2,
+  /** Seconds on the clock; squish `goal` tinies before it runs out. */
+  time: 30,
+  goal: 6,
+  /** People in the flat: how many, and how many of them are out in the open at the start (they run to hide). */
+  tinies: [8, 9] as [number, number],
+  loose: 3,
+  /** Furniture pieces (one of them hides the cactus); each takes `hp` pokes (big pieces twice). */
+  pieces: [6, 7] as [number, number],
+  bigHp: 2,
+  /** Aim speed (px/s); a poke: out, held, back (s); squish radius (px) around the fingertip. */
+  aimSpeed: 170,
+  pokeOut: 0.08,
+  pokeHold: 0.07,
+  pokeBack: 0.14,
+  hitR: 10,
+  /** A piece with someone inside wiggles every this-many seconds (random in range), for this long. */
+  wiggleEvery: [1.1, 2.4] as [number, number],
+  wiggleTime: 0.4,
+  /** Flushed-out tinies run (px/s) to the nearest other intact piece; with none left they run for the door. */
+  runSpeed: [55, 80] as [number, number],
+  /** The cactus: stun (s, the finger can't poke) and HP damage. */
+  stun: 1.1,
+  ouch: 8,
+  /** Win bonus score; people inside when it's wrecked count as killed. */
+  bonus: 600,
+  /** Tinies in the flat are drawn this many times bigger than on the street. */
+  scale: 2,
+};

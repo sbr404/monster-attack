@@ -11,6 +11,7 @@ import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type Fist
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
+import { APARTMENT_FRAMES, drawApartment } from './art/apartment';
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
@@ -96,6 +97,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'rubble', frameWidth: 16, frameHeight: 28, frames: RUBBLE_FRAMES, draw: (pen, f, i) => drawRubble(pen, f, i) },
   { key: 'lab', frameWidth: 32, frameHeight: 16, frames: [...LAB_FRAMES], draw: (pen, f) => drawLab(pen, f) },
   { key: 'garage', frameWidth: 20, frameHeight: 20, frames: [...GARAGE_FRAMES], draw: (pen, f) => drawGarage(pen, f) },
+  { key: 'apartment', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'corpsign', frameWidth: 72, frameHeight: 16, frames: [...CORP_SIGN_FRAMES], draw: (pen, f) => drawCorpSign(pen, f) },
   { key: 'office', frameWidth: 24, frameHeight: 16, frames: [...OFFICE_FRAMES], draw: (pen, f) => drawOffice(pen, f) },
   { key: 'skybar', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },

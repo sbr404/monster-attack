@@ -33,6 +33,8 @@ export class DestructionSystem {
   readonly buildings: Building[] = [];
   /** Mini-game scenery buildings: hit, stained and collapsed like real ones, but nobody else sees them. */
   readonly stage: Building[] = [];
+  /** While set (a mini-game set covering the street, e.g. Apartment Squish's room), stains go here instead. */
+  stainScreen: ((x: number, y: number, tint: number) => boolean) | null = null;
   readonly chunks: Chunk[] = [];
   private state = new Map<Building, BuildingState>();
 
@@ -186,6 +188,7 @@ export class DestructionSystem {
 
   /** Blood (or anything sticky) hitting a facade leaves a stain. Used as the particle wall test. */
   stainAt(x: number, y: number, tint: number): boolean {
+    if (this.stainScreen) return this.stainScreen(x, y, tint);
     const hit = this.tileAt(x, y);
     if (!hit) return false;
     hit.building.addStain(hit, x, y, tint);

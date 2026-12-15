@@ -123,6 +123,8 @@ export interface CharacterDef {
   face?: string;
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
+  /** Apartment Squish: her own pointing hand + fingertip (else the shared `sprites/hands/` pair). */
+  poke?: { hand: string; finger: string };
   /** Left out of the title screen's choice for now (code and art kept). */
   hidden?: boolean;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */

@@ -8,7 +8,7 @@ import { Cutscene } from '../systems/Cutscene';
 import { LevelStats } from '../systems/LevelStats';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
-import { GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
+import { ApartmentTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
 import { getCharacter } from '../config/characters';
 import { Monster, quirkDebug } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
@@ -28,6 +28,7 @@ import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
 import { Garage } from '../entities/Garage';
+import { Flat } from '../entities/Flat';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
@@ -65,6 +66,10 @@ export class GameScene extends Phaser.Scene {
   private bars: RooftopBar[] = [];
   private towers: OfficeTower[] = [];
   private garages: Garage[] = [];
+  private flats: Flat[] = [];
+  /** Buildings picked for Apartment Squish (while planning, then built). */
+  private flatPlans = new Set<object>();
+  private flatBuildings: Building[] = [];
   /** Radioactive barrels on the street (the giant picks them up from here). */
   readonly barrels: Barrel[] = [];
   lab: ScienceLab | null = null;
@@ -163,7 +168,8 @@ export class GameScene extends Phaser.Scene {
     this.bars = this.placeBars();
     this.towers = this.placeTowers();
     this.garages = this.destruction.buildings.filter((b) => b.style === 'garage').map((b) => new Garage(this, b));
-    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages];
+    this.flats = this.flatBuildings.map((b) => new Flat(this, b));
+    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats];
     this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,
@@ -328,6 +334,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Lay out the street from the level's zones: a row of buildings of random size and style with gaps between. */
   private buildCity() {
+    this.flatPlans.clear();
+    this.flatBuildings = [];
     const rnd = new Phaser.Math.RandomDataGenerator([this.def.seed]);
     const subway = this.def.subway;
     let x = 190;
@@ -376,9 +384,21 @@ export class GameScene extends Phaser.Scene {
       g.style = 'garage';
       g.floors = Phaser.Math.Clamp(g.floors, GarageTuning.floors[0], GarageTuning.floors[1]);
     }
+    // Apartment Squish: the nearest ordinary building to each target becomes an apartment block
+    for (const ax of this.def.apartments) {
+      const a = plan
+        .filter((p) => p !== lab && !['corp', 'garage'].includes(p.style) && p.cols >= ApartmentTuning.minCols)
+        .filter((p) => subway.every((e) => e < p.x - ApartmentTuning.avoid || e > p.x + p.cols * 8 + ApartmentTuning.avoid))
+        .sort((a, b) => Math.abs(a.x + a.cols * 4 - ax) - Math.abs(b.x + b.cols * 4 - ax))[0];
+      if (!a) continue;
+      a.style = 'apartment';
+      a.floors = Phaser.Math.Clamp(a.floors, ApartmentTuning.floors[0], ApartmentTuning.floors[1]);
+      this.flatPlans.add(a);
+    }
     for (const p of plan) {
       const b = this.destruction.addBuilding(p.x, p.cols, p.floors, p.style, seed++ + this.level * 1000);
       if (p === lab) this.labBuilding = b;
+      if (this.flatPlans.has(p)) this.flatBuildings.push(b);
     }
     // (counted from what was built: houses add an attic storey)
     this.storeys = Math.max(1, this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0));
@@ -454,6 +474,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.runner.active) for (const b of this.bars) b.update(this.fx);
     for (const t of this.towers) t.update(this.time.now);
     for (const g of this.garages) g.update();
+    for (const f of this.flats) f.update();
     this.lab?.update(this.time.now, this.monster.x);
     for (let i = this.barrels.length - 1; i >= 0; i--) {
       const b = this.barrels[i];

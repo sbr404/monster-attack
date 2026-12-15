@@ -230,8 +230,8 @@ gives +25. Crushed, thrown or eaten, it splatters mint, vanilla and chocolate ev
 
 ## Campaign (M2, in progress)
 Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.
-1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; no mini-games, no enemies (the tutorial).
-2. **Grumblor City** (3600 px): the classic street; Subway Rush and Sky High Bar; single police officers (later).
+1. **Sleepy Pines** (suburb, 2400 px): houses in four colours with pitched roofs and chimneys, a shop strip in the middle, apartment midrises with balconies at the end, hills and pines behind; Apartment Squish in one of the midrises, no enemies (the tutorial comes later).
+2. **Grumblor City** (3600 px): the classic street; Subway Rush, Sky High Bar and Apartment Squish; single police officers (later).
 3. **New Grumblor** (4800 px): taller and busier; all three mini-games; police, SWAT, riot vehicles (later).
 4. **The Capital** (6000 px): biggest and tallest; everything above plus the army and tanks (later).
 Title → campaign map (placeholder art for now) → level: intro cutscene (title card), play, outro (victory pose)
@@ -239,3 +239,18 @@ Title → campaign map (placeholder art for now) → level: intro cutscene (titl
 flags) → map, where her marker walks on to the next level. After the last level: the end screen (the giant over a
 ruined, blood-soaked city, campaign totals and each level's score). Losing: retry the level or back to the map.
 Every level starts from zero (HP, growth, super, score).
+
+## Apartment Squish
+Inside a tiny flat (shot on a full-screen set): her face looks in through a hole torn in the back wall and her
+pointing hand hangs in it. The arrows move the aim, F pokes: the fingertip shoots at the aim, growing as it comes
+toward the camera. People hide in the furniture; a piece with someone inside wiggles (and squeaks) now and then.
+Poking it wrecks it (big pieces take two pokes) and squishes whoever was inside; the rest bolt for another hiding
+place, or the door when nothing is left. One piece hides a cactus: poking it stuns the finger and costs HP. Squish
+`ApartmentTuning.goal` before the clock runs out. Levels 1 and 2 (`LevelDef.apartments`).
+
+## TODO
+- Apartment Squish: a pointing hand + fingertip per giant (`CharacterDef.poke`; everyone uses the shared
+  `public/sprites/hands/point.png` / `finger.png` for now).
+- Apartment Squish: replace the procedural room / furniture (`art/apartment.ts`) with a PNG if wanted.
+- Level 1 tutorial (separate from the mini-games).
+

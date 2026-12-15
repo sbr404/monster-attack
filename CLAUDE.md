@@ -46,7 +46,7 @@ src/
   scenes/            Boot, Title, Map (campaign), Game, UI (HUD), GameOver, Results, End, ArtPreview (dev)
   entities/          Monster (character-driven), Civilian, Vehicle, Building (tile grid, floors)
   systems/           particles/, destruction/, audio/ (procedural Sfx), CameraFx, HitStop, Popups, ComboSystem, CrowdSystem, TrafficSystem, Input, GameEvents
-  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage
+  minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage, ApartmentSquish
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
@@ -105,6 +105,11 @@ src/
   (pads + closing ring), each deck pancakes after `GarageTuning.floorHp`; A+D for the final slam, which levels it and
   flings real cars via `TrafficSystem.fling`. Her face (`MiniGame.backdropFace`, shared with Sky High Bar) sits behind the
   top deck and sinks with it.
+- Apartment Squish: `LevelDef.apartments` x targets restyle the nearest building to `apartment` (`entities/Flat`, F
+  starts `minigames/ApartmentSquish`). A full-screen room set (`art/apartment.ts`: `drawRoom` canvas texture + the
+  `apartment` sheet of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
+  the pointing hand (`pokeHand`, `pokeFinger`; per giant via `CharacterDef.poke`, see TODO in DESIGN.md) in the hole.
+  While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper. Tuning `ApartmentTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
@@ -116,7 +121,7 @@ src/
   pads go on the HUD (`showHint` / `showClock` / `showPads` on `MiniGame`, drawn by UIScene), never in the world, so the
   camera's tilt and lens don't blur them. `CameraFx.wobble(rad)` rocks the camera once (impacts).
   Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
-  `SkyBarTuning`, `LunchTuning`, `GarageTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
+  `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the

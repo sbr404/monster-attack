@@ -63,8 +63,15 @@ export const Assets = {
     for (const s of SHEETS) {
       if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
     }
+    // Apartment Squish: the pointing hand and the fingertip (shared until each giant has her own, `CharacterDef.poke`)
+    scene.load.image('pokeHand', 'sprites/hands/point.png');
+    scene.load.image('pokeFinger', 'sprites/hands/finger.png');
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
+      if (c.poke) {
+        scene.load.image(`pokeHand_${c.id}`, c.poke.hand);
+        scene.load.image(`pokeFinger_${c.id}`, c.poke.finger);
+      }
       if (c.fist) {
         scene.load.image(`fistsrc_${c.id}`, c.fist.fist);
         scene.load.image(`armsrc_${c.id}`, c.fist.arm);

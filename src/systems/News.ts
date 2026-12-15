@@ -20,7 +20,7 @@ const sections: Record<string, string[]> = {};
   }
 }
 
-export type NewsSection = 'subway-start' | 'subway-miss' | 'subway-last' | 'subway-windup' | 'subway-win' | 'subway-fail' | 'super' | 'growth' | 'bus' | 'bar-start' | 'bar-escape' | 'bar-last' | 'bar-win' | 'bar-fail' | 'lab-barrel' | 'lab-mega' | 'office-start' | 'office-miss' | 'office-win' | 'office-fail' | 'garage-start' | 'garage-win' | 'garage-fail';
+export type NewsSection = 'subway-start' | 'subway-miss' | 'subway-last' | 'subway-windup' | 'subway-win' | 'subway-fail' | 'super' | 'growth' | 'bus' | 'bar-start' | 'bar-escape' | 'bar-last' | 'bar-win' | 'bar-fail' | 'lab-barrel' | 'lab-mega' | 'office-start' | 'office-miss' | 'office-win' | 'office-fail' | 'garage-start' | 'garage-win' | 'garage-fail' | 'flat-start' | 'flat-win' | 'flat-fail';
 
 export interface NewsItem {
   id: number;
