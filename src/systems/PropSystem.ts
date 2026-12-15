@@ -90,6 +90,14 @@ export class PropSystem {
       traffic.spawn('hotdog', x, rnd.frac() < 0.5 ? -1 : 1);
       crowd.spawn(x + 14);
     }
+    // ice cream trucks, mobbed by a queue
+    for (let i = 0; i < def.icecream; i++) {
+      const x = Math.round(((i + 0.45 + rnd.frac() * 0.3) * World.width) / def.icecream);
+      if (def.subway.some((e) => Math.abs(e - x) < T.clearSubway + 20)) continue;
+      traffic.spawn('icecream', x, rnd.frac() < 0.5 ? -1 : 1);
+      const n = rnd.between(T.icecreamCrowd[0], T.icecreamCrowd[1]);
+      for (let k = 0; k < n; k++) crowd.spawn(x + rnd.between(-30, 30));
+    }
   }
 
   private add(kind: ClutterKind, x: number) {
@@ -184,7 +192,7 @@ export class PropSystem {
         this.fx.sfx?.play('land', { x: p.x });
         this.cam.shake(0.25);
         for (const c of this.crowd.inRect(a, GROUND_Y - 12, T.timberLength, 14, false)) this.crowd.squish(c);
-        for (const v of this.traffic.inRect(a, GROUND_Y - 14, T.timberLength, 16, ['drive', 'wreck'])) if (!v.isCart) this.traffic.stomp(v, a, a + T.timberLength);
+        for (const v of this.traffic.inRect(a, GROUND_Y - 14, T.timberLength, 16, ['drive', 'wreck'])) this.traffic.stomp(v, a, a + T.timberLength);
         // ...and knocks over whatever else it lands on
         this.hitRange(a + 8, a + T.timberLength, p.x);
       },

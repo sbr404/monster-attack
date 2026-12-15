@@ -178,3 +178,34 @@ export function drawHotdog(pen: Pen, frame: string) {
   }
   pen.outline(P.ink);
 }
+
+/** The ice cream truck (40x24, a parked vehicle like the cart: drive0, drive1, flat, crumpled). */
+export const ICECREAM_FRAMES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
+
+export function drawIcecream(pen: Pen, frame: string) {
+  const scoops = (x: number, y: number) => pen.rect(x, y, 3, 2, P.pink).rect(x + 3, y, 3, 2, P.monsterLight).rect(x + 6, y, 3, 2, P.skinDark);
+  if (frame === 'flat') {
+    pen.rect(1, 19, 38, 4, P.white).hline(1, 19, 38, P.monsterLight).hline(1, 22, 38, P.silver);
+    scoops(14, 20);
+  } else if (frame === 'crumpled') {
+    pen.ellipse(20, 17, 9, 6, P.white).rect(14, 14, 12, 2, P.monsterLight);
+    scoops(16, 18);
+    pen.rect(25, 10, 3, 4, P.sand).rect(24, 8, 5, 2, P.pink);
+  } else {
+    // the cone on the roof
+    pen.rect(18, 4, 4, 4, P.sand).px(19, 8, P.sand).px(20, 8, P.sand).hline(18, 5, 4, P.orange);
+    pen.ellipse(20, 2, 3, 2, P.pink).px(19, 1, P.white);
+    // box body + cab
+    pen.rect(3, 9, 26, 11, P.white).hline(3, 9, 26, P.silver);
+    pen.rect(29, 12, 9, 8, P.white).rect(30, 13, 5, 3, P.glassLight).hline(29, 12, 9, P.silver);
+    pen.rect(3, 17, 35, 2, P.monsterLight).hline(3, 19, 35, P.monster);
+    // serving window with an awning and the menu
+    pen.rect(8, 11, 14, 5, P.navy).hline(7, 10, 16, P.pink);
+    for (let x = 8; x < 22; x += 2) pen.px(x, 10, P.white);
+    scoops(10, 13);
+    pen.rect(24, 11, 3, 4, P.yellow);
+    const ph = frame === 'drive1' ? 1 : 0;
+    for (const wx of [9, 32]) pen.rect(wx - 2, 20, 5, 4, P.ink).px(wx - 1 + ph, 21, P.gray);
+  }
+  pen.outline(P.ink);
+}

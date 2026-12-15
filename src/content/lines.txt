@@ -4,7 +4,7 @@
 #        super (shouted on the super attack), die, win (after a won mini-game),
 #        barrel (picks up a lab barrel), mega (drank it: mega mutation),
 #        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...),
-#        hotdog (ate a whole hot dog cart).
+#        hotdog (ate a whole hot dog cart), icecream (ate a whole ice cream truck).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -82,6 +82,11 @@ EXTRA MUSTARD!
 WITH THE CART? SURE!
 FOOTLONG? CUTE.
 
+[maxine.icecream]
+BRAIN FREEZE!
+TWO SCOOPS? TRY TWO TONS!
+MINT! MY FAVOURITE!
+
 [maxine.quirk]
 BYE-BYE, TINY!
 FLY, LITTLE ONE!
@@ -156,6 +161,11 @@ DELICIOUS!
 STREET FOOD!
 CART AND ALL!
 NEEDS MORE RELISH.
+
+[ruoqiang.icecream]
+DESSERT FIRST!
+CRUNCHY CONE!
+SWEET!
 
 [ruoqiang.quirk]
 OPEN WIDE!
@@ -233,6 +243,11 @@ CHEAT DAY!
 CARBS... FINE!
 PROTEIN ON WHEELS!
 
+[jasiri.icecream]
+JUST THIS ONCE!
+REWARD FOR LEG DAY!
+COLD! COLD! COLD!
+
 [jasiri.quirk]
 SQUISHY!
 OOPS, MY HAND SLIPPED!
@@ -305,6 +320,11 @@ NOW I'M HUGE!
 THE WHOLE CART!
 APPETIZER!
 WHERE'S THE NEXT ONE?
+
+[kabira.icecream]
+THE WHOLE TRUCK!
+SPRINKLES!
+I SCREAM, YOU SCREAM!
 
 [kabira.quirk]
 ALL OF YOU!

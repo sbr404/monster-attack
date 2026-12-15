@@ -15,8 +15,9 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   mode: VehicleMode = 'drive';
   readonly model: VehicleModel;
   readonly isBus: boolean;
-  /** The hot dog cart: parked, no passengers, and she can eat it whole. */
+  /** A parked treat (hot dog cart, ice cream truck): no passengers, and she can eat it whole. */
   readonly isCart: boolean;
+  readonly treat: 'hotdog' | 'icecream' | null;
   passengers: number;
   /** Squeezed into a ball (or crashed). */
   crumpled = false;
@@ -36,8 +37,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
 
   constructor(scene: Phaser.Scene, x: number, y: number, model: VehicleModel, dir: number) {
     const isBus = model === 'bus';
-    const isCart = model === 'hotdog';
-    super(scene, x, y, isBus ? 'bus' : isCart ? 'hotdog' : 'vehicles', 0);
+    const treat = model === 'hotdog' || model === 'icecream' ? model : null;
+    const isCart = treat !== null;
+    super(scene, x, y, isBus ? 'bus' : treat ?? 'vehicles', 0);
+    this.treat = treat;
     this.model = model;
     this.isBus = isBus;
     this.isCart = isCart;
@@ -49,10 +52,11 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     this.setOrigin(0.5, 1).setDepth(Depth.vehicles);
     const fh = isBus || isCart ? 24 : 16;
-    const w = isBus ? 64 : model === 'compact' ? 20 : 24;
-    const h = isBus ? 18 : 9;
+    const w = isBus ? 64 : model === 'icecream' ? 30 : model === 'compact' ? 20 : 24;
+    const h = isBus ? 18 : model === 'icecream' ? 12 : 9;
+    const fw = isBus ? 72 : model === 'icecream' ? 40 : 32;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
-    this.body.setSize(w, h).setOffset(((isBus ? 72 : 32) - w) / 2, fh - ROAD_DROP - h);
+    this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
     this.body.setCollideWorldBounds(true);
     this.setFrameName('drive0');
     this.setFlipX(dir < 0);
@@ -90,7 +94,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   setFrameName(state: string) {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
-    else if (this.isCart) this.setFrame(Assets.frame('hotdog', state));
+    else if (this.treat) this.setFrame(Assets.frame(this.treat, state));
     else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
   }
 

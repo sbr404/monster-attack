@@ -26,6 +26,7 @@ const WORDS = {
   snap: ['SNAP!', 'CRACK!', 'KRAK!'],
   gush: ['SPLOOSH!', 'GUSH!', 'FWOOSH!'],
   mustard: ['MUSTARD!', 'RELISH!', 'KETCHUP!', 'EXTRA ONIONS!'],
+  icecream: ['ICE CREAM!', 'BRAIN FREEZE!', 'SPRINKLES!', 'MINT CHIP!'],
   perfect: ['PERFECT!'],
   good: ['GOOD!'],
   miss: ['MISS!'],
@@ -44,6 +45,7 @@ const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
   clang: 'crunch',
   snap: 'crumble',
   mustard: 'chomp',
+  icecream: 'chomp',
 };
 
 interface Bubble {

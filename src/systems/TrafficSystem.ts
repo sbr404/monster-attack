@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
-import { Depth, GROUND_Y, Score, ThrowTuning, TrafficTuning as T, World } from '../config/game';
+import { Depth, GROUND_Y, PropTuning, Score, ThrowTuning, TrafficTuning as T, World } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { CrowdSystem } from './CrowdSystem';
@@ -102,6 +102,11 @@ export class TrafficSystem {
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
     this.popups.word('crunch', v.x, y - 14, P.white);
+    if (v.treat === 'icecream') {
+      this.fx.icecream(v.x, y - 4, 110, 190);
+      this.popups.word('icecream', v.x, y - 30, P.monsterLight);
+      this.events.emitT('treat', PropTuning.icecreamStompHeal, v.x, y);
+    }
     this.events.emitT('score', Score.carCrush, v.x, y - 20);
     this.events.emitT('wrecked', v.x);
     this.killPassengers(v, v.x, y - 4, 'stomp');
@@ -202,6 +207,7 @@ export class TrafficSystem {
     this.cam.shake(0.25);
     this.hitStop.trigger(4);
     this.popups.word('crunch', hx, hy - 16, P.white);
+    if (v.treat === 'icecream') this.fx.icecream(hx, hy, 50, 110);
     this.killPassengers(v, hx, hy, 'squeeze');
   }
 
@@ -255,6 +261,7 @@ export class TrafficSystem {
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
     if (!v.crumpled) {
+      if (v.treat === 'icecream') this.fx.icecream(v.x, v.y - 5, 80, 170, v.flightDir);
       v.crumpled = true;
       v.setFrameName('crumpled');
       this.events.emitT('score', Score.carCrush, v.x, v.y - 20);

@@ -4,7 +4,7 @@ import { CIVILIAN_VARIANTS } from './civilian';
 
 export const CAR_MODELS = ['sedan', 'compact', 'pickup', 'taxi'] as const;
 export type CarModel = (typeof CAR_MODELS)[number];
-export type VehicleModel = CarModel | 'bus' | 'hotdog';
+export type VehicleModel = CarModel | 'bus' | 'hotdog' | 'icecream';
 
 /** Frames per car model. drive0/1 animate the wheels. */
 export const CAR_STATES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
@@ -23,6 +23,7 @@ export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; 
   taxi: { body: P.yellow, dark: P.orange, light: P.white },
   bus: { body: P.white, dark: P.silver, light: P.white },
   hotdog: { body: P.bloodLight, dark: P.yellow, light: P.silver },
+  icecream: { body: P.white, dark: P.monsterLight, light: P.pink },
 };
 
 function wheel(pen: Pen, x: number, y: number, phase: number) {

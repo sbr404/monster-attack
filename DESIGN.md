@@ -217,6 +217,8 @@ mailboxes (mail everywhere), trash cans (garbage flies), fire hydrants (water gu
 them, punching, stomping, landing, supers and thrown cars all knock them over for a few points. Hot dog carts are
 parked in the city with their vendor: pick one up like a car, throw it, or press E to eat it whole (+30 HP,
 MUSTARD!, then a burp).
+Ice cream trucks (levels 1 and 2) are mobbed by a queue of tinies. Stepping on one gives +10 HP; eating it whole
+gives +25. Crushed, thrown or eaten, it splatters mint, vanilla and chocolate everywhere, and it sticks to the walls.
 
 ## Campaign (M2, in progress)
 Four levels played in order (`config/levels.ts`), each unlocking the next; progress is saved in the browser.

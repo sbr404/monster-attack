@@ -12,6 +12,8 @@ const pick = <T>(arr: readonly T[]): T => arr[(Math.random() * arr.length) | 0];
 const BLOOD = [P.blood, P.blood, P.bloodLight, P.bloodDark];
 /** Radioactive slush from the science lab's barrels. */
 export const GOO = [P.monsterLight, P.monsterLight, P.monster, P.yellow];
+/** Mint, vanilla, chocolate (and a little strawberry). */
+const ICE_CREAM = [P.monsterLight, P.monsterLight, P.yellow, P.sand, P.skinDark, P.skinDark, P.pink];
 const DUST = [P.silver, P.concrete, P.gray, P.sand];
 
 /**
@@ -205,6 +207,26 @@ export class Effects {
         life: 4,
         ground: GroundMode.Splat,
         fade: false,
+      });
+    }
+  }
+
+  /** An ice cream truck bursting: mint, vanilla and chocolate everywhere, sticking to walls like blood. */
+  icecream(x: number, y: number, count = 60, power = 160, dir = 0) {
+    this.sfx?.play('splat', { x, vol: Math.min(1, count / 60), rate: 1.2 });
+    for (let i = 0; i < count; i++) {
+      this.fx.emit({
+        frame: pick(['px1', 'px2', 'px2', 'drop']),
+        x: x + rand(-4, 4),
+        y: y + rand(-2, 2),
+        vx: rand(-0.9, 0.9) * power + dir * power * 0.6,
+        vy: -rand(0.3, 1.3) * power,
+        gravity: 400,
+        tint: pick(ICE_CREAM),
+        life: 4,
+        ground: GroundMode.Splat,
+        fade: false,
+        stick: 5,
       });
     }
   }

@@ -63,6 +63,8 @@ export interface LevelDef {
   clutter: ClutterSpec[];
   /** Hot dog carts parked along the street (pick up, throw, or eat whole for HP). */
   hotdogs: number;
+  /** Ice cream trucks with a crowd queueing (step on them or eat them whole for HP). */
+  icecream: number;
   /** How busy the street is: multiplies the number of people / cars. */
   crowd: number;
   traffic: number;
@@ -118,6 +120,7 @@ export const LEVELS: LevelDef[] = [
     towers: [],
     clutter: SUBURB_CLUTTER,
     hotdogs: 0,
+    icecream: 1,
     crowd: 0.45,
     traffic: 0.5,
     intro: 'intro-1',
@@ -139,6 +142,7 @@ export const LEVELS: LevelDef[] = [
     towers: [],
     clutter: CITY_CLUTTER,
     hotdogs: 2,
+    icecream: 2,
     crowd: 1,
     traffic: 1,
     intro: 'intro-2',
@@ -163,6 +167,7 @@ export const LEVELS: LevelDef[] = [
     towers: [900, 3000],
     clutter: CITY_CLUTTER,
     hotdogs: 3,
+    icecream: 0,
     crowd: 1.15,
     traffic: 1.2,
     intro: 'intro-3',
@@ -191,6 +196,7 @@ export const LEVELS: LevelDef[] = [
     towers: [900, 2400, 3700, 4900],
     clutter: CITY_CLUTTER,
     hotdogs: 4,
+    icecream: 0,
     crowd: 1.3,
     traffic: 1.4,
     intro: 'intro-4',

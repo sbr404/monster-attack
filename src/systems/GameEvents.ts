@@ -23,6 +23,8 @@ export interface GameEventMap {
   wrecked: [x: number];
   /** A mini-game ended (stats). */
   minigame: [won: boolean];
+  /** A treat (the ice cream truck) was squished: the giant gets `hp`. */
+  treat: [hp: number, x: number, y: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

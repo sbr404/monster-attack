@@ -119,6 +119,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, def.portrait.key, def.portrait.frame);
     this.def = def;
     this.hp = def.tuning.maxHp;
+    // squished treats (the ice cream truck) feed her too
+    d.events.onT('treat', (hp) => {
+      if (this.dead) return;
+      this.heal(hp);
+      this.d.popups.text(`+${hp} HP`, this.x, this.body.y - 10, P.monsterLight);
+    });
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight).setDepth(Depth.monster);
@@ -420,7 +426,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       } else if (input.pressed('eat')) {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
-        else if (v?.isCart) (this.quirk = null), this.startAction('eat');
+        else if (v?.treat) (this.quirk = null), this.startAction('eat');
         else if (v && v.isBus && v.passengers > 0) this.startDrink();
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze');
@@ -901,7 +907,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private chomp() {
     const c = this.holding;
-    if (c instanceof Vehicle && c.isCart) return this.eatCart(c);
+    if (c instanceof Vehicle && c.treat) return this.eatCart(c);
     if (!(c instanceof Civilian)) return;
     if (this.bundle.length) return this.chompHandful(c);
     this.holding = null;
@@ -921,18 +927,21 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.squash(1.1, 0.93);
   }
 
-  /** A whole hot dog cart, umbrella and all. */
+  /** A whole hot dog cart (umbrella and all) or ice cream truck. */
   private eatCart(v: Vehicle) {
     this.holding = null;
     const { x: mx, y: my } = this.world(this.def.hands.mouth);
     this.d.traffic.consume(v);
-    this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
+    const ice = v.treat === 'icecream';
+    const hp = ice ? PropTuning.icecreamHeal : PropTuning.hotdogHeal;
+    if (ice) this.d.fx.icecream(mx, my, 70, 130, this.facing * 0.4);
+    else this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
     this.d.fx.debris(mx, my, [P.silver, P.gray, P.steel], 6, 100, this.facing * 0.5);
-    this.heal(PropTuning.hotdogHeal);
-    this.d.popups.word('mustard', mx, my - 14, P.yellow);
-    this.d.popups.text(`+${PropTuning.hotdogHeal} HP`, this.x, this.body.y - 10, P.monsterLight);
-    this.say('hotdog');
-    this.d.events.emitT('score', Score.hotdog, mx, my - 24);
+    this.heal(hp);
+    this.d.popups.word(ice ? 'icecream' : 'mustard', mx, my - 14, ice ? P.monsterLight : P.yellow);
+    this.d.popups.text(`+${hp} HP`, this.x, this.body.y - 10, P.monsterLight);
+    this.say(ice ? 'icecream' : 'hotdog');
+    this.d.events.emitT('score', ice ? Score.icecream : Score.hotdog, mx, my - 24);
     this.d.hitStop.trigger(4);
     this.d.cam.shake(0.2);
     this.squash(1.12, 0.92);

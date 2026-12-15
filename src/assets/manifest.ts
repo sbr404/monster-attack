@@ -13,7 +13,7 @@ import { LAB_FRAMES, drawLab } from './art/lab';
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
-import { CLUTTER_FRAMES, HOTDOG_FRAMES, drawClutter, drawHotdog } from './art/clutter';
+import { CLUTTER_FRAMES, HOTDOG_FRAMES, ICECREAM_FRAMES, drawClutter, drawHotdog, drawIcecream } from './art/clutter';
 import type { Pen } from './Pen';
 
 const frames = (n: number) => Array.from({ length: n }, (_, i) => `f${i}`);
@@ -98,6 +98,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
   { key: 'hotdog', frameWidth: 32, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
+  { key: 'icecream', frameWidth: 40, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
   { key: 'bus_bent', url: 'sprites/vehicles/bus_bent.png', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },
