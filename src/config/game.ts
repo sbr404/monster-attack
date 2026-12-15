@@ -130,6 +130,26 @@ export const LevelTuning = {
   winDelay: 1.6,
 };
 
+/** Signature quirks: now and then a giant does her own thing instead of the plain chomp (or plain grab). */
+export const QuirkTuning = {
+  /** Chance per eat (per grab for the handful) that the quirk happens, and the minimum seconds between two. */
+  chance: 0.3,
+  cooldown: 6,
+  /** Handful: most people grabbed at once, the fewest that's worth it, extra reach (px) beyond the normal grab box. */
+  handful: 12,
+  handfulMin: 3,
+  handfulReach: 60,
+  /** HP per person in a swallowed handful. */
+  handfulHeal: 9,
+  /** Juggle: seconds in the air before the catch, and how high (px). */
+  juggleTime: 0.7,
+  juggleHeight: 70,
+  /** Flick: seconds of flight, how far and how high (px) before the pop. */
+  flickTime: 0.9,
+  flickDist: 130,
+  flickHeight: 95,
+};
+
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */
 export const LabTuning = {
   /** The lab stands somewhere past this x (not right at the start). */

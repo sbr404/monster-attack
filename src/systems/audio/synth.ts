@@ -173,6 +173,10 @@ export const RECIPES = {
     { wave: 'noise', at: 0.35, dur: 0.8, vol: 0.3, lp0: 400, lp1: 80, flutter: 14 },
   ],
   // a long, rattling, satisfied belch
+  zap: [
+    { wave: 'noise', dur: 0.32, vol: 0.5, lp0: 6000, lp1: 1500, crackle: 1 },
+    { wave: 'saw', f0: 900, f1: 180, dur: 0.28, vol: 0.18, lp0: 2500 },
+  ],
   burp: [
     { wave: 'saw', f0: 92, f1: 64, dur: 0.85, attack: 0.04, vol: 0.7, lp0: 750, lp1: 280, vibDepth: 0.1, vibRate: 23, flutter: 27, curve: 1.1 },
     { wave: 'square', f0: 46, f1: 34, dur: 0.8, attack: 0.05, vol: 0.3, lp0: 400, flutter: 19, curve: 1.2 },

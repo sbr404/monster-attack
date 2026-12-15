@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
-import type { CharacterDef, FramePoint, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, Score, TILE } from '../config/game';
+import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
+import { Depth, GROUND_Y, LabTuning, QuirkTuning, Score, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -35,6 +35,9 @@ export interface MonsterDeps {
 }
 
 type Locomotion = 'ground' | 'air' | 'climb';
+/** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
+export const quirkDebug: { force: QuirkKind | null } = { force: null };
+
 type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose';
 type Holdable = Civilian | Vehicle | Barrel;
 
@@ -84,6 +87,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private lastVy = 0;
   private onRoof = false;
   private heldScream = 0;
+  /** The quirk this eat turns into (decided when E is pressed), the people squeezed into a handful, the quirk cooldown. */
+  private quirk: QuirkKind | null = null;
+  private bundle: Civilian[] = [];
+  private pendingBundle: Civilian[] = [];
+  private quirkCooldown = 0;
   private superLock = 0;
   /** Running (Shift). */
   private sprinting = false;
@@ -411,7 +419,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else if (v && v.isBus && v.passengers > 0) this.startDrink();
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze');
-        else if (this.holding) this.startAction('eat');
+        else if (this.holding) {
+          this.quirk = this.holding instanceof Civilian && !this.bundle.length ? this.rollQuirk(false) : null;
+          // the hand quirks use her squeezing anim, the mouth ones her eating anim
+          this.startAction('eat', this.quirk && this.quirk !== 'juggle' ? 'squeeze' : 'eat');
+        }
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
         this.throwHeld();
@@ -444,6 +456,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
     this.growthTrample(dt);
 
+    this.quirkCooldown -= dt;
     if (this.holding) {
       this.positionHeld();
       this.updateHeldScreams(dt);
@@ -643,6 +656,20 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const person = this.d.crowd.inRect(g.x, g.y, g.w, g.h, false, false).sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x))[0];
     const barrel = this.barrelIn(g);
     const ground: Holdable | null = barrel ?? car ?? person ?? null;
+    this.pendingBundle = [];
+    if (person && !barrel && !car && this.rollQuirk(true) === 'handful') {
+      // not one person: everyone within reach
+      const R = QuirkTuning.handfulReach;
+      const wide = this.d.crowd
+        .inRect(this.facing > 0 ? g.x : g.x - R, g.y, g.w + R, g.h, false, false)
+        .filter((c) => c !== person)
+        .sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x))
+        .slice(0, QuirkTuning.handful - 1);
+      if (wide.length + 1 >= QuirkTuning.handfulMin) {
+        this.pendingBundle = wide;
+        this.say('quirk');
+      } else this.quirkCooldown = 0; // not enough people: try again next time
+    }
 
     if (ground && this.def.hasPickup) {
       this.pickupTarget = ground;
@@ -675,6 +702,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else if (t instanceof Vehicle) this.d.traffic.grab(t);
     else this.d.crowd.grab(t);
     this.holding = t;
+    this.bundle = t instanceof Civilian ? this.pendingBundle : [];
+    this.pendingBundle = [];
+    for (const c of this.bundle) this.d.crowd.grab(c);
     this.heldScream = 0.4;
     this.squash(1.08, 0.94);
     this.say(t instanceof Barrel ? 'barrel' : t instanceof Vehicle ? (t.isBus ? 'grabBus' : 'grabCar') : 'grab');
@@ -687,7 +717,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.heldScream -= dt;
     if (this.heldScream > 0) return;
     this.heldScream = 0.55 + Math.random() * 0.6;
-    this.d.popups.word('held', h.x + (Math.random() - 0.5) * 10, h.y - (h instanceof Vehicle ? 16 : 14), P.white);
+    const src = this.bundle.length && Math.random() < 0.7 ? this.bundle[(Math.random() * this.bundle.length) | 0] : h;
+    this.d.popups.word('held', src.x + (Math.random() - 0.5) * 10, src.y - (h instanceof Vehicle ? 16 : 14), P.white);
   }
 
   /** Let go of a squeezed-out wreck: it just falls from her hand. */
@@ -709,6 +740,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (h instanceof Barrel) h.throw(vx, -150);
     else if (h instanceof Vehicle) this.d.traffic.throw(h, vx, -150);
     else this.d.crowd.throw(h, vx, -150);
+    for (const c of this.bundle) this.d.crowd.throw(c, vx * (0.6 + Math.random() * 0.7), -150 - Math.random() * 70);
+    this.bundle = [];
     this.say('throw');
     this.sfx?.play('woosh', { x: this.x });
     this.startAction('punch');
@@ -740,8 +773,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (t >= 0.5) this.action = 'none';
         break;
       case 'eat':
-        if (fire(0.17)) this.chomp();
-        if (t >= 0.5) this.action = 'none';
+        if (fire(0.17)) this.quirk ? this.runQuirk() : this.chomp();
+        if (t >= 0.5) (this.action = 'none'), (this.quirk = null);
         break;
       case 'squeeze':
         if (fire(0.18)) this.crushHeld();
@@ -860,6 +893,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private chomp() {
     const c = this.holding;
     if (!(c instanceof Civilian)) return;
+    if (this.bundle.length) return this.chompHandful(c);
     this.holding = null;
     const { x: mx, y: my } = this.world(this.def.hands.mouth);
     this.d.crowd.kill(c);
@@ -875,6 +909,220 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.hitStop.trigger(3);
     this.d.cam.shake(0.15);
     this.squash(1.1, 0.93);
+  }
+
+  // ----------------------------------------------------------------- signature quirks
+
+  /** Roll for this giant's signature quirk (`handful` only when grabbing, the rest only when eating). */
+  private rollQuirk(grabbing: boolean): QuirkKind | null {
+    const pool = this.def.quirks.filter((q) => (q === 'handful') === grabbing);
+    if (!pool.length) return null;
+    const forced = quirkDebug.force && pool.includes(quirkDebug.force) ? quirkDebug.force : null;
+    if (!forced && (this.quirkCooldown > 0 || Math.random() > QuirkTuning.chance)) return null;
+    this.quirkCooldown = QuirkTuning.cooldown;
+    return forced ?? pool[(Math.random() * pool.length) | 0];
+  }
+
+  /** What eating is worth, quirk or not: HP, score and the HUD's eaten count. */
+  private feed(n: number, x: number, y: number, hp = this.T.eatHeal * n) {
+    this.heal(hp);
+    this.d.popups.text(`+${Math.round(hp)} HP`, this.x, this.body.y - 10, P.monsterLight);
+    this.d.events.emitT('score', Score.eat * n, x, y - 24);
+    this.d.events.emitT('kill', n, true);
+  }
+
+  /** The held tiny, as a free sprite we can fly around (the civilian itself is gone). */
+  private decoy(c: Civilian): Phaser.GameObjects.Sprite {
+    const s = this.scene.add.sprite(c.x, c.y, c.texture.key).setOrigin(0.5, 1).setDepth(Depth.held).setFlipX(c.flipX);
+    s.play(`civ${c.variant}_held`);
+    this.d.crowd.kill(c);
+    return s;
+  }
+
+  /** A tiny flies a path (0..1) with a per-frame callback, then `done`. */
+  private fly(s: Phaser.GameObjects.Sprite, ms: number, at: (k: number) => { x: number; y: number }, each: (k: number) => void, done: () => void) {
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => {
+        const k = tw.getValue() ?? 0;
+        const p = at(k);
+        s.setPosition(p.x, p.y).setAngle(k * 720 * this.facing);
+        each(k);
+      },
+      onComplete: () => {
+        s.destroy();
+        done();
+      },
+    });
+  }
+
+  private runQuirk() {
+    const c = this.holding;
+    const kind = this.quirk;
+    this.quirk = null;
+    if (!(c instanceof Civilian) || !kind) return;
+    this.holding = null;
+    const { fx, popups, cam, hitStop } = this.d;
+    const f = this.facing;
+    const hand = this.world(this.def.hands.squeeze);
+    const mouth = this.world(this.def.hands.mouth);
+    this.say('quirk');
+    switch (kind) {
+      case 'squish': {
+        // crushed in her fist for fun: a pop, a squirt of juice down her wrist, the rest on the street
+        this.d.crowd.kill(c);
+        this.sfx?.play('squish', { x: hand.x });
+        fx.blood(hand.x, hand.y, 50, 100, f * 0.3, 0.6);
+        fx.gibs(hand.x, hand.y, 0, f, 70);
+        fx.bloodFountain(hand.x, hand.y + 4, 250);
+        popups.word('squish', hand.x, hand.y - 12, P.pink);
+        hitStop.trigger(3);
+        cam.shake(0.14);
+        this.squash(1.08, 0.92);
+        this.feed(1, hand.x, hand.y);
+        break;
+      }
+      case 'zap': {
+        // static: flicker white/black like an X-ray, then a puff of ash and bones
+        const flick = (n: number) => {
+          if (n >= 6) {
+            this.d.crowd.kill(c);
+            fx.dust(hand.x, hand.y, 8, 4, 16);
+            fx.spitBones(hand.x, hand.y, f);
+            return;
+          }
+          c.setTint(n % 2 ? P.ink : P.white).setTintMode(Phaser.TintModes.FILL);
+          fx.sparks(c.x, c.y - 6, 10);
+          this.scene.time.delayedCall(70, () => flick(n + 1));
+        };
+        c.mode = 'held';
+        flick(0);
+        this.sfx?.play('zap', { x: hand.x });
+        popups.word('zap', hand.x, hand.y - 12, P.yellow);
+        cam.shake(0.12);
+        this.squash(1.06, 0.95);
+        this.feed(1, hand.x, hand.y);
+        break;
+      }
+      case 'juggle': {
+        // up she goes, and straight down into the open mouth
+        const s = this.decoy(c);
+        const x0 = mouth.x;
+        const y0 = mouth.y + 6;
+        this.sfx?.play('woosh', { x: this.x, rate: 1.3, vol: 0.5 });
+        popups.word('throw', x0, y0 - 20, P.white);
+        this.squash(1.12, 0.9);
+        this.fly(
+          s,
+          QuirkTuning.juggleTime * 1000,
+          (k) => {
+            const m = this.world(this.def.hands.mouth);
+            return { x: Phaser.Math.Linear(x0, m.x, k), y: Phaser.Math.Linear(y0, m.y + 6, k) - Math.sin(k * Math.PI) * QuirkTuning.juggleHeight };
+          },
+          () => {},
+          () => {
+            if (this.dead) return;
+            const m = this.world(this.def.hands.mouth);
+            this.sfx?.play('chomp', { x: this.x });
+            fx.blood(m.x, m.y, 50, 110, f * 0.4);
+            fx.spitBones(m.x, m.y, f);
+            popups.word('eat', m.x, m.y - 14, P.yellow);
+            hitStop.trigger(3);
+            this.squash(1.1, 0.93);
+            this.feed(1, m.x, m.y);
+          }
+        );
+        break;
+      }
+      case 'flick': {
+        // a finger-flick: off into the sky on a trail of blood, pops somewhere up there
+        const s = this.decoy(c);
+        const x0 = hand.x;
+        const y0 = hand.y;
+        this.sfx?.play('woosh', { x: this.x, rate: 1.1 });
+        this.squash(1.14, 0.9);
+        let px = x0;
+        let py = y0;
+        this.fly(
+          s,
+          QuirkTuning.flickTime * 1000,
+          (k) => ({ x: x0 + f * QuirkTuning.flickDist * k, y: y0 - QuirkTuning.flickHeight * Math.sin(k * Math.PI * 0.5) }),
+          () => {
+            fx.blood(s.x, s.y, 2, 25, 0, 0.3);
+            px = s.x;
+            py = s.y;
+          },
+          () => {
+            fx.blood(px, py, 45, 140, 0, 1);
+            fx.sparks(px, py, 10);
+            fx.gibs(px, py, 0, f, 90);
+            popups.text('*PING*', px, py - 8, P.yellow, 1, 10);
+            this.sfx?.play('splat', { x: px, vol: 0.4 });
+            this.feed(1, px, py);
+          }
+        );
+        break;
+      }
+      case 'spike': {
+        // overhand slam into the street, volleyball style
+        const s = this.decoy(c);
+        const gx = this.x + f * 26;
+        const y0 = hand.y - 14;
+        this.sfx?.play('woosh', { x: this.x, rate: 1.6, vol: 0.5 });
+        this.squash(0.9, 1.14);
+        this.fly(
+          s,
+          140,
+          (k) => ({ x: Phaser.Math.Linear(hand.x, gx, k), y: Phaser.Math.Linear(y0, this.y, k * k) }),
+          () => {},
+          () => {
+            fx.squish(gx, this.y);
+            fx.dust(gx, this.y, 8, 6, 14);
+            popups.word('squish', gx, this.y - 22, P.pink);
+            hitStop.trigger(4);
+            cam.shake(0.3);
+            this.squash(1.12, 0.9);
+            this.feed(1, gx, this.y);
+          }
+        );
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  /** The whole handful goes in at once: blood explosion, a few big chews, one huge gulp. */
+  private chompHandful(first: Civilian) {
+    const all = [first, ...this.bundle];
+    this.bundle = [];
+    this.holding = null;
+    const n = all.length;
+    const m = this.world(this.def.hands.mouth);
+    const f = this.facing;
+    for (const c of all) this.d.crowd.kill(c);
+    this.d.fx.blood(m.x, m.y, 60 + n * 8, 150, f * 0.4);
+    this.d.fx.bloodFountain(m.x, m.y, 300 + n * 60);
+    this.d.fx.gibs(m.x, m.y, 0, f, 130);
+    this.d.fx.spitBones(m.x, m.y, f);
+    this.sfx?.play('chomp', { x: this.x });
+    this.d.popups.word('eat', m.x, m.y - 14, P.yellow);
+    this.d.hitStop.trigger(5);
+    this.d.cam.shake(0.4);
+    this.squash(1.2, 0.86);
+    this.feed(n, m.x, m.y, QuirkTuning.handfulHeal * n);
+    this.d.popups.text(`${n} AT ONCE!`, this.x, this.body.y - 40, P.monsterLight, 1, 14);
+    const bites = 5;
+    for (let k = 1; k <= bites; k++) this.scene.time.delayedCall(180 + k * 200, () => !this.dead && this.munch(k));
+    this.scene.time.delayedCall(180 + (bites + 1) * 200, () => {
+      if (this.dead) return;
+      this.sfx?.play('swallow', { x: this.x });
+      this.squash(1.3, 0.8);
+      this.d.cam.shake(0.3);
+      this.d.popups.text('GULP!', m.x, m.y - 18, P.yellow, 2, 18);
+    });
   }
 
   /** Squeeze the held car into a ball. Juice runs down the fist. */
@@ -899,8 +1147,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const h = this.holding!;
     const hands = this.def.hands;
     let p: FramePoint;
-    if (this.action === 'eat') p = hands.mouth;
-    else if (this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug') p = hands.squeeze;
+    if (this.action === 'eat' && (!this.quirk || this.quirk === 'juggle')) p = hands.mouth;
+    else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
       const k = Phaser.Math.Clamp((this.actionTime - this.def.pickupGrabAt) / (0.5 - this.def.pickupGrabAt), 0, 1);
@@ -928,6 +1176,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       h.setPosition(w.x + (Math.random() < 0.15 ? (Math.random() < 0.5 ? -1 : 1) : 0), w.y + 5);
       h.setFlipX(this.facing > 0);
       h.setDepth(Depth.held);
+      // a handful: the rest squirm around the same fist
+      this.bundle.forEach((c, i) => {
+        c.setPosition(w.x + ((i % 4) - 1.5) * 3 + (Math.random() < 0.2 ? 1 : 0), w.y + 5 - ((i / 4) | 0) * 4 + (i % 2));
+        c.setFlipX((i % 2 === 0) === this.facing > 0);
+        c.setDepth(Depth.held + (i % 2 ? 0.1 : -0.1));
+      });
     }
   }
 
@@ -1575,6 +1829,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (h instanceof Barrel) h.drop();
     else if (h instanceof Vehicle) this.d.traffic.throw(h, 0, -60);
     else if (h) this.d.crowd.throw(h, 0, -60);
+    for (const c of this.bundle) this.d.crowd.throw(c, (Math.random() - 0.5) * 80, -60);
+    this.bundle = [];
     this.body.setVelocity(0, 0);
     this.d.cam.shake(0.7);
     this.say('die');

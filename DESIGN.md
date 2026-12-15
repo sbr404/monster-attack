@@ -204,3 +204,8 @@ must be white): debris chunks, glass shards, dust puffs, sparks, blood drop/spla
 (S/M/L), gibs (head, arm, leg, torso), bone, skull, eyeball, 5 tiny people,
 flattened-person decal, wheel, car panel, tread. Comic words (SPLAT!, SQUISH!,
 CRUNCH!, …) are bitmap-font text today; a word sheet would replace `Popups.word`.
+
+## Signature quirks
+Now and then (30%, with a cooldown) a giant does her own thing instead of a plain bite, still for HP and score:
+Maxine flicks them into the sky on a blood trail; Ruòqiáng tosses them up and catches them in her mouth; Jasiri squishes
+them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street).

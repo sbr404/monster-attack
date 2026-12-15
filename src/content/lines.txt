@@ -2,7 +2,8 @@
 # Sections are [character.kind]; a random line of that kind is picked each time.
 # Kinds: grab, grabCar, grabBus, eat, squeeze, drink, throw, bus (hit by a bus),
 #        super (shouted on the super attack), die, win (after a won mini-game),
-#        barrel (picks up a lab barrel), mega (drank it: mega mutation).
+#        barrel (picks up a lab barrel), mega (drank it: mega mutation),
+#        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -75,6 +76,12 @@ I FEEL... HUGE!
 MAXIMUM MAXINE!
 GAINS!!!
 
+[maxine.quirk]
+BYE-BYE, TINY!
+FLY, LITTLE ONE!
+TO THE MOON!
+WHEEE, FOR REAL!
+
 # ===== RUOQIANG =====
 [ruoqiang.grab]
 CAUGHT YOU!
@@ -138,6 +145,12 @@ GREEN TEA?
 SO MUCH POWER!
 BOW BEFORE ME!
 DELICIOUS!
+
+[ruoqiang.quirk]
+OPEN WIDE!
+CATCH!
+HOLE IN ONE!
+NOM... GOT YOU!
 
 # ===== JASIRI =====
 [jasiri.grab]
@@ -204,6 +217,13 @@ NOW I'M ANGRY!
 BIGGER! BETTER!
 FEEL THE BURN!
 
+[jasiri.quirk]
+SQUISHY!
+OOPS, MY HAND SLIPPED!
+STRESS RELIEF!
+ZAP ZAP!
+FEEL THE SPARK!
+
 # ===== KABIRA =====
 [kabira.grab]
 COME TO MAMA!
@@ -264,3 +284,10 @@ GLOWING SNACK!
 [kabira.mega]
 BIGGER IS BETTER!
 NOW I'M HUGE!
+
+[kabira.quirk]
+ALL OF YOU!
+BUFFET TIME!
+HANDFUL OF TINIES!
+SPIKE!
+POINT FOR ME!

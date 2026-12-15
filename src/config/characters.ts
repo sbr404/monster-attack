@@ -19,9 +19,9 @@ export interface ReachBox {
 }
 
 /** Things a giant says out loud (shown in a white speech bubble). */
-export type SayKind = 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win' | 'barrel' | 'mega';
+export type SayKind = 'quirk' | 'grab' | 'grabCar' | 'grabBus' | 'eat' | 'squeeze' | 'drink' | 'throw' | 'bus' | 'super' | 'die' | 'win' | 'barrel' | 'mega';
 
-const KINDS: SayKind[] = ['grab', 'grabCar', 'grabBus', 'eat', 'squeeze', 'drink', 'throw', 'bus', 'super', 'die', 'win', 'barrel', 'mega'];
+const KINDS: SayKind[] = ['quirk', 'grab', 'grabCar', 'grabBus', 'eat', 'squeeze', 'drink', 'throw', 'bus', 'super', 'die', 'win', 'barrel', 'mega'];
 
 /** Every giant's dialogue, from `src/content/lines.txt` (`[id.kind]` sections, one line each). */
 const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
@@ -44,6 +44,14 @@ function linesFor(id: string): Record<SayKind, string[]> {
   const got = LINES[id] ?? {};
   return Object.fromEntries(KINDS.map((k) => [k, got[k]?.length ? got[k] : ['...']])) as Record<SayKind, string[]>;
 }
+
+/**
+ * Signature quirks: sometimes done instead of the plain eat (or grab). They all still feed her.
+ * squish: crush them in the fist. zap: static electricity. juggle: toss them up, catch in the mouth.
+ * flick: flick them away in a trail of blood. spike: slam them into the street.
+ * handful: grab a dozen at once and stuff them in her mouth.
+ */
+export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -100,6 +108,8 @@ export interface CharacterDef {
   /** Portrait for the title screen. */
   portrait: { key: string; frame: number | string };
   tuning: typeof MonsterTuning;
+  /** Her signature quirks (see `QuirkKind`). */
+  quirks: QuirkKind[];
   lines: Record<SayKind, string[]>;
   superAttack: SuperAttack;
   /** Skin tone of the close-up fist (mini-games). */
@@ -145,6 +155,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'maxine_portrait', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 58, jumpVelocity: -250, punchDamage: 3 },
+    quirks: ['flick'],
     lines: linesFor('maxine'),
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
@@ -180,6 +191,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 28,
     portrait: { key: 'ruoqiang_idle', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 64, jumpVelocity: -255, punchDamage: 3 },
+    quirks: ['juggle'],
     lines: linesFor('ruoqiang'),
     superAttack: { kind: 'inhale', name: 'DEEP BREATH!', kills: 250, anim: 'idle', reach: 80 },
   },
@@ -214,6 +226,7 @@ export const CHARACTERS: CharacterDef[] = [
     deathLift: 26,
     portrait: { key: 'jasiri_idle', frame: 0 },
     tuning: { ...MonsterTuning, walkSpeed: 62, jumpVelocity: -260, punchDamage: 4 },
+    quirks: ['squish', 'zap'],
     lines: linesFor('jasiri'),
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
   },
@@ -247,6 +260,7 @@ export const CHARACTERS: CharacterDef[] = [
     portrait: { key: 'kabira_idle', frame: 0 },
     // heavy: slower, lower jumps, hits hard, gets hungry slower
     tuning: { ...MonsterTuning, walkSpeed: 56, jumpVelocity: -215, punchDamage: 5, hungerPerSecond: 1 },
+    quirks: ['handful', 'spike'],
     lines: linesFor('kabira'),
     superAttack: { kind: 'stomp', name: 'BODY SLAM!', kills: 280, anim: 'jump', reach: 100 },
   },
