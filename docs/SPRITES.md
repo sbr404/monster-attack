@@ -57,9 +57,10 @@ tumbling chunks from collapsing floors.
 ## Vehicles: `public/sprites/vehicles/`
 
 ### `cars.png`: 32x16 cells, 4 columns
-One row per model: **sedan, compact, pickup, taxi**.
-Columns: `drive0`, `drive1` (wheel animation), `flat` (stepped on), `crumpled` (punched,
-squeezed or thrown). Cars face **right**; they're flipped when driving left.
+One row per colour pair, two cars each: **sedan, wagon** / **van, compact** / **pickup, suv** /
+**taxi, cab**. Columns: the first car, the second car, then the row's shared wrecks: `flat`
+(stepped on) and `crumpled` (punched, squeezed or thrown). Cars face **right**; they're flipped
+when driving left. No wheel frames: driving cars bounce 1px (a raised copy of the sheet).
 Passengers are painted into the car.
 
 ### `bus.png`: 72x24 cells, 1 column (8 rows)

@@ -44,6 +44,24 @@ function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
   tex.refresh();
 }
 
+/** Driving cars bounce: this texture is the car sheet raised 1px, same frames. */
+export const BOUNCE_KEY = 'vehiclesUp';
+
+/** Copy sheet `src` 1px higher into `dst`, with the same frame grid. */
+function raisedCopy(scene: Phaser.Scene, src: string, dst: string) {
+  const from = scene.textures.get(src);
+  const img = from.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const tex = scene.textures.createCanvas(dst, img.width, img.height)!;
+  const ctx = tex.getContext();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, -1);
+  for (const name of from.getFrameNames()) {
+    const f = from.get(name);
+    tex.add(name, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight);
+  }
+  tex.refresh();
+}
+
 /** name → frame index, per sheet */
 const frameIndex = new Map<string, Map<string, number>>();
 
@@ -84,6 +102,7 @@ export const Assets = {
     for (const s of SHEETS) {
       if (!scene.textures.exists(s.key)) generateSheet(scene, s);
     }
+    if (!scene.textures.exists(BOUNCE_KEY)) raisedCopy(scene, 'vehicles', BOUNCE_KEY);
     // character fist art is drawn big; shrink it to close-up scale (box filter, crisp alpha)
     for (const c of Object.values(CHARACTERS)) {
       if (!c.fist) continue;

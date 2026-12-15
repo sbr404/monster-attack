@@ -172,6 +172,7 @@ PNG too (regenerate `docs/sprite-guides/`).
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
+Open work lives in `TODO.md` (keep it updated).
 Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure, suburb buildings and street clutter are in; next are the level 1 tutorial and tuning levels 2-4. Opposing forces come after that. Don't build beyond the current milestone
 unless asked.
 

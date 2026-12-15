@@ -1,4 +1,4 @@
-# Art & audio TODO
+# TODO (art, audio, game)
 
 Checklist of everything that is still placeholder or borrowed. Tick items off as real
 art lands. How to drop a sheet in: see "Replacing placeholder art" in `CLAUDE.md`
@@ -59,12 +59,29 @@ Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.
   climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 - [ ] close-up face + fist/arm for the mini-games (`face`, `fist` in `characters.ts`)
 
+### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
+Done: idle (1), walk (14), face.
+- [ ] punch, low smash, stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
+  (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
+- [ ] her own close-up fist + arm (borrows Jasiri's)
+
+### Kabira (hidden for now, `CharacterDef.hidden`)
+- [ ] everything but idle (1) and walk (8); face, fist
+
+## Mini-games
+- [ ] **Apartment Squish**: a pointing hand + fingertip per giant (`CharacterDef.poke`; everyone uses the shared
+  `public/sprites/hands/point.png` / `finger.png` for now)
+- [ ] Apartment Squish: a finger-length piece linking the fingertip to the hand (the tip floats on its own now)
+- [ ] Apartment Squish: room, furniture (whole + wrecked), cactus, aim marker as a PNG (procedural in `art/apartment.ts`)
+- [ ] campaign map background (`MAP_IMAGE`)
+
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
 - [ ] **civilians** `civ0`…`civN`, 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat`
-- [ ] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame, for each of `sedan compact pickup taxi`:
-  `drive0 drive1 flat crumpled`
+- [x] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame: 4 colour rows of two cars + shared wrecks
+  (`sedan wagon flat crumpled` / `van compact …` / `pickup suv …` / `taxi cab …`)
+- [ ] cars: optional wheel / bounce frames (driving cars just bob 1px now, a raised copy of the sheet)
 - [x] **bus** `public/sprites/vehicles/bus.png`, 72x24: 8 rows, one per squished-parts combination (`m0` … `m7`)
 - [ ] **bent bus** `public/sprites/vehicles/bus_bent.png`, 44x22 (picked-up state)
 - [x] **wrung bus** `public/sprites/vehicles/bus_wrung.png`, 27x23
@@ -96,3 +113,12 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] `chomp glug splat squish scream crunch crumble glass rumble honk`
 - [ ] mini-game: `tick perfect good miss fanfare`, menu: `select`
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
+
+## Game (not art)
+- [ ] level 1 tutorial (separate from the mini-games)
+- [ ] tuning levels 2-4
+- [ ] character select screen (with per-giant stats) between Title and Map
+- [ ] el train finger poker: level 4 bonus stage, 3 stages; tinies dragged and squeezed until they burst; a win
+  fills the super and gives lots of HP
+- [ ] opposing forces (police, SWAT, army) after the campaign tuning
+

@@ -248,9 +248,4 @@ Poking it wrecks it (big pieces take two pokes) and squishes whoever was inside;
 place, or the door when nothing is left. One piece hides a cactus: poking it stuns the finger and costs HP. Squish
 `ApartmentTuning.goal` before the clock runs out. Levels 1 and 2 (`LevelDef.apartments`).
 
-## TODO
-- Apartment Squish: a pointing hand + fingertip per giant (`CharacterDef.poke`; everyone uses the shared
-  `public/sprites/hands/point.png` / `finger.png` for now).
-- Apartment Squish: replace the procedural room / furniture (`art/apartment.ts`) with a PNG if wanted.
-- Level 1 tutorial (separate from the mini-games).
-
+Open work: see `TODO.md`.

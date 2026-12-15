@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
-import { Assets } from '../assets/AssetLoader';
-import { BUS_PARTS, BUS_PART_W, type VehicleModel } from '../assets/art/vehicles';
+import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
+import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
 import { Depth } from '../config/game';
 
 export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead';
@@ -90,18 +90,23 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     return this.crumpled ? 6 : 8;
   }
 
-  /** Set a frame by state name (drive0, drive1, flat, crumpled). */
+  /** Set a frame by state name (drive0, drive1, flat, crumpled). Cars have one drive frame: drive1 is it 1px up (a bounce). */
   setFrameName(state: string) {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
     else if (this.treat) this.setFrame(Assets.frame(this.treat, state));
-    else this.setFrame(Assets.frame('vehicles', `${this.model}_${state}`));
+    else {
+      const drive = state.startsWith('drive');
+      const frame = Assets.frame('vehicles', carFrame(this.model as CarModel, drive ? 'drive' : (state as CarState)));
+      this.setTexture(drive && state === 'drive1' ? BOUNCE_KEY : 'vehicles', frame);
+    }
   }
 
-  /** Spin the wheels while driving. */
+  /** Spin the wheels (carts) / bounce on the springs (cars) while driving. */
   animateWheels(dt: number) {
-    this.wheelTime += dt * Math.abs(this.body.velocity.x) * 0.25;
-    this.setFrameName(Math.floor(this.wheelTime) % 2 ? 'drive1' : 'drive0');
+    this.wheelTime += dt * Math.abs(this.body.velocity.x) * (this.treat ? 0.25 : 0.05);
+    const up = this.treat ? Math.floor(this.wheelTime) % 2 === 1 : this.wheelTime % 1 < 0.22;
+    this.setFrameName(up ? 'drive1' : 'drive0');
   }
 
   get busFlat(): boolean {

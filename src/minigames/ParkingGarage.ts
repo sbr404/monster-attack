@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { GARAGE_RINGS } from '../assets/art/garage';
-import { CAR_MODELS, VEHICLE_COLORS, type CarModel } from '../assets/art/vehicles';
+import { CAR_MODELS, VEHICLE_COLORS, carFrame, type CarModel } from '../assets/art/vehicles';
 import { Depth, GAME_HEIGHT, GROUND_Y, Score, TILE } from '../config/game';
 import { GarageTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
@@ -174,7 +174,7 @@ export class ParkingGarage extends MiniGame {
       const model = CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0];
       const x = Math.round(this.b.x + 6 + (room * (i + 0.5)) / n + (Math.random() * 8 - 4));
       const img = scene.add
-        .image(x, y + 1, 'vehicles', Assets.frame('vehicles', `${model}_drive0`))
+        .image(x, y + 1, 'vehicles', Assets.frame('vehicles', carFrame(model, 'drive')))
         .setOrigin(0.5, 1)
         .setFlipX(Math.random() < 0.5)
         .setDepth(STAGE_DEPTH + 0.1);
@@ -416,7 +416,7 @@ export class ParkingGarage extends MiniGame {
   private crushCar(c: Parked) {
     const { fx, popups, events } = this.h;
     c.crushed = true;
-    c.img.setFrame(Assets.frame('vehicles', `${c.model}_flat`));
+    c.img.setFrame(Assets.frame('vehicles', carFrame(c.model, 'flat')));
     const col = VEHICLE_COLORS[c.model];
     fx.metal(c.img.x, this.deckY - 4, [col.body, col.dark, col.light], 12, 130, 1);
     fx.glass(c.img.x, this.deckY - 5, 6);

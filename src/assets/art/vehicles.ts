@@ -2,13 +2,30 @@ import { Palette as P } from '../../config/palette';
 import { seeded, type Pen } from '../Pen';
 import { CIVILIAN_VARIANTS } from './civilian';
 
-export const CAR_MODELS = ['sedan', 'compact', 'pickup', 'taxi'] as const;
+/**
+ * Cars come in rows of a colour pair: two cars (facing right) and the two wrecks they share
+ * (`cars.png`: sedan wagon | van compact | pickup suv | taxi cab, then flat, crumpled).
+ */
+export const CAR_ROWS = [
+  ['sedan', 'wagon'],
+  ['van', 'compact'],
+  ['pickup', 'suv'],
+  ['taxi', 'cab'],
+] as const;
+export const CAR_MODELS = CAR_ROWS.flat();
 export type CarModel = (typeof CAR_MODELS)[number];
+/** The first car of each model's row names the row's wreck frames. */
+const ROW_LEAD = Object.fromEntries(CAR_ROWS.flatMap((r) => r.map((m) => [m, r[0]]))) as Record<CarModel, CarModel>;
 export type VehicleModel = CarModel | 'bus' | 'hotdog' | 'icecream';
 
-/** Frames per car model. drive0/1 animate the wheels. */
-export const CAR_STATES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
-export const CAR_FRAMES: string[] = CAR_MODELS.flatMap((m) => CAR_STATES.map((s) => `${m}_${s}`));
+/** Car states: driving (one frame; the bounce is a 1px-raised copy of the sheet), and the row's two wrecks. */
+export const CAR_STATES = ['drive', 'flat', 'crumpled'] as const;
+export type CarState = (typeof CAR_STATES)[number];
+export const CAR_FRAMES: string[] = CAR_ROWS.flatMap(([a, b]) => [`${a}_drive`, `${b}_drive`, `${a}_flat`, `${a}_crumpled`]);
+/** The sheet frame name for a car model in a state. */
+export function carFrame(model: CarModel, state: CarState): string {
+  return state === 'drive' ? `${model}_drive` : `${ROW_LEAD[model]}_${state}`;
+}
 /** The bus squishes in 3 parts (rear, middle, front, in frame space). Bit i of the mask = part i flattened. */
 export const BUS_PARTS = 3;
 export const BUS_PART_W = 24;
@@ -18,9 +35,13 @@ export const BUS_FRAMES = Array.from({ length: 1 << BUS_PARTS }, (_, m) => `m${m
 /** Body colour per model: also used to tint the metal debris. */
 export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; light: number }> = {
   sedan: { body: P.glass, dark: P.glassDark, light: P.glassLight },
+  wagon: { body: P.glass, dark: P.glassDark, light: P.glassLight },
+  van: { body: P.pink, dark: P.purple, light: P.peach },
   compact: { body: P.pink, dark: P.purple, light: P.peach },
   pickup: { body: P.monster, dark: P.monsterDark, light: P.monsterLight },
+  suv: { body: P.monster, dark: P.monsterDark, light: P.monsterLight },
   taxi: { body: P.yellow, dark: P.orange, light: P.white },
+  cab: { body: P.yellow, dark: P.orange, light: P.white },
   bus: { body: P.white, dark: P.silver, light: P.white },
   hotdog: { body: P.bloodLight, dark: P.yellow, light: P.silver },
   icecream: { body: P.white, dark: P.monsterLight, light: P.pink },
@@ -42,9 +63,11 @@ function heads(pen: Pen, x0: number, x1: number, y: number, step: number, seed: 
 
 /** Car frame is 32x16, car faces RIGHT, wheels touch y=15. */
 export function drawCar(pen: Pen, frame: string) {
-  const [model, state] = frame.split('_') as [CarModel, (typeof CAR_STATES)[number]];
-  const c = VEHICLE_COLORS[model];
-  const phase = state === 'drive1' ? 1 : 0;
+  const [named, state] = frame.split('_') as [CarModel, CarState];
+  const c = VEHICLE_COLORS[named];
+  // the fallback painter only knows four shapes: the second car of a row borrows one
+  const model = ({ wagon: 'sedan', van: 'compact', suv: 'pickup', cab: 'taxi' } as Partial<Record<CarModel, CarModel>>)[named] ?? named;
+  const phase = 0;
 
   if (state === 'flat') {
     // pancake: a smear of metal, glass, rubber and people
