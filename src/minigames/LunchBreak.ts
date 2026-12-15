@@ -93,6 +93,9 @@ export class LunchBreak extends MiniGame {
   private misses = 0;
   private won = false;
   private hint: Phaser.GameObjects.BitmapText | null = null;
+  private clock!: Phaser.GameObjects.BitmapText;
+  private clockPlate!: Phaser.GameObjects.Rectangle;
+  private timeLeft = T.timeLimit;
   /** The glass has gone (the cursor shows from then on). */
   private revealed = false;
 
@@ -171,6 +174,15 @@ export class LunchBreak extends MiniGame {
       .setLetterSpacing(-1)
       .setTint(P.yellow)
       .setDepth(Depth.popups);
+    const cx = this.gridX + (T.cols * ROOM_W) / 2;
+    this.clockPlate = scene.add.rectangle(cx - 20, this.gridY - 11, 40, 10, P.ink).setOrigin(0).setDepth(Depth.popups);
+    this.clock = scene.add
+      .bitmapText(cx, this.gridY - 9, 'font', '')
+      .setOrigin(0.5, 0)
+      .setLetterSpacing(-1)
+      .setTint(P.white)
+      .setDepth(Depth.popups);
+    this.drawClock();
     News.breaking(scene.registry, 'office-start');
   }
 
@@ -275,11 +287,14 @@ export class LunchBreak extends MiniGame {
         }
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) this.spawn();
-        if (this.points >= T.goal) this.go('finale');
-        else if (this.misses >= T.maxMisses) this.go('finale');
+        this.timeLeft = Math.max(0, this.timeLeft - dt);
+        this.drawClock();
+        if (this.points >= T.goal || this.timeLeft <= 0) this.go('finale');
         break;
       case 'finale':
         if (this.phaseTime === dt) {
+          this.clock.destroy();
+          this.clockPlate.destroy();
           if (this.points >= T.goal) this.lunchTime();
           else this.backToWork();
         }
@@ -434,10 +449,8 @@ export class LunchBreak extends MiniGame {
   private spawn() {
     const { scene } = this.h;
     this.spawnIn = this.gap;
-    this.gap = Math.max(T.minGap, this.gap * T.accel);
-    this.show = Math.max(T.minShow, this.show * T.showAccel);
     const up = this.tinies.filter((t) => t.state !== 'eaten').length;
-    if (up >= Math.min(T.maxUp, 1 + Math.floor(this.points / T.upEvery))) return;
+    if (up >= Math.min(T.maxUp, 1 + Math.floor(this.misses / T.upEvery))) return;
     // a free room, not the one the tongue is in right now
     const free = this.rooms.filter((r) => !r.tiny && !(r.c === this.cursorC && r.r === this.cursorR));
     if (!free.length) return;
@@ -507,11 +520,20 @@ export class LunchBreak extends MiniGame {
     this.tinies.splice(this.tinies.indexOf(t), 1);
     if (this.phase !== 'lunch') return;
     this.misses++;
+    // every one that gets away makes the rest quicker
+    this.gap = Math.max(T.minGap, this.gap * T.accel);
+    this.show = Math.max(T.minShow, this.show * T.showAccel);
     const { popups, sfx, scene } = this.h;
     popups.text('GOT AWAY!', t.room.x + ROOM_W / 2, t.room.y - 2, P.silver, 1, 10);
     sfx.play('miss', { vol: 0.6 });
-    if (this.misses === T.maxMisses - 1) this.banner('LAST CHANCE!', 0.6);
     News.breaking(scene.registry, 'office-miss');
+  }
+
+  /** Seconds left above the grid; red for the last five. */
+  private drawClock() {
+    const s = Math.ceil(this.timeLeft);
+    const text = `${s}  ${Math.min(this.points, T.goal)}/${T.goal}`;
+    if (this.clock.text !== text) this.clock.setText(text).setTint(s <= 5 ? P.bloodLight : P.white);
   }
 
   // ------------------------------------------------------------------ endings

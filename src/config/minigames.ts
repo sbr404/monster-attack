@@ -150,12 +150,12 @@ export const LunchTuning = {
   /** Phase lengths: title, then the outro on the street after the last tiny. */
   intro: 1.2,
   hintTime: 2.4,
-  /** Eat this many points' worth to win (a fat guy counts as fatPoints); this many get away and it's over. */
+  /** Eat this many points' worth (a fat guy counts as fatPoints) within timeLimit seconds to win; misses don't end it. */
   goal: 8,
+  timeLimit: 20,
   fatPoints: 2,
   fatChance: 0.2,
-  maxMisses: 5,
-  /** Pop-ups: seconds between them (shrinks ×accel to minGap), seconds a tiny stays up (shrinks to minShow), how many may be up at once (grows to maxUp). */
+  /** Pop-ups speed up only when a tiny gets away: seconds between them (×accel per miss, down to minGap), seconds a tiny stays up (×showAccel per miss, down to minShow), how many may be up at once (grows to maxUp). */
   firstGap: 1.1,
   accel: 0.93,
   minGap: 0.42,
@@ -163,7 +163,7 @@ export const LunchTuning = {
   showAccel: 0.95,
   minShow: 0.75,
   maxUp: 3,
-  /** Every this many points another tiny may be up at once. */
+  /** Every this many misses another tiny may be up at once. */
   upEvery: 4,
   /** Seconds to pop up / duck back down; how far up they jump (px). */
   popTime: 0.1,

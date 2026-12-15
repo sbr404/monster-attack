@@ -143,10 +143,11 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   (portrait) in the lower left corner.
   Office workers pop up from behind their desks; arrows/WASD move a tongue reticle room to
   room, F shoots her tongue out of her mouth: the teeth snap shut over the room and the tiny
-  is reeled in. Fat guys count double. 14 points → back on the street she reaches into the
+  is reeled in. Fat guys count double. 8 points within 20 s (a countdown above the grid; every
+  one that gets away makes the pop-ups quicker) → back on the street she reaches into the
   tower, grabs a squirming handful, stuffs it all in (blood everywhere), munches (the same
   squash-pulse chew as Ruòqiáng's inhale, `Monster.munch`), gulps (full HP and super), burps;
-  then the tower collapses. 5 that got away → BACK TO WORK (and a facepalm, if she has one).
+  then the tower collapses. Time up → BACK TO WORK (and a facepalm, if she has one).
   Every mini-game uses F only (`controls.mini`) and ends a win with the `victory` jingle
   (`MiniGame.victory()`). Combo shout-outs are muted while one runs.
   New
