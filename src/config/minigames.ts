@@ -319,15 +319,17 @@ export const ElTrainTuning = {
   reach: 0.6,
   roll: 0.9,
   outro: 3.2,
+  /** The win's street payoff (cars implode, buildings fall, the wreck dropped on a crowd) runs this long. */
+  outroWin: 6.8,
   hintTime: 4,
   /** Seconds on the clock for the whole ride (both cars and the finale). */
   time: 60,
   /** Tinies in each side car, and in the finale car. */
   riders: [55, 65] as [number, number],
-  finale: [10, 15] as [number, number],
+  finale: [10, 14] as [number, number],
   /** Where they stand: share behind the finger's path (back wall), in it, in front of it (front wall); share on others' shoulders. */
   lanes: [0.35, 0.4, 0.25] as [number, number, number],
-  stacked: 0.35,
+  stacked: 0.2,
   /** A car is done once the finger is all the way in and this share of its riders is squished (the rest pop). */
   clearShare: 0.8,
   /** The finger (A in, D out): speeds (px/s); it slows by 1 + resist × load (each rider shoved ahead = 1, each one rubbed along = rubLoad). */
@@ -362,6 +364,20 @@ export const ElTrainTuning = {
   shards: 18,
   scrap: 14,
   blast: 10,
+  /** Between cars she crunches the car up: slices of its art, squeezes, seconds between them, how narrow it ends up. Then (after the second car) a cut across black: fade in, hold, fade out (s). */
+  slices: 8,
+  crunches: 3,
+  crunchGap: 0.22,
+  crunchTo: 0.45,
+  blackIn: 0.45,
+  blackHold: 0.35,
+  blackOut: 0.5,
+  /** Her commentary: at least this many seconds between lines, chance per pop of a line. Pops less than `streakGap` s apart build a streak; shouts at these streak counts. */
+  lineGap: 2.6,
+  lineChance: 0.06,
+  streakGap: 0.5,
+  streakTiers: [4, 8, 14] as number[],
+  streakWords: ['PULP!', 'MASH!', 'JAM!'] as string[],
   /** A burst: gore fountain length (ms). */
   fountain: 900,
   /** Blood pool on the floor: flow rate (per step), the most a column holds (px), per landed drop, per burst. */
@@ -370,7 +386,7 @@ export const ElTrainTuning = {
   drop: 0.35,
   burstPool: 6,
   /** Finale (inside the last car): grip each rider starts with (by layer: the near ones hold on hardest), grip lost per second at full shake, a jolt (px/s per WASD press), the view's spring. */
-  grip: { near: 2, mid: 1.4, far: 1, strap: 0.9 } as Record<'near' | 'mid' | 'far' | 'strap', number>,
+  grip: { near: 2, mid: 1.4, far: 1 } as Record<'near' | 'mid' | 'far', number>,
   gripLoss: 1,
   jolt: 120,
   shakeStiff: 60,
@@ -378,10 +394,18 @@ export const ElTrainTuning = {
   /** A rider who lets go takes this long (s, near ones a bit longer) to tumble into her mouth; the chomp frame shows this long. */
   fallTime: 0.65,
   chompTime: 0.22,
+  /** How tall (px) a rider is by the time they reach her mouth. */
+  biteSize: 14,
   /** Blood stains left round her mouth per chomp. */
   lipStains: 14,
   /** Each rider swallowed heals this much. */
   gulpHeal: 4,
+  /** Win, on the street: seconds between the cars imploding, gore fountains per car, how far either side buildings come down, how many gawkers gather below, how wide the dropped wreck squishes. */
+  implodeGap: 0.55,
+  implodeFountains: 3,
+  collapseReach: 160,
+  gawkers: 14,
+  dropReach: 50,
   /** Win: riders squeezed out of the rest of the train (kills), bonus score. */
   trainKills: 30,
   bonus: 2000,

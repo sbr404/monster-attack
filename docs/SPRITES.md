@@ -94,6 +94,29 @@ the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.pn
 
 ## El Train: `public/sprites/eltrain/`
 
+### `side.png`: one 184x60 frame
+The car cut open from the side (stages 1 and 2): back wall with windows, poles, bench seats, floor (top at y 48),
+bogies. The far (left) end is closed, the right end open above y 20 (the finger comes in there). The fittings that
+break sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): windows every 30px from x 10 (22x14 at y 10), poles at x 60
+and 120, seats (40x6 at y 35) from x 12, 72, 132.
+
+### `breaks.png`: 40x40 cells: `window pole seat`
+Each fitting broken, drawn over the car where the finger passed. A cell's top-left goes on the fitting's
+`x - 1, y` (so the window's frame is drawn 1px in from the cell's left edge).
+
+### `station.png`: 52x100 cells: `car wreck pillar deck`
+The train on the street: a car (50x22 from the cell's top-left), a car crushed into a ball (30x21), a pillar
+(8 wide, the full 100 = the deck's height above the street; cropped to fit), and a 52x6 piece of the track deck
+(tiled).
+
+### `riders.png`: 128x128 cells, 8 people
+Who rides the train: one pose each, feet on the bottom edge. Shrunk at load (averaged, crisp alpha) to a quarter for
+the side cars and to full / half / a third for the finale's near, middle and far riders. Add people by widening the
+strip and raising `EL_RIDER_COUNT`.
+
+### `maw.png`: 64x40 cells: `open gulp`
+The fallback mouth, drawn over the face portrait in the finale for giants without a mouth close-up.
+
 ### `pov.png`: one 424x256 frame
 The finale, inside the last car looking down its length: ceiling, floor, side walls, poles and the torn far end.
 It is the 384x216 view plus a 20px margin on every side (for the shake). The hole at the far end is the

@@ -305,9 +305,9 @@ export class ParticleSystem {
   /**
    * Whatever lies still inside the rect lost what it was lying on (a roof came down, a
    * set was struck): resting bits fall to the street, flat decals fade out over `fadeS`.
-   * `keep(x, y)` spares the ones that are still supported.
+   * `keep(x, y)` spares the ones that are still supported; `floor` is where the dropped bits land (default: the street).
    */
-  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean) {
+  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean, floor?: number) {
     const { x, y, vx, vy, flags } = this;
     for (let i = 0; i < this.capacity; i++) {
       const f = flags[i];
@@ -320,7 +320,7 @@ export class ParticleSystem {
         flags[i] = f & ~FLAG_RESTING;
         vy[i] = 10;
         if (this.gravity[i] === 0) this.gravity[i] = 420;
-        this.floorY[i] = GROUND_Y + Math.random() * 16;
+        this.floorY[i] = floor ?? GROUND_Y + Math.random() * 16;
         if (this.ground[i] === GroundMode.None) this.ground[i] = GroundMode.Bounce;
       } else {
         this.maxLife[i] = fadeS / 0.3;

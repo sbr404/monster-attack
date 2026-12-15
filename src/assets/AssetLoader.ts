@@ -5,6 +5,7 @@ import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS } from './art/font';
 import type { SheetAsset } from './types';
 import { SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
+import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
 
 /** Downscale a loaded image by an integer factor `n`: average each n×n block (alpha-weighted), then threshold alpha. */
 function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
@@ -85,6 +86,7 @@ export const Assets = {
     scene.load.image('pokeHand', 'sprites/hands/point.png');
     scene.load.image('pokeFinger', 'sprites/hands/finger.png');
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
+    scene.load.image('elRidersSrc', 'sprites/eltrain/riders.png');
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
       if (c.mouth) scene.load.spritesheet(`mouth_${c.id}`, c.mouth.url, { frameWidth: 64, frameHeight: 64 });
@@ -112,6 +114,17 @@ export const Assets = {
         const src = `${part}src_${c.id}`;
         const dst = `${part}_${c.id}`;
         if (scene.textures.exists(src) && !scene.textures.exists(dst)) shrink(scene, src, dst, c.fist.shrink ?? 1);
+      }
+    }
+    // El Train riders: one strip of 128x128 people, shrunk to each size the mini-game draws them at
+    if (scene.textures.exists('elRidersSrc')) {
+      for (const n of EL_RIDER_SIZES) {
+        const key = `elRiders${n}`;
+        if (scene.textures.exists(key)) continue;
+        shrink(scene, 'elRidersSrc', key, n);
+        const tex = scene.textures.get(key);
+        const fw = Math.floor(EL_RIDER_CELL / n);
+        for (let i = 0; i < EL_RIDER_COUNT; i++) tex.add(i, 0, Math.min(tex.source[0].width - fw, Math.round((i * EL_RIDER_CELL) / n)), 0, fw, fw);
       }
     }
     for (const a of ANIMS) {

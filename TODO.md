@@ -75,8 +75,7 @@ Done: idle (1), walk (14), face.
 - [ ] Apartment Squish: rework, then put it back in levels 1 and 2 (`LevelDef.apartments`; only in the test level for now)
 - [ ] campaign map background (`MAP_IMAGE`)
 
-- [ ] **El Train**: the street model (elevated track, station, three-car train; placeholder rectangles in
-  `entities/ElStation.ts` now), the side-cut car (procedural in `art/eltrain.ts`); the inside view is a PNG now
+- [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
 - [ ] El Train: mouth close-ups (`CharacterDef.mouth`) for Jasiri, Ruòqiáng, Fernanda (Maxine has one)
 - [ ] El Train: per-giant side hands (`public/sprites/hands/side.png` has light and dark for now, picked by `skin`)
 

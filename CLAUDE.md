@@ -110,14 +110,18 @@ src/
   `drawRoom`; plus the `apartment` sheet `furniture.png` of furniture, wrecks, cactus, reticle) at a high depth over the street, her face (2x portrait) and
   the pointing hand (`pokeHand`, `pokeFinger`; per giant via `CharacterDef.poke`, see TODO in DESIGN.md) in the hole.
   While it runs `DestructionSystem.stainScreen` sends blood stains to the wallpaper, floor and furniture (stains on a piece move with it). Tuning `ApartmentTuning`.
-- El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (placeholder rectangles: pillars, deck, a
-  three-car `train` container used for the cinematic moments); F starts `minigames/ElTrain`. Side-cut cars (`elSide`),
+- El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (pillars, deck and a three-car `train`
+  container from the `elStation` sheet, used for the cinematic moments); F starts `minigames/ElTrain`. All its art is
+  in `public/sprites/eltrain/` (layout in `docs/SPRITES.md`; painters in `art/eltrain.ts` are the fallback): side-cut
+  cars (`elSide`), broken fittings (`elBreaks`), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
   the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
   and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
   open / chomp strip, `mouth_<id>`; Maxine's `public/sprites/maxine/mouth.png`), else the face portrait; the hand from the side
   is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
-  pool) and `stainScreen` sticks it to its walls. Tuning `ElTrainTuning`.
+  pool), everything else lands below the picture and anything resting drops out of it (`fx.release(…, floor)`), and
+  `stainScreen` sticks blood to its walls. Her face grins in the lower left corner and comments (`[id.train]` lines).
+  Tuning `ElTrainTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),

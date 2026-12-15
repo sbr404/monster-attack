@@ -36,16 +36,29 @@ export const EL_POV = {
   hole: { x0: 118, y0: 36, x1: 266, y1: 190 },
 } as const;
 
-export type ElGripLayer = 'near' | 'mid' | 'far' | 'strap';
-/** Where riders hang on in the POV (view px: feet, or hands for straps), how big they're drawn and which layer. */
-export const EL_POV_GRIPS: { x: number; y: number; scale: number; layer: ElGripLayer }[] = [
-  ...[130, 162, 222, 254].map((x) => ({ x, y: 189, scale: 3, layer: 'far' as const })),
-  ...[150, 234, 192].map((x) => ({ x, y: 38, scale: 3, layer: 'strap' as const })),
-  ...[92, 136, 248, 292].map((x) => ({ x, y: 200, scale: 4, layer: 'mid' as const })),
-  ...[30, 78, 306, 354].map((x) => ({ x, y: 210, scale: 6, layer: 'near' as const })),
+/** The riders: `public/sprites/eltrain/riders.png`, a strip of 128x128 people (feet on the bottom edge), shrunk at load by each of these factors into `elRiders<n>`. */
+export const EL_RIDER_CELL = 128;
+export const EL_RIDER_COUNT = 8;
+export const EL_RIDER_SIZES = [1, 2, 3, 4] as const;
+
+export type ElGripLayer = 'near' | 'mid' | 'far';
+/** Where riders hang on in the POV (view px, their feet), which layer, and the rider art's shrink factor there (`elRiders<n>`). */
+export const EL_POV_GRIPS: { x: number; y: number; n: 1 | 2 | 3; layer: ElGripLayer }[] = [
+  ...[128, 150, 236, 258].map((x) => ({ x, y: 190, n: 3 as const, layer: 'far' as const })),
+  ...[96, 132, 252, 288].map((x) => ({ x, y: 202, n: 2 as const, layer: 'mid' as const })),
+  ...[22, 66, 110, 274, 318, 362].map((x) => ({ x, y: 214, n: 1 as const, layer: 'near' as const })),
 ];
 
 export const EL_MAW_FRAMES = ['open', 'gulp'] as const;
+
+/** The side car's broken fittings (one cell each, drawn from the cell's top-left = the fitting's `x - 1, y`). */
+export const EL_BREAK_CELL = 40;
+export const EL_BREAK_FRAMES = ['window', 'pole', 'seat'] as const;
+
+/** The street model: one cell each for a car, a crushed car, a pillar and a piece of the track deck. */
+export const EL_STATION_CELL = { w: 52, h: 100 };
+export const EL_STATION_FRAMES = ['car', 'wreck', 'pillar', 'deck'] as const;
+export const EL_STREET_CAR = { w: 50, h: 22 };
 
 const BODY = P.silver;
 const STRIPE = P.navy;
@@ -183,4 +196,64 @@ export function drawElMaw(pen: Pen, frame: string) {
     pen.hline(12, 20, 40, P.bloodDark);
   }
   pen.outline(P.ink);
+}
+
+/** Broken fittings, drawn over the side car where the finger passed. */
+export function drawElBreak(pen: Pen, frame: string) {
+  const r = seeded(frame.length * 7);
+  if (frame === 'window') {
+    // the frame stays, the glass is gone but for jagged bits round the edge
+    pen.rect(1, 0, 22, 14, P.gray).rect(2, 1, 20, 12, P.night);
+    for (let x = 2; x < 22; x++) {
+      const t = Math.round(r() * 3);
+      const b = Math.round(r() * 2);
+      if (t) pen.vline(x, 1, t, x % 3 ? P.glassLight : P.glass);
+      if (b) pen.vline(x, 13 - b, b, P.glass);
+    }
+  } else if (frame === 'pole') {
+    // snapped in two, bent stubs
+    const h = EL_SIDE.floor - 8;
+    pen.vline(1, 0, 7, P.white).px(2, 7, P.white).px(2, 8, P.silver);
+    pen.vline(0, 7, h - 7, P.steel).vline(1, 7, h - 7, P.steel).vline(2, 9, h - 9, P.steel);
+    pen.vline(1, h - 6, 6, P.white).px(0, h - 7, P.white).px(0, h - 8, P.silver);
+    pen.rect(0, 19, 3, 2, P.navy);
+  } else {
+    // a bench split down the middle, its halves sagging
+    pen.rect(1, 0, 40 - 2, 6, P.steel);
+    pen.rect(1, 1, 12, 5, P.glassDark).rect(1, 1, 12, 2, P.glass);
+    pen.rect(27, 2, 12, 4, P.glassDark).rect(27, 2, 12, 1, P.glass);
+    for (let x = 13; x < 17; x++) pen.px(x, 2 + ((r() * 4) | 0), P.glassDark);
+    for (let x = 24; x < 27; x++) pen.px(x, 3 + ((r() * 3) | 0), P.glassDark);
+    pen.vline(3, 6, 7, P.gray).vline(36, 6, 7, P.gray);
+  }
+}
+
+/** The elevated train on the street: a car, a crushed car, a pillar, a track deck piece. */
+export function drawElStation(pen: Pen, frame: string) {
+  const { w, h } = EL_STREET_CAR;
+  if (frame === 'car') {
+    pen.rect(1, 1, w - 2, h - 1, BODY);
+    pen.hline(1, 1, w - 2, P.white).rect(1, h - 10, w - 2, 2, STRIPE);
+    for (let x = 4; x < w - 8; x += 11) pen.rect(x, 4, 8, 6, P.night).px(x + 2, 6, P.yellow);
+    pen.rect(w - 9, 4, 5, h - 6, P.gray).rect(w - 8, 5, 3, 5, P.night);
+    pen.rect(2, h - 3, w - 4, 2, P.slate);
+    pen.outline(P.ink);
+  } else if (frame === 'wreck') {
+    // crumpled into a ball: folds of body, stripe and window, dripping
+    const r = seeded(5);
+    pen.ellipse(15, 11, 14, 9, BODY);
+    for (let i = 0; i < 9; i++) {
+      const x = 4 + ((r() * 22) | 0);
+      const y = 4 + ((r() * 12) | 0);
+      pen.line(x, y, x + 4 + ((r() * 4) | 0), y + ((r() * 5) | 0) - 2, [P.gray, STRIPE, P.night, P.white][i % 4]);
+    }
+    pen.rect(6, 17, 3, 3, P.blood).rect(19, 18, 4, 2, P.bloodDark).px(12, 19, P.blood);
+    pen.outline(P.ink);
+  } else if (frame === 'pillar') {
+    pen.rect(0, 0, 8, 100, P.slate).vline(1, 0, 100, P.steel).vline(7, 0, 100, P.ink);
+    for (let y = 8; y < 100; y += 16) pen.hline(0, y, 8, P.navy);
+  } else {
+    pen.rect(0, 0, 52, 6, P.steel).hline(0, 0, 52, P.gray).hline(0, 5, 52, P.ink);
+    for (let x = 3; x < 52; x += 8) pen.px(x, 3, P.gray);
+  }
 }

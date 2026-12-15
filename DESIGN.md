@@ -241,23 +241,32 @@ ruined, blood-soaked city, campaign totals and each level's score). Losing: retr
 Every level starts from zero (HP, growth, super, score).
 
 ## El Train
-A bonus stage (level 4, `LevelDef.eltrain`): an elevated train stopped over the street (placeholder rectangles). F
-next to it: she reaches for it and the camera cuts to the train, close up. Two small cars, cut open from the side, each
-packed with about 60 riders in three layers (back wall, the finger's path, front wall; some ride on shoulders). Her hand,
-drawn 3x, is huge next to the car (the knuckles bend the frame out of the way). A pushes the finger in (the crowd
-resists, more the more it has piled up), D pulls it out, and the car tilts with the motion (counterclockwise going in,
-clockwise coming out). Riders in its path get shoved ahead (and squeezed against the far wall, worst at the
-fingertip) or slip aside; riders beside it are dragged along and ground against the walls, smearing blood. Anyone the finger has moved
-`ElTrainTuning.popAfter` px (either way) bursts in a gore fountain and lies flattened. The finger wrecks the car as it
-goes: windows burst, poles snap, seats split (`EL_BREAKS`), and the finished car blows its glass and metal out. Gore
-resting on the car floor drops off once the tilt moves the floor from under it. Their blood pools on the floor and runs downhill as the car tilts,
-and stains the walls. Once the finger is all the way in with 80% squished (or everyone is), the rest pop and the next car rolls in. The
-last car is seen from inside, looking down its length at the torn-open far end, with her face below the train
-seen through it (a 2x mouth close-up, `CharacterDef.mouth`, open / chomp). 10-15 riders hang on in layers (big near
-ones at the edges hold hardest, smaller far ones by the hole, some on straps); WASD jolts the car until they lose
-their grip and tumble down the car (shrinking with the distance, spinning) into her mouth: chomp, a spray of blood,
-and her lips and chin get bloodier with every bite (each one heals). Blood sticks to the car walls round us too. One clock for the whole ride. The
-win cuts back to the street, where she wrings the whole train out (full HP and super).
+A bonus stage (level 4, `LevelDef.eltrain`): an elevated train stopped over the street. F next to it: she reaches for
+it and the camera cuts to the train, close up. Her grinning face sits in the lower left corner and keeps up a running
+commentary (`[id.train]` lines, now and then a laugh).
+
+Two small cars, cut open from the side, each packed with about 60 riders in three layers (back wall, the finger's path,
+front wall; some ride on shoulders). Her hand, drawn 3x, is huge next to the car (the knuckles bend the frame out of
+the way). A pushes the finger in (the crowd resists, more the more it has piled up), D pulls it out, and the car tilts
+with the motion (counterclockwise going in, clockwise coming out). Riders in its path get shoved ahead (and squeezed
+against the far wall, worst at the fingertip) or slip aside; riders beside it are dragged along and ground against the
+walls, smearing blood. Anyone the finger has moved `ElTrainTuning.popAfter` px (either way) bursts in a gore fountain
+and lies flattened. Pops close together build a streak: more shake and colour split, shouts (PULP! MASH! JAM!). The
+finger wrecks the car as it goes: windows burst, poles snap, seats split (`EL_BREAKS`). Their blood pools on the floor,
+runs downhill as the car tilts and stains the walls; everything else falls out of the picture. Once the finger is all
+the way in with 80% squished (or everyone is), the rest pop, the finger pulls out and she crunches the car up in a few
+squeezes (its art folds up in slices) and drops it; the second car rolls in from the left.
+
+After the second car, a cut across black to the last car, seen from inside, looking down its length at the torn-open
+far end, with her face below the train seen through it (a 2x mouth close-up, `CharacterDef.mouth`, open / chomp).
+10-14 riders hang on in layers (big near ones at the edges hold hardest, smaller far ones by the hole); WASD jolts the
+car (colour split, a rock of the camera) until they lose their grip and tumble down the car (shrinking with the
+distance, spinning) into her mouth: chomp, a spray of blood, and her lips and chin get bloodier with every bite (each
+one heals). One clock for the whole ride.
+
+The win cuts back to the street: the three cars implode one by one in fountains of gore, the buildings behind the
+track come down, a crowd gathers below to gawk, and she picks the wreckage up and drops it on them (full HP and
+super).
 
 ## Apartment Squish
 Inside a tiny flat (shot on a full-screen set): her face looks in through a hole torn in almost the whole back wall

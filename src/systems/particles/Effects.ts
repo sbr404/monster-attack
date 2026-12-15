@@ -468,9 +468,9 @@ export class Effects {
   }
 
   /** Let go of gore/decals left lying in a rect whose floor is gone (see ParticleSystem.release). */
-  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean) {
-    this.fx.release(x0, y0, x1, y1, fadeS, keep);
-    this.decals.release(x0, y0, x1, y1, fadeS, keep);
+  release(x0: number, y0: number, x1: number, y1: number, fadeS = 0.4, keep?: (x: number, y: number) => boolean, floor?: number) {
+    this.fx.release(x0, y0, x1, y1, fadeS, keep, floor);
+    this.decals.release(x0, y0, x1, y1, fadeS, keep, floor);
   }
 
   /** Something torn loose and pulled in a straight line into (tx, ty), gone on arrival. */
