@@ -14,10 +14,10 @@ import type { TrafficSystem } from '../systems/TrafficSystem';
 import { Palette as P } from '../config/palette';
 import { FACE_DEPTH } from './SkyBarStage';
 
-/** HUD beat pads: which side's turn it is, lit (in its window), ring 0..3 closing in (-1 = none). */
+/** HUD beat pads: the pad lit right now (0 = none), and the ring closing in on the next beat's pad (step 0..3, -1 = none). */
 export interface MiniPads {
-  side: -1 | 1;
-  lit: boolean;
+  lit: -1 | 0 | 1;
+  ringSide: -1 | 1;
   ring: number;
 }
 
@@ -26,6 +26,7 @@ export function clearMiniHud(registry: Phaser.Data.DataManager) {
   registry.set('miniHint', null);
   registry.set('miniClock', null);
   registry.set('miniPads', null);
+  registry.set('miniJudge', null);
 }
 
 /** Everything a mini-game may touch. */
@@ -128,6 +129,11 @@ export abstract class MiniGame {
   /** The A / D beat pads at the bottom of the HUD (null clears them). */
   protected showPads(p: MiniPads | null) {
     this.h.scene.registry.set('miniPads', p);
+  }
+
+  /** A beat judged: PERFECT! / GOOD! pops up on the HUD between the beat pads. */
+  protected showJudge(perfect: boolean) {
+    this.h.scene.registry.set('miniJudge', { text: perfect ? 'PERFECT!' : 'GOOD!', perfect });
   }
 
   /** Commentator banner on the HUD. */

@@ -118,7 +118,7 @@ src/
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox. Instructions, countdowns and beat
-  pads go on the HUD (`showHint` / `showClock` / `showPads` on `MiniGame`, drawn by UIScene), never in the world, so the
+  pads go on the HUD (`showHint` / `showClock` / `showPads` / `showJudge` (PERFECT!/GOOD! between the pads) on `MiniGame`, drawn by UIScene above the cinema bars, which sit above the news ticker), never in the world, so the
   camera's tilt and lens don't blur them. `CameraFx.wobble(rad)` rocks the camera once (impacts).
   Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
   `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`

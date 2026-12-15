@@ -218,6 +218,9 @@ export const GarageTuning = {
   sloppyLock: 0.28,
   /** Beat gap (s) on the top deck, ×accel per deck down to minGap; hit window ± this fraction of the gap; first `perfect` of it is PERFECT. */
   firstGap: 0.6,
+  /** HUD pads: a pad flashes this long (s) either side of its tick; the ring stays this long past the tick before moving on. */
+  tickFlash: 0.08,
+  ringLinger: 0.04,
   accel: 0.86,
   minGap: 0.34,
   window: 0.45,

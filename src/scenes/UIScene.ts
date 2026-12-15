@@ -8,11 +8,14 @@ import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
+import type { MiniPads } from '../minigames/MiniGame';
 import { pixelView } from '../systems/View';
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
 /** News ticker: bar height (px) and crawl speed (px/s). */
 const TICKER_H = 9;
+/** The letterbox covers the ticker; mini-game HUD bits sit above it. */
+const BAR_DEPTH = 5;
 const TICKER_SPEED = 42;
 
 /** Seconds the letterbox bars take to slide in or out; their height in mini-games and in cutscenes (px). */
@@ -47,6 +50,8 @@ export class UIScene extends Phaser.Scene {
   private miniClock!: Phaser.GameObjects.BitmapText;
   private pads: Phaser.GameObjects.Image[] = [];
   private padRing!: Phaser.GameObjects.Image;
+  /** PERFECT! / GOOD! on beat games, between the pads (registry `miniJudge`). */
+  private judge!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('UI');
@@ -54,6 +59,10 @@ export class UIScene extends Phaser.Scene {
 
   create() {
     pixelView(this);
+    // the scene is reused on every restart / new level: drop the last run's (destroyed) objects
+    this.bars = [];
+    this.pads = [];
+    this.stats = [];
     this.shownScore = 0;
     this.add.image(6, 12, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
     this.fill = this.add.image(8, 14, 'ui', Assets.frame('ui', 'hpFill')).setOrigin(0);
@@ -69,14 +78,16 @@ export class UIScene extends Phaser.Scene {
     this.stats = [...this.children.list];
     // letterbox bars (registry 'cinematic': true in mini-games, 'cut' in cutscenes, which get taller bars)
     for (const y of [0, GAME_HEIGHT - CINE_BAR]) {
-      this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, CINE_BAR).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
+      this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, CINE_BAR).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(BAR_DEPTH));
     }
-    this.miniHint = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - CINE_BAR + 1, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
-    this.miniClock = this.add.bitmapText(GAME_WIDTH / 2, 5, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1);
+    this.miniHint = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - CINE_BAR + 1, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
+    this.miniClock = this.add.bitmapText(GAME_WIDTH / 2, 5, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setDepth(BAR_DEPTH + 1);
     for (const [i, f] of (['padA', 'padD'] as const).entries()) {
-      this.pads.push(this.add.image(GAME_WIDTH / 2 + (i ? 1 : -1) * PAD_DX, PAD_Y, 'garage', Assets.frame('garage', f)).setVisible(false));
+      this.pads.push(this.add.image(GAME_WIDTH / 2 + (i ? 1 : -1) * PAD_DX, PAD_Y, 'garage', Assets.frame('garage', f)).setVisible(false).setDepth(BAR_DEPTH + 1));
     }
-    this.padRing = this.add.image(0, PAD_Y, 'garage', Assets.frame('garage', 'ring0')).setVisible(false);
+    this.padRing = this.add.image(0, PAD_Y, 'garage', Assets.frame('garage', 'ring0')).setVisible(false).setDepth(BAR_DEPTH + 1);
+    this.judge = this.add.bitmapText(GAME_WIDTH / 2, PAD_Y, 'font', '').setOrigin(0.5).setLetterSpacing(-1).setScale(2).setVisible(false).setDepth(BAR_DEPTH + 1);
+    this.registry.events.on('changedata-miniJudge', this.onJudge, this);
     this.registry.events.on('changedata-announce', this.onAnnounce, this);
     // seed the key so the first breaking item arrives as a change, not a first set
     if (!this.registry.has('news')) this.registry.set('news', null);
@@ -88,6 +99,7 @@ export class UIScene extends Phaser.Scene {
       this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
       this.registry.events.off('changedata-news', this.onNews, this);
+      this.registry.events.off('changedata-miniJudge', this.onJudge, this);
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
@@ -151,14 +163,14 @@ export class UIScene extends Phaser.Scene {
     this.miniHint.setText(hint ?? '').setVisible(!!hint);
     const clock: { text: string; urgent: boolean } | null = this.registry.get('miniClock') ?? null;
     this.miniClock.setText(clock?.text ?? '').setTint(clock?.urgent ? P.bloodLight : P.white).setVisible(!!clock);
-    const pads: { side: -1 | 1; lit: boolean; ring: number } | null = this.registry.get('miniPads') ?? null;
+    const pads: MiniPads | null = this.registry.get('miniPads') ?? null;
     this.pads.forEach((p, i) => {
       p.setVisible(!!pads);
-      if (pads) p.setFrame(Assets.frame('garage', `pad${i ? 'D' : 'A'}${pads.lit && pads.side === (i ? 1 : -1) ? 'Lit' : ''}`));
+      if (pads) p.setFrame(Assets.frame('garage', `pad${i ? 'D' : 'A'}${pads.lit === (i ? 1 : -1) ? 'Lit' : ''}`));
     });
     const ring = pads && pads.ring >= 0 ? pads.ring : -1;
     this.padRing.setVisible(ring >= 0);
-    if (pads && ring >= 0) this.padRing.setX(GAME_WIDTH / 2 + pads.side * PAD_DX).setFrame(Assets.frame('garage', `ring${ring}`));
+    if (pads && ring >= 0) this.padRing.setX(GAME_WIDTH / 2 + pads.ringSide * PAD_DX).setFrame(Assets.frame('garage', `ring${ring}`));
   }
 
   private shout: Phaser.GameObjects.Image | null = null;
@@ -216,6 +228,18 @@ export class UIScene extends Phaser.Scene {
   }
 
   /** Commentator banner: slams in big, wobbles, fades. */
+  private onJudge(_parent: unknown, j: { text: string; perfect: boolean } | null) {
+    this.tweens.killTweensOf(this.judge);
+    if (!j) {
+      this.judge.setVisible(false);
+      return;
+    }
+    // pops in a step big, settles, floats up a little and fades
+    this.judge.setText(j.text).setTint(j.perfect ? P.yellow : P.white).setVisible(true).setAlpha(1).setScale(3).setY(PAD_Y);
+    this.tweens.add({ targets: this.judge, scale: 2, duration: 90 });
+    this.tweens.add({ targets: this.judge, y: PAD_Y - 6, alpha: 0, delay: 350, duration: 250, onUpdate: () => (this.judge.y = Math.round(this.judge.y)) });
+  }
+
   private onAnnounce(_parent: unknown, a: Announcement) {
     if (!a) return;
     if (a.big) return this.bigBanner(a);

@@ -83,6 +83,9 @@ export class ParkingGarage extends MiniGame {
   private t = 0;
   private gap = T.firstGap;
   private lock = 0;
+  /** A hit pad stays lit until then (scene time, ms). */
+  private flashSide: Side = -1;
+  private flashUntil = 0;
   private pause = 0;
   private dmg = 0;
   private timeLeft = T.time;
@@ -277,26 +280,35 @@ export class ParkingGarage extends MiniGame {
     this.beatHit = false;
   }
 
+  /**
+   * The pads: the ring closes in on the next beat's pad over the whole gap (starting right after
+   * the previous beat), the pad flashes on its tick, and on a hit.
+   */
   private showBeat(on: boolean) {
-    if (!on) return this.showPads({ side: this.side, lit: false, ring: -1 });
-    const lit = !this.beatHit && Math.abs(this.t - this.beatAt) <= this.window;
-    const k = (this.beatAt - this.t) / this.gap;
-    const ring = !this.beatHit && k > -0.05 && k <= 1 ? Phaser.Math.Clamp(Math.floor((1 - k) * GARAGE_RINGS), 0, GARAGE_RINGS - 1) : -1;
-    this.showPads({ side: this.side, lit, ring });
+    const flash = this.h.scene.time.now < this.flashUntil ? this.flashSide : 0;
+    if (!on) return this.showPads({ lit: flash, ringSide: this.side, ring: -1 });
+    // this beat's tick has gone by (its window may still be open): the ring is already on the next one
+    const past = this.beatHit || this.t > this.beatAt + T.ringLinger;
+    const at = past ? this.beatAt + this.gap : this.beatAt;
+    const side: Side = past ? (-this.side as Side) : this.side;
+    const k = (at - this.t) / this.gap;
+    const ring = k <= 1 ? Phaser.Math.Clamp(Math.floor((1 - k) * GARAGE_RINGS), 0, GARAGE_RINGS - 1) : -1;
+    const onTick = !this.beatHit && Math.abs(this.t - this.beatAt) <= T.tickFlash;
+    this.showPads({ lit: flash || (onTick ? this.side : 0), ringSide: side, ring });
   }
 
   private press(side: Side) {
     if (this.lock > 0 || this.pause > 0) return;
-    const { popups } = this.h;
     const w = this.window;
     // a little early for the next beat (this one slipped by): that one counts
     if (side !== this.side && !this.beatHit && Math.abs(this.t - (this.beatAt + this.gap)) <= w) this.nextBeat();
     const d = Math.abs(this.t - this.beatAt);
-    const x = this.fistX(side);
     if (side === this.side && !this.beatHit && d <= w) {
       const perfect = d <= w * T.perfect;
       this.beatHit = true;
-      popups.word(perfect ? 'perfect' : 'good', x, this.deckY - 46);
+      this.showJudge(perfect);
+      this.flashSide = side;
+      this.flashUntil = this.h.scene.time.now + T.tickFlash * 1000 * 2;
       this.slam(side, perfect ? T.perfectHit : T.goodHit, perfect ? T.perfectBoost : 1);
       this.nextBeat();
     } else {

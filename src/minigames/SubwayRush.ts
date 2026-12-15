@@ -185,7 +185,7 @@ export class SubwayRush extends MiniGame {
       cam.lensHit(0.25);
     }
     sfx.play(j);
-    popups.comment(j === 'perfect' ? 'PERFECT!' : 'GOOD!', x, GROUND_Y - 30, 12);
+    this.showJudge(j === 'perfect');
     events.emitT('kill', 1, false);
     events.emitT('score', j === 'perfect' ? Score.squish * 3 : Score.squish * 2, x, GROUND_Y - 38);
   }
