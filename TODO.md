@@ -46,7 +46,7 @@ Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
 - [x] **reach** 2–3 / **hold** 1–2 (now: idle f0)
 - [x] **walk while holding** 8
 - [x] **squeeze** 3–4 (now: taunt f11–f13)
-- [x] **drink** 4–6 (now: taunt f9–f14)
+- [ ] **drink** 4–6 (now: taunt f9–f14)
 - [ ] **throw** 3–4
 - [ ] **run** 8
 - [ ] **climb** 4–6
