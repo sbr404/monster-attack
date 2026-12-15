@@ -100,6 +100,11 @@ export interface CharacterDef {
   canClimb: boolean;
   /** Where things are held, frame space. */
   hands: { hold: FramePoint; walk: FramePoint; mouth: FramePoint; squeeze: FramePoint; ground: FramePoint };
+  /**
+   * Where the holding fist really is in each frame (frame pixels), by sheet key and frame index; `null` or a
+   * missing entry falls back to the `hands` point for the action. Held things follow it frame by frame.
+   */
+  handFrames?: Record<string, (FramePoint | null)[]>;
   punch: ReachBox;
   /** Reach for L-grabs of things standing on the ground in front. */
   grabGround: ReachBox;
@@ -150,6 +155,11 @@ export const CHARACTERS: CharacterDef[] = [
       squeeze: { x: 80, y: 30 },
       ground: { x: 92, y: 118 },
     },
+    handFrames: {
+      maxine_walk: [{ x: 92, y: 38 }, { x: 93, y: 44 }, { x: 91, y: 53 }, { x: 87, y: 59 }, { x: 82, y: 65 }, { x: 79, y: 68 }, { x: 82, y: 65 }, { x: 88, y: 59 }],
+      maxine_flex: [{ x: 92, y: 38 }, { x: 81, y: 24 }, { x: 77, y: 23 }, { x: 72, y: 22 }, { x: 72, y: 22 }, { x: 74, y: 22 }, { x: 88, y: 26 }, { x: 93, y: 32 }],
+      maxine_pickup: [{ x: 92, y: 38 }, { x: 96, y: 42 }, { x: 102, y: 57 }, { x: 101, y: 95 }, { x: 93, y: 118 }, { x: 83, y: 101 }, { x: 84, y: 76 }, { x: 88, y: 55 }],
+    },
     punch: { dx: 6, w: 30, low: 55, high: 100 },
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
     deathLift: 28,
@@ -180,11 +190,15 @@ export const CHARACTERS: CharacterDef[] = [
     lowSmash: null,
     canClimb: true,
     hands: {
-      hold: { x: 88, y: 34 },
+      hold: { x: 82, y: 26 },
       walk: { x: 88, y: 40 },
       mouth: { x: 66, y: 22 },
       squeeze: { x: 86, y: 32 },
       ground: { x: 90, y: 118 },
+    },
+    handFrames: {
+      ruoqiang_walk: [{ x: 89, y: 35 }, { x: 90, y: 35 }, { x: 91, y: 41 }, { x: 91, y: 51 }, { x: 85, y: 62 }, { x: 80, y: 68 }, { x: 72, y: 64 }, { x: 70, y: 60 }],
+      ruoqiang_mouth: [{ x: 89, y: 33 }, { x: 82, y: 26 }, { x: 78, y: 26 }, { x: 69, y: 24 }, { x: 68, y: 22 }, { x: 67, y: 23 }, { x: 82, y: 29 }, { x: 88, y: 43 }],
     },
     punch: { dx: 6, w: 30, low: 55, high: 100 },
     grabGround: { dx: 4, w: 34, low: -4, high: 30 },
@@ -221,6 +235,12 @@ export const CHARACTERS: CharacterDef[] = [
       squeeze: { x: 38, y: 31 },
       ground: { x: 34, y: 106 },
     },
+    handFrames: {
+      jasiri_walk: [{ x: 56, y: 40 }, { x: 57, y: 44 }, { x: 55, y: 51 }, { x: 50, y: 60 }, { x: 46, y: 63 }, { x: 47, y: 61 }, { x: 50, y: 59 }, { x: 52, y: 49 }],
+      jasiri_eat: [{ x: 56, y: 41 }, { x: 53, y: 33 }, { x: 42, y: 26 }, { x: 34, y: 25 }, { x: 33, y: 26 }, { x: 49, y: 27 }, { x: 57, y: 51 }, { x: 49, y: 55 }],
+      jasiri_taunt: [null, null, null, null, null, null, null, null, null, { x: 53, y: 36 }, { x: 48, y: 42 }, { x: 43, y: 39 }, { x: 48, y: 45 }, { x: 42, y: 39 }, { x: 46, y: 34 }, null],
+      jasiri_pickup: [{ x: 57, y: 41 }, { x: 57, y: 54 }, { x: 51, y: 66 }, { x: 28, y: 104 }, { x: 26, y: 109 }, { x: 28, y: 98 }, { x: 32, y: 80 }, { x: 54, y: 54 }],
+    },
     punch: { dx: 6, w: 30, low: 52, high: 98 },
     grabGround: { dx: 0, w: 32, low: -4, high: 30 },
     deathLift: 26,
@@ -253,6 +273,9 @@ export const CHARACTERS: CharacterDef[] = [
       mouth: { x: 38, y: 27 },
       squeeze: { x: 62, y: 34 },
       ground: { x: 50, y: 116 },
+    },
+    handFrames: {
+      kabira_walk: [{ x: 65, y: 36 }, { x: 70, y: 40 }, { x: 69, y: 45 }, { x: 68, y: 54 }, { x: 67, y: 56 }, { x: 66, y: 55 }, { x: 67, y: 48 }, { x: 67, y: 41 }],
     },
     punch: { dx: 10, w: 30, low: 55, high: 100 },
     grabGround: { dx: 6, w: 34, low: -4, high: 30 },

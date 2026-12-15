@@ -59,7 +59,7 @@ src/
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
-  line, body, hand points, reach boxes, anim prefix, tuning. `Monster` reads everything
+  line, body, hand points (plus `handFrames`: the fist per sheet frame, which held things follow), reach boxes, anim prefix, tuning. `Monster` reads everything
   from the def; never hard-code a character's pixel offsets in `Monster.ts`. The chosen
   id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
@@ -109,7 +109,7 @@ src/
   (with a cooldown) to do her own thing instead; the payloads are small functions in `Monster.runQuirk` / `chompHandful`
   that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
-- Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`).
+- Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.

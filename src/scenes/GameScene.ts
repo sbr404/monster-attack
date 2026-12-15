@@ -198,7 +198,7 @@ export class GameScene extends Phaser.Scene {
       const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
-    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation, 6 force a quirk
+    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation, 6 force a quirk, 7 win the level
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       const m = this.monster;
       if (m.dead || input.down('grow')) return;
@@ -218,6 +218,9 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'Numpad5':
           m.startMega();
+          break;
+        case 'Numpad7':
+          this.win();
           break;
         case 'Numpad6': {
           // cycle the forced signature quirk: off -> each of hers -> off
@@ -282,11 +285,7 @@ export class GameScene extends Phaser.Scene {
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
     const gone = 1 - standing / this.storeys;
     this.registry.set('cityDestroyed', gone);
-    if (gone >= (this.def.winRatio ?? LevelTuning.winRatio) && !this.won && !this.monster.dead && !this.runner.active && !this.cutscene) {
-      this.won = true;
-      this.monster.god = true; // no starving on the victory lap
-      this.time.delayedCall(LevelTuning.winDelay * 1000, () => this.playCutscene(this.def.outro, () => this.showResults()));
-    }
+    if (gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
@@ -302,6 +301,14 @@ export class GameScene extends Phaser.Scene {
       this.cutscene = null;
       then();
     });
+  }
+
+  /** The city has fallen (or the dev cheat says so): outro, then the results. */
+  private win() {
+    if (this.won || this.monster.dead || this.runner.active || this.cutscene) return;
+    this.won = true;
+    this.monster.god = true; // no starving on the victory lap
+    this.time.delayedCall(LevelTuning.winDelay * 1000, () => this.playCutscene(this.def.outro, () => this.showResults()));
   }
 
   /** Level won: save the result, freeze the street and put the results on top. */
@@ -420,17 +427,13 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** Fast-moving Matter chunks crush people and bonk the monster. */
+  /** Fast-moving Matter chunks crush people and cars (the giant shrugs them off). */
   private chunkHits() {
     for (const { img } of this.destruction.chunks) {
       const body = img.body as MatterJS.BodyType;
       if (body.speed < 1.5) continue;
       for (const c of this.crowd.inRect(img.x - 7, img.y - 7, 14, 14, false)) this.crowd.squish(c);
       for (const v of this.traffic.inRect(img.x - 7, img.y - 7, 14, 14, ['drive'])) this.traffic.stomp(v, img.x - 7, img.x + 7);
-      const mb = this.monster.body;
-      if (body.velocity.y > 1.5 && img.x > mb.x && img.x < mb.right && img.y > mb.y && img.y < mb.bottom) {
-        this.monster.takeDamage(6, img.x);
-      }
     }
   }
 

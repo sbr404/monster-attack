@@ -176,8 +176,6 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.dead || this.hurtTime > 0 || this.god || this.mega > 0) return;
     this.hp = Math.max(0, this.hp - amount);
     this.hurtTime = 0.5;
-    this.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
-    this.scene.time.delayedCall(70, () => this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
     this.d.cam.shake(0.3);
     this.d.hitStop.trigger(3);
     if (this.loco !== 'climb') this.body.setVelocity(Math.sign(this.x - fromX || 1) * 80, -90);
@@ -1008,7 +1006,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.holding = null;
     const { fx, popups, cam, hitStop } = this.d;
     const f = this.facing;
-    const hand = this.world(this.def.hands.squeeze);
+    const hand = this.world(this.fistPoint());
     const mouth = this.world(this.def.hands.mouth);
     this.say('quirk');
     switch (kind) {
@@ -1171,7 +1169,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private crushHeld() {
     const v = this.holding;
     if (!(v instanceof Vehicle)) return;
-    const h = this.world(this.def.hands.squeeze);
+    const h = this.world(this.fistPoint());
     const juiced = v.passengers;
     if (!v.crumpled || v.passengers > 0) this.d.traffic.squeeze(v, h.x, h.y);
     if (juiced > 0) {
@@ -1183,6 +1181,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     else this.d.fx.metal(h.x, h.y, [P.gray, P.steel], 4, 60, 0); // already scrap: a token crunch
     this.squash(1.06, 0.96);
+  }
+
+  /** The squeezing fist in the current frame (`handFrames`), else the character's squeeze point. */
+  private fistPoint(): FramePoint {
+    return this.def.handFrames?.[this.texture.key]?.[Number(this.frame.name)] ?? this.def.hands.squeeze;
   }
 
   private positionHeld() {
@@ -1197,6 +1200,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       p = { x: Phaser.Math.Linear(hands.ground.x, hands.hold.x, k), y: Phaser.Math.Linear(hands.ground.y, hands.hold.y, k) };
     } else if (this.loco === 'ground' && Math.abs(this.body.velocity.x) > 1) p = hands.walk;
     else p = hands.hold;
+    // ...but where the fist really is in this frame wins (except on the way to her mouth)
+    const toMouth = this.action === 'eat' && (!this.quirk || this.quirk === 'juggle');
+    const fp = toMouth ? null : this.def.handFrames?.[this.texture.key]?.[Number(this.frame.name)];
+    if (fp) p = fp;
     const w = this.world(p);
     if (h instanceof Barrel) {
       // chugging: tipped up to her lips; otherwise carried upright like a soda can
@@ -1406,7 +1413,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private beginPour() {
     const v = this.holding;
     if (!(v instanceof Vehicle)) return;
-    const h = this.world(this.def.hands.squeeze);
+    const h = this.world(this.fistPoint());
     this.drinkCount = this.d.traffic.wringBus(v, h.x, h.y);
     // the jet runs from the squeezed top of the bus down its length into her mouth
     const fist = () =>

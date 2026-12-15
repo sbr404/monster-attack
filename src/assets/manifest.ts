@@ -256,6 +256,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'ruoqiang_victory', sheet: 'ruoqiang_mouth', frames: ['f0', 'f7', 'f6', 'f7', 'f0', 'f7', 'f6', 'f7'], frameRate: 6, repeat: 0 },
   // a thoughtful hand to the lips now and then
   // chewing a huge mouthful (after the deep breath): hand at the lips, jaw working
+  // her juggle quirk: hand up, the tiny on its way up
+  { key: 'ruoqiang_juggle', sheet: 'ruoqiang_mouth', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'ruoqiang_chew', sheet: 'ruoqiang_mouth', frames: ['f3', 'f4', 'f5', 'f4'], frameRate: 8, repeat: -1 },
   { key: 'ruoqiang_fidget', sheet: 'ruoqiang_mouth', frames: [...EIGHT], frameRate: 7, repeat: 0 },
   // Kabira: idle / walk only so far (placeholder set)
@@ -285,7 +287,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_hold', sheet: 'jasiri_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_eat', sheet: 'jasiri_eat', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
   // squish quirk: only the first half of the eat (the arm half way to her face), held while the tiny bursts
-  { key: 'jasiri_squish', sheet: 'jasiri_eat', frames: ['f2'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_squish', sheet: 'jasiri_eat', frames: ['f1'], frameRate: 1, repeat: 0 },
+  { key: 'jasiri_zap', sheet: 'jasiri_eat', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_squeeze', sheet: 'jasiri_taunt', frames: ['f11', 'f12', 'f13', 'f12', 'f13', 'f12'], frameRate: 14, repeat: 0 },
   { key: 'jasiri_drink', sheet: 'jasiri_taunt', frames: ['f9', 'f10', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f14'], frameRate: 6, repeat: 0 },
   { key: 'jasiri_taunt', sheet: 'jasiri_taunt', frames: frames(9), frameRate: 20, repeat: 0 },
