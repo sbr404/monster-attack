@@ -94,7 +94,7 @@ export const StatTuning = {
   jumpVelocity: { at3: -255, per: -12 },
   maxHp: { at3: 100, per: 20 },
   hungerPerSecond: { at3: 1.2, per: 0.2 },
-  eatHeal: { at3: 18, per: 3 },
+  eatHeal: { at3: 27, per: 4.5 },
 };
 
 export const MonsterTuning = {
