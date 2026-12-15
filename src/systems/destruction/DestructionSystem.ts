@@ -94,6 +94,16 @@ export class DestructionSystem {
     return null;
   }
 
+  /** The top of whatever stands at x, mini-game sets included (null = open street). */
+  roofAt(x: number): number | null {
+    let best: number | null = null;
+    for (const b of [...this.stage, ...this.buildings]) {
+      const s = b.surfaceUnder(x, x + 1);
+      if (s !== null && (best === null || s < best)) best = s;
+    }
+    return best;
+  }
+
   surfaceUnder(x0: number, x1: number): number | null {
     let best: number | null = null;
     for (const b of this.buildings) {

@@ -12,6 +12,20 @@ import type { Effects } from '../systems/particles/Effects';
 import type { Popups } from '../systems/Popups';
 import type { TrafficSystem } from '../systems/TrafficSystem';
 
+/** HUD beat pads: which side's turn it is, lit (in its window), ring 0..3 closing in (-1 = none). */
+export interface MiniPads {
+  side: -1 | 1;
+  lit: boolean;
+  ring: number;
+}
+
+/** Clear everything a mini-game put on the HUD. */
+export function clearMiniHud(registry: Phaser.Data.DataManager) {
+  registry.set('miniHint', null);
+  registry.set('miniClock', null);
+  registry.set('miniPads', null);
+}
+
 /** Everything a mini-game may touch. */
 export interface MiniGameHost {
   scene: Phaser.Scene;
@@ -78,6 +92,21 @@ export abstract class MiniGame {
     return this.h.monster.defeatPose();
   }
 
+  /** The instruction line, drawn by the HUD in the bottom letterbox bar (null clears it). */
+  protected showHint(text: string | null) {
+    this.h.scene.registry.set('miniHint', text);
+  }
+
+  /** The countdown / tally at the top of the HUD (null clears it); red when urgent. */
+  protected showClock(text: string | null, urgent = false) {
+    this.h.scene.registry.set('miniClock', text === null ? null : { text, urgent });
+  }
+
+  /** The A / D beat pads at the bottom of the HUD (null clears them). */
+  protected showPads(p: MiniPads | null) {
+    this.h.scene.registry.set('miniPads', p);
+  }
+
   /** Commentator banner on the HUD. */
   protected banner(text: string, weight = 0.5, big = false) {
     announce(this.h.scene.registry, text, weight, big);
@@ -115,6 +144,7 @@ export class MiniGameRunner {
     cam.focus(game.focus);
     scene.registry.set('cinematic', true);
     announce(scene.registry, game.title, 0.6);
+    clearMiniHud(scene.registry);
     game.begin(this.host);
   }
 
@@ -129,6 +159,7 @@ export class MiniGameRunner {
       this.host.monster.locked = false;
       this.host.cam.focus(null);
       this.host.scene.registry.set('cinematic', false);
+      clearMiniHud(this.host.scene.registry);
     }
   }
 

@@ -92,9 +92,7 @@ export class LunchBreak extends MiniGame {
   private eaten = 0;
   private misses = 0;
   private won = false;
-  private hint: Phaser.GameObjects.BitmapText | null = null;
-  private clock!: Phaser.GameObjects.BitmapText;
-  private clockPlate!: Phaser.GameObjects.Rectangle;
+  private hint = false;
   private timeLeft = T.timeLimit;
   /** The glass has gone (the cursor shows from then on). */
   private revealed = false;
@@ -168,20 +166,8 @@ export class LunchBreak extends MiniGame {
     this.tongue = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueBody')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
     this.tip = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueTip')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
     this.placeCursor();
-    this.hint = scene.add
-      .bitmapText(this.gridX + (T.cols * ROOM_W) / 2, this.gridY + T.rows * ROOM_H + 2, 'font', 'ARROWS: AIM   F: LICK')
-      .setOrigin(0.5, 0)
-      .setLetterSpacing(-1)
-      .setTint(P.yellow)
-      .setDepth(Depth.popups);
-    const cx = this.gridX + (T.cols * ROOM_W) / 2;
-    this.clockPlate = scene.add.rectangle(cx - 20, this.gridY - 11, 40, 10, P.ink).setOrigin(0).setDepth(Depth.popups);
-    this.clock = scene.add
-      .bitmapText(cx, this.gridY - 9, 'font', '')
-      .setOrigin(0.5, 0)
-      .setLetterSpacing(-1)
-      .setTint(P.white)
-      .setDepth(Depth.popups);
+    this.showHint('ARROWS: AIM   F: LICK');
+    this.hint = true;
     this.drawClock();
     News.breaking(scene.registry, 'office-start');
   }
@@ -282,8 +268,8 @@ export class LunchBreak extends MiniGame {
       case 'lunch':
         this.steer();
         if (this.hint && this.phaseTime > T.hintTime) {
-          this.hint.destroy();
-          this.hint = null;
+          this.showHint(null);
+          this.hint = false;
         }
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) this.spawn();
@@ -293,8 +279,7 @@ export class LunchBreak extends MiniGame {
         break;
       case 'finale':
         if (this.phaseTime === dt) {
-          this.clock.destroy();
-          this.clockPlate.destroy();
+          this.showClock(null);
           if (this.points >= T.goal) this.lunchTime();
           else this.backToWork();
         }
@@ -532,8 +517,7 @@ export class LunchBreak extends MiniGame {
   /** Seconds left above the grid; red for the last five. */
   private drawClock() {
     const s = Math.ceil(this.timeLeft);
-    const text = `${s}  ${Math.min(this.points, T.goal)}/${T.goal}`;
-    if (this.clock.text !== text) this.clock.setText(text).setTint(s <= 5 ? P.bloodLight : P.white);
+    this.showClock(`${s}  ${Math.min(this.points, T.goal)}/${T.goal}`, s <= 5);
   }
 
   // ------------------------------------------------------------------ endings
@@ -550,8 +534,8 @@ export class LunchBreak extends MiniGame {
     for (const t of this.tinies) if (t.state !== 'eaten') t.sprite.destroy();
     this.tinies = this.tinies.filter((t) => t.state === 'eaten');
     for (const rm of this.rooms) rm.tiny = null;
-    this.hint?.destroy();
-    this.hint = null;
+    this.showHint(null);
+    this.hint = false;
     const objs = [...this.props, this.face, this.cursor, this.reticle, this.tongue, this.tip, ...(this.set ? this.set.floors.map((f) => f.blitter) : [])];
     for (const o of this.hidden) if (o.active) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(true);
     this.hidden.length = 0;
@@ -708,7 +692,7 @@ export class LunchBreak extends MiniGame {
   }
 
   finish() {
-    this.hint?.destroy();
+    this.showHint(null);
     for (const t of this.tinies) t.sprite.destroy();
     this.tinies = [];
     for (const h of this.handful) h.s.destroy();

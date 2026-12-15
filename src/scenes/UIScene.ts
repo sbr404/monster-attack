@@ -14,8 +14,13 @@ import { Palette as P } from '../config/palette';
 const TICKER_H = 9;
 const TICKER_SPEED = 42;
 
-/** Seconds the letterbox bars take to slide in or out. */
+/** Seconds the letterbox bars take to slide in or out; their height in mini-games and in cutscenes (px). */
 const CINE_SLIDE = 0.3;
+const CINE_BAR = 18;
+const CUT_BAR = 30;
+/** Mini-game beat pads: distance from the centre, height (px). */
+const PAD_DX = 44;
+const PAD_Y = GAME_HEIGHT - CINE_BAR - 14;
 
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
@@ -31,7 +36,16 @@ export class UIScene extends Phaser.Scene {
   private bars: Phaser.GameObjects.Image[] = [];
   /** Letterbox 0 (out) .. 1 (in): the bars slide in and out. */
   private cineK = 0;
+  private barH = CINE_BAR;
+  /** The stats on top (name, HP, score, counters): faded out during cutscenes. */
+  private stats: Phaser.GameObjects.GameObject[] = [];
+  private statsA = 1;
   private showDebug = false;
+  /** Mini-game instructions (registry `miniHint`, `miniClock`, `miniPads`): on the HUD, out of the camera's tilt and lens. */
+  private miniHint!: Phaser.GameObjects.BitmapText;
+  private miniClock!: Phaser.GameObjects.BitmapText;
+  private pads: Phaser.GameObjects.Image[] = [];
+  private padRing!: Phaser.GameObjects.Image;
 
   constructor() {
     super('UI');
@@ -50,10 +64,17 @@ export class UIScene extends Phaser.Scene {
     this.counts = this.add.bitmapText(GAME_WIDTH - 6, 21, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.bloodLight);
     this.comboText = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.yellow);
     this.comboBar = this.add.image(GAME_WIDTH - 6, 39, 'ui', Assets.frame('ui', 'hpFillLow')).setOrigin(1, 0).setScale(0.5, 0.5);
-    // mini-game letterbox bars (registry 'cinematic')
-    for (const y of [0, GAME_HEIGHT - 18]) {
-      this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 18).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
+    this.stats = [...this.children.list];
+    // letterbox bars (registry 'cinematic': true in mini-games, 'cut' in cutscenes, which get taller bars)
+    for (const y of [0, GAME_HEIGHT - CINE_BAR]) {
+      this.bars.push(this.add.image(0, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, CINE_BAR).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setVisible(false).setDepth(-1));
     }
+    this.miniHint = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - CINE_BAR + 1, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
+    this.miniClock = this.add.bitmapText(GAME_WIDTH / 2, 5, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1);
+    for (const [i, f] of (['padA', 'padD'] as const).entries()) {
+      this.pads.push(this.add.image(GAME_WIDTH / 2 + (i ? 1 : -1) * PAD_DX, PAD_Y, 'garage', Assets.frame('garage', f)).setVisible(false));
+    }
+    this.padRing = this.add.image(0, PAD_Y, 'garage', Assets.frame('garage', 'ring0')).setVisible(false);
     this.registry.events.on('changedata-announce', this.onAnnounce, this);
     // seed the key so the first breaking item arrives as a change, not a first set
     if (!this.registry.has('news')) this.registry.set('news', null);
@@ -103,15 +124,39 @@ export class UIScene extends Phaser.Scene {
     const ct: number = this.registry.get('comboT') ?? 0;
     this.comboText.setText(combo >= 3 ? `COMBO X${combo}` : '');
     this.comboBar.setVisible(combo >= 3).setCrop(68 - Math.round(68 * ct), 0, Math.round(68 * ct), 4);
-    const cine = !!this.registry.get('cinematic');
-    this.cineK = Phaser.Math.Clamp(this.cineK + ((cine ? 1 : -1) * delta) / 1000 / CINE_SLIDE, 0, 1);
+    const mode = this.registry.get('cinematic');
+    const cine = !!mode;
+    const cut = mode === 'cut';
+    const dts = delta / 1000;
+    this.cineK = Phaser.Math.Clamp(this.cineK + ((cine ? 1 : -1) * dts) / CINE_SLIDE, 0, 1);
+    if (cine) this.barH += Phaser.Math.Clamp((cut ? CUT_BAR : CINE_BAR) - this.barH, -dts * 60, dts * 60);
     const k = Phaser.Math.Easing.Cubic.Out(this.cineK);
-    const bh = Math.round(18 * k);
-    this.bars[0].setVisible(bh > 0).setY(bh - 18);
+    const bh = Math.round(this.barH * k);
+    for (const b of this.bars) b.setDisplaySize(GAME_WIDTH, Math.max(1, Math.round(this.barH)));
+    this.bars[0].setVisible(bh > 0).setY(bh - Math.round(this.barH));
     this.bars[1].setVisible(bh > 0).setY(GAME_HEIGHT - bh);
+    // cutscenes: the stats step aside so the bars read as a letterbox
+    this.statsA = Phaser.Math.Clamp(this.statsA + ((cut ? -1 : 1) * dts) / CINE_SLIDE, 0, 1);
+    for (const o of this.stats) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha?.(this.statsA);
+    this.updateMiniHud();
     this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
     this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
+  }
+
+  private updateMiniHud() {
+    const hint: string | null = this.registry.get('miniHint') ?? null;
+    this.miniHint.setText(hint ?? '').setVisible(!!hint);
+    const clock: { text: string; urgent: boolean } | null = this.registry.get('miniClock') ?? null;
+    this.miniClock.setText(clock?.text ?? '').setTint(clock?.urgent ? P.bloodLight : P.white).setVisible(!!clock);
+    const pads: { side: -1 | 1; lit: boolean; ring: number } | null = this.registry.get('miniPads') ?? null;
+    this.pads.forEach((p, i) => {
+      p.setVisible(!!pads);
+      if (pads) p.setFrame(Assets.frame('garage', `pad${i ? 'D' : 'A'}${pads.lit && pads.side === (i ? 1 : -1) ? 'Lit' : ''}`));
+    });
+    const ring = pads && pads.ring >= 0 ? pads.ring : -1;
+    this.padRing.setVisible(ring >= 0);
+    if (pads && ring >= 0) this.padRing.setX(GAME_WIDTH / 2 + pads.side * PAD_DX).setFrame(Assets.frame('garage', `ring${ring}`));
   }
 
   private shout: Phaser.GameObjects.Image | null = null;

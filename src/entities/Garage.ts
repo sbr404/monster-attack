@@ -62,6 +62,13 @@ export class Garage implements Interactable {
     return new ParkingGarage(this);
   }
 
+  /** Hang the sign elsewhere (a mini-game set's corner), or back on the building (null). */
+  signAt(x: number | null, y = 0) {
+    if (!this.sign) return;
+    if (x === null) this.sign.setPosition(this.building.right - 2, this.building.topY() + 2);
+    else this.sign.setPosition(x, y);
+  }
+
   /** The sign goes down with the top deck. */
   dropSign() {
     const sign = this.sign;

@@ -131,6 +131,7 @@ export class GameScene extends Phaser.Scene {
     this.buildCity();
     // blood (and other sticky particles) splatter onto facades
     this.fxLayer.wallHit = (x, y, tint) => this.destruction.stainAt(x, y, tint);
+    this.fxLayer.roofAt = (x) => this.destruction.roofAt(x);
 
     this.crowd = new CrowdSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction);
 
@@ -306,7 +307,13 @@ export class GameScene extends Phaser.Scene {
     if (this.won || this.monster.dead || this.runner.active || this.cutscene) return;
     this.won = true;
     this.monster.god = true; // no starving on the victory lap
-    this.time.delayedCall(LevelTuning.winDelay * 1000, () => this.playCutscene(this.def.outro, () => this.showResults()));
+    this.time.delayedCall(LevelTuning.winDelay * 1000, () => {
+      // the city is hers: the ground shakes and the camera tips over for the pose and the fanfare
+      this.camFx.shake(LevelTuning.winShake);
+      this.camFx.lensHit(0.8);
+      this.camFx.mood(this.monster.facing * LevelTuning.winTilt, LevelTuning.winLens, LevelTuning.winMood);
+      this.playCutscene(this.def.outro, () => this.showResults());
+    });
   }
 
   /** Level won: save the result, freeze the street and put the results on top. */

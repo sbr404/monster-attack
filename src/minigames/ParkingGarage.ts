@@ -3,13 +3,15 @@ import { Assets } from '../assets/AssetLoader';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
 import { GARAGE_RINGS } from '../assets/art/garage';
 import { CAR_MODELS, VEHICLE_COLORS, type CarModel } from '../assets/art/vehicles';
-import { Depth, FLOOR_HEIGHT, GAME_HEIGHT, Score, TILE } from '../config/game';
+import { Depth, GAME_HEIGHT, GROUND_Y, Score, TILE } from '../config/game';
 import { GarageTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
+import type { Building } from '../entities/Building';
 import type { Garage } from '../entities/Garage';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
 import { MiniGame } from './MiniGame';
+import { STAGE_DEPTH } from './SkyBarStage';
 
 type Phase = 'intro' | 'pound' | 'slam' | 'finale';
 /** -1 = left fist (A), 1 = right fist (D). */
@@ -41,12 +43,13 @@ interface Tiny {
 const randIn = ([a, b]: [number, number]) => a + Math.random() * (b - a);
 
 /**
- * Parking garage: a close-up of the top deck, a fist hovering over each half. The beat
- * alternates left / right: hit A or D on it (PERFECT 2 damage, GOOD 1; off the beat or the
- * wrong key 0.5 and a short lock). Every `floorHp` the deck pancakes onto the one below
- * (the cars on it crunch, the camera steps down) and the beat speeds up. Down to the
- * ground floor: A+D together for the final slam, the garage implodes and its cars rain
- * on the street. Out of time: it stays.
+ * Parking garage: a close-up of the top deck (shot on a set: a garage almost as wide as the
+ * view, in front of the real one), a fist hovering over each half. The beat alternates left /
+ * right: hit A or D on it (PERFECT 2 damage, GOOD 1; off the beat or the wrong key 0.5 and a
+ * short lock). Every `floorHp` the deck pancakes onto the one below (the cars on it crunch,
+ * the camera steps down) and the beat speeds up. Down to the ground floor: A+D together for
+ * the final slam, the garage implodes and its cars rain on the street. Out of time: it stays
+ * (as many decks down as were flattened).
  */
 export class ParkingGarage extends MiniGame {
   readonly title = 'NO PARKING!';
@@ -54,16 +57,18 @@ export class ParkingGarage extends MiniGame {
   private phase: Phase = 'intro';
   private phaseTime = 0;
 
+  /** The set: the close-up's garage. */
+  private set!: Building;
+  /** The real street behind it, hidden while the set stands. */
+  private hidden: Phaser.GameObjects.GameObject[] = [];
+
   private fists: Fist[] = [];
   private custom = false;
   private fistKey = '';
-  private pads: Record<Side, Phaser.GameObjects.Image> | null = null;
-  private ring: Phaser.GameObjects.Image | null = null;
-  private clock: Phaser.GameObjects.BitmapText | null = null;
-  private hint: Phaser.GameObjects.BitmapText | null = null;
+  private hint = false;
 
   private cars: Parked[] = [];
-  /** Crushed cars from the decks above, lying on this one (scenery; launched at the end). */
+  /** Crushed cars from the decks above, lying on this one (scenery; gone with the set). */
   private wrecks: Phaser.GameObjects.Image[] = [];
   private tinies: Tiny[] = [];
   private trickle = 0;
@@ -88,14 +93,15 @@ export class ParkingGarage extends MiniGame {
   constructor(private garage: Garage) {
     super();
     this.focus = this.focusOn(garage.building.topY());
+    this.clearRadius = (T.stageCols * TILE) / 2 + 20;
   }
 
   private get b() {
-    return this.garage.building;
+    return this.set;
   }
 
   private get deckY() {
-    return Math.round(this.b.topY());
+    return Math.round(this.set ? this.set.topY() : this.garage.building.topY());
   }
 
   private focusOn(deckY: number): CamFocus {
@@ -103,17 +109,28 @@ export class ParkingGarage extends MiniGame {
   }
 
   private fistX(side: Side) {
-    return Math.round(this.garage.x + side * (this.b.width / 2) * T.spread);
+    return Math.round(this.garage.x + side * ((T.stageCols * TILE) / 2) * T.spread);
   }
 
   private get hoverY() {
     return this.deckY - T.hover;
   }
 
+  /** The hit window (± s) at the current tempo. */
+  private get window() {
+    return Math.max(T.minWindow, this.gap * T.window);
+  }
+
   // ------------------------------------------------------------------ set-up
 
   protected start() {
-    const { scene, monster } = this.h;
+    const { scene, monster, destruction } = this.h;
+    const real = this.garage.building;
+    // the set: the same garage, nearly as wide as the view, in front of the real one (hidden meanwhile)
+    const w = T.stageCols * TILE;
+    this.set = destruction.addStage(Math.round(this.garage.x - w / 2), T.stageCols, real.floors.length, 'garage', Math.floor(Math.random() * 1e6), STAGE_DEPTH);
+    for (const f of real.floors) if (f.blitter.visible) this.hide(f.blitter);
+    this.garage.signAt(this.set.right - 2, this.set.topY() + 2);
     // in the close-up she's two fists over the deck
     monster.setVisible(false);
     this.fistKey = `fist_${monster.def.skin}`;
@@ -125,37 +142,38 @@ export class ParkingGarage extends MiniGame {
       const img = this.custom
         ? scene.add.image(x, this.hoverY - 80, own)
         : scene.add.image(x, this.hoverY - 80, this.fistKey, Assets.frame(this.fistKey, 'fist'));
-      img.setOrigin(0.5, 1).setDepth(Depth.popups - 1).setFlipX(side < 0);
-      const arm = this.custom ? scene.add.image(x, 0, `arm_${monster.def.id}`).setOrigin(0.5).setDepth(Depth.popups - 2).setFlipX(side < 0) : null;
+      // the art is her left fist: mirrored for the right
+      img.setOrigin(0.5, 1).setDepth(Depth.popups - 1).setFlipX(side > 0);
+      const arm = this.custom ? scene.add.image(x, 0, `arm_${monster.def.id}`).setOrigin(0.5).setDepth(Depth.popups - 2).setFlipX(side > 0) : null;
       scene.tweens.add({ targets: img, y: this.hoverY, duration: 500, delay: side < 0 ? 0 : 120, ease: 'Back.Out' });
       this.fists.push({ side, img, arm, shadow, t: 0 });
     }
-    const py = this.deckY + 26;
-    this.pads = {
-      [-1]: scene.add.image(this.fistX(-1), py, 'garage', Assets.frame('garage', 'padA')).setDepth(Depth.popups),
-      [1]: scene.add.image(this.fistX(1), py, 'garage', Assets.frame('garage', 'padD')).setDepth(Depth.popups),
-    } as Record<Side, Phaser.GameObjects.Image>;
-    this.ring = scene.add.image(0, py, 'garage', Assets.frame('garage', 'ring0')).setDepth(Depth.popups).setVisible(false);
-    this.clock = scene.add.bitmapText(this.garage.x, py - 6, 'font', '').setOrigin(0.5).setDepth(Depth.popups);
-    this.hint = scene.add.bitmapText(this.garage.x, this.deckY + 13, 'font', 'A / D ON THE BEAT').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.popups);
+    this.showHint('A / D ON THE BEAT');
+    this.hint = true;
+    this.drawClock();
     this.stockDeck();
     News.breaking(scene.registry, 'garage-start');
   }
 
-  /** Park a few cars on the (new) top deck and let some people loose between them. */
+  private hide(o: Phaser.GameObjects.GameObject & { setVisible(v: boolean): unknown }) {
+    o.setVisible(false);
+    this.hidden.push(o);
+  }
+
+  /** Park cars on the (new) top deck and let some people loose between them. */
   private stockDeck() {
     const { scene } = this.h;
     const y = this.deckY;
-    const room = this.b.width - 8;
-    const n = Math.min(Math.round(randIn(T.cars)), Math.floor(room / 34));
+    const room = this.b.width - 12;
+    const n = Math.min(Math.round(randIn(T.cars)), Math.floor(room / 36));
     for (let i = 0; i < n; i++) {
       const model = CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0];
-      const x = Math.round(this.b.x + 4 + (room * (i + 0.5)) / n + (Math.random() * 6 - 3));
+      const x = Math.round(this.b.x + 6 + (room * (i + 0.5)) / n + (Math.random() * 8 - 4));
       const img = scene.add
         .image(x, y + 1, 'vehicles', Assets.frame('vehicles', `${model}_drive0`))
         .setOrigin(0.5, 1)
         .setFlipX(Math.random() < 0.5)
-        .setDepth(Depth.props + 1);
+        .setDepth(STAGE_DEPTH + 0.1);
       this.cars.push({ img, model, crushed: false });
     }
     const people = Math.round(randIn(T.tinies));
@@ -169,7 +187,7 @@ export class ParkingGarage extends MiniGame {
     const sprite = this.h.scene.add
       .sprite(Math.round(x), this.deckY, `civ${v}`)
       .setOrigin(0.5, 1)
-      .setDepth(Depth.props + 3)
+      .setDepth(STAGE_DEPTH + 0.2)
       .setFlipX(dir < 0)
       .play(`civ${v}_panic`);
     this.tinies.push({ sprite, dir, speed: randIn(T.tinySpeed), turn: 0.5 + Math.random() * 1.5 });
@@ -187,13 +205,13 @@ export class ParkingGarage extends MiniGame {
         break;
       case 'pound':
         if (this.hint && this.phaseTime > T.hintTime) {
-          this.hint.destroy();
-          this.hint = null;
+          this.showHint(null);
+          this.hint = false;
         }
         this.pound(dt);
         break;
       case 'slam':
-        this.slamPrompt(dt);
+        this.slamPrompt();
         break;
       case 'finale':
         if (this.phaseTime > T.outro) this.done = true;
@@ -210,11 +228,16 @@ export class ParkingGarage extends MiniGame {
     }
   }
 
+  private drawClock() {
+    const s = Math.max(0, Math.ceil(this.timeLeft));
+    this.showClock(`${s}`, s <= 5);
+  }
+
   /** The beat: the metronome, the pads and ring, judging presses, the clock. */
   private pound(dt: number) {
     const { input, sfx } = this.h;
     this.timeLeft -= dt;
-    this.clock?.setText(String(Math.max(0, Math.ceil(this.timeLeft)))).setTint(this.timeLeft < 5 ? P.bloodLight : P.white);
+    this.drawClock();
     if (this.timeLeft <= 0) return this.timeUp();
     this.lock = Math.max(0, this.lock - dt);
     if (this.pause > 0) {
@@ -223,13 +246,12 @@ export class ParkingGarage extends MiniGame {
       return;
     }
     this.t += dt;
-    const w = this.gap * T.window;
     if (this.t >= this.beatAt && this.ticked < this.beat) {
       this.ticked = this.beat;
       sfx.play('tick', { rate: this.side === -1 ? 1 : 1.2 });
     }
     // the window closed: on to the next beat (a miss costs nothing but time)
-    if (this.t > this.beatAt + w) {
+    if (this.t > this.beatAt + this.window) {
       if (!this.beatHit) this.h.popups.text('MISS', this.fistX(this.side), this.deckY - 8, P.silver, 1, 8);
       this.nextBeat();
     }
@@ -250,31 +272,30 @@ export class ParkingGarage extends MiniGame {
   }
 
   private showBeat(on: boolean) {
-    const pads = this.pads!;
-    const w = this.gap * T.window;
-    const lit = on && !this.beatHit && Math.abs(this.t - this.beatAt) <= w;
-    for (const s of [-1, 1] as Side[]) pads[s].setFrame(Assets.frame('garage', `pad${s < 0 ? 'A' : 'D'}${lit && s === this.side ? 'Lit' : ''}`));
-    const ring = this.ring!;
+    if (!on) return this.showPads({ side: this.side, lit: false, ring: -1 });
+    const lit = !this.beatHit && Math.abs(this.t - this.beatAt) <= this.window;
     const k = (this.beatAt - this.t) / this.gap;
-    ring.setVisible(on && !this.beatHit && k > -0.05 && k <= 1);
-    ring.setX(this.fistX(this.side)).setFrame(Assets.frame('garage', `ring${Phaser.Math.Clamp(Math.floor((1 - k) * GARAGE_RINGS), 0, GARAGE_RINGS - 1)}`));
+    const ring = !this.beatHit && k > -0.05 && k <= 1 ? Phaser.Math.Clamp(Math.floor((1 - k) * GARAGE_RINGS), 0, GARAGE_RINGS - 1) : -1;
+    this.showPads({ side: this.side, lit, ring });
   }
 
   private press(side: Side) {
     if (this.lock > 0 || this.pause > 0) return;
     const { popups } = this.h;
+    const w = this.window;
+    // a little early for the next beat (this one slipped by): that one counts
+    if (side !== this.side && !this.beatHit && Math.abs(this.t - (this.beatAt + this.gap)) <= w) this.nextBeat();
     const d = Math.abs(this.t - this.beatAt);
-    const w = this.gap * T.window;
     const x = this.fistX(side);
     if (side === this.side && !this.beatHit && d <= w) {
       const perfect = d <= w * T.perfect;
       this.beatHit = true;
       popups.word(perfect ? 'perfect' : 'good', x, this.deckY - 46, perfect ? P.yellow : P.white);
-      this.slam(side, perfect ? T.perfectHit : T.goodHit, perfect ? 0.35 : 0.25);
+      this.slam(side, perfect ? T.perfectHit : T.goodHit, perfect ? T.perfectBoost : 1);
       this.nextBeat();
     } else {
       this.lock = T.sloppyLock;
-      this.slam(side, T.sloppyHit, 0.12);
+      this.slam(side, T.sloppyHit, 0.5);
     }
   }
 
@@ -290,8 +311,8 @@ export class ParkingGarage extends MiniGame {
         const k = f.t < T.downTime ? f.t / T.downTime : Math.max(0, 1 - (f.t - T.downTime) / T.riseTime);
         f.img.y = Math.round(this.hoverY + (this.deckY + 2 - this.hoverY) * k);
         if (f.t > T.downTime + T.riseTime) f.t = 0;
-      } else if (this.phase === 'pound' || this.phase === 'intro') {
-        if (this.phaseTime > 0.6 || this.phase === 'pound') f.img.y = this.hoverY + (Math.floor(now / 260 + (f.side < 0 ? 0 : 1)) % 2);
+      } else if (this.phase === 'pound' || (this.phase === 'intro' && this.phaseTime > 0.6)) {
+        f.img.y = this.hoverY + (Math.floor(now / 260 + (f.side < 0 ? 0 : 1)) % 2);
       }
       f.shadow.setPosition(x, this.deckY + 2);
       const h = Phaser.Math.Clamp((this.deckY - f.img.y) / (T.hover + 30), 0, 1);
@@ -300,35 +321,53 @@ export class ParkingGarage extends MiniGame {
       if (f.arm) {
         const s = f.img.scaleX;
         f.arm
-          .setScale(s)
-          .setPosition(Math.round(f.img.x + f.side * T.armOffset[0] * s), Math.round(f.img.y - f.img.height * s + T.armOffset[1] * s))
+          .setScale(s, f.img.scaleY)
+          .setPosition(Math.round(f.img.x - f.side * T.armOffset[0] * s), Math.round(f.img.y - f.img.height * f.img.scaleY + T.armOffset[1] * s))
           .setAlpha(f.img.alpha)
           .setVisible(f.img.visible);
       }
     }
   }
 
-  /** One fist comes down on its half of the deck. */
-  private slam(side: Side, damage: number, shake: number) {
+  /** One fist comes down on its half of the deck; `boost` scales the impact (PERFECT > 1, sloppy < 1). */
+  private slam(side: Side, damage: number, boost: number) {
     const f = this.fists.find((k) => k.side === side)!;
     f.t = 0.0001;
     this.h.scene.time.delayedCall(T.downTime * 1000, () => {
       if (this.done || this.phase !== 'pound') return;
-      this.impact(this.fistX(side), shake, damage >= T.perfectHit);
+      this.impact(f, boost);
       this.dmg += damage;
       if (this.dmg >= T.floorHp) this.pancake();
     });
   }
 
-  /** Whatever is under the fist: people, cars, the concrete. */
-  private impact(x: number, shake: number, big: boolean) {
-    const { fx, sfx, cam, hitStop, events, popups } = this.h;
+  /** Whatever is under the fist: people, cars, the concrete. And a lot of noise about it. */
+  private impact(f: Fist, boost: number) {
+    const { fx, sfx, cam, hitStop, events, popups, scene } = this.h;
+    const x = this.fistX(f.side);
     const y = this.deckY;
-    sfx.play('punch', { x, rate: big ? 0.9 : 1.1 });
-    cam.shake(shake);
-    if (big) hitStop.trigger(2);
-    fx.dust(x, y, big ? 8 : 4, 12, 14);
-    fx.debris(x, y - 1, [P.concrete, P.concreteDark, P.gray], big ? 6 : 3, 120);
+    const big = boost > 1;
+    sfx.play('punch', { x, rate: big ? 0.85 : 1.1 });
+    if (big) sfx.play('stomp', { x, vol: 0.6 });
+    cam.shake(T.shake * boost);
+    cam.wobble(-f.side * T.wobble * boost);
+    if (big) {
+      hitStop.trigger(3);
+      cam.lensHit(0.5);
+    }
+    // the comic star, the sparks and grit along the deck, the dust
+    const star = scene.add
+      .image(x, y - 4, 'garage', Assets.frame('garage', 'smack'))
+      .setDepth(Depth.popups - 3)
+      .setScale(T.smackScale * boost * 0.6)
+      .setAngle(Math.random() * 40 - 20);
+    scene.tweens.add({ targets: star, scale: T.smackScale * boost, alpha: 0, duration: 180, ease: 'Quad.Out', onComplete: () => star.destroy() });
+    fx.smack(x, y, boost);
+    fx.dust(x, y, Math.round(6 * boost), 14, 16);
+    fx.debris(x, y - 1, [P.concrete, P.concreteDark, P.gray], Math.round(4 * boost), 140);
+    if (boost >= 1) popups.word('punch', x + f.side * 14, y - 30, big ? P.yellow : P.white);
+    // the fist squashes on the concrete
+    scene.tweens.add({ targets: f.img, scaleX: 1.18, scaleY: 0.82, duration: 50, yoyo: true, ease: 'Quad.Out' });
     this.crack(x);
     const hit = this.tinies.filter((t) => Math.abs(t.sprite.x - x) <= T.reach);
     for (const t of hit) this.squishTiny(t);
@@ -337,7 +376,7 @@ export class ParkingGarage extends MiniGame {
       events.emitT('score', Score.squish * 2 * hit.length, x, y - 20);
       popups.word('squish', x, y - 16, P.yellow);
     }
-    for (const c of this.cars) if (!c.crushed && Math.abs(c.img.x - x) <= T.reach + 6) this.crushCar(c);
+    for (const c of this.cars) if (!c.crushed && Math.abs(c.img.x - x) <= T.reach + 8) this.crushCar(c);
   }
 
   /** Crack a deck tile or two near x (looks only: the deck goes when the beat says so). */
@@ -345,12 +384,14 @@ export class ParkingGarage extends MiniGame {
     const b = this.b;
     const top = b.floors[b.floors.length - 1];
     if (!top) return;
-    const col = Phaser.Math.Clamp(Math.floor((x - b.x) / TILE) + Phaser.Math.Between(-1, 1), 0, b.cols - 1);
-    for (const row of top.tiles) {
-      const t = row[col];
-      if (t.state >= 2 || Math.random() < 0.4) continue;
-      t.state++;
-      b.refreshTile(t);
+    for (let k = 0; k < 2; k++) {
+      const col = Phaser.Math.Clamp(Math.floor((x - b.x) / TILE) + Phaser.Math.Between(-2, 2), 0, b.cols - 1);
+      for (const row of top.tiles) {
+        const t = row[col];
+        if (t.state >= 2 || Math.random() < 0.4) continue;
+        t.state++;
+        b.refreshTile(t);
+      }
     }
   }
 
@@ -410,28 +451,30 @@ export class ParkingGarage extends MiniGame {
 
   /** The deck gives: everything on it crunches down onto the next one. */
   private pancake() {
-    const { scene, destruction, events, popups, cam, sfx } = this.h;
+    const { scene, destruction, events, popups, cam, sfx, fx } = this.h;
     const b = this.b;
     this.dmg = 0;
     this.decks++;
     const n = this.tinies.length;
     for (const t of [...this.tinies]) this.squishTiny(t);
     if (n) events.emitT('kill', n, false);
-    if (this.decks === 1) this.garage.dropSign();
+    const oldY = this.deckY;
     destruction.collapseFloor(b, b.floors.length - 1);
     sfx.play('crumble', { x: this.garage.x });
     const y = this.deckY;
+    // whatever was lying up there (gore, splats) falls with it, out to the edges of the view
+    fx.release(b.x - 40, oldY - 200, b.right + 40, y - 3);
+    this.garage.signAt(this.set.right - 2, y + 2);
     // the cars come down with it, flattened
     for (const c of this.cars) {
       if (!c.crushed) this.crushCar(c);
       this.wrecks.push(c.img);
-      scene.tweens.add({ targets: c.img, y: y + 1, duration: 260, ease: 'Quad.In' });
     }
-    for (const w of this.wrecks) if (!this.cars.some((c) => c.img === w)) scene.tweens.add({ targets: w, y: y + 1, duration: 260, ease: 'Quad.In' });
+    for (const w of this.wrecks) scene.tweens.add({ targets: w, y: y + 1, duration: 260, ease: 'Quad.In' });
     this.cars = [];
     popups.text(`DECK ${this.decks} DOWN!`, this.garage.x, y - 40, P.yellow, 1, 12);
     cam.focus(this.focusOn(y));
-    for (const f of this.fists) f.shadow.setY(y + 2);
+    cam.wobble(0.06 * (Math.random() < 0.5 ? -1 : 1));
     this.gap = Math.max(T.minGap, this.gap * T.accel);
     this.pause = T.floorPause;
     // restart the beat on the left after the pause
@@ -440,22 +483,20 @@ export class ParkingGarage extends MiniGame {
     this.ticked = -1;
     this.beatAt = this.gap;
     this.beatHit = false;
-    for (const p of [this.pads![-1], this.pads![1], this.ring!, this.clock!]) p.y += FLOOR_HEIGHT;
-    this.hint?.setY(this.hint.y + FLOOR_HEIGHT);
     if (b.floors.length <= 1) {
       this.go('slam');
       this.banner('BOTH FISTS!', 0.8);
       this.showBeat(false);
-      this.hint?.destroy();
-      this.hint = scene.add.bitmapText(this.garage.x, y + 13, 'font', 'A + D: SLAM!').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.popups);
-      this.h.sfx.play('power', { x: this.garage.x });
+      this.showHint('A + D: SLAM!');
+      this.hint = true;
+      sfx.play('power', { x: this.garage.x });
     } else {
       scene.time.delayedCall(T.floorPause * 500, () => this.stockDeck());
     }
   }
 
   /** Both fists up high, swelling: A and D together (or wait) for the last slam. */
-  private slamPrompt(_dt: number) {
+  private slamPrompt() {
     const { input, cam } = this.h;
     const k = Math.min(1, this.phaseTime / 0.8);
     for (const f of this.fists) {
@@ -477,15 +518,19 @@ export class ParkingGarage extends MiniGame {
     this.implode();
   }
 
+  private endHud() {
+    this.showHint(null);
+    this.hint = false;
+    this.showClock(null);
+    this.showPads(null);
+  }
+
   /** The payoff: both fists through the roof, the garage folds and spits its cars out over the street. */
   private implode() {
     const { scene, fx, sfx, cam, hitStop, events, destruction, popups, traffic } = this.h;
     this.go('finale');
     this.won = true;
-    this.showBeat(false);
-    this.hint?.destroy();
-    this.hint = null;
-    this.clock?.setVisible(false);
+    this.endHud();
     const b = this.b;
     const x = this.garage.x;
     for (const f of this.fists) scene.tweens.add({ targets: f.img, y: this.deckY + 4, duration: 70 });
@@ -496,23 +541,25 @@ export class ParkingGarage extends MiniGame {
       hitStop.trigger(8);
       cam.shake(1);
       cam.lensHit(1);
+      cam.wobble(0.1);
       scene.cameras.main.flash(140, 255, 255, 255);
+      for (const side of [-1, 1] as Side[]) fx.smack(this.fistX(side), y, 2.2);
       const n = this.tinies.length;
       for (const t of [...this.tinies]) this.squishTiny(t);
       for (const c of this.cars) if (!c.crushed) this.crushCar(c);
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 12; i++) {
         const px = b.x + Math.random() * b.width;
         fx.debris(px, y - 2, [P.concrete, P.concreteDark, P.gray, P.steel], 10, 260, px < x ? -0.5 : 0.5);
         fx.glass(px, y - 4, 6);
       }
-      fx.dustWave(x, y, b.width + 40, 60);
+      fx.dustWave(x, y, b.width + 40, 70);
       // every car in the place comes flying out
       for (const img of [...this.wrecks, ...this.cars.map((c) => c.img)]) img.destroy();
       this.wrecks = [];
       this.cars = [];
       for (let i = 0; i < T.wrecks; i++) {
         const dir = i % 2 === 0 ? -1 : 1;
-        const v = traffic.spawn(CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0], b.x + 6 + Math.random() * (b.width - 12), dir);
+        const v = traffic.spawn(CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0], b.x + 8 + Math.random() * (b.width - 16), dir);
         v.setPosition(v.x, y - 6 - Math.random() * 12);
         traffic.fling(v, dir * randIn(T.wreckVx), randIn(T.wreckVy));
       }
@@ -524,19 +571,22 @@ export class ParkingGarage extends MiniGame {
       this.banner('NO PARKING!', 1, true);
       sfx.play('fanfare');
       News.breaking(scene.registry, 'garage-win');
-      b.doomed = true;
+      this.garage.dropSign();
+      // the set folds, and the real garage behind it with it
       destruction.levelBuilding(b, 110);
+      const real = this.garage.building;
+      real.doomed = true;
+      destruction.levelBuilding(real, 110);
       for (const f of this.fists) scene.tweens.add({ targets: f.img, y: GAME_HEIGHT + 260, alpha: 0, delay: 250, duration: 900, ease: 'Quad.In' });
     });
     this.pullBack(900);
   }
 
-  /** The clock ran out: one sulky thump and the garage stays. */
+  /** The clock ran out: the fists give up and the garage stays (minus the decks already flattened). */
   private timeUp() {
     const { scene } = this.h;
     this.go('finale');
-    this.showBeat(false);
-    this.clock?.setVisible(false);
+    this.endHud();
     this.banner("TIME'S UP!", 0.4);
     News.breaking(scene.registry, 'garage-fail');
     this.h.sfx.play('miss');
@@ -544,9 +594,9 @@ export class ParkingGarage extends MiniGame {
     this.pullBack(1300);
   }
 
-  /** Back to the street: she reappears (and poses if she won). */
+  /** Back to the street: strike the set, she reappears (and poses if she won). */
   private pullBack(delayMs: number) {
-    const { scene, cam, monster } = this.h;
+    const { scene, cam, monster, destruction } = this.h;
     scene.time.delayedCall(delayMs, () => {
       cam.focus({ x: this.garage.x, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: this.won ? 0.4 : 0 });
       this.clearSet();
@@ -554,11 +604,18 @@ export class ParkingGarage extends MiniGame {
       if (this.won) {
         monster.victoryPose(T.poseTime);
         this.victory();
-      } else this.defeat();
+      } else {
+        // the real garage loses the decks the set lost
+        const real = this.garage.building;
+        this.garage.signAt(null);
+        const drop = Math.min(this.decks, real.floors.length - 1);
+        for (let i = 0; i < drop; i++) scene.time.delayedCall(250 + i * 220, () => real.floors.length > 1 && destruction.collapseFloor(real, real.floors.length - 1, true));
+        this.defeat();
+      }
     });
   }
 
-  /** Strike the fists, pads, people and cars (the decks' cars only exist in the close-up). */
+  /** Strike the set: fists, people, cars, its building; give the street back. */
   private clearSet() {
     for (const f of this.fists) {
       f.img.destroy();
@@ -566,20 +623,20 @@ export class ParkingGarage extends MiniGame {
       f.shadow.destroy();
     }
     this.fists = [];
-    if (this.pads) for (const s of [-1, 1] as Side[]) this.pads[s].destroy();
-    this.pads = null;
-    this.ring?.destroy();
-    this.ring = null;
-    this.clock?.destroy();
-    this.clock = null;
-    this.hint?.destroy();
-    this.hint = null;
+    this.endHud();
     for (const t of this.tinies) t.sprite.destroy();
     this.tinies = [];
     for (const c of this.cars) c.img.destroy();
     for (const w of this.wrecks) w.destroy();
     this.cars = [];
     this.wrecks = [];
+    if (this.set) {
+      // anything resting on what's left of the set falls to the street
+      this.h.fx.release(this.set.x - 2, -1000, this.set.right + 2, GROUND_Y - 3);
+      this.h.destruction.removeStage(this.set);
+    }
+    for (const o of this.hidden) if (o.active) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(true);
+    this.hidden = [];
   }
 
   finish() {

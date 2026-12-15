@@ -77,7 +77,7 @@ export class Cutscene {
     private onDone: () => void,
   ) {
     h.monster.locked = true;
-    h.scene.registry.set('cinematic', true);
+    h.scene.registry.set('cinematic', 'cut');
   }
 
   update(dt: number) {

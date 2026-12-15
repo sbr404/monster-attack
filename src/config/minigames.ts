@@ -193,6 +193,8 @@ export const GarageTuning = {
   avoid: 60,
   /** It can still be played while at least this many floors stand. */
   minFloors: 3,
+  /** The close-up is a set (like Sky High Bar's): a garage this many tiles wide in front of the real one. */
+  stageCols: 22,
   /** Close-up: zoom, camera centre this far above the deck, dutch angle, lens. */
   zoom: 2,
   focusLift: 16,
@@ -216,8 +218,9 @@ export const GarageTuning = {
   firstGap: 0.6,
   accel: 0.86,
   minGap: 0.34,
-  window: 0.3,
-  perfect: 0.45,
+  window: 0.45,
+  minWindow: 0.15,
+  perfect: 0.5,
   /** Pause (s) after a deck pancakes before the beat starts again. */
   floorPause: 0.5,
   /** Fists: hover height above the deck, distance from the centre (fraction of the half-width), down time, rise time (s). */
@@ -225,15 +228,20 @@ export const GarageTuning = {
   spread: 0.5,
   downTime: 0.07,
   riseTime: 0.16,
+  /** Every slam: camera rock (radians), shake, the impact star's size; PERFECT multiplies them. */
+  wobble: 0.035,
+  shake: 0.3,
+  smackScale: 1.4,
+  perfectBoost: 1.6,
   /** The forearm behind a custom fist (same as Sky High Bar's). */
   armOffset: [6, 3] as [number, number],
   /** A slam squishes tinies / crunches cars this far (px) from the fist's centre. */
   reach: 16,
   /** Parked cars per deck (as many as fit), tinies running about per deck (more trickle out of the stairwell). */
-  cars: [2, 3] as [number, number],
-  tinies: [3, 5] as [number, number],
-  trickle: 1.1,
-  maxTinies: 6,
+  cars: [3, 4] as [number, number],
+  tinies: [4, 6] as [number, number],
+  trickle: 0.9,
+  maxTinies: 8,
   tinySpeed: [14, 30] as [number, number],
   /** Finale: wrecks launched out of the implosion (via traffic), their speed range, extra kills, score bonus. */
   wrecks: 10,

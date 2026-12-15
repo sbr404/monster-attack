@@ -1,4 +1,4 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { ChromaFilter } from './render/ChromaFilter';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, World } from '../config/game';
 
@@ -31,6 +31,9 @@ export class CameraFx {
   private lens = 0;
   /** Extra one-off lens kick (decays): impacts make the colours split. */
   private lensKick = 0;
+  /** A one-off rocking of the camera (radians, decays while it swings back and forth). */
+  private wob = 0;
+  private wobT = 0;
   private chroma: ChromaFilter | null = null;
   /** A timed cinematic mood outside close-ups (super attacks). */
   private moodTilt = 0;
@@ -53,6 +56,12 @@ export class CameraFx {
     this.moodTilt = tilt;
     this.moodLens = lens;
     this.moodTime = seconds;
+  }
+
+  /** Rock the camera: a quick swing to one side (radians, sign = which way) that settles back. */
+  wobble(amount: number) {
+    this.wob = Phaser.Math.Clamp(this.wob + amount, -0.12, 0.12);
+    this.wobT = 0;
   }
 
   /** A burst of colour fringing (0..1), e.g. on a big impact. */
@@ -127,7 +136,10 @@ export class CameraFx {
     const mood = !this.focusOn && this.moodTime > 0;
     this.tilt += ((this.focusOn ? (this.focusOn.tilt ?? 0) : mood ? this.moodTilt : 0) - this.tilt) * k;
     if (Math.abs(this.tilt) < 0.001) this.tilt = 0;
-    this.cam.setRotation(this.tilt);
+    this.wobT += dt;
+    this.wob *= Math.exp(-dt * 7);
+    if (Math.abs(this.wob) < 0.0005) this.wob = 0;
+    this.cam.setRotation(this.tilt + this.wob * Math.cos(this.wobT * 28));
     this.lens += ((this.focusOn ? (this.focusOn.lens ?? 0) : mood ? this.moodLens : 0) - this.lens) * k;
     this.lensKick = Math.max(0, this.lensKick - dt * 2.5);
     const l = Math.min(1.5, this.lens + this.lensKick * 1.5);

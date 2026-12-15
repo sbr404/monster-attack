@@ -35,7 +35,7 @@ export class SubwayRush extends MiniGame {
   private track = new BeatTrack(T.track);
   private commuters: Commuter[] = [];
   private extras: Phaser.GameObjects.GameObject[] = [];
-  private hint: Phaser.GameObjects.BitmapText | null = null;
+  private hint = false;
 
   constructor(private entrance: SubwayEntrance) {
     super();
@@ -48,12 +48,8 @@ export class SubwayRush extends MiniGame {
     // straddle the stairs: the entrance sits right between her feet
     monster.x = this.entrance.x;
     monster.body.reset(monster.x, monster.y);
-    this.hint = scene.add
-      .bitmapText(this.entrance.x, GROUND_Y - 72, 'font', 'STOMP THEM AS THEY RUN OUT!')
-      .setOrigin(0.5)
-      .setLetterSpacing(-1)
-      .setTint(P.yellow)
-      .setDepth(Depth.popups);
+    this.showHint('STOMP THEM AS THEY RUN OUT!');
+    this.hint = true;
     this.track.onBeat = (b) => this.popUp(b);
     this.track.onJudge = (b, j) => this.judge(b, j);
     this.track.onWhiff = () => this.whiff();
@@ -71,8 +67,8 @@ export class SubwayRush extends MiniGame {
         break;
       case 'rush':
         if (this.hint && this.phaseTime > T.hintTime) {
-          this.hint.destroy();
-          this.hint = null;
+          this.showHint(null);
+          this.hint = false;
         }
         this.track.update(dt);
         if (pressed) this.track.press();
@@ -310,7 +306,7 @@ export class SubwayRush extends MiniGame {
   }
 
   finish() {
-    this.hint?.destroy();
+    this.showHint(null);
     for (const c of this.commuters) {
       c.sprite.destroy();
       c.prompt.destroy();

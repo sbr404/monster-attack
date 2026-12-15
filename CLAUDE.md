@@ -56,7 +56,8 @@ src/
   `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set. A character-select
   screen (with per-giant stats) will go between Title and Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
-  shake, news, sfx, fade) with the giant locked and the letterbox on; Enter skips. Scripts live in
+  shake, news, sfx, fade) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
+  stats fade out; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
   `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
@@ -70,6 +71,8 @@ src/
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
 - Sticky particles (`stick` in `EmitConfig`) call `ParticleSystem.wallHit` →
   `DestructionSystem.stainAt` to leave stains on facades.
+  Particles landing on a raised floor (`floorY` above the street) check `ParticleSystem.roofAt`
+  (`DestructionSystem.roofAt`) and keep falling if nothing is there.
 - When a roof goes away, `Effects.release(rect)` drops resting gore and fades decals there
   (collapses do this already), so nothing is left floating.
 - Leveled buildings leave a rubble pile (`rubble` sheet, `art/rubble.ts`).
@@ -90,7 +93,8 @@ src/
 - Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
   neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).
 - Parking garages: `LevelDef.garages` x targets restyle the nearest wide enough building to `garage` (open decks, parked
-  cars, P sign from `art/garage.ts`, owned by `entities/Garage`). F starts `ParkingGarage`: alternate A / D on the beat
+  cars, P sign from `art/garage.ts`, owned by `entities/Garage`). F starts `ParkingGarage` (shot on a `GarageTuning.stageCols`
+  wide set in front of the real one, like Sky High Bar's): alternate A / D on the beat
   (pads + closing ring), each deck pancakes after `GarageTuning.floorHp`; A+D for the final slam, which levels it and
   flings real cars via `TrafficSystem.fling`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
@@ -100,7 +104,9 @@ src/
 - Sounds: `Sfx.of(scene).play(key, { x })`; recipes live in `systems/audio/synth.ts`.
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
-  `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox.
+  `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox. Instructions, countdowns and beat
+  pads go on the HUD (`showHint` / `showClock` / `showPads` on `MiniGame`, drawn by UIScene), never in the world, so the
+  camera's tilt and lens don't blur them. `CameraFx.wobble(rad)` rocks the camera once (impacts).
   Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
   `SkyBarTuning`, `LunchTuning`, `GarageTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`

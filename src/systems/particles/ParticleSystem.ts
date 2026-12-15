@@ -81,6 +81,11 @@ export class ParticleSystem {
   splatTarget: ParticleSystem = this;
   /** Facade test for sticky particles (set by the game scene). */
   wallHit: WallHitFn | null = null;
+  /**
+   * The roof under x (null = none): a particle landing on a raised floor (a deck, a roof) only
+   * stops if there really is one there, else it keeps falling to whatever is below.
+   */
+  roofAt: ((x: number) => number | null) | null = null;
 
   private x: Float32Array;
   private y: Float32Array;
@@ -228,6 +233,11 @@ export class ParticleSystem {
         }
 
         const gm = this.ground[i];
+        if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i] && this.floorY[i] < GROUND_Y - 2 && this.roofAt) {
+          // landing up high: is there anything to land on here?
+          const r = this.roofAt(x[i]);
+          if (r === null || Math.abs(r - this.floorY[i]) > 4) this.floorY[i] = r !== null && r > y[i] ? r : GROUND_Y + Math.random() * 16;
+        }
         if (gm !== GroundMode.None && vy[i] > 0 && y[i] >= this.floorY[i]) {
           y[i] = this.floorY[i];
           if (gm === GroundMode.Splat) {

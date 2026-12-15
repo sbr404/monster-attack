@@ -56,7 +56,7 @@ export class BarBrawl extends MiniGame {
   private squished = 0;
   private escaped = 0;
   private won = false;
-  private hint: Phaser.GameObjects.BitmapText | null = null;
+  private hint = false;
 
   constructor(private bar: RooftopBar) {
     super();
@@ -95,12 +95,8 @@ export class BarBrawl extends MiniGame {
     this.reachR = Math.round(this.fist.width / 2 + T.hitPad);
     this.syncArm();
     scene.tweens.add({ targets: this.fist, y: this.hoverY, duration: 500, ease: 'Back.Out' });
-    this.hint = scene.add
-      .bitmapText(this.bar.x, this.roofY - 70, 'font', 'A/D: AIM   F: SMASH')
-      .setOrigin(0.5)
-      .setLetterSpacing(-1)
-      .setTint(P.yellow)
-      .setDepth(Depth.popups);
+    this.showHint('A/D: AIM   F: SMASH');
+    this.hint = true;
     News.breaking(scene.registry, 'bar-start');
   }
 
@@ -150,8 +146,8 @@ export class BarBrawl extends MiniGame {
         break;
       case 'brawl':
         if (this.hint && this.phaseTime > T.hintTime) {
-          this.hint.destroy();
-          this.hint = null;
+          this.showHint(null);
+          this.hint = false;
         }
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) this.spawn();
@@ -474,7 +470,7 @@ export class BarBrawl extends MiniGame {
   }
 
   finish() {
-    this.hint?.destroy();
+    this.showHint(null);
     this.face?.destroy();
     this.fist?.destroy();
     this.arm?.destroy();

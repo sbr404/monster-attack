@@ -129,6 +129,28 @@ export class Effects {
     }
   }
 
+  /** A fist hitting something flat: sparks and grit shooting out sideways along the surface. */
+  smack(x: number, y: number, power = 1) {
+    const n = Math.round(14 * power);
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      this.fx.emit({
+        frame: Math.random() < 0.4 ? 'spark' : 'px2',
+        x: x + side * rand(2, 8),
+        y: y - rand(0, 3),
+        vx: side * rand(120, 260) * power,
+        vy: -rand(10, 70),
+        drag: 5,
+        gravity: 160,
+        tint: pick([P.white, P.white, P.yellow, P.silver]),
+        life: rand(0.18, 0.35),
+        anim: Anim.Flicker,
+        fade: false,
+      });
+    }
+    this.dustWave(x, y, 30 * power, Math.round(10 * power));
+  }
+
   /** An EXCESSIVE spray of cartoon blood. `dir` biases the spray sideways. */
   blood(x: number, y: number, count: number, power = 140, dir = 0, upBias = 1) {
     if (count >= 20) this.sfx?.play('splat', { x, vol: Math.min(1, count / 60) });

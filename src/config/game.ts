@@ -145,6 +145,11 @@ export const LevelTuning = {
   winRatio: 0.95,
   /** Seconds between the last storey falling and the win screen. */
   winDelay: 1.6,
+  /** The victory lap: a big shake, then a dutch angle (radians) with the lens look for this long (s). */
+  winShake: 1,
+  winTilt: 0.09,
+  winLens: 0.8,
+  winMood: 3.4,
 };
 
 /** Signature quirks: now and then a giant does her own thing instead of the plain chomp (or plain grab). */
