@@ -122,7 +122,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] level 1 tutorial (separate from the mini-games)
 - [ ] tuning levels 2-4
 - [ ] character select screen (with per-giant stats) between Title and Map
-- [x] El Train finger squisher (level 4 + test level): two side-cut cars (tilt A / D, F shoves the finger in), finale
+- [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
   shaking the last car over her mouth (WASD), the win squeezes the train
 - [ ] El Train: playtest and tune (`ElTrainTuning`)
 - [ ] opposing forces (police, SWAT, army) after the campaign tuning

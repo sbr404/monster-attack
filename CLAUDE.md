@@ -113,8 +113,8 @@ src/
 - El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (placeholder rectangles: pillars, deck, a
   three-car `train` container used for the cinematic moments); F starts `minigames/ElTrain`. Side-cut cars (`elSide`),
   the end view (`elEnd`, grip spots `EL_GRIPS`) and her mouth (`elMaw`) from `art/eltrain.ts`; the hand from the side
-  is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), cut into fingertip,
-  stretchable finger and hand. While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
+  is `public/sprites/hands/side.png` (121x67 frames, light then dark, by `CharacterDef.skin`), mirrored and drawn
+  3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool) and `stainScreen` sticks it to its walls. Tuning `ElTrainTuning`.
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.

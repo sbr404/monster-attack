@@ -323,34 +323,44 @@ export const ElTrainTuning = {
   /** Seconds on the clock for the whole ride (both cars and the finale). */
   time: 60,
   /** Tinies in each side car, and in the finale car. */
-  riders: [12, 14] as [number, number],
+  riders: [20, 30] as [number, number],
   finale: [7, 8] as [number, number],
+  /** Where they stand: share behind the finger's path (back wall), in it, in front of it (front wall); share on others' shoulders. */
+  lanes: [0.35, 0.4, 0.25] as [number, number, number],
+  stacked: 0.2,
   /** A car is done once the finger is all the way in and this share of its riders is squished (the rest pop). */
   clearShare: 0.8,
-  /** Tilt (A / D): max angle (rad), spring stiffness and damping; gravity along the car floor (px/s²), floor friction (px/s²). */
-  tilt: 0.17,
+  /** The finger (A in, D out): speeds (px/s); it slows by 1 + resist × load (each rider shoved ahead = 1, each one rubbed along = rubLoad). */
+  speed: 75,
+  outSpeed: 110,
+  resist: 0.09,
+  rubLoad: 0.5,
+  /** The car tilts with the finger: rad per px/s of finger speed (in = counterclockwise), spring stiffness, damping. */
+  tiltPerSpeed: 0.0015,
   tiltStiff: 40,
-  tiltDamp: 9,
+  tiltDamp: 7,
+  /** Riders slide down the tilted floor this fast (px/s per rad); a rider dropping off someone's shoulders falls at this gravity. */
+  slide: 120,
   gravity: 520,
-  friction: 60,
-  /** Riders: spacing (px, they overlap a little), the closest the finger can squeeze them, hop on a hard tilt. */
-  space: 10,
-  squeezed: 3,
-  hop: 60,
-  /** The finger: each F press pushes it in this fast (px/s), it keeps pulling back out (px/s²), max speed. */
-  push: 120,
-  pull: 520,
-  maxSpeed: 320,
-  /** Rider HP; damage per second squeezed (× how squashed), per F press while squeezed, from a fast fingertip (× speed / maxSpeed). */
-  hp: 20,
-  crush: 4,
-  pressHit: 2.5,
-  /** Squeeze damage falls off along the pile by this factor per rider away from the fingertip. */
-  falloff: 0.5,
-  knock: 4,
+  /** Riders shoved by the tip: spacing (px, they overlap), the tightest they squeeze to, chance per second one slips aside (to a wall). */
+  space: 6,
+  squeezed: 2,
+  slip: 1.6,
+  /** Riders the finger slides past are dragged along with it (share of its move, in / out). */
+  drag: 0.6,
+  dragOut: 0.25,
+  /** Rider HP; damage per px rubbed (relative to the finger), per second squeezed (× how squashed), falling off along the pile by `falloff` per rider. */
+  hp: 10,
+  rub: 0.16,
+  /** Holding A with riders pinned at the far wall grinds them as if rubbing this many px per second. */
+  grind: 40,
+  crush: 9,
+  falloff: 0.55,
+  /** A burst: gore fountain length (ms). */
+  fountain: 900,
   /** Blood pool on the floor: flow rate (per step), the most a column holds (px), per landed drop, per burst. */
   flow: 0.22,
-  poolMax: 9,
+  poolMax: 7,
   drop: 0.35,
   burstPool: 6,
   /** Finale: grip each rider starts with (by spot), grip lost per second at full shake, a jolt (px/s per WASD press), the car's spring. */

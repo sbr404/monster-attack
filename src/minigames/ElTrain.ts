@@ -12,17 +12,23 @@ import { MiniGame } from './MiniGame';
 
 type Phase = 'reach' | 'car' | 'swap' | 'finale' | 'end';
 
-/** A rider in a side car: position along the floor (car px), hop height, speeds, HP, how squashed. */
+/** A rider in a side car. */
 interface Rider {
   s: Phaser.GameObjects.Sprite;
+  v: number;
+  /** Position along the floor (car px). */
   u: number;
+  /** 0 behind the finger's path (back wall), 1 in its path, 2 in front of it (front wall). */
+  lane: 0 | 1 | 2;
+  /** Standing on someone's shoulders (drops when that one goes). */
+  on: Rider | null;
+  /** Height above where they stand (falling off shoulders) and fall speed. */
   h: number;
-  vu: number;
   vh: number;
   hp: number;
   squash: number;
-  /** When the fingertip last knocked them (s). */
-  knocked: number;
+  /** Rubbed along since the last smear (px). */
+  smear: number;
 }
 
 /** A rider clinging on in the finale car (end view), then falling into her mouth. */
@@ -36,22 +42,30 @@ interface Clinger {
 }
 
 /** Layout (view pixels): the side car's centre; the end car's centre; her mouth. */
-const SIDE_C = { x: 8 + EL_SIDE.w / 2, y: 118 };
+const SIDE_C = { x: 6 + EL_SIDE.w / 2, y: 124 };
 const END_C = { x: GAME_WIDTH / 2, y: 74 };
 const MOUTH_Y = 182;
-/** The hand sheet (121x67 frames, pointing right): the finger's rows and where the fingertip starts. */
-const HAND = { w: 121, h: 67, fingerY: 18.5, tipW: 18 };
-/** Depths: night, her face, the car, its riders, the pool, the finger. */
-const D = { sky: Depth.monster + 3, face: Depth.monster + 3.5, car: Depth.monster + 5, rig: Depth.monster + 8, maw: Depth.monster + 3.6, fall: Depth.monster + 7 };
+/** The hand sheet (121x67 frames, pointing right), drawn 3x: the finger's centre row. */
+const HAND = { w: 121, h: 67, fingerY: 18.5, scale: 3 };
+/** The finger's centre line in the car (car px), the fingertip's resting place outside, and how far in it goes. */
+const FINGER_V = EL_SIDE.floor - 14;
+const TIP_REST = EL_SIDE.right + 16;
+const TIP_MIN = EL_SIDE.left + 4;
+/** How much higher each lane stands (back riders a little up the floor), and a shoulder ride. */
+const LANE_LIFT = [3, 1, 0];
+const SHOULDERS = 13;
+/** Depths: night, her face, the car, the finger, riders in front of it. */
+const D = { sky: Depth.monster + 3, face: Depth.monster + 3.5, car: Depth.monster + 5, rig: Depth.monster + 8, front: Depth.monster + 8.5, maw: Depth.monster + 3.6, fall: Depth.monster + 7 };
 
 const randIn = ([a, b]: [number, number]) => a + Math.random() * (b - a);
 const POOL_KEY = 'elPool';
 
 /**
  * El Train: the train stopped on the elevated track gets the finger. Two cars cut open from the
- * side: A / D tilt the car (the riders slide and pile up), F shoves her finger in through the open
- * end (it keeps sliding back out); riders it pins against the far wall or the pile get squeezed
- * until they burst, and the blood pools and sloshes with the tilt. Then the last car, seen end-on
+ * side, packed with 20-30 riders in three layers: A pushes her (3x) finger in through the open end
+ * (the crowd resists), D pulls it out, and the car tilts with the motion. The finger shoves the
+ * riders in its path ahead, drags the ones beside it along and grinds them against the walls until
+ * they burst in a fountain and lie flattened; the blood pools and sloshes with the tilt. Then the last car, seen end-on
  * with its floor torn out, hangs over her open mouth: WASD shakes it until the riders let go and
  * drop in. Eat them all before the clock runs out; the win squeezes the whole train.
  */
@@ -68,8 +82,8 @@ export class ElTrain extends MiniGame {
   private set: Phaser.GameObjects.GameObject[] = [];
   private car: Phaser.GameObjects.Container | null = null;
   private rig: Phaser.GameObjects.Container | null = null;
-  private tip!: Phaser.GameObjects.Image;
-  private shaft!: Phaser.GameObjects.Image;
+  /** Riders between the finger and the camera ride along in this. */
+  private front: Phaser.GameObjects.Container | null = null;
   private hand!: Phaser.GameObjects.Image;
   private pool: Phaser.GameObjects.Image | null = null;
   private poolTex: Phaser.Textures.CanvasTexture | null = null;
@@ -82,9 +96,10 @@ export class ElTrain extends MiniGame {
   private carSquished = 0;
   private tilt = 0;
   private tiltVel = 0;
-  /** The fingertip's left edge (car px) and its speed into the car (px/s). */
-  private tipU: number = EL_SIDE.right + 14;
+  /** The fingertip's left edge (car px) and its speed into the car (px/s); what it's pushing against. */
+  private tipU: number = TIP_REST;
   private tipV = 0;
+  private load = 0;
   private stains = 0;
 
   // finale
@@ -139,7 +154,7 @@ export class ElTrain extends MiniGame {
     }
   }
 
-  /** Her hand from the side (light or dark), mirrored to point left, cut into fingertip, finger and hand. */
+  /** Her hand from the side (light or dark), mirrored to point left. */
   private handTexture(): string {
     const { scene, monster } = this.h;
     const tone = monster.def.skin === 'dark' ? 1 : 0;
@@ -151,9 +166,6 @@ export class ElTrain extends MiniGame {
     ctx.translate(HAND.w, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(scene.textures.get('sideHand').getSourceImage() as CanvasImageSource, tone * HAND.w, 0, HAND.w, HAND.h, 0, 0, HAND.w, HAND.h);
-    tex.add('tip', 0, 0, 0, HAND.tipW, HAND.h);
-    tex.add('shaft', 0, HAND.tipW, 0, 1, HAND.h);
-    tex.add('hand', 0, HAND.tipW + 1, 0, HAND.w - HAND.tipW - 1, HAND.h);
     tex.refresh();
     return key;
   }
@@ -167,61 +179,71 @@ export class ElTrain extends MiniGame {
     return v - EL_SIDE.h / 2;
   }
 
-  /** A side car rolls in from the right, full of riders. */
+  /** A side car rolls in from the right, crammed with riders. */
   private buildCar() {
     const { scene } = this.h;
-    const car = this.add(scene.add.container(this.wx(GAME_WIDTH + EL_SIDE.w / 2 + 40), SIDE_C.y).setDepth(D.car));
+    const x0 = this.wx(GAME_WIDTH + EL_SIDE.w / 2 + 40);
+    const car = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.car));
     this.car = car;
+    this.front?.destroy();
+    this.front = this.add(scene.add.container(x0, SIDE_C.y).setDepth(D.front));
     car.add(scene.add.image(-EL_SIDE.w / 2, -EL_SIDE.h / 2, 'elSide', Assets.frame('elSide', 'main')).setOrigin(0));
     // the blood pool on the floor (drawn in front of their feet)
     if (!scene.textures.exists(POOL_KEY)) scene.textures.createCanvas(POOL_KEY, this.level.length * 2, 12);
     this.poolTex = scene.textures.get(POOL_KEY) as Phaser.Textures.CanvasTexture;
     this.level.fill(0);
-    this.pool = scene.add.image(this.lu(EL_SIDE.left), this.lv(EL_SIDE.floor - 12), POOL_KEY).setOrigin(0);
+    this.pool = scene.add.image(this.lu(EL_SIDE.left), this.lv(EL_SIDE.floor - 11), POOL_KEY).setOrigin(0);
     this.drawPool();
     const n = Math.round(randIn(T.riders));
-    this.riders = [];
+    const top = Math.round(n * T.stacked);
+    const floor: Rider[] = [];
+    const rs: Rider[] = [];
     for (let i = 0; i < n; i++) {
       const v = (Math.random() * CIVILIAN_VARIANTS.length) | 0;
-      const u = EL_SIDE.left + 12 + Math.random() * (EL_SIDE.right - EL_SIDE.left - 30);
-      const s = scene.add.sprite(this.lu(u), this.lv(EL_SIDE.floor), `civ${v}`).setOrigin(0.5, 1).setScale(2).play(`civ${v}_panic`);
+      const k = Math.random();
+      let lane: 0 | 1 | 2 = k < T.lanes[0] ? 0 : k < T.lanes[0] + T.lanes[1] ? 1 : 2;
+      let u = EL_SIDE.left + 7 + Math.random() * (EL_SIDE.right - EL_SIDE.left - 22);
+      let on: Rider | null = null;
+      if (i >= n - top && floor.length) {
+        on = floor[(Math.random() * floor.length) | 0];
+        lane = on.lane;
+        u = on.u + (Math.random() * 6 - 3);
+      }
+      const s = scene.add.sprite(0, 0, `civ${v}`).setOrigin(0.5, 1).setScale(2).play(`civ${v}_panic`);
       s.anims.setProgress(Math.random());
-      this.riders.push({ s, u, h: 0, vu: 0, vh: 0, hp: T.hp, squash: 0, knocked: -9 });
+      s.setFlipX(Math.random() < 0.5);
+      const r: Rider = { s, v, u, lane, on, h: 0, vh: 0, hp: T.hp, squash: 0, smear: 0 };
+      rs.push(r);
+      if (!on) floor.push(r);
     }
-    car.add(this.riders.map((r) => r.s));
+    // back to front: the back wall's riders, the finger's path, then (in front of the finger) the front wall's
+    rs.sort((a, b) => a.lane - b.lane || (a.on ? 1 : 0) - (b.on ? 1 : 0));
+    for (const r of rs) (r.lane === 2 ? this.front : car).add(r.s);
+    this.riders = rs;
     car.add(this.pool);
     this.carTotal = n;
     this.carSquished = 0;
     this.tilt = 0;
     this.tiltVel = 0;
-    scene.tweens.add({ targets: car, x: this.wx(SIDE_C.x), duration: T.roll * 1000, ease: 'Quad.Out' });
+    this.placeRiders();
+    scene.tweens.add({ targets: [car, this.front], x: this.wx(SIDE_C.x), duration: T.roll * 1000, ease: 'Quad.Out' });
     this.h.sfx.play('rumble', { x: car.x, vol: 0.6 });
   }
 
-  /** The hand and finger: rides the car's tilt, outside its open right end. */
+  /** The hand and finger, one piece, 3x: rides the car's tilt, in from its open right end. */
   private buildRig() {
     const { scene } = this.h;
-    const key = this.handTexture();
     const rig = this.add(scene.add.container(this.wx(SIDE_C.x), SIDE_C.y).setDepth(D.rig));
     this.rig = rig;
-    this.tip = scene.add.image(0, 0, key, 'tip').setOrigin(0).setScale(2);
-    this.shaft = scene.add.image(0, 0, key, 'shaft').setOrigin(0).setScale(2);
-    this.hand = scene.add.image(0, 0, key, 'hand').setOrigin(0).setScale(2);
-    rig.add([this.shaft, this.hand, this.tip]);
-    this.tipU = EL_SIDE.right + 60;
+    this.hand = scene.add.image(0, 0, this.handTexture()).setOrigin(0).setScale(HAND.scale);
+    rig.add(this.hand);
+    this.tipU = TIP_REST + 40;
     this.tipV = 0;
     this.placeFinger();
   }
 
   private placeFinger() {
-    const y = Math.round(this.lv(EL_SIDE.floor - 12) - HAND.fingerY * 2);
-    const tip = Math.round(this.tipU);
-    // the hand stops at the car's end; past that the finger reaches in on its own
-    const handU = Math.max(EL_SIDE.right + 8, tip + HAND.tipW * 2 + 8);
-    const len = handU - tip - HAND.tipW * 2;
-    this.tip.setPosition(this.lu(tip), y);
-    this.shaft.setPosition(this.lu(tip + HAND.tipW * 2), y).setScale(Math.max(1, len), 2);
-    this.hand.setPosition(this.lu(handU), y);
+    this.hand.setPosition(Math.round(this.lu(this.tipU)), Math.round(this.lv(FINGER_V) - HAND.fingerY * HAND.scale));
   }
 
   // ------------------------------------------------------------------ loop
@@ -246,7 +268,7 @@ export class ElTrain extends MiniGame {
           this.buildRig();
           this.hookParticles();
           this.go('car');
-          this.showHint('A / D TILT   F SHOVE YOUR FINGER IN');
+          this.showHint('A: FINGER IN   D: FINGER OUT');
           this.hint = true;
         }
         break;
@@ -282,115 +304,141 @@ export class ElTrain extends MiniGame {
     const { input } = this.h;
     const car = this.car;
     if (!car || !this.rig) return;
-    // tilt: A / D lean the car on a spring (it sloshes back)
-    const target = live ? (input.down('left') ? -T.tilt : 0) + (input.down('right') ? T.tilt : 0) : 0;
-    const was = this.tiltVel;
+    // the finger: A pushes it in (slower the more it's pushing), D pulls it out
+    const dir = live ? (input.down('left') ? 1 : 0) - (input.down('right') ? 1 : 0) : 0;
+    const want = dir > 0 ? T.speed / (1 + T.resist * this.load) : dir < 0 ? -T.outSpeed : 0;
+    this.tipV += (want - this.tipV) * Math.min(1, dt * 12);
+    // the car rocks with it: counterclockwise going in, clockwise coming out
+    const target = -this.tipV * T.tiltPerSpeed;
     this.tiltVel += ((target - this.tilt) * T.tiltStiff - this.tiltVel * T.tiltDamp) * dt;
     this.tilt += this.tiltVel * dt;
     car.rotation = this.tilt;
+    this.front?.setPosition(car.x, car.y).setRotation(this.tilt);
     this.rig.setPosition(car.x, car.y).setRotation(this.tilt);
-    const jerk = Math.abs(this.tiltVel - was) / Math.max(dt, 1e-3);
-    // the finger: F shoves it in, it always slides back out
-    const pressed = live && input.pressed('mini');
-    if (pressed) this.tipV = Math.min(T.maxSpeed, Math.max(0, this.tipV) + T.push);
-    this.tipV -= T.pull * dt;
-    this.tipU -= this.tipV * dt;
-    const rest = EL_SIDE.right + 14;
-    if (this.tipU > rest) {
-      this.tipU = rest;
-      this.tipV = Math.max(0, this.tipV);
-    }
-    this.moveRiders(dt, jerk, pressed);
+    const was = this.tipU;
+    if (this.phase === 'car') this.tipU = Phaser.Math.Clamp(this.tipU - this.tipV * dt, TIP_MIN, TIP_REST);
+    this.moveRiders(dt, this.tipU - was, dir > 0);
     this.placeFinger();
     this.flowPool(dt);
     this.drawPool();
     if (live && this.carDone()) this.nextCar();
   }
 
-  private moveRiders(dt: number, jerk: number, pressed: boolean) {
-    const g = T.gravity;
-    const along = g * Math.sin(this.tilt);
-    const down = g * Math.cos(this.tilt);
+  /**
+   * The riders: the ones in the finger's path get shoved ahead of the tip (and now and then slip
+   * aside); the ones it slides past are pinned to a wall and dragged along, rubbed raw; a pile
+   * pushed into the far wall gets squeezed. `du` is how far the tip moved (negative = in).
+   */
+  private moveRiders(dt: number, du: number, pushing: boolean) {
     const rs = this.riders;
+    const uL = EL_SIDE.left + 5;
+    const slide = T.slide * Math.sin(this.tilt) * dt;
+    let load = 0;
+    // shoulders: anyone whose ride burst drops down
     for (const r of rs) {
-      if (r.h > 0 || r.vh > 0) {
-        r.vh -= down * dt;
-        r.h += r.vh * dt;
-        if (r.h <= 0) {
-          r.h = 0;
-          r.vh = 0;
-        }
-      } else if (jerk > 25 && Math.random() < 0.2) {
-        r.vh = T.hop * (0.5 + Math.random());
+      if (r.on && !rs.includes(r.on)) {
+        r.on = null;
+        r.h = SHOULDERS;
+        r.vh = 0;
       }
-      r.vu += along * dt;
-      if (r.h === 0) r.vu -= Math.sign(r.vu) * Math.min(Math.abs(r.vu), T.friction * dt);
-      r.vu = Phaser.Math.Clamp(r.vu, -220, 220);
-      r.u += r.vu * dt;
+      if (r.h > 0 || r.vh !== 0) {
+        r.vh -= T.gravity * dt;
+        r.h = Math.max(0, r.h + r.vh * dt);
+        if (r.h === 0) r.vh = 0;
+      }
     }
-    if (!rs.length) return;
-    // keep them apart, between the far wall and the fingertip (or the near wall)
-    const half = 6;
-    const uL = EL_SIDE.left + half;
-    const uR = Math.min(this.tipU, EL_SIDE.right) - half;
-    rs.sort((a, b) => a.u - b.u);
-    const n = rs.length;
-    const fingerIn = this.tipU < EL_SIDE.right;
+    // pinned to the walls alongside the finger: dragged and rubbed
+    for (const r of rs) {
+      if (r.lane === 1 || r.on) continue;
+      if (r.u > this.tipU - 4) {
+        load += T.rubLoad;
+        const was = r.u;
+        r.u = Math.max(uL, r.u + (du < 0 ? du * T.drag : du * T.dragOut));
+        // against the far wall they can't give way: the finger grinds them
+        const rub = Math.abs(du - (r.u - was)) + (pushing && r.u <= uL + 2 ? T.grind * dt : 0);
+        r.hp -= rub * T.rub;
+        r.squash = Math.min(1, r.squash + rub * 0.05);
+        r.smear += rub;
+        if (r.smear > 3) {
+          r.smear = 0;
+          this.smearAt(r.u + (Math.random() * 6 - 3), EL_SIDE.floor - 6 - Math.random() * 16);
+        }
+      } else {
+        r.u = Phaser.Math.Clamp(r.u + slide, uL, EL_SIDE.right - 8);
+        r.squash = Math.max(0, r.squash - dt);
+      }
+    }
+    // the finger's path: shoved ahead of the tip, piling up against the far wall
+    const path = rs.filter((r) => r.lane === 1 && !r.on && r.h === 0).sort((a, b) => a.u - b.u);
+    for (const r of path) r.u = Phaser.Math.Clamp(r.u + slide, uL, EL_SIDE.right - 8);
+    const n = path.length;
+    let shoved = 0;
     for (let i = n - 1; i >= 0; i--) {
-      const cap = i === n - 1 ? uR : rs[i + 1].u - T.space;
-      if (rs[i].u > cap) {
-        // shoved by the fingertip (or by the one it shoved)
-        if (fingerIn && this.tipV > 30) {
-          // a fresh hit (not already moving with the finger) knocks them about
-          if (i === n - 1 && this.time > rs[i].knocked + 0.3 && rs[i].vu > -this.tipV + 40) {
-            rs[i].knocked = this.time;
-            rs[i].hp -= (T.knock * this.tipV) / T.maxSpeed;
-            if (rs[i].h === 0) rs[i].vh = T.hop * 0.6;
-          }
-          rs[i].vu = Math.min(rs[i].vu, -this.tipV);
-        } else rs[i].vu = Math.min(rs[i].vu, 0);
-        rs[i].u = cap;
-      }
+      const cap = i === n - 1 ? this.tipU - 5 : path[i + 1].u - T.space;
+      if (path[i].u > cap) {
+        path[i].u = cap;
+        shoved++;
+      } else break;
     }
-    if (rs[0].u < uL) {
-      // the pile doesn't fit between the wall and the finger: squeeze
-      let space = n > 1 ? (uR - uL) / (n - 1) : uR - uL;
-      const least = n > 1 ? T.squeezed : -4;
-      if (space < least) {
-        this.tipU = (n > 1 ? uL + (n - 1) * T.squeezed : uL - 4) + half;
-        this.tipV = Math.min(this.tipV, 0);
-        space = least;
+    load += shoved;
+    if (shoved && n && path[0].u < uL) {
+      // the pile doesn't fit: squeeze it (worst at the fingertip), and it holds the finger back
+      const k = n - shoved;
+      const spaceFor = (this.tipU - 5 - uL) / Math.max(1, shoved - 1);
+      let space = shoved > 1 ? spaceFor : 0;
+      if (space < T.squeezed) {
+        this.tipU = uL + 5 + (shoved - 1) * T.squeezed;
+        space = T.squeezed;
       }
-      const squash = n > 1 ? Phaser.Math.Clamp(1 - space / T.space, 0, 1) : 1;
-      rs.forEach((r, i) => {
-        r.u = uL + i * Math.max(space, 0);
-        r.vu = 0;
-        // the ones right at the fingertip take the most
+      const squash = Phaser.Math.Clamp(1 - space / T.space, 0.3, 1);
+      for (let i = k; i < n; i++) {
         const w = Math.pow(T.falloff, n - 1 - i);
+        const r = path[i];
+        r.u = uL + (i - k) * space;
         r.squash = squash * (0.4 + 0.6 * w);
-        r.hp -= w * (T.crush * squash * dt + (pressed ? T.pressHit * (0.5 + squash) : 0));
-      });
-      if (pressed && Math.random() < 0.4) this.h.popups.squeal(Math.random() < 0.5 ? 'SQUEEZE!' : 'EEK!', this.world(rs[n - 1].u, EL_SIDE.floor - 30).x, this.world(rs[n - 1].u, EL_SIDE.floor - 30).y);
+        if (du < 0) r.hp -= w * T.crush * squash * dt * 2;
+        r.hp -= w * T.crush * squash * dt * 0.3;
+      }
+      if (du < 0 && Math.random() < dt * 3) {
+        const p = this.world(path[n - 1].u, EL_SIDE.floor - 28);
+        this.h.popups.squeal(Math.random() < 0.5 ? 'SQUEEZE!' : 'EEK!', p.x, p.y);
+      }
     } else {
-      for (let i = 0; i < n; i++) {
-        const floor = i === 0 ? uL : rs[i - 1].u + T.space;
-        if (rs[i].u < floor) {
-          rs[i].u = floor;
-          rs[i].vu = Math.max(rs[i].vu, 0);
-        }
-        rs[i].squash = Math.max(0, rs[i].squash - dt * 3);
-      }
+      for (const r of path) r.squash = Math.max(0, r.squash - dt * 2);
     }
-    for (const r of [...rs]) {
-      if (r.hp <= 0) {
-        this.burst(r);
-        continue;
-      }
+    // shoved riders now and then slip aside, to a wall, and the finger slides past them
+    for (let i = n - shoved; i < n; i++) {
+      if (du < 0 && Math.random() < T.slip * dt) this.toLane(path[i], Math.random() < 0.55 ? 0 : 2);
+    }
+    this.load = load;
+    for (const r of [...rs]) if (r.hp <= 0) this.burst(r);
+    this.placeRiders();
+  }
+
+  private toLane(r: Rider, lane: 0 | 2) {
+    r.lane = lane;
+    const from = r.s.parentContainer;
+    from?.remove(r.s);
+    if (lane === 2) this.front?.add(r.s);
+    else this.car?.addAt(r.s, 1 + this.stains);
+  }
+
+  private placeRiders() {
+    const t = this.time;
+    for (const r of this.riders) {
+      const base = r.on ? EL_SIDE.floor - LANE_LIFT[r.lane] - SHOULDERS : EL_SIDE.floor - LANE_LIFT[r.lane];
+      const jig = r.squash > 0.2 ? Math.round(Math.sin(t * 60 + r.u) * r.squash) : 0;
+      const u = r.on ? r.on.u + (r.u - r.on.u) * 0.2 : r.u;
       r.s
-        .setPosition(Math.round(this.lu(r.u)), Math.round(this.lv(EL_SIDE.floor - r.h)))
-        .setScale(2 * (1 - r.squash * 0.45), 2 * (1 + r.squash * 0.15))
-        .setFlipX(r.vu < -5 ? true : r.vu > 5 ? false : r.s.flipX);
+        .setPosition(Math.round(this.lu(u)) + jig, Math.round(this.lv(base - r.h)))
+        .setScale(2 * (1 - r.squash * 0.4), 2 * (1 - r.squash * 0.15));
     }
+  }
+
+  /** A streak of blood on the wall where someone got rubbed along. */
+  private smearAt(u: number, v: number) {
+    const p = this.world(u, v);
+    this.stain(p.x, p.y, Math.random() < 0.6 ? P.blood : P.bloodDark, true);
   }
 
   /** Car px → world. */
@@ -413,21 +461,28 @@ export class ElTrain extends MiniGame {
     return { u: dx * c + dy * s + EL_SIDE.w / 2, v: -dx * s + dy * c + EL_SIDE.h / 2 };
   }
 
+  /** Popped: a fountain of gore, and a flattened body left where they were. */
   private burst(r: Rider) {
-    const { fx, popups, events, cam, hitStop } = this.h;
-    const p = this.world(r.u, EL_SIDE.floor - 10);
-    fx.blood(p.x, p.y, 50, 210, 0, 1.3);
-    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, 0, 150);
+    const { scene, fx, popups, events, cam, hitStop } = this.h;
+    const p = this.world(r.u, EL_SIDE.floor - LANE_LIFT[r.lane] - 10 - (r.on ? SHOULDERS : 0));
+    fx.blood(p.x, p.y, 70, 240, 0, 1.6);
+    fx.bloodFountain(p.x, p.y, T.fountain);
+    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, -0.4, 170);
+    fx.gibs(p.x, p.y, (Math.random() * 5) | 0, 0.4, 170);
     popups.word('squish', p.x, p.y - 22);
     events.emitT('kill', 1, false);
     events.emitT('score', Score.squish * 2, p.x, p.y - 12);
-    cam.shake(0.3);
+    cam.shake(0.35);
     hitStop.trigger(3);
     const c = Math.floor((r.u - EL_SIDE.left) / 2);
     for (let i = -3; i <= 3; i++) {
       const k = c + i;
       if (k >= 0 && k < this.level.length) this.level[k] = Math.min(T.poolMax, this.level[k] + T.burstPool / 7);
     }
+    // what's left: flat on the floor where they stood
+    const flat = scene.add.image(Math.round(this.lu(r.u)), Math.round(this.lv(EL_SIDE.floor - LANE_LIFT[r.lane])), `civ${r.v}`, Assets.frame(`civ${r.v}`, 'flat')).setOrigin(0.5, 1).setScale(2);
+    const box = r.s.parentContainer;
+    box?.addAt(flat, Math.max(1, box.getIndex(r.s)));
     r.s.destroy();
     this.riders.splice(this.riders.indexOf(r), 1);
     this.carSquished++;
@@ -435,8 +490,7 @@ export class ElTrain extends MiniGame {
 
   private carDone(): boolean {
     if (!this.riders.length) return true;
-    const deep = this.tipU <= EL_SIDE.left + 6 + (this.riders.length - 1) * T.squeezed + 20;
-    return deep && this.carSquished >= Math.ceil(this.carTotal * T.clearShare);
+    return this.tipU <= TIP_MIN + 3 && this.carSquished >= Math.ceil(this.carTotal * T.clearShare);
   }
 
   /** This car's done: the stragglers pop, the finger pulls out, the car rolls on, the next one comes. */
@@ -446,13 +500,13 @@ export class ElTrain extends MiniGame {
     for (const r of [...this.riders]) this.burst(r);
     this.banner(this.carNo === 0 ? 'NEXT CAR!' : 'LAST CAR!', 0.6);
     sfx.play('crunch', { x: this.car!.x });
-    scene.tweens.add({ targets: this, tipU: EL_SIDE.right + 60, duration: 300, ease: 'Quad.In' });
+    scene.tweens.add({ targets: this, tipU: TIP_REST + 60, duration: 300, ease: 'Quad.In', onUpdate: () => this.placeFinger() });
     this.tipV = 0;
     const car = this.car!;
     scene.time.delayedCall(450, () => {
       if (this.phase !== 'swap') return;
       scene.tweens.add({
-        targets: car,
+        targets: [car, this.front],
         x: this.wx(-EL_SIDE.w / 2 - 40),
         duration: T.roll * 1000,
         ease: 'Quad.In',
@@ -504,8 +558,8 @@ export class ElTrain extends MiniGame {
     return true;
   }
 
-  private stain(x: number, y: number, tint: number): boolean {
-    if (!this.car || this.stains > 600 || Math.random() < 0.3) return false;
+  private stain(x: number, y: number, tint: number, sure = false): boolean {
+    if (!this.car || this.stains > 900 || (!sure && Math.random() < 0.3)) return false;
     const p = this.local(x, y);
     if (p.u < 2 || p.u > EL_SIDE.w - 2 || p.v < 3 || p.v > EL_SIDE.floor - 1) return false;
     this.stains++;
