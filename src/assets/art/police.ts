@@ -1,4 +1,5 @@
-import { Palette as P } from '../../config/palette';
+import * as Phaser from 'phaser';
+import { Palette as P, hex } from '../../config/palette';
 import type { Pen } from '../Pen';
 
 /** The police cruiser (`police` sheet, 32x16, faces RIGHT, wheels on y=15): black and white, a light bar on the roof. */
@@ -50,17 +51,27 @@ export function drawWanted(pen: Pen, frame: string) {
   pen.outline(P.ink);
 }
 
-/** The light bar's glow (`siren` sheet, 56x32, drawn white: tinted red / blue and laid over the scene, half see-through, at runtime), dithered thinner outwards. */
-export const SIREN_FRAMES = ['glow'] as const;
+/** The light bar's glow: a smooth radial gradient (white, tinted red / blue at runtime), 56x32 game px, made at twice
+ * that and filtered smoothly so it isn't pixelated. Texture `sirenGlow`. */
+export const SIREN_GLOW = { key: 'sirenGlow', w: 56, h: 32, res: 2 } as const;
 
-export function drawSirenGlow(pen: Pen) {
-  const cx = 27.5;
-  const cy = 15.5;
-  for (let y = 0; y < 32; y++) {
-    for (let x = 0; x < 56; x++) {
-      const d = Math.hypot((x - cx) / 27, (y - cy) / 15);
-      const on = d < 0.35 || (d < 0.65 && (x + y) % 2 === 0) || (d < 1 && x % 2 === 0 && y % 2 === 0);
-      if (on) pen.px(x, y, P.white);
-    }
-  }
+export function makeSirenGlow(scene: Phaser.Scene): string {
+  const { key, w, h, res } = SIREN_GLOW;
+  if (scene.textures.exists(key)) return key;
+  const tex = scene.textures.createCanvas(key, w * res, h * res)!;
+  const ctx = tex.getContext();
+  // a circle squashed into an ellipse
+  ctx.setTransform(1, 0, 0, h / w, 0, 0);
+  const r = (w * res) / 2;
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  const c = hex(P.white);
+  g.addColorStop(0, c + 'ff');
+  g.addColorStop(0.35, c + 'aa');
+  g.addColorStop(0.7, c + '33');
+  g.addColorStop(1, c + '00');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w * res, w * res);
+  tex.refresh();
+  tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+  return key;
 }

@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
+import { SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
 import { Depth } from '../config/game';
 import { Palette as P } from '../config/palette';
 
@@ -74,7 +75,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
 
   private flashLights(blue: boolean, on: boolean) {
     if (!this.glow) {
-      this.glow = this.scene.add.image(0, 0, 'siren', Assets.frame('siren', 'glow')).setDepth(Depth.vehicles - 0.5);
+      this.glow = this.scene.add.image(0, 0, makeSirenGlow(this.scene)).setScale(1 / SIREN_GLOW.res).setDepth(Depth.vehicles - 0.5);
       this.once(Phaser.GameObjects.Events.DESTROY, () => this.glow?.destroy());
     }
     // over the lamp that's lit (the bar sits at x 12-18, y 3-4 in the frame, which faces right)
@@ -82,7 +83,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.glow
       .setPosition(Math.round(this.x + (fx - 16) * (this.flipX ? -1 : 1)), Math.round(this.y - 12))
       .setTint(blue ? P.glass : P.bloodLight)
-      .setAlpha(on ? 0.75 : 0.35)
+      .setAlpha(on ? 0.8 : 0.45)
       .setVisible(true);
   }
 
