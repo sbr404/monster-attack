@@ -3,7 +3,7 @@ import { Assets } from '../assets/AssetLoader';
 import { Palette as P } from '../config/palette';
 
 /**
- * Her face (a 64x64 texture, wider ones cropped to the middle) in a comic-panel frame: ink and white border, a drop
+ * Her face (a 64x64 texture, bigger ones cropped to the middle) in a comic-panel frame: ink and white border, a drop
  * shadow and stripes behind her in the mood's colours. Built about its centre (so it can pop and tilt); `W` is its size.
  */
 export function facePanel(scene: Phaser.Scene, key: string, mood: 'gloat' | 'happy' | 'angry'): { box: Phaser.GameObjects.Container; W: number } {
@@ -26,6 +26,7 @@ export function facePanel(scene: Phaser.Scene, key: string, mood: 'gloat' | 'hap
   for (let i = 0; i < 4; i++) parts.push(rect(shade, -h + B, -h + B + 6 + i * 16, S, 4));
   const tex = scene.textures.get(key).getSourceImage();
   const cx = Math.max(0, (tex.width - S) >> 1);
-  parts.push(scene.add.image(-h + B - cx, -h + B, key).setOrigin(0).setCrop(cx, 0, S, S));
+  const cy = Math.max(0, (tex.height - S) >> 1);
+  parts.push(scene.add.image(-h + B - cx, -h + B - cy, key).setOrigin(0).setCrop(cx, cy, S, S));
   return { box: scene.add.container(0, 0, parts), W };
 }

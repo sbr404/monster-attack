@@ -16,9 +16,11 @@ let shotId = 0;
  * one) and a happy one never does. Falls back to her portrait (`face_<id>`); null if she has neither.
  */
 export function reactionFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, mood: ReactionMood): string | null {
-  const key = (m: ReactionMood) => `react_${def.id}_${m}`;
-  if (mood === 'angry' && textures.exists(key('angry'))) return key('angry');
-  const pool = (['gloat', 'happy'] as const).map(key).filter((k) => textures.exists(k));
+  // every face she has for a mood (`react_<id>_<mood>_<n>`)
+  const keys = (m: ReactionMood) => [def.reactions?.[m] ?? []].flat().map((_, n) => `react_${def.id}_${m}_${n}`).filter((k) => textures.exists(k));
+  const angry = keys('angry');
+  if (mood === 'angry' && angry.length) return angry[(Math.random() * angry.length) | 0];
+  const pool = [...keys('gloat'), ...keys('happy')];
   if (pool.length) return pool[(Math.random() * pool.length) | 0];
   return textures.exists(`face_${def.id}`) ? `face_${def.id}` : null;
 }

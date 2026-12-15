@@ -170,8 +170,11 @@ export interface CharacterDef {
   skin: FistTone;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
-  /** Reaction-shot faces (64x64 PNGs, texture `react_<id>_<mood>`); a missing mood shows `face`. */
-  reactions?: Partial<Record<ReactionMood, string>>;
+  /**
+   * Reaction-shot faces (64x64 PNGs, bigger ones cropped to the middle; textures `react_<id>_<mood>_<n>`), one or more per
+   * mood (a random one each time); a missing mood shows `face`.
+   */
+  reactions?: Partial<Record<ReactionMood, string | string[]>>;
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
   /** Apartment Squish: her own pointing hand + fingertip (else the shared `sprites/hands/` pair). */
@@ -191,7 +194,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'maxine',
     skin: 'light',
     face: 'sprites/maxine/face.png',
-    reactions: { gloat: 'sprites/maxine/faces/cackle.png', happy: 'sprites/maxine/faces/laugh.png', angry: 'sprites/maxine/faces/shout.png' },
+    reactions: {
+      gloat: 'sprites/maxine/faces/cackle.png',
+      happy: 'sprites/maxine/faces/laugh.png',
+      angry: ['sprites/maxine/faces/shout.png', 'sprites/maxine/faces/snarl.png', 'sprites/maxine/faces/growl.png'],
+    },
     faceMouth: { x: 32, y: 51 },
     mouth: { url: 'sprites/maxine/mouth.png', x: 35, y: 47 },
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
@@ -274,7 +281,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
-    reactions: { gloat: 'sprites/jasiri/faces/laugh.png', happy: 'sprites/jasiri/faces/grin.png' },
+    reactions: {
+      gloat: 'sprites/jasiri/faces/laugh.png',
+      happy: 'sprites/jasiri/faces/grin.png',
+      angry: ['sprites/jasiri/faces/shout.png', 'sprites/jasiri/faces/scream.png', 'sprites/jasiri/faces/gasp.png'],
+    },
     faceMouth: { x: 30, y: 51 },
     mouth: { url: 'sprites/jasiri/mouth.png', x: 37, y: 45 },
     faceLift: 5,
@@ -357,6 +368,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'fernanda',
     skin: 'dark',
     face: 'sprites/fernanda/face.png',
+    reactions: {
+      gloat: ['sprites/fernanda/faces/gloat.png', 'sprites/fernanda/faces/cackle.png'],
+      happy: 'sprites/fernanda/faces/laugh.png',
+      angry: 'sprites/fernanda/faces/shout.png',
+    },
     faceMouth: { x: 35, y: 54 },
     // no fist art of her own yet: borrows Jasiri's (dark skin)
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
