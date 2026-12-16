@@ -121,7 +121,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private leapVx = 0;
   private climbTime = 0;
   /** Super attack in progress: dash (Maxine) or blast wind-up (Jasiri). */
-  private dash: { dir: number; left: number } | null = null;
+  /** The dash super under way: direction, distance left, buildings it has already hit. */
+  private dash: { dir: number; left: number; hit: Set<object> } | null = null;
   private blastTimer = -1;
   /** Inhale super (Ruòqiáng): people in flight to her mouth, the tally, the gust clock. */
   private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; peel: number; emptied: boolean; chewing: boolean; bite: number; bites: number; swallowed: boolean } | null = null;
@@ -1702,7 +1703,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sfx?.play('power', { x: this.x });
     if (this.def.superAttack.kind === 'dash') {
       this.sfx?.play('woosh', { x: this.x, rate: 0.7 });
-      this.dash = { dir: this.facing, left: this.T.dashDistance };
+      this.dash = { dir: this.facing, left: this.T.dashDistance, hit: new Set() };
       this.d.hitStop.trigger(3);
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
@@ -1993,9 +1994,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const x0 = b.x - 4;
     const x1 = b.right + 4;
     for (const bld of this.d.destruction.buildings) {
-      if (bld.floors.length && !bld.doomed && bld.right > x0 && bld.x < x1) {
-        bld.doomed = true;
-        this.d.destruction.levelBuilding(bld, 70);
+      if (bld.floors.length && !bld.doomed && !dash.hit.has(bld) && bld.right > x0 && bld.x < x1) {
+        dash.hit.add(bld);
+        this.d.destruction.superHit(bld, 70, dash.dir);
         this.d.popups.word('punch', bld.x + bld.width / 2, GROUND_Y - 50);
       }
     }
@@ -2052,9 +2053,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const right = cam.worldView.right + 20;
     for (const bld of this.d.destruction.buildings) {
       if (!bld.floors.length || bld.doomed || bld.right < left || bld.x > right) continue;
-      bld.doomed = true;
+      if (!bld.minigame || bld.minigame.spent) bld.doomed = true;
       const near = Phaser.Math.Clamp(cx, bld.x, bld.right);
-      this.scene.time.delayedCall(delay(near, GROUND_Y - 20), () => this.d.destruction.levelBuilding(bld, 60));
+      this.scene.time.delayedCall(delay(near, GROUND_Y - 20), () => this.d.destruction.superHit(bld, 60, Math.sign(near - cx)));
     }
     for (const c of this.d.crowd.inRect(left, -200, right - left, 600, true)) {
       this.scene.time.delayedCall(delay(c.x, c.y), () => c.mode !== 'dead' && this.d.crowd.splat(c, Math.sign(c.x - cx) || 1, 260));
@@ -2111,7 +2112,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const r = reach;
     for (const c of this.d.crowd.inRect(this.x - r, this.y - 16, r * 2, 18, false)) this.d.crowd.squish(c);
     for (const v of this.d.traffic.inRect(this.x - r, this.y - 20, r * 2, 22, ['drive', 'wreck'])) this.d.traffic.stomp(v);
-    if (target) this.d.destruction.levelBuilding(target);
+    if (target) this.d.destruction.superHit(target);
     else this.d.popups.text('...NOTHING TO SMASH?', this.x, this.body.y - 20, P.silver);
   }
 

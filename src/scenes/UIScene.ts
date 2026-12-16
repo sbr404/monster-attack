@@ -4,7 +4,7 @@ import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
 import { makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import type { Announcement } from '../systems/ComboSystem';
@@ -24,7 +24,7 @@ const DEV_DEPTH = 1000;
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
 /** News ticker: bar height (px) and crawl speed (px/s). */
-const TICKER_H = 9;
+const TICKER_H = CameraTuning.tickerH;
 /** The letterbox covers the ticker; mini-game HUD bits sit above it. */
 const BAR_DEPTH = 5;
 const TICKER_SPEED = 42;

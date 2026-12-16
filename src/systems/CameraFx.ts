@@ -104,9 +104,18 @@ export class CameraFx {
     return this.zoom;
   }
 
-  /** Scroll Y that puts the street at the bottom of the view at the current zoom (0 at zoom 1). */
+  /** Scroll Y that puts the street at the bottom of the view at the current zoom (0 at zoom 1), lowered by `streetDrop`. */
   get streetY(): number {
-    return GAME_HEIGHT / 2 - GAME_HEIGHT / (2 * this.zoom);
+    return GAME_HEIGHT / 2 - GAME_HEIGHT / (2 * this.zoom) + this.streetDrop;
+  }
+
+  /**
+   * Zoomed out, the news ticker would hide most of the (now thin) street: the view drops by up to the ticker's height
+   * (in world px) so the whole street shows above it, easing in with the zoom.
+   */
+  get streetDrop(): number {
+    const k = Math.max(0, Math.min(1, (1 - this.zoom) / (1 - CameraTuning.wideZoom)));
+    return Math.round((CameraTuning.tickerH / this.zoom) * k);
   }
 
   /** `topY` = world Y of the top of the giant's head; `size` = her size (grown big, the view widens). */

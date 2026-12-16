@@ -49,7 +49,7 @@ export class Tutorial {
     private registry: Phaser.Data.DataManager,
     events: GameEvents,
     private steps: TutorialStep[],
-    private hooks: { crowd: CrowdSystem; traffic: TrafficSystem; charge: () => void },
+    private hooks: { crowd: CrowdSystem; traffic: TrafficSystem; charge: () => void; miniLeft?: (id: string, x: number) => boolean },
   ) {
     registry.set('tutorial', null);
     events.onT('act', (k) => this.onAct(k));
@@ -95,6 +95,8 @@ export class Tutorial {
       if (this.explain <= 0) this.next();
       return;
     }
+    // a "NEW:" mini-game card whose building is gone (wrecked before she tried it): drop it, or never show it
+    if (s.done.includes('mini') && this.tick <= 0 && this.hooks.miniLeft && !this.hooks.miniLeft(s.id, s.at)) return this.next();
     if (busy) {
       if (this.shown && this.tick <= 0) this.registry.set('tutorial', null);
       return;

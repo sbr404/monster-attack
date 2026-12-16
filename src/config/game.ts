@@ -57,6 +57,8 @@ export const TutorialTuning = {
   timeout: 16,
   /** Seconds a mini-game's explainer card stays up once it has started. */
   explainTime: 4,
+  /** A "NEW:" mini-game step goes away once no unplayed mini-game of its kind is left within this many px of its `at`. */
+  miniRange: 700,
   tickHold: 0.9,
   slide: 0.25,
   /** People / a car brought in for a step: this far ahead of her (px). */
@@ -205,6 +207,12 @@ export const ThrowTuning = {
   carRadius: 12,
   personDamage: 4,
   personRadius: 6,
+};
+
+/** Super attacks on buildings that house a mini-game not played yet: this share of each storey's facade is knocked
+ * out or cracked, but no storey comes down. */
+export const SuperTuning = {
+  batter: 0.5,
 };
 
 /** Levels: the city is won once this share of all its storeys is gone. */
@@ -491,6 +499,8 @@ export const CameraTuning = {
   /** Grown past this size, the camera pulls back to `wideZoom` (street and head both in view). */
   wideAt: 1.5,
   wideZoom: 0.5,
+  /** The HUD's news ticker (screen px): zoomed out, the street is lifted above it. */
+  tickerH: 9,
   /** How fast the zoom eases (per second). */
   zoomEase: 4,
 };

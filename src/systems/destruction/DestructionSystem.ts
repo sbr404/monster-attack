@@ -3,7 +3,7 @@ import { Assets } from '../../assets/AssetLoader';
 import { STYLE_DEBRIS, type BuildingStyle } from '../../assets/art/tiles';
 import { RUBBLE_PARTS, rubbleFrame } from '../../assets/art/rubble';
 import { Building, type TileHit } from '../../entities/Building';
-import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, World, BuildingTuning } from '../../config/game';
+import { CivilianTuning, Depth, FLOOR_COLLAPSE_RATIO, FLOOR_HEIGHT, GROUND_Y, ROWS_PER_FLOOR, Score, World, BuildingTuning, SuperTuning } from '../../config/game';
 import type { CameraFx } from '../CameraFx';
 import type { GameEvents } from '../GameEvents';
 import type { HitStop } from '../HitStop';
@@ -203,6 +203,46 @@ export class DestructionSystem {
   }
 
   // ---------------------------------------------------------------- collapse
+
+  /**
+   * A super attack hits a building: leveled, unless it houses a mini-game that hasn't been played. That one is only
+   * battered (`SuperTuning.batter` of its facade knocked out or cracked) and every storey stays up. True if leveled.
+   */
+  superHit(b: Building, intervalMs = 140, dir = 0): boolean {
+    if (!b.minigame || b.minigame.spent) {
+      b.doomed = true;
+      this.levelBuilding(b, intervalMs);
+      return true;
+    }
+    this.batter(b, dir);
+    return false;
+  }
+
+  /** Knock out / crack about half the facade, without letting any storey reach its collapse point. */
+  private batter(b: Building, dir: number) {
+    const colors = STYLE_DEBRIS[b.style];
+    for (const floor of b.floors) {
+      const tiles = floor.tiles.flat().filter((t) => t.state < 3);
+      const total = floor.tiles.flat().length;
+      // holes allowed before this storey would give way
+      let holes = Math.max(0, Math.ceil(total * FLOOR_COLLAPSE_RATIO) - 1 - (total - tiles.length));
+      Phaser.Utils.Array.Shuffle(tiles);
+      for (const t of tiles.slice(0, Math.round(tiles.length * SuperTuning.batter))) {
+        if (holes > 0 && Math.random() < 0.6) {
+          holes--;
+          t.hp = 0;
+          t.state = 3;
+        } else {
+          t.hp = Math.max(1, Math.min(t.hp, Math.ceil(t.maxHp * 0.3)));
+          t.state = 2;
+        }
+        b.refreshTile(t);
+      }
+      const y = floor.y + (floor.tiles.length * 8) / 2;
+      this.fx.debris(b.x + b.width / 2, y, colors, 16, 150, dir);
+      this.fx.dust(b.x + b.width / 2, y, 6, 4, 30);
+    }
+  }
 
   /** Super attack: bring a whole building down, storey after storey from the top. */
   levelBuilding(b: Building, intervalMs = 140) {

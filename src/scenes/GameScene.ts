@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, World } from '../config/game';
+import { CameraTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -136,7 +136,8 @@ export class GameScene extends Phaser.Scene {
     const sub = this.def.backdrop === 'suburb';
     this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, sub ? 'hillsFar' : 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
     this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, sub ? 'hillsNear' : 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
-    this.add.tileSprite(0, GROUND_Y, World.width, 20, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
+    // (taller than the 20 px street: zoomed out, the camera drops and the band below it sits behind the ticker)
+    this.add.tileSprite(0, GROUND_Y, World.width, 20 + CameraTuning.tickerH * 3, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
 
     this.physics.world.setBounds(0, -400, World.width, GROUND_Y + 400);
 
@@ -203,6 +204,8 @@ export class GameScene extends Phaser.Scene {
     this.garages = this.destruction.buildings.filter((b) => b.style === 'garage').map((b) => new Garage(this, b));
     this.flats = this.flatBuildings.map((b) => new Flat(this, b));
     const stations = this.def.eltrain.map((x) => new ElStation(this, x));
+    // mini-game buildings stand up to supers (until they've been played)
+    for (const m of [...this.bars, ...this.towers, ...this.garages, ...this.flats]) m.building.minigame = m;
     this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats, ...stations];
     this.fx = fx;
     this.runner = new MiniGameRunner({
@@ -319,7 +322,12 @@ export class GameScene extends Phaser.Scene {
     this.stats = new LevelStats(this.registry, events);
     this.reactions = new Reactions(this.registry, events, this.monster.def, this.textures);
     this.tutorial = this.def.tutorial
-      ? new Tutorial(this.registry, events, this.def.tutorial, { crowd: this.crowd, traffic: this.traffic, charge: () => this.monster.addCharge(this.monster.def.superAttack.kills) })
+      ? new Tutorial(this.registry, events, this.def.tutorial, {
+          crowd: this.crowd,
+          traffic: this.traffic,
+          charge: () => this.monster.addCharge(this.monster.def.superAttack.kills),
+          miniLeft: (id, x) => this.miniLeft(id, x),
+        })
       : null;
     this.input2 = input;
     this.sfx = sfx;
@@ -387,6 +395,21 @@ export class GameScene extends Phaser.Scene {
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
     const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
     return Math.min(1, 1 - standing / this.storeys + Math.min(LevelTuning.killCap, people / LevelTuning.killsPerPercent / 100));
+  }
+
+  /** A "NEW:" tutorial step's mini-game (by step id): is one still there to play near `x`? */
+  private miniLeft(id: string, x: number): boolean {
+    const kinds: Record<string, readonly Interactable[]> = {
+      newGarage: this.garages,
+      newBar: this.bars,
+      newLunch: this.towers,
+      newSubway: this.entrances,
+      newTrain: this.interactables.filter((m) => m instanceof ElStation),
+      newFlat: this.flats,
+    };
+    const list = kinds[id];
+    if (!list) return true;
+    return list.some((m) => !m.spent && Math.abs(m.x - x) < TutorialTuning.miniRange);
   }
 
   /** Run a cutscene (`content/cutscenes.ts`); an unknown id just calls `then`. */
@@ -566,7 +589,7 @@ export class GameScene extends Phaser.Scene {
     for (const [layer, lift, px, py] of [[this.skylineFar, 4, 0.15, 0.15], [this.skylineNear, 14, 0.35, 0.3]] as const) {
       layer.tilePositionX = Math.round(sx * px);
       layer.setX(left - 1).setSize(w, 110);
-      layer.y = Math.round(oy + GROUND_Y - 110 + lift + down - sy * py);
+      layer.y = Math.round(oy + GROUND_Y - 110 + lift + down - this.camFx.streetDrop - sy * py);
     }
   }
 

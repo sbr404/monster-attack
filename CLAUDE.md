@@ -14,7 +14,7 @@ never reference existing monsters, games or franchises.
   `camFx.scrollX/scrollY`, never `cam.scrollX`; camera-fixed objects sit `GAME_WIDTH*(RES-1)/2` right, see `placeBackdrop`).
   Display zoom in half steps (`main.ts` `fitZoom`), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
   rises to keep the giant's head in view; grown past `CameraTuning.wideAt` it zooms out to `wideZoom` with the street
-  kept at the bottom, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
+  kept at the bottom, dropped by `streetDrop` so the whole street shows above the news ticker, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
 - **Arcade physics**: monster, civilians, vehicles (and future enemies).
 - **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
 - **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one
@@ -135,6 +135,10 @@ src/
   Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
   drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.
   Tuning `ElTrainTuning`.
+- Mini-game buildings (bars, Lunch Break towers, garages, flats) carry `Building.minigame` (their interactable): supers go
+  through `DestructionSystem.superHit`, which levels other buildings but only batters these (`SuperTuning.batter` of each
+  storey's facade, no storey falls) until the mini-game is spent. A "NEW:" tutorial card goes away once no unplayed
+  mini-game of its kind is left near its step (`GameScene.miniLeft`, `TutorialTuning.miniRange`).
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),

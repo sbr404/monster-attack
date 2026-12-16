@@ -129,8 +129,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
-- [ ] mini-game buildings take reduced damage from super attacks
-- [ ] "giga camera" (zoomed out when grown) cuts off too much of the street (maybe hidden behind the news ticker)
+- [x] mini-game buildings take reduced damage from super attacks (battered, storeys stay: `DestructionSystem.superHit`)
+- [x] "giga camera": zoomed out, the view drops so the whole street shows above the news ticker (`CameraFx.streetDrop`)
+- [x] a "NEW:" mini-game card goes away when its building is wrecked before she plays it
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
 - [ ] tutorial: playtest the trigger positions and texts

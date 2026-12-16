@@ -88,6 +88,8 @@ export class Building {
   stomps = 0;
   /** Mini-game scenery: takes stains and collapses, but holds nobody and scores nothing. */
   fake = false;
+  /** Houses a mini-game (bar, tower, garage, flat): until it's been played, a super only batters it (`DestructionSystem.superHit`). */
+  minigame: { spent: boolean } | null = null;
   floors: Floor[] = [];
   readonly width: number;
   /** Panicked people still inside (spill out when floors break). */
