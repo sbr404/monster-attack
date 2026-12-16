@@ -1091,10 +1091,11 @@ export class ElTrain extends MiniGame {
     const mouthKey = `mouth_${monster.def.id}`;
     const faceKey = `face_${monster.def.id}`;
     if (mouth && scene.textures.exists(mouthKey)) {
-      const img = scene.add.image(Math.round(cx - 64), FACE_TOP, mouthKey, 0).setOrigin(0).setScale(2);
+      const half = mouth.size ?? 64;
+      const img = scene.add.image(Math.round(cx - half), FACE_TOP, mouthKey, 0).setOrigin(0).setScale(2);
       face.add(img);
       this.faceImg = img;
-      this.mouthX = cx - 64 + mouth.x * 2;
+      this.mouthX = cx - half + mouth.x * 2;
       this.mouthY = FACE_TOP + mouth.y * 2;
     } else {
       if (scene.textures.exists(faceKey)) {

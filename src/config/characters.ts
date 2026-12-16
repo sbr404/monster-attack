@@ -183,8 +183,8 @@ export interface CharacterDef {
   hidden?: boolean;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
   faceMouth?: { x: number; y: number };
-  /** El Train finale: a 2-frame strip of 64x64 mouth close-ups (open, chomp; texture `mouth_<id>`) and where the mouth is in a frame. Without it the face portrait and a drawn mouth stand in. */
-  mouth?: { url: string; x: number; y: number };
+  /** El Train finale: a 2-frame strip of square mouth close-ups (open, chomp; texture `mouth_<id>`; `size` px, default 64) and where the mouth is in a frame. Without it the face portrait and a drawn mouth stand in. */
+  mouth?: { url: string; x: number; y: number; size?: number };
   /** Close-up fist PNGs (mini-games): `fist` seen from the front, `arm` the forearm behind it. Textures `fist_<id>` / `arm_<id>`. */
   fist?: { fist: string; arm: string; /** drawn this many times too big (integer): shrunk at load */ shrink?: number };
 }
@@ -368,8 +368,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'fernanda',
     skin: 'dark',
     face: 'sprites/fernanda/face.png',
-    // El Train finale: her shout (open) and face.png (chomp), cropped to 64x64
-    mouth: { url: 'sprites/fernanda/mouth.png', x: 33, y: 48 },
+    // El Train finale: her bloody bite (open, chomp), 80x80 frames
+    mouth: { url: 'sprites/fernanda/mouth.png', x: 41, y: 53, size: 80 },
     reactions: {
       gloat: ['sprites/fernanda/faces/gloat.png', 'sprites/fernanda/faces/cackle.png'],
       happy: 'sprites/fernanda/faces/laugh.png',

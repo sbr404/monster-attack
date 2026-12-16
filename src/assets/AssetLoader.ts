@@ -117,7 +117,7 @@ export const Assets = {
       for (const [mood, urls] of Object.entries(c.reactions ?? {})) {
         [urls].flat().forEach((url, n) => scene.load.image(`react_${c.id}_${mood}_${n}`, url));
       }
-      if (c.mouth) scene.load.spritesheet(`mouth_${c.id}`, c.mouth.url, { frameWidth: 64, frameHeight: 64 });
+      if (c.mouth) scene.load.spritesheet(`mouth_${c.id}`, c.mouth.url, { frameWidth: c.mouth.size ?? 64, frameHeight: c.mouth.size ?? 64 });
       if (c.poke) {
         scene.load.image(`pokeHand_${c.id}`, c.poke.hand);
         scene.load.image(`pokeFinger_${c.id}`, c.poke.finger);
