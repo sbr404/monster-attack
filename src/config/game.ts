@@ -257,14 +257,16 @@ export const QuirkTuning = {
   popSqueezes: 3,
   popEvery: 0.45,
   popPuff: 0.22,
-  popFountain: 1.5,
+  popFountain: 1.0,
+  /** Where the popping tiny's feet hang below her fist (px; the head rides on it). */
+  popHoldDy: -2,
   popJet: 12,
   popJetPower: 190,
   popJetLean: 0.25,
   popJetSpread: 0.1,
   /** Where the jet starts from the fist (px; x forward, the way she faces). */
   popJetDx: 5,
-  popJetDy: -5,
+  popJetDy: -13,
   /** Tear (Maxine): the tiny tears in two this far into her `tear` anim (when its f8 shows), and the move ends at `tearEnd`. */
   tearAt: 1.0,
   tearEnd: 2.15,
@@ -277,6 +279,8 @@ export const QuirkTuning = {
   bubbleWobble: 0.22,
   bubbleBurst: 0.12,
   bubbleGore: 1.6,
+  /** The bubble's size against her art (1 = the sheet's 48 px at her scale). */
+  bubbleScale: 0.5,
 };
 
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */

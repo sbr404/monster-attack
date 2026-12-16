@@ -939,7 +939,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           if (b.chews < 2 && t >= b.chews * (Q.bubbleChew / 2)) (b.chews++, this.playAnim('eat', true), this.sfx?.play('chomp', { x: this.x }));
           const m = this.world(this.def.bubble.mouth);
           const flip = this.facing < 0;
-          b.img.setPosition(Math.round(m.x), Math.round(m.y)).setFlipX(flip).setOrigin(flip ? 46 / 48 : 2 / 48, 40 / 48).setScale(this.size);
+          b.img.setPosition(Math.round(m.x), Math.round(m.y)).setFlipX(flip).setOrigin(flip ? 46 / 48 : 2 / 48, 40 / 48).setScale(this.size * QuirkTuning.bubbleScale);
           if (i >= 0) {
             if (b.frame !== i) (b.frame = i), b.img.setFrame(Assets.frame('fernanda_bubble', `f${i}`)).setVisible(true), i < 4 && this.sfx?.play('puff', { x: m.x });
           }
@@ -1223,8 +1223,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const p = this.popper;
     if (!p) return;
     const h = this.world(this.fistPoint());
-    p.s.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
-    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 11));
+    const dy = QuirkTuning.popHoldDy;
+    p.s.setPosition(Math.round(h.x), Math.round(h.y + dy)).setFlipX(this.facing < 0);
+    p.head.setPosition(Math.round(h.x), Math.round(h.y + dy - 11));
   }
 
   /** POP: the head bursts, then the fist gushes gore for `popFountain` s (following her hand). */
@@ -1255,7 +1256,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       callback: () => {
         if (!this.active) return body.destroy();
         const h = this.world(this.fistPoint());
-        if (body.active) body.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
+        if (body.active) body.setPosition(Math.round(h.x), Math.round(h.y + QuirkTuning.popHoldDy)).setFlipX(this.facing < 0);
         fx.bloodJet(h.x + this.facing * QuirkTuning.popJetDx, h.y - 2 + QuirkTuning.popJetDy, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
       },
     });
@@ -1293,9 +1294,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.bubbler = null;
     const { fx, popups, cam, hitStop } = this.d;
     const img = b.img.setVisible(true).setFrame(Assets.frame('fernanda_bubble', 'f8'));
-    const r = 22 * this.size * Math.min(1, (b.frame + 1) / 4);
+    const k = this.size * QuirkTuning.bubbleScale;
+    const r = 22 * k * Math.min(1, (b.frame + 1) / 4);
     const x = Math.round(img.x + (img.flipX ? -1 : 1) * r);
-    const y = Math.round(img.y + 8 * this.size - r);
+    const y = Math.round(img.y + 8 * k - r);
     const g = QuirkTuning.bubbleGore;
     fx.blood(x, y, Math.round(70 * g), 170, 0, 1.2);
     fx.blood(x, y, Math.round(40 * g), 180, -1, 0.7);
