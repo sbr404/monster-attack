@@ -13,9 +13,12 @@ export const CIVILIAN_VARIANTS = [
 /** Police officers: their own civilian sheet (`civ${COP_VARIANT}`), black and white: cap, white shirt, black trousers. */
 export const COP = { shirt: P.white, pants: P.night, hair: P.night, skin: P.skinMid, cop: true } as const;
 export const COP_VARIANT = CIVILIAN_VARIANTS.length;
+/** SWAT officers (`civ${SWAT_VARIANT}`): black from helmet to boots, a visor, an assault rifle in the aim frames. */
+export const SWAT = { shirt: P.night, pants: P.ink, hair: P.slate, skin: P.skinMid, swat: true } as const;
+export const SWAT_VARIANT = COP_VARIANT + 1;
 /** Clothes colours of any variant (officers included). */
 export function civColors(variant: number): { shirt: number; pants: number; hair: number; skin: number } {
-  return variant === COP_VARIANT ? COP : CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
+  return variant === COP_VARIANT ? COP : variant === SWAT_VARIANT ? SWAT : CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
 }
 
 export const CIVILIAN_FRAMES = [
@@ -31,7 +34,7 @@ export const CIVILIAN_FRAMES = [
 ] as const;
 
 /** Frame is 8x12; figure faces RIGHT, feet on y=10. */
-export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants: number; hair: number; skin: number; cop?: boolean }) {
+export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants: number; hair: number; skin: number; cop?: boolean; swat?: boolean }) {
   const { shirt, pants, hair, skin } = v;
   if (frame === 'flat') {
     // pancake: smear of clothes and a lot of red
@@ -46,6 +49,11 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
     pen.rect(3, y + 1, 3, 2, skin);
     pen.px(3, y + 1, hair);
     if (v.cop) pen.px(6, y, hair).px(4, y, P.yellow); // cap peak and badge
+    if (v.swat) {
+      // a round helmet over the ears, a dark visor
+      pen.hline(2, y, 5, hair).px(2, y + 1, hair).px(3, y, P.gray);
+      pen.hline(4, y + 1, 2, P.glassDark);
+    }
   };
 
   switch (frame) {
@@ -102,8 +110,14 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
       head(1);
       pen.rect(3, 4, 3, 3, shirt);
       pen.vline(3, 7, 3, pants).vline(5, 7, 3, pants);
-      pen.hline(5, 4, 2, shirt).px(7, 4, skin).px(7, 3, P.steel);
-      if (frame === 'aim1') pen.px(7, 2, P.yellow);
+      if (v.swat) {
+        // assault rifle shouldered: stock at the chest, barrel out past the hands
+        pen.hline(4, 4, 4, P.steel).px(5, 5, P.steel).px(6, 4, skin);
+        if (frame === 'aim1') pen.px(7, 3, P.yellow).px(7, 5, P.orange);
+      } else {
+        pen.hline(5, 4, 2, shirt).px(7, 4, skin).px(7, 3, P.steel);
+        if (frame === 'aim1') pen.px(7, 2, P.yellow);
+      }
       break;
     }
     case 'fall': {

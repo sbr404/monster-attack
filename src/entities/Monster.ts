@@ -1,7 +1,8 @@
 import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, TILE } from '../config/game';
+import { SWAT_VARIANT } from '../assets/art/civilian';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -43,7 +44,7 @@ type Locomotion = 'ground' | 'air' | 'climb';
 /** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
 export const quirkDebug: { force: QuirkKind | null } = { force: null };
 
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake';
 type Holdable = Civilian | Vehicle | Barrel;
 
 /**
@@ -102,6 +103,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private bundle: Civilian[] = [];
   private pendingBundle: Civilian[] = [];
   private quirkCooldown = 0;
+  /** Shaking a riot van's crew out: when the last one fell. */
+  private shakeAt = 0;
   /** Pop quirk under way: the tiny in her fist, its puffed-up head, squeezes done, its variant (for the gibs). */
   private popper: { s: Phaser.GameObjects.Sprite; head: Phaser.GameObjects.Image; n: number; variant: number } | null = null;
   private superLock = 0;
@@ -483,7 +486,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
         else if (v?.treat) (this.quirk = null), this.startAction('eat'), this.act('treat');
-        else if (v && v.isBus && v.passengers > 0) this.startDrink(), this.act('crushCar');
+        else if (v?.isRiot) {
+          // armoured: no squeezing it, but the crew can be shaken out of it into her mouth
+          if (v.passengers > 0) (this.shakeAt = -SwatTuning.shakeEvery), this.startAction('shake', 'eat'), this.act('eat');
+        } else if (v && v.isBus && v.passengers > 0) this.startDrink(), this.act('crushCar');
         else if (v && (v.crumpled || v.wrung) && v.passengers === 0) this.dropHeld();
         else if (v) this.startAction('squeeze'), this.act('crushCar');
         else if (this.holding) {
@@ -517,8 +523,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       const people = this.d.crowd.inRect(fx, b.bottom - 5, fw, 6, false);
       const cars = this.d.traffic.inRect(fx, b.bottom - 6, fw, 7, ['drive', 'wreck']);
       if (walking || falling) {
-        for (const c of people) this.d.crowd.squish(c);
-        if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw);
+        // (SWAT just get stepped around: it takes a real attack)
+        for (const c of people) {
+          if (c.armored && walking) c.x = c.x < this.x ? fx - 3 : fx + fw + 3;
+          else this.d.crowd.squish(c);
+        }
+        if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw, 'walk');
         if (b.bottom > GROUND_Y - 4) this.d.props.hitRange(fx, fx + fw, this.x, undefined, walking);
       } else if (this.loco === 'ground') {
         for (const c of people) c.panic(this.x);
@@ -618,7 +628,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const x0 = this.x - r;
     const feet = this.body.bottom;
     for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
-    for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2);
+    for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2, slam ? 'stomp' : 'land');
     if (feet > GROUND_Y - 4) this.d.props.hitRange(x0, x0 + r * 2, this.x);
     const dmg = this.T.landDamage + (heavy ? 1 : 0) + (slam ? this.T.slamDamage : 0);
     if (this.onRoof) {
@@ -899,6 +909,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (fire(0.17)) this.quirk ? this.runQuirk() : this.chomp();
         if (t >= 0.5) (this.action = 'none'), (this.quirk = null);
         break;
+      case 'shake': {
+        // tip the riot van over her mouth: one crew member drops in every `shakeEvery`
+        const v = this.holding instanceof Vehicle ? this.holding : null;
+        if (!v) {
+          this.action = 'none';
+          break;
+        }
+        v.angle = this.facing * (-50 + Math.sin(t * 40) * 12);
+        if (v.passengers > 0 && t >= 0.15 && this.actionTime - this.shakeAt >= SwatTuning.shakeEvery) {
+          this.shakeAt = this.actionTime;
+          this.shakeOut(v);
+        }
+        if (v.passengers <= 0 && this.actionTime - this.shakeAt >= 0.3) {
+          v.angle = 0;
+          this.action = 'none';
+        }
+        break;
+      }
       case 'squeeze':
         if (fire(0.18)) this.crushHeld();
         if (t >= 0.45) this.action = 'none';
@@ -1034,6 +1062,32 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.hitStop.trigger(3);
     this.d.cam.shake(0.15);
     this.squash(1.1, 0.93);
+  }
+
+  /** One of the riot van's crew falls out of it into her mouth. */
+  private shakeOut(v: Vehicle) {
+    v.passengers--;
+    const { x: mx, y: my } = this.world(this.def.hands.mouth);
+    const s = this.scene.add.sprite(v.x, v.y - 10, `civ${SWAT_VARIANT}`).setOrigin(0.5, 1).setDepth(Depth.held + 0.1);
+    s.play(`civ${SWAT_VARIANT}_held`);
+    this.d.popups.word('held', v.x, v.y - 20);
+    this.scene.tweens.add({
+      targets: s,
+      x: mx,
+      y: my + 6,
+      duration: 140,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        s.destroy();
+        this.d.fx.blood(mx, my, 40, 110, this.facing * 0.4);
+        this.d.fx.spitBones(mx, my, this.facing);
+        this.d.popups.word(Math.random() < 0.5 ? 'crunch' : 'eat', mx, my - 14);
+        this.sfx?.play('crunch', { x: mx });
+        this.d.hitStop.trigger(2);
+        this.squash(1.06, 0.95);
+        this.feed(1, mx, my);
+      },
+    });
   }
 
   /** A whole hot dog cart (umbrella and all) or ice cream truck. */
@@ -1352,7 +1406,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const h = this.holding!;
     const hands = this.def.hands;
     let p: FramePoint;
-    if (this.action === 'eat' && !this.quirk) p = hands.mouth;
+    if ((this.action === 'eat' && !this.quirk) || this.action === 'shake') p = hands.mouth;
     else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug' || this.action === 'pop') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
@@ -1361,7 +1415,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     } else if (this.loco === 'ground' && Math.abs(this.body.velocity.x) > 1) p = hands.walk;
     else p = hands.hold;
     // ...but where the fist really is in this frame wins (except on the way to her mouth)
-    const toMouth = this.action === 'eat' && !this.quirk;
+    const toMouth = (this.action === 'eat' && !this.quirk) || this.action === 'shake';
     const fp = toMouth ? null : this.def.handFrames?.[this.texture.key]?.[Number(this.frame.name)];
     if (fp) p = fp;
     const w = this.world(p);
@@ -1376,6 +1430,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       // drinking: the bus's lower (bloody) corner sits right on her mouth, like a carton
       const m = this.world(hands.mouth);
       h.setPosition(m.x + this.facing * Math.round(h.width / 2 - 1), m.y + 2);
+      h.setFlipX(this.facing < 0);
+    } else if (h instanceof Vehicle && this.action === 'shake') {
+      // a riot van tipped up over her open mouth, back doors first
+      h.setPosition(w.x + this.facing * 12, w.y - 4);
       h.setFlipX(this.facing < 0);
     } else if (h instanceof Vehicle) {
       h.setPosition(w.x, w.y + h.holdDrop);

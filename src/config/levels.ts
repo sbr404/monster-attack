@@ -738,7 +738,7 @@ export const TEST_LEVEL: LevelDef = {
   intro: 'intro-1',
   outro: 'outro',
   map: { x: 0, y: 0 },
-  forces: [{ kind: 'police', max: 2 }],
+  forces: [{ kind: 'police', max: 2 }, { kind: 'swat', max: 3 }, { kind: 'riot', max: 1 }],
   test: true,
 };
 

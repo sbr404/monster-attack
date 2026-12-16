@@ -383,6 +383,53 @@ export const PoliceTuning = {
   fearDecay: 0.8,
 } as const;
 
+/**
+ * SWAT (`systems/PoliceSystem`, levels with a `swat` / `riot` force): on top of the police wave, each wanted level sends
+ * riot vans (`vanTotal`, -1 = endless; at most `vanAtOnce` on the street). A van pulls up, its `crew` get out (black,
+ * helmets, assault rifles) and its roof turret opens fire; `vanStay` (driver and gunner) stay aboard. Officers aren't
+ * squished by her walking over them, only by real attacks; they flank her on both sides and fire in bursts.
+ */
+export const SwatTuning = {
+  vanTotal: [0, 1, 2, -1],
+  vanAtOnce: [0, 1, 1, 2],
+  /** Seconds before a level's first van, and between vans. */
+  vanDelay: 4,
+  vanEvery: 6,
+  vanSpeed: 90,
+  /** Gets out of the van / stays aboard (driver and gunner: shaken out into her mouth when she eats the van). */
+  crew: 4,
+  vanStay: 2,
+  /** A van pulls up this far from her (random in the range); parked, it drives after her once she's `regroup` px away. */
+  stopAt: [150, 200] as [number, number],
+  regroup: 280,
+  /** Officers keep this far from her (px), on both sides of her, running at `runSpeed`. */
+  range: [70, 140] as [number, number],
+  runSpeed: 48,
+  /** Bursts: seconds between them (random in the range), shots in one, seconds between those shots; per shot the
+   * chance to hit and the HP it takes. */
+  burstEvery: [0.9, 1.6] as [number, number],
+  burst: 3,
+  burstGap: 0.09,
+  hitChance: 0.25,
+  damage: 1,
+  /** Braver than the police: this many kills near them before they panic. */
+  panicKills: 20,
+  /** The roof turret: fires at her within `turretRange` px; bursts like the rifles, heavier. */
+  turretRange: 230,
+  turretEvery: [1.6, 2.6] as [number, number],
+  turretBurst: 5,
+  turretGap: 0.08,
+  turretHitChance: 0.35,
+  turretDamage: 1,
+  /** Stomps (F, or a ground slam) to flatten a van, by her power stars 1..5. Walking over it or squeezing it does nothing. */
+  vanStomps: [3, 3, 2, 2, 1],
+  /** A thrown van hits buildings this much harder (damage and radius) than a car. */
+  throwDamageMul: 2.5,
+  throwRadiusMul: 1.5,
+  /** Eating a van: seconds per crew member shaken out into her mouth. */
+  shakeEvery: 0.3,
+} as const;
+
 /** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */
 export const StadiumTuning = {
   /** Fans in the stadium. When every one of them is out (squished or escaped), a `finale` level is won. */

@@ -195,8 +195,13 @@ src/
   officers get out. Officers are civilians (`COP_VARIANT` sheet, mode 'cop', `armed`), so squish / grab / eat / throw all
   work on them; on duty they keep their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger,
   never while she's `locked`). Kills near her while they're close add to their `fear`; at `panicKills` they drop it and act
-  like any panicking tiny. Nothing arrives and nobody shoots in cutscenes and mini-games. Tuning `PoliceTuning`. Later
-  forces (SWAT, army) will use the same wanted levels with other units (see TODO).
+  like any panicking tiny. Nothing arrives and nobody shoots in cutscenes and mini-games. Tuning `PoliceTuning`.
+  SWAT (same system, levels with a `swat` / `riot` force, `SwatTuning`): each wanted level also sends riot vans (`Vehicle` model
+  'riot', `isRiot`, sheet `riot`): they pull up, `crew` SWAT get out (`SWAT_VARIANT` sheet `civ6`, `armored`: walking over them
+  only pushes them aside), the roof turret fires while anyone's aboard. Officers flank her on both sides (`side`) and fire bursts.
+  The van is armoured: walking, landing, punches and squeezes only CLANG; F stomps (and slams) dent it, `traffic.vanStomps`
+  of them (by her power) flatten it; E while holding it (action 'shake') drops the crew still aboard into her mouth; thrown, it
+  hits harder (`throwDamageMul`). The army will use the same wanted levels with other units (see TODO).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,

@@ -42,6 +42,11 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   fireIn = 0;
   /** Officers: how far from her they like to stand. */
   post = 0;
+  /** SWAT: walking over them doesn't squish them (only real attacks do). */
+  armored = false;
+  /** SWAT: which side of her they hold (-1 left, 1 right), and shots left in the current burst. */
+  side = 1;
+  burst = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, variant: number) {
     super(scene, x, y, `civ${variant}`, 0);

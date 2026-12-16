@@ -130,6 +130,16 @@ export const RECIPES = {
   // --- giant
   swing: [{ wave: 'noise', dur: 0.2, attack: 0.06, vol: 0.35, lp0: 500, lp1: 2600, curve: 2 }],
   woosh: [{ wave: 'noise', dur: 0.4, attack: 0.15, vol: 0.5, lp0: 300, lp1: 2200, curve: 1.6 }],
+  // an assault rifle: a short, tight crack (fired in bursts)
+  rifle: [
+    { wave: 'noise', dur: 0.05, vol: 0.55, lp0: 7000, lp1: 1500, curve: 5 },
+    { wave: 'square', f0: 220, f1: 90, dur: 0.04, vol: 0.2, curve: 4 },
+  ],
+  // the riot van's roof turret: heavier, a thump under the crack
+  turret: [
+    { wave: 'noise', dur: 0.09, vol: 0.7, lp0: 4000, lp1: 600, curve: 4 },
+    { wave: 'sine', f0: 120, f1: 50, dur: 0.1, vol: 0.6, curve: 3 },
+  ],
   // a finger-flick like a whip: a rising whoosh, then the crack at its tip
   flick: [
     { wave: 'noise', dur: 0.13, attack: 0.1, vol: 0.5, lp0: 500, lp1: 6000, curve: 0.4 },

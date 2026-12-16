@@ -130,8 +130,8 @@ export class Effects {
   }
 
   /** A gunshot from (x0, y0) at (x1, y1): a muzzle flash and a quick tracer. */
-  gunshot(x0: number, y0: number, x1: number, y1: number) {
-    this.sfx?.play('shot', { x: x0, vol: 0.5 });
+  gunshot(x0: number, y0: number, x1: number, y1: number, sound: 'shot' | 'rifle' | 'turret' = 'shot') {
+    this.sfx?.play(sound, { x: x0, vol: 0.5 });
     this.fx.emit({ frame: 'spark', x: x0, y: y0, tint: P.yellow, life: 0.06, fade: false });
     const n = 4;
     const d = Math.hypot(x1 - x0, y1 - y0) || 1;

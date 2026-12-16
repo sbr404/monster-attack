@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
-import { Depth, GROUND_Y, PropTuning, Score, ThrowTuning, TrafficTuning as T, World } from '../config/game';
+import { Depth, GROUND_Y, PropTuning, Score, SwatTuning, ThrowTuning, TrafficTuning as T, World } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { CrowdSystem } from './CrowdSystem';
@@ -20,6 +20,8 @@ export class TrafficSystem {
   private spawnTimer = 1;
   private honkCooldown = 0;
   private busCooldown = 0;
+  /** Stomps it takes to flatten a riot van (set by GameScene from her power). */
+  vanStomps = 2;
 
   constructor(
     private scene: Phaser.Scene,
@@ -79,11 +81,43 @@ export class TrafficSystem {
    * Stepped on (or otherwise crushed) across [x0, x1]. Cars pancake whole; the bus
    * only loses the parts under the foot and needs all three squished to pop.
    */
-  stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999): void {
+  stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999, how: 'walk' | 'land' | 'stomp' = 'stomp'): void {
+    if (v.isRiot) return this.dent(v, how);
     if (!v.isBus || v.wrung) return this.flatten(v);
     let parts = v.busPartsIn(x0, x1);
     if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
     for (const i of parts) this.squashBusPart(v, i);
+  }
+
+  /**
+   * A riot van is armoured: walking onto it (or a plain landing) only bumps it; a real stomp dents it, and
+   * `vanStomps` of them flatten it.
+   */
+  private dent(v: Vehicle, how: 'walk' | 'land' | 'stomp') {
+    if (v.mode === 'flat' || v.mode === 'dead') return;
+    if (how !== 'stomp') {
+      if (how === 'land') this.clang(v.x, v.y - 16);
+      return;
+    }
+    v.hits++;
+    if (v.hits >= this.vanStomps) return this.flatten(v);
+    const y = GROUND_Y - 6;
+    this.fx.metal(v.x, y - 6, this.colors(v), 14, 120, 1);
+    this.fx.sparks(v.x, y - 10, 10);
+    this.cam.shake(0.35);
+    this.hitStop.trigger(3);
+    this.popups.word('clang', v.x, y - 22);
+    this.popups.text(`${v.hits}/${this.vanStomps}`, v.x, y - 34, P.yellow, 1, 12);
+  }
+
+  /** Bounced off the armour: sparks and a CLANG, nothing more. */
+  private clang(x: number, y: number) {
+    this.fx.sparks(x, y, 6);
+    this.cam.shake(0.12);
+    if (this.honkCooldown <= 0) {
+      this.honkCooldown = 0.3;
+      this.popups.word('clang', x, y - 10);
+    }
   }
 
   /** Stepped on: pancake. (The bus goes through stomp, part by part.) */
@@ -202,8 +236,9 @@ export class TrafficSystem {
     }
   }
 
-  /** Squeezed in a fist: crumple into a ball, juice everywhere. Hand position given. */
+  /** Squeezed in a fist: crumple into a ball, juice everywhere. Hand position given. (A riot van won't give.) */
   squeeze(v: Vehicle, hx: number, hy: number) {
+    if (v.isRiot) return this.clang(hx, hy);
     this.fx.metal(hx, hy, this.colors(v), 14, 90, 0);
     v.crumpled = true;
     v.setFrameName('crumpled');
@@ -216,6 +251,7 @@ export class TrafficSystem {
 
   /** Punched: cars go flying, the bus folds in half. */
   punch(v: Vehicle, dir: number, hitX = v.x) {
+    if (v.isRiot && v.mode === 'drive') return this.clang(hitX, v.y - 12);
     if (v.isBus) {
       this.stomp(v, hitX - 6, hitX + 6);
       return;
@@ -387,8 +423,9 @@ export class TrafficSystem {
     // smash into a building
     const hit = this.destruction.tileAt(v.x, v.y - b.height / 2);
     if (hit && Math.abs(b.velocity.x) > 50) {
-      const r = ThrowTuning.carRadius;
-      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage, v.flightDir);
+      // a riot van hits a lot harder than a car
+      const r = ThrowTuning.carRadius * (v.isRiot ? SwatTuning.throwRadiusMul : 1);
+      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isRiot ? SwatTuning.throwDamageMul : 1), v.flightDir);
       this.hitStop.trigger(4);
       if (v.passengers > 0) this.fx.wallSplat(v.x, v.y - 6, 16, 9);
       b.setVelocityX(-b.velocity.x * 0.25);
@@ -402,6 +439,7 @@ export class TrafficSystem {
     for (const other of this.inRect(b.x, b.y, b.width, b.height, ['drive'])) {
       if (other === v) continue;
       if (other.isBus) this.stomp(other, b.x, b.right);
+      else if (other.isRiot) this.clang(other.x, other.y - 12);
       else this.crash(other);
     }
     if (b.blocked.down || b.blocked.left || b.blocked.right) this.crash(v);

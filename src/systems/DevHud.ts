@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CENTERPIECE_SPEC } from '../assets/art/centerpiece';
-import { Depth, LevelTuning, PoliceTuning, StompTuning, ThrowTuning } from '../config/game';
+import { Depth, LevelTuning, PoliceTuning, StompTuning, SwatTuning, ThrowTuning } from '../config/game';
 import type { LevelDef } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import type { Building } from '../entities/Building';
@@ -174,7 +174,16 @@ export class DevHud {
     const next = PoliceTuning.wantedAt.find((at) => at > p.destroyed);
     const cruisers = [...p.cruisers];
     const cops = [...p.cops];
-    const armed = cops.filter((c) => c.armed);
+    const armed = cops.filter((c) => c.armed && !c.armored);
+    const swat = cops.filter((c) => c.armed && c.armored);
+    const vans = [...p.vans];
+    const swatLines = p.swat
+      ? [
+          `VANS ${p.vansSent}/${p.vanTotal < 0 ? 'ENDLESS' : p.vanTotal}  OUT ${p.vansInPlay}/${p.vanAtOnce}  NEXT ${f1(Math.max(0, p.vanDispatch))}S`,
+          `VAN ARMOUR ${vans.map((v) => `${v.hits}/${this.s.traffic.vanStomps}`).join(' ') || '-'}  ABOARD ${vans.map((v) => v.passengers).join(' ') || '-'}`,
+          `SWAT ${swat.length}  FEAR ${swat.map((c) => Math.round(c.fear)).join(' ') || '-'} /${SwatTuning.panicKills}  TURRET ${p.turretShots}`,
+        ]
+      : [];
     return [
       '== POLICE',
       `WANTED ${p.level}${p.level === 4 ? ' ALL OUT' : ''}  WRECKED ${Math.round(p.destroyed * 100)}%${next ? ` NEXT AT ${Math.round(next * 100)}%` : ''}`,
@@ -183,6 +192,7 @@ export class DevHud {
       `OFFICERS ${armed.length} ARMED ${cops.length - armed.length} PANICKED`,
       `FEAR ${armed.map((c) => Math.round(c.fear)).join(' ') || '-'} /${PoliceTuning.panicKills}`,
       `SHOTS ${p.shotsFired} HIT ${p.shotsHit}  HP LOST ${f1(p.hpLost)}`,
+      ...swatLines,
     ];
   }
 

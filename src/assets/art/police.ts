@@ -39,6 +39,52 @@ export function drawPoliceCar(pen: Pen, frame: string) {
   pen.outline(P.ink);
 }
 
+/**
+ * The SWAT riot van (`riot` sheet, 40x24, faces RIGHT, wheels on y=23): a black armoured box with a gun turret on the roof.
+ * drive0 / drive1: the light bar's two colours; fire0 / fire1: the same with the turret's muzzle flash.
+ */
+export const RIOT_FRAMES = ['drive0', 'drive1', 'fire0', 'fire1', 'flat', 'crumpled'] as const;
+
+export function drawRiotVan(pen: Pen, frame: string) {
+  if (frame === 'flat') {
+    pen.rect(1, 20, 38, 3, P.night).hline(1, 20, 38, P.steel).hline(1, 23, 38, P.ink);
+    pen.rect(14, 18, 8, 2, P.slate).hline(22, 18, 6, P.steel); // the turret, folded flat
+    pen.px(10, 19, P.bloodLight).px(12, 19, P.glass);
+    pen.outline(P.ink);
+    pen.px(5, 21, P.blood).px(30, 22, P.bloodLight).px(0, 23, P.blood).px(39, 23, P.blood).px(20, 22, P.blood);
+    return;
+  }
+  if (frame === 'crumpled') {
+    pen.ellipse(20, 14, 9, 7, P.night);
+    pen.rect(13, 9, 6, 4, P.slate).rect(22, 13, 6, 5, P.ink).hline(15, 7, 7, P.steel);
+    pen.px(18, 8, P.bloodLight).px(21, 8, P.glass).px(25, 10, P.steel).px(14, 17, P.steel);
+    pen.outline(P.ink);
+    pen.px(17, 20, P.blood).px(24, 20, P.bloodLight).px(12, 16, P.blood);
+    return;
+  }
+  const fire = frame.startsWith('fire');
+  const a = frame.endsWith('0');
+  // armoured box, slanted nose, slit windows
+  pen.rect(2, 9, 34, 11, P.night);
+  pen.rect(30, 12, 8, 8, P.night).px(37, 12, P.ink);
+  pen.hline(2, 9, 34, P.slate);
+  pen.rect(30, 10, 5, 2, P.glassDark).rect(6, 11, 4, 1, P.glassDark).rect(12, 11, 4, 1, P.glassDark).rect(18, 11, 4, 1, P.glassDark);
+  pen.hline(2, 15, 36, P.steel); // grey band
+  pen.rect(24, 13, 1, 6, P.ink); // door seam
+  pen.px(27, 16, P.silver).px(37, 17, P.yellow).px(2, 16, P.bloodLight);
+  // bumper bar
+  pen.rect(37, 17, 3, 2, P.steel);
+  // light bar
+  pen.rect(4, 7, 3, 2, a ? P.bloodLight : P.brickDark).rect(8, 7, 3, 2, a ? P.navy : P.glass);
+  // roof turret: a squat box with a barrel pointing forward
+  pen.rect(15, 5, 8, 4, P.slate).hline(15, 5, 8, P.steel).rect(17, 3, 4, 2, P.slate);
+  pen.hline(23, 6, 7, P.steel).px(29, 5, P.steel);
+  if (fire) pen.px(30, 6, P.yellow).px(31, 6, P.white).px(31, 5, P.orange).px(31, 7, P.orange).px(32, 6, P.yellow);
+  // big wheels
+  for (const wx of [8, 31]) pen.ellipse(wx, 21, 2.4, 2.4, P.ink).px(wx, 21, P.steel);
+  pen.outline(P.ink);
+}
+
 /** The HUD's wanted stars (`wanted` sheet, 9x9). */
 export const WANTED_FRAMES = ['star', 'starOff', 'starRed'] as const;
 

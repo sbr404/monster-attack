@@ -16,7 +16,7 @@ export const CAR_MODELS = CAR_ROWS.flat();
 export type CarModel = (typeof CAR_MODELS)[number];
 /** The first car of each model's row names the row's wreck frames. */
 const ROW_LEAD = Object.fromEntries(CAR_ROWS.flatMap((r) => r.map((m) => [m, r[0]]))) as Record<CarModel, CarModel>;
-export type VehicleModel = CarModel | 'bus' | 'hotdog' | 'icecream' | 'police';
+export type VehicleModel = CarModel | 'bus' | 'hotdog' | 'icecream' | 'police' | 'riot';
 
 /** Car states: driving (one frame; the bounce is a 1px-raised copy of the sheet), and the row's two wrecks. */
 export const CAR_STATES = ['drive', 'flat', 'crumpled'] as const;
@@ -46,6 +46,7 @@ export const VEHICLE_COLORS: Record<VehicleModel, { body: number; dark: number; 
   hotdog: { body: P.bloodLight, dark: P.yellow, light: P.silver },
   icecream: { body: P.white, dark: P.monsterLight, light: P.pink },
   police: { body: P.white, dark: P.night, light: P.silver },
+  riot: { body: P.night, dark: P.ink, light: P.steel },
 };
 
 function wheel(pen: Pen, x: number, y: number, phase: number) {

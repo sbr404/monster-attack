@@ -21,6 +21,8 @@ const MIN_GAP: Partial<Record<SfxKey, number>> = {
   punch: 50,
   rumble: 300,
   siren: 1500,
+  rifle: 40,
+  turret: 50,
 };
 const MAX_VOICES = 24;
 const STORAGE_KEY = 'monster-attack-muted';

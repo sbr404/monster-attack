@@ -24,6 +24,13 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   readonly isPolice: boolean;
   /** Police: its officers have got out. */
   deployed = false;
+  /** A SWAT riot van: armoured (stomps only), a roof turret. */
+  readonly isRiot: boolean;
+  /** Riot van: stomps taken; the turret's next burst (s), shots left in it, muzzle flash (s). */
+  hits = 0;
+  fireIn = 0;
+  burst = 0;
+  flash = 0;
   passengers: number;
   /** Squeezed into a ball (or crashed). */
   crumpled = false;
@@ -45,10 +52,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const isBus = model === 'bus';
     const treat = model === 'hotdog' || model === 'icecream' ? model : null;
     const isCart = treat !== null;
-    const isPolice = model === 'police';
-    super(scene, x, y, isBus ? 'bus' : isPolice ? 'police' : treat ?? 'vehicles', 0);
+    const isRiot = model === 'riot';
+    const isPolice = model === 'police' || isRiot;
+    super(scene, x, y, isBus ? 'bus' : isRiot ? 'riot' : isPolice ? 'police' : treat ?? 'vehicles', 0);
     this.treat = treat;
     this.isPolice = isPolice;
+    this.isRiot = isRiot;
     this.model = model;
     this.isBus = isBus;
     this.isCart = isCart;
@@ -59,10 +68,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setOrigin(0.5, 1).setDepth(Depth.vehicles);
-    const fh = isBus || isCart ? 24 : 16;
-    const w = isBus ? 64 : model === 'icecream' ? 30 : model === 'compact' ? 20 : 24;
-    const h = isBus ? 18 : model === 'icecream' ? 12 : 9;
-    const fw = isBus ? 72 : model === 'icecream' ? 40 : 32;
+    const fh = isBus || isCart || isRiot ? 24 : 16;
+    const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : model === 'compact' ? 20 : 24;
+    const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : 9;
+    const fw = isBus ? 72 : model === 'icecream' || isRiot ? 40 : 32;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
     this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
     this.body.setCollideWorldBounds(true);
@@ -78,8 +87,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       this.glow = this.scene.add.image(0, 0, makeSirenGlow(this.scene)).setScale(1 / SIREN_GLOW.res).setDepth(Depth.vehicles - 0.5);
       this.once(Phaser.GameObjects.Events.DESTROY, () => this.glow?.destroy());
     }
-    // centred over the lamp that's lit (the bar sits at x 12-18, y 3-4 in the frame, which faces right), a bit higher up the facades
-    const fx = blue ? 17 : 13;
+    // centred over the lamp that's lit (the cruiser's bar sits at x 12-18, y 3-4 in the frame, which faces right; the van's at 4-10, y 7-8)
+    const fx = this.isRiot ? (blue ? 9 : 5) + (16 - 20) : blue ? 17 : 13;
     this.glow
       .setPosition(Math.round(this.x + (fx - 16) * (this.flipX ? -1 : 1)), Math.round(this.y - 34))
       .setTint(blue ? P.glass : P.bloodLight)
@@ -125,6 +134,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
     else if (this.treat) this.setFrame(Assets.frame(this.treat, state));
+    else if (this.isRiot) this.setFrame(Assets.frame('riot', state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');
@@ -139,7 +149,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       // the light bar flashes, moving or not: red, then blue, each throwing a glow around the car
       this.wheelTime += dt;
       const blue = Math.floor(this.wheelTime * 6) % 2 === 1;
-      this.setFrameName(blue ? 'drive1' : 'drive0');
+      this.flash -= dt;
+      this.setFrameName(`${this.isRiot && this.flash > 0 ? 'fire' : 'drive'}${blue ? 1 : 0}`);
       this.flashLights(blue, Math.floor(this.wheelTime * 24) % 4 !== 3);
       return;
     }

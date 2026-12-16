@@ -83,6 +83,12 @@ The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and
 `police` sheet in `manifest.ts` once it's drawn. Officers are a civilian sheet of their own (`civ5`, 8x12, the civilian
 frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `wanted` (9x9: `star`, `starOff`).
 
+### `riot.png` (40x24 cells, 6 columns; placeholder painter `art/police.ts` until a PNG exists)
+The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (light bar red / blue), `fire0`, `fire1`
+(the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`. Faces **right**, wheels on
+y=23. Add `url: 'sprites/vehicles/riot.png'` to the `riot` sheet in `manifest.ts` once it's drawn. SWAT officers are the
+civilian sheet `civ6` (8x12, all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
+
 ## Props: `public/sprites/props/`
 
 ### `subway.png`: 48x32 cells, 2 columns

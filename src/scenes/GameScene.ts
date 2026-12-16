@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, World } from '../config/game';
+import { CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -164,6 +164,8 @@ export class GameScene extends Phaser.Scene {
 
     this.traffic = new TrafficSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction, this.crowd);
     this.props = new PropSystem(this, fx, popups, this.camFx, events, this.crowd, this.traffic, this.destruction, this.def);
+    // riot vans take more stomps the weaker she is
+    this.traffic.vanStomps = SwatTuning.vanStomps[getCharacter(this.registry.get('character')).stats.power - 1];
 
     // the street takes a beating: craters under stomps, cracks where things come down
     const street = new StreetDamage(this);
