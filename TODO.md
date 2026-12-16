@@ -69,6 +69,7 @@ Done: idle (1), walk (14), face.
 
 - [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
 - [ ] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng (Maxine, Jasiri and Fernanda have one)
+- [ ] Chewing portraits for every giant (face close-ups mid-chew, e.g. for Lunch Break's bite and the eating reactions)
 - [x] art: hot dog cart and ice cream truck, Sky High Bar furniture, Lunch Break office set (tongue, teeth)
 - [ ] El Train: per-giant side hands (`public/sprites/hands/side.png` has light and dark for now, picked by `skin`)
 
