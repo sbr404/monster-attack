@@ -99,6 +99,9 @@ export const SHEETS: SheetAsset[] = [
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
+  // punch: 96-wide cells, her body centred like the 70-wide sheets (Monster splits the extra width evenly)
+  { key: 'fernanda_punchseq', url: 'sprites/fernanda/punch.png', frameWidth: 96, frameHeight: 124, frames: EIGHT, draw: silhouette },
+  { key: 'fernanda_kick', url: 'sprites/fernanda/kick.png', frameWidth: 70, frameHeight: 124, frames: frames(14), draw: silhouette },
   { key: 'fernanda_eatseq', url: 'sprites/fernanda/eat.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
   { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(15), draw: silhouette },
   // bubble quirk: f0-3 blown up, f4-7 the full bubble wobbling, f8 the burst
@@ -343,8 +346,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'fernanda_jump', sheet: 'fernanda_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_fall', sheet: 'fernanda_walk', frames: ['f11'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_land', sheet: 'fernanda_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
-  { key: 'fernanda_punch', sheet: 'fernanda_walk', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 20, repeat: 0 },
-  { key: 'fernanda_smash', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 16, repeat: 0 },
+  { key: 'fernanda_punch', sheet: 'fernanda_punchseq', frames: ['f3', 'f4', 'f5', 'f5', 'f6', 'f7'], frameRate: 30, repeat: 0 },
+  { key: 'fernanda_smash', sheet: 'fernanda_kick', frames: ['f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13'], frameRate: 24, repeat: 0 },
   { key: 'fernanda_pickup', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 10, repeat: 0 },
   ...['reach', 'hold', 'hurt', 'victory'].map((a): AnimAsset => ({ key: `fernanda_${a}`, sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: 0 })),
   // eat.png: f0 idle, f1-2 the hand comes up, f3-5 at her mouth, f6-7 back out (the bite lands on f3)

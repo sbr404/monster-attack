@@ -167,6 +167,17 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return this.def.tuning;
   }
 
+  /** A sheet wider than her frame (a punch's reach) keeps her centred: the extra width is split evenly on both sides. */
+  override updateDisplayOrigin() {
+    const d = this.def;
+    if (d && this.frame) {
+      const pad = (this.frame.width - d.frameWidth) / 2;
+      this.originX = (d.centerX + pad) / this.frame.width;
+      this.body?.setOffset(d.centerX + pad - d.body.w / 2, d.feetY - d.body.h);
+    }
+    return super.updateDisplayOrigin();
+  }
+
   private playAnim(name: string, restart = false) {
     const key = `${this.def.anim}_${name}`;
     const cur = this.anims.currentAnim;

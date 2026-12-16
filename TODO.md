@@ -46,8 +46,9 @@ Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.
 - [ ] close-up face for the mini-games (fist + arm done)
 
 #### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
-Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), face, close-up fist + arm.
-- [ ] punch, low smash, stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
+Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), punch (8, 96 wide), face, close-up fist + arm.
+Placeholder: kick (14, spin kick as the low punch; temporary).
+- [ ] stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)

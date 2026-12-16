@@ -417,7 +417,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'fernanda',
     hasPickup: false,
     pickupGrabAt: 0,
-    lowSmash: null,
+    lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
+    lowHit: { at: 0.17, end: 0.5 },
     canClimb: true,
     hands: {
       hold: { x: 64, y: 27 },
