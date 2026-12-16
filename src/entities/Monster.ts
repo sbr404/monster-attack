@@ -866,8 +866,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         }
         const N = QuirkTuning.popSqueezes;
         if (p.n < N && t >= p.n * QuirkTuning.popEvery) {
-          // squeeze: the head puffs up big and purple (and goes back, until the last one)
-          p.head.setFrame(Assets.frame('bighead', 'head2')).setVisible(true);
+          // squeeze: the head puffs up purple (and goes back, until the last one)
+          p.head.setFrame(Assets.frame('bighead', 'head1')).setVisible(true);
           p.n++;
           this.playAnim('squeeze', true);
           this.sfx?.play('puff', { x: this.x });
@@ -1096,7 +1096,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (!p) return;
     const h = this.world(this.fistPoint());
     p.s.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
-    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 12));
+    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 11));
   }
 
   /** POP: the head bursts, then the fist gushes gore for `popFountain` s (following her hand). */
