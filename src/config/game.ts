@@ -96,7 +96,7 @@ export const StatTuning = {
   mid: 3,
   punchDamage: { at3: 10.1, per: 2 },
   stompMul: { at3: 1.5, per: 0.3 },
-  walkSpeed: { at3: 62, per: 8 },
+  walkSpeed: { at3: 74.4, per: 9.6 },
   jumpVelocity: { at3: -255, per: -12 },
   maxHp: { at3: 100, per: 20 },
   hungerPerSecond: { at3: 1.2, per: 0.2 },
