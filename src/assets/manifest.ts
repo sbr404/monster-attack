@@ -1,3 +1,4 @@
+import { BIGHEAD_FRAMES, BIGHEAD_SIZE, drawBigHead } from './art/quirks';
 import { Palette as P } from '../config/palette';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import type { AnimAsset, SheetAsset } from './types';
@@ -70,6 +71,7 @@ export const SHEETS: SheetAsset[] = [
   // police officers (a civilian sheet of their own)
   { key: `civ${COP_VARIANT}`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
   { key: 'police', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
+  { key: 'bighead', frameWidth: BIGHEAD_SIZE, frameHeight: BIGHEAD_SIZE, frames: [...BIGHEAD_FRAMES], draw: (pen, f) => drawBigHead(pen, f) },
   { key: 'wanted', frameWidth: 9, frameHeight: 9, frames: [...WANTED_FRAMES], draw: (pen, f) => drawWanted(pen, f) },
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
   { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },

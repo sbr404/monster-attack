@@ -92,7 +92,7 @@ function linesFor(id: string): Record<SayKind, string[]> {
  * flick: flick them away in a trail of blood. spike: slam them into the street.
  * handful: grab a dozen at once and stuff them in her mouth.
  */
-export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful';
+export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -410,7 +410,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // a dancer: light on her feet, quick, high jumps, softer punches
     stats: { power: 2, speed: 4, jump: 4, toughness: 3, appetite: 3 },
     bio: bioFor('fernanda'),
-    quirks: ['juggle'],
+    quirks: ['pop'],
     lines: linesFor('fernanda'),
     superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
@@ -421,6 +421,7 @@ export const CHARACTERS: CharacterDef[] = DEFS.map((d) => ({ ...d, tuning: stats
 /** The giants on offer (not hidden). */
 export const PLAYABLE: CharacterDef[] = CHARACTERS.filter((c) => !c.hidden);
 
+/** Her def by id (hidden giants too: the select screen's dev key C offers them); unknown ids get the first playable. */
 export function getCharacter(id: string | undefined): CharacterDef {
-  return PLAYABLE.find((c) => c.id === id) ?? PLAYABLE[0];
+  return CHARACTERS.find((c) => c.id === id) ?? PLAYABLE[0];
 }

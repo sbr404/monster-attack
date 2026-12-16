@@ -130,10 +130,16 @@ export const RECIPES = {
   // --- giant
   swing: [{ wave: 'noise', dur: 0.2, attack: 0.06, vol: 0.35, lp0: 500, lp1: 2600, curve: 2 }],
   woosh: [{ wave: 'noise', dur: 0.4, attack: 0.15, vol: 0.5, lp0: 300, lp1: 2200, curve: 1.6 }],
-  // a finger-flick: a sharp snap and a quick rising whistle ("thwip")
+  // a finger-flick like a whip: a rising whoosh, then the crack at its tip
   flick: [
-    { wave: 'noise', dur: 0.03, vol: 0.6, lp0: 8000, lp1: 4000, curve: 6 },
-    { wave: 'sine', f0: 900, f1: 2600, at: 0.01, dur: 0.12, vol: 0.35, curve: 2 },
+    { wave: 'noise', dur: 0.13, attack: 0.1, vol: 0.5, lp0: 500, lp1: 6000, curve: 0.4 },
+    { wave: 'noise', at: 0.12, dur: 0.04, vol: 0.9, lp0: 10000, lp1: 3000, curve: 6 },
+    { wave: 'square', at: 0.12, f0: 2400, f1: 900, dur: 0.03, vol: 0.2, curve: 4 },
+  ],
+  // a tiny's head puffing up in her fist: a rubbery rising squeak
+  puff: [
+    { wave: 'square', f0: 300, f1: 900, dur: 0.16, vol: 0.18, curve: 1.5 },
+    { wave: 'sine', f0: 600, f1: 1400, dur: 0.14, vol: 0.2 },
   ],
   punch: [
     { wave: 'noise', dur: 0.14, vol: 0.7, lp0: 1600, lp1: 250 },

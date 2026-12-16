@@ -6,6 +6,7 @@ import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
 import { STYLE_DEBRIS, isHouse } from '../assets/art/tiles';
+import { Assets } from '../assets/AssetLoader';
 import type { Building } from './Building';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from '../systems/CameraFx';
@@ -42,7 +43,7 @@ type Locomotion = 'ground' | 'air' | 'climb';
 /** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
 export const quirkDebug: { force: QuirkKind | null } = { force: null };
 
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop';
 type Holdable = Civilian | Vehicle | Barrel;
 
 /**
@@ -101,6 +102,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private bundle: Civilian[] = [];
   private pendingBundle: Civilian[] = [];
   private quirkCooldown = 0;
+  /** Pop quirk under way: the tiny in her fist, its puffed-up head, squeezes done, its variant (for the gibs). */
+  private popper: { s: Phaser.GameObjects.Sprite; head: Phaser.GameObjects.Image; n: number; variant: number } | null = null;
   private superLock = 0;
   /** Running (Shift). */
   private sprinting = false;
@@ -852,7 +855,30 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.actionFired = true;
       return true;
     };
+    // the pop was cut short (hurt, grabbed, a mini-game): it goes off right away
+    if (this.popper && this.action !== 'pop') this.popBurst();
     switch (this.action) {
+      case 'pop': {
+        const p = this.popper;
+        if (!p) {
+          this.action = 'none';
+          break;
+        }
+        const N = QuirkTuning.popSqueezes;
+        if (p.n < N && t >= p.n * QuirkTuning.popEvery) {
+          // squeeze: the head puffs up a size and goes more purple
+          p.head.setFrame(Assets.frame('bighead', `head${Math.min(2, p.n)}`)).setVisible(true);
+          p.n++;
+          this.playAnim('squeeze', true);
+          this.sfx?.play('puff', { x: this.x });
+          this.d.popups.word('held', p.s.x, p.s.y - 22);
+          this.squash(1.05, 0.96);
+          this.d.cam.shake(0.05);
+        }
+        this.trackPop();
+        if (t >= N * QuirkTuning.popEvery) this.popBurst();
+        break;
+      }
       case 'punch':
         if (fire(0.06)) this.resolveHit(this.roofSmash ? null : this.def.punch);
         if (t >= 0.2) this.action = 'none';
@@ -1063,6 +1089,45 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return s;
   }
 
+  /** Keep the popping tiny in her fist, its head on its shoulders. */
+  private trackPop() {
+    const p = this.popper;
+    if (!p) return;
+    const h = this.world(this.fistPoint());
+    p.s.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
+    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 10 - (p.n - 1)));
+  }
+
+  /** POP: the head bursts, then the fist gushes gore for `popFountain` s (following her hand). */
+  private popBurst() {
+    const p = this.popper;
+    if (!p) return;
+    this.popper = null;
+    if (this.action === 'pop') this.action = 'none';
+    const { fx, popups, cam, hitStop } = this.d;
+    const x = p.head.x;
+    const y = p.head.y;
+    p.s.destroy();
+    p.head.destroy();
+    this.sfx?.play('squish', { x });
+    fx.blood(x, y, 60, 150, 0, 1.4);
+    fx.gibs(x, y, p.variant, this.facing, 90);
+    popups.word('pop', x, y - 12);
+    hitStop.trigger(4);
+    cam.shake(0.2);
+    this.squash(1.1, 0.9);
+    this.feed(1, x, y);
+    this.scene.time.addEvent({
+      delay: 40,
+      repeat: Math.floor((QuirkTuning.popFountain * 1000) / 40),
+      callback: () => {
+        if (!this.active) return;
+        const h = this.world(this.fistPoint());
+        fx.blood(h.x, h.y - 2, 4, 130, this.facing * 0.2, 1.6);
+      },
+    });
+  }
+
   /** A tiny flies a path (0..1) with a per-frame callback, then `done`. */
   private fly(s: Phaser.GameObjects.Sprite, ms: number, at: (k: number) => { x: number; y: number }, each: (k: number) => void, done: () => void) {
     this.scene.tweens.addCounter({
@@ -1105,6 +1170,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         cam.shake(0.14);
         this.squash(1.08, 0.92);
         this.feed(1, hand.x, hand.y);
+        break;
+      }
+      case 'pop': {
+        // Fernanda: squeezed (popSqueezes times, the head puffing up purple), then it pops and gushes (see `popBurst`)
+        const variant = c.variant;
+        const s = this.decoy(c);
+        const head = this.scene.add.image(s.x, s.y, 'bighead', Assets.frame('bighead', 'head0')).setDepth(Depth.held + 0.1).setVisible(false);
+        this.popper = { s, head, n: 0, variant };
+        this.startAction('pop', 'squeeze');
+        this.trackPop();
         break;
       }
       case 'zap': {
@@ -1277,7 +1352,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const hands = this.def.hands;
     let p: FramePoint;
     if (this.action === 'eat' && !this.quirk) p = hands.mouth;
-    else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug') p = hands.squeeze;
+    else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug' || this.action === 'pop') p = hands.squeeze;
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
       const k = Phaser.Math.Clamp((this.actionTime - this.def.pickupGrabAt) / (0.5 - this.def.pickupGrabAt), 0, 1);

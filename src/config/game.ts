@@ -90,7 +90,7 @@ export const SprintTuning = {
 export const StatTuning = {
   /** Stars that give the `at3` values (today's feel). */
   mid: 3,
-  punchDamage: { at3: 6.75, per: 1.35 },
+  punchDamage: { at3: 10.1, per: 2 },
   stompMul: { at3: 1.5, per: 0.3 },
   walkSpeed: { at3: 62, per: 8 },
   jumpVelocity: { at3: -255, per: -12 },
@@ -225,7 +225,7 @@ export const LevelTuning = {
 /** Signature quirks: now and then a giant does her own thing instead of the plain chomp (or plain grab). */
 export const QuirkTuning = {
   /** Chance per eat (per grab for the handful) that the quirk happens, and the minimum seconds between two. */
-  chance: 0.3,
+  chance: 0.21,
   cooldown: 6,
   /** Handful: most people grabbed at once, the fewest that's worth it, extra reach (px) beyond the normal grab box. */
   handful: 12,
@@ -240,6 +240,10 @@ export const QuirkTuning = {
   flickTime: 0.9,
   flickDist: 130,
   flickHeight: 95,
+  /** Pop: squeezes (the head puffs up purple on each), seconds between them, seconds of the gore fountain after the pop. */
+  popSqueezes: 3,
+  popEvery: 0.45,
+  popFountain: 3,
 };
 
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */

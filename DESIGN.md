@@ -214,9 +214,9 @@ flattened-person decal, wheel, car panel, tread. Comic words (SPLAT!, SQUISH!,
 CRUNCH!, …) are bitmap-font text today; a word sheet would replace `Popups.word`.
 
 ## Signature quirks
-Now and then (30%, with a cooldown) a giant does her own thing instead of a plain bite, still for HP and score:
+Now and then (21%, with a cooldown) a giant does her own thing instead of a plain bite, still for HP and score:
 Maxine flicks them into the sky on a blood trail; Ruòqiáng tosses them up and catches them in her mouth; Jasiri squishes
-them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street; hidden for now); Fernanda (the Brazilian dancer) tosses them up from her fist like Ruòqiáng.
+them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street; hidden for now); Fernanda (the Brazilian dancer) squeezes them three times, the head puffing up purple, until it pops and her fist gushes gore for 3 s.
 
 ## Street clutter
 Breakable props on the sidewalk, placed per level: in the suburb pines (they topple with a TIMBER! and flatten

@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { makeShout } from '../assets/art/shout';
-import { PLAYABLE, STAT_KEYS, getCharacter, type CharacterDef } from '../config/characters';
+import { CHARACTERS, PLAYABLE, STAT_KEYS, getCharacter, type CharacterDef } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
@@ -12,19 +12,23 @@ import { pixelView } from '../systems/View';
 
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
-/** Where the line-up stands: first giant's x and the step between them. */
-const LINE = { x0: 34, step: 52 };
+/** Where the line-up stands: first giant's x and the most space between two (closer when more stand there). */
+const LINE = { x0: 34, step: 52, x1: 222 };
 const STARS = 5;
 
 /**
  * Character select (Title → here → Map): the giants line up on the street, the chosen one lit, and the panel shows
  * her name, framed face, stats (1-5 stars) and bio. A / D or the arrows (or a click) choose, Enter goes, Esc back.
+ * Dev: C adds the hidden giants to the line-up (and takes them away again); unmarked on purpose.
  */
 export class SelectScene extends Phaser.Scene {
   private input2!: InputMap;
   private index = 0;
   private giants: Phaser.GameObjects.Sprite[] = [];
   private info: Phaser.GameObjects.GameObject[] = [];
+  /** Dev: the hidden giants are in the line-up too (key C). */
+  private static secret = false;
+  private list: CharacterDef[] = PLAYABLE;
 
   constructor() {
     super('Select');
@@ -41,11 +45,18 @@ export class SelectScene extends Phaser.Scene {
     this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
     this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0);
 
-    PLAYABLE.forEach((def, i) => {
+    this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
+    const step = Math.min(LINE.step, (LINE.x1 - LINE.x0) / Math.max(1, this.list.length - 1));
+    this.input.keyboard?.on('keydown-C', () => {
+      SelectScene.secret = !SelectScene.secret;
+      this.scene.restart();
+    });
+
+    this.list.forEach((def, i) => {
       // small sprites are doubled so every giant looks giant
       const scale = def.frameHeight <= 64 ? 2 : 1;
       const s = this.add
-        .sprite(LINE.x0 + i * LINE.step, GROUND_Y, 'monster')
+        .sprite(Math.round(LINE.x0 + i * step), GROUND_Y, 'monster')
         .setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight)
         .setScale(scale)
         // out of step with each other
@@ -62,13 +73,13 @@ export class SelectScene extends Phaser.Scene {
       .setTint(P.silver)
       .setDepth(5);
 
-    this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
+    this.index = Math.max(0, this.list.indexOf(getCharacter(this.registry.get('character'))));
     this.pick(this.index, true);
   }
 
   private pick(i: number, quiet = false) {
     this.index = i;
-    const def = PLAYABLE[i];
+    const def = this.list[i];
     this.registry.set('character', def.id);
     this.giants.forEach((s, k) => {
       const on = k === i;
@@ -119,13 +130,13 @@ export class SelectScene extends Phaser.Scene {
   }
 
   private go() {
-    Progress.character = PLAYABLE[this.index].id;
+    Progress.character = this.list[this.index].id;
     Sfx.of(this).play('select');
     this.scene.start('Map');
   }
 
   update() {
-    const n = PLAYABLE.length;
+    const n = this.list.length;
     if (this.input2.pressed('left')) this.pick((this.index + n - 1) % n);
     else if (this.input2.pressed('right')) this.pick((this.index + 1) % n);
     else if (this.input2.pressed('start')) this.go();
