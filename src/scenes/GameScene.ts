@@ -274,11 +274,17 @@ export class GameScene extends Phaser.Scene {
       const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
-    // Dev cheats (numpad): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super, 5 mega mutation, 6 force a quirk, 7 win the level
+    // Dev cheats (numpad, or comma + number row): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super,
+    // 5 mega mutation, 6 force a quirk, 7 win the level
+    let comma = false;
+    this.input.keyboard?.on('keyup-COMMA', () => (comma = false));
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
+      if (e.code === 'Comma') comma = true;
       const m = this.monster;
       if (m.dead || input.down('grow')) return;
-      switch (e.code) {
+      const digit = /^(?:Numpad|Digit)([0-9])$/.exec(e.code);
+      if (!digit || (e.code.startsWith('Digit') && !comma)) return;
+      switch (`Numpad${digit[1]}`) {
         case 'Numpad1':
           m.god = !m.god;
           popups.text(m.god ? 'GOD MODE ON' : 'GOD MODE OFF', m.x, m.body.y - 14, Palette.yellow, 1, 16);

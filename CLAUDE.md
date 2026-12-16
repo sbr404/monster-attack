@@ -197,7 +197,7 @@ src/
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,
   officers, fear, shots); page 2 the level (% wrecked, storeys, kills, combo), the street (people by state, cars, next
   mini-game, set-piece stage), performance and the cheat keys. Read-only; add a line there when a new system wants watching.
-- Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
+- Dev cheats (numpad, or hold comma + the number row, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.
@@ -215,7 +215,7 @@ src/
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
 the real idle, `stance.png` an idle fidget; Maxine's and Jasiri's `jump.png` are 16-frame jump sequences, cut into jump / fall / land in the
-manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_stomp_quick` anim, if defined, is the mini-game stomp (`Monster.minigameStomp`: the foot comes down on the key; Jasiri's). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
+manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_crouch` anim, if defined, is her crouch (S held on the ground, standing still; Maxine's and Jasiri's: pick-up frame 2). A `<anim>_stomp_quick` anim, if defined, is the mini-game stomp (`Monster.minigameStomp`: the foot comes down on the key; Jasiri's). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
 (`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`, `fernanda/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.

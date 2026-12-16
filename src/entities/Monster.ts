@@ -104,6 +104,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private superLock = 0;
   /** Running (Shift). */
   private sprinting = false;
+  /** Holding S on the ground: down in a crouch (she doesn't walk). */
+  private crouching = false;
   /** Running build-up: seconds run without a break (and which way), 0..1 how far into the sprint, px since the last tread. */
   private runTime = 0;
   private runDir = 0;
@@ -397,6 +399,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     // ---- facing
     if (ax !== 0 && this.action === 'none') this.facing = ax;
 
+    // ---- crouch: S on the ground, standing still (giants with a `<anim>_crouch` anim)
+    this.crouching = !this.locked && ay > 0 && this.loco === 'ground' && grounded && this.action === 'none' && !this.holding && !this.dash && this.scene.anims.exists(`${this.def.anim}_crouch`);
+
     // ---- locomotion
     this.sprinting = false;
     if (this.loco === 'climb') this.updateClimb(ax, ay, dt);
@@ -420,8 +425,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         // a leap keeps its sideways speed (with a little steering); a straight jump drifts
         b.setVelocityX(this.leapVx !== 0 ? this.leapVx + ax * 12 : ax * T.walkSpeed * this.speedMul * 0.6);
       } else {
-        b.setVelocityX(ax * speed);
-        this.sprinting = sprint;
+        b.setVelocityX(this.crouching ? 0 : ax * speed);
+        this.sprinting = sprint && !this.crouching;
         if (ax !== 0 && !this.locked && speed > 0) this.act(sprint ? 'run' : 'walk');
         // treads: a sprint (or a big giant's walk) pounds the street
         if ((this.boost > 0 || this.growth >= StreetTuning.printGrowth) && grounded && !this.onRoof && Math.abs(b.velocity.x) > 1) {
@@ -1159,6 +1164,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const x0 = hand.x;
         const y0 = hand.y;
         this.sfx?.play('woosh', { x: this.x, rate: 1.1 });
+        this.sfx?.play('flick', { x: x0 });
         this.squash(1.14, 0.9);
         let px = x0;
         let py = y0;
@@ -1328,6 +1334,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (this.anims.isPaused) this.anims.resume();
     if (this.loco === 'air') return this.playAnim(this.holding ? 'hold' : this.body.velocity.y < 0 ? 'jump' : 'fall');
     if (this.landTime > 0 && !(Math.abs(this.body.velocity.x) > 1 && this.landFor > this.landBeat)) return this.playAnim('land');
+    if (this.crouching) {
+      this.idleFor = 0;
+      return this.playAnim('crouch');
+    }
     if (Math.abs(this.body.velocity.x) > 1) {
       this.idleFor = 0;
       // her own running anim if she has one (it carries its own pace: only the sprint's boost speeds it up)

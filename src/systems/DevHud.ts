@@ -234,6 +234,6 @@ export class DevHud {
   }
 
   private cheats(): string[] {
-    return ['== CHEATS (NUMPAD)', '1 GOD  2 KILL ALL  3 WIN MINI', '4 SUPER  5 MEGA  6 QUIRK', '7 WIN LEVEL', 'PERIOD KEY: PAGE 1/2/OFF'];
+    return ['== CHEATS (NUMPAD, OR COMMA + 1-7)', '1 GOD  2 KILL ALL  3 WIN MINI', '4 SUPER  5 MEGA  6 QUIRK', '7 WIN LEVEL', 'PERIOD KEY: PAGE 1/2/OFF'];
   }
 }

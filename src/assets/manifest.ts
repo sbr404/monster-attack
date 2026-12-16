@@ -268,6 +268,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_punch', sheet: 'maxine_flex', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
   { key: 'maxine_smash', sheet: 'maxine_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
   { key: 'maxine_pickup', sheet: 'maxine_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  // S: half-way down the pick-up
+  { key: 'maxine_crouch', sheet: 'maxine_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'maxine_reach', sheet: 'maxine_flex', frames: ['f0'], frameRate: 1, repeat: 0 },
   { key: 'maxine_hold', sheet: 'maxine_flex', frames: ['f0'], frameRate: 1, repeat: 0 },
   { key: 'maxine_eat', sheet: 'maxine_flex', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
@@ -343,6 +345,7 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_punch', sheet: 'jasiri_idle', frames: ['f2', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
   { key: 'jasiri_smash', sheet: 'jasiri_pickup', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 24, repeat: 0 },
   { key: 'jasiri_pickup', sheet: 'jasiri_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'jasiri_crouch', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_reach', sheet: 'jasiri_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_hold', sheet: 'jasiri_idle', frames: ['f0'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_eat', sheet: 'jasiri_eat', frames: ['f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
