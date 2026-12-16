@@ -43,13 +43,12 @@ Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows 
 Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
 - [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
   climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
-- [ ] close-up face + fist/arm for the mini-games (`face`, `fist` in `characters.ts`)
+- [ ] close-up face for the mini-games (fist + arm done)
 
 #### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
-Done: idle (1), walk (14), face.
+Done: idle (1), walk (14), face, close-up fist + arm.
 - [ ] punch, low smash, stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
-- [ ] her own close-up fist + arm (borrows Jasiri's)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
 - [ ] everything but idle (1) and walk (8); face, fist

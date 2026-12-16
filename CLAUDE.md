@@ -152,8 +152,8 @@ src/
   Mini-games use F (`controls.mini`) as their action button (Lunch Break also steers with the arrows); the parking garage alternates A / D (left / right), which is fine when intuitive. Tuning: `SubwayTuning`,
   `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning`, `ElTrainTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
-  (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
-  to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
+  (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Maxine, Jasiri, Fernanda and Ruòqiáng have their own,
+  Kabira borrows Jasiri's; without one, the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)` / `minigameSlam` (Subway Rush's winning leap and slam, `SubwayTuning.slam*`).
 - Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed; it flies past buildings (`spiked`) and only hits the street, people and cars.

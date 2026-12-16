@@ -268,8 +268,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
     faceMouth: { x: 33, y: 59 },
-    // no fist art of her own yet: borrows Maxine's
-    fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
+    fist: { fist: 'sprites/ruoqiang/fist.png', arm: 'sprites/ruoqiang/arm.png', shrink: 2 },
     hasPickup: false,
     pickupGrabAt: 0,
     lowSmash: null,
@@ -395,8 +394,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       angry: 'sprites/fernanda/faces/shout.png',
     },
     faceMouth: { x: 35, y: 54 },
-    // no fist art of her own yet: borrows Jasiri's (dark skin)
-    fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
+    fist: { fist: 'sprites/fernanda/fist.png', arm: 'sprites/fernanda/arm.png', shrink: 2 },
     name: 'FERNANDA',
     nameColor: Palette.glassLight,
     frameWidth: 70,
