@@ -37,7 +37,7 @@ const WORDS = {
   good: ['GOOD!'],
   miss: ['MISS!'],
   /** People held in a giant fist. */
-  held: ['AAH!', 'PUT ME DOWN!', 'HELP!', 'NOOO!', 'MOMMY!', 'LET GO!', 'WAAAH!', 'PLEASE!', 'NOT LIKE THIS!', 'CANT BREATHE!'],
+  held: ['AAH!', 'PUT ME DOWN!', 'HELP!', 'NOOO!', 'MOMMY!', 'LET GO!', 'WAAAH!', 'PLEASE!', 'NOT LIKE THIS!', 'CAN\'T BREATHE!'],
 };
 export type PopupKind = keyof typeof WORDS;
 
