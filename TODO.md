@@ -13,64 +13,50 @@ body centre the same on every sheet). Facing right.
 ## Characters
 
 ### Maxine (`public/sprites/maxine/`)
-Done: walk (8), idle (8), flex (8), pickup (8), portrait.
+Done: walk (8), idle (8), flex (8), pickup (8), portrait. MVP-approved: jump take-off, land, hurt, super (Titan Stampede).
 
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f1)
-- [x] **low smash** (crouch + punch down) 4–6 (now: pickup f1–f3)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
-- [ ] **jump** take-off/rising 1–2 (now: pickup f1)
 - [ ] **fall** 1–2 (now: walk f3)
-- [ ] **land** 1–2 (now: pickup f2)
-- [ ] **hurt** 1–2 (now: pickup f2)
-- [x] **death**: `death.png`, 16 frames (plays as `maxine_death`, last frame held)
-- [x] **reach** (grab at chest height) 2–3 (now: flex f0)
-- [x] **hold** (arm out, something in the fist) 1–2 (now: flex f0)
-- [x] **walk while holding** 8 (now: plain walk)
-- [x] **eat** (hand to mouth, chew) 6 (now: flex f2–f6)
-- [x] **squeeze** (fist clenching a car) 3–4 (now: flex f6/f7)
-- [x] **drink** (bus held at the mouth, loops) 4–6 (now: flex f2–f5)
-- [x] **throw** 3–4 (none; uses punch)
-- [x] **run**: `run.png`, 16 frames (f0–f2 push-off, f3–f15 loop as `maxine_run` while sprinting)
 - [ ] **climb** 4–6 (now: walk f1/f5 + wriggle)
-- [ ] **super: Titan Stampede** charge/sprint 6–10 (now: walk)
+- [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
-Done: walk (8), idle (12), taunt (16), eat (8), pickup (8).
+Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8). MVP-approved: jump / fall / land, hurt, throw,
+super (Power Surge).
 
 - [ ] **reaction face, angry** `faces/shout.png` 64x64 (her regular face stands in)
 - [ ] **punch** 3–4 (now: idle f2, f0, f1)
-- [x] **low smash** 4–6 (now: pickup f1–f3)
-- [ ] **stomp** 5–6 (now: walk f1/f2 + pickup f2)
-- [ ] **jump** / **fall** / **land** 1–2 each (now: pickup f1, walk f3, pickup f2)
-- [ ] **hurt** 1–2 (now: pickup f2)
-- [x] **death**: `death.png`, 16 frames (plays as `jasiri_death`, last frame held)
-- [x] **reach** 2–3 / **hold** 1–2 (now: idle f0)
-- [x] **walk while holding** 8
-- [x] **squeeze** 3–4 (now: taunt f11–f13)
 - [ ] **drink** 4–6 (now: taunt f9–f14)
-- [ ] **throw** 3–4
-- [x] **run**: `run.png`, 16 frames (f0–f2 push-off, f3–f15 loop as `jasiri_run` while sprinting)
 - [ ] **climb** 4–6
-- [ ] **super: Power Surge**, muscle-flex pose swelling up, 6–10 (now: laugh = taunt f2–f5)
+- [ ] placeholder, cropped frames (the art touches the cell's top edge, or the left one where noted; 64x117 cells):
+  `eat.png` all 8; `idle.png` f0–f3 (f2, f3 also left); `run.png` f0–f2, f6, f11, f12; `walk.png` f0, f3, f4, f7;
+  `taunt.png` f0, f7, f8, f15; `stomp.png` f0, f1, f7; `pickup.png` f0, f7; `jump.png` f0, f8; `death.png` f0, f1;
+  `facepalm.png` f0
 
-### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
+### V2 (later)
+- [ ] improved animations for both primary giants (everything MVP-approved above)
+
+## Later: the other giants (primary giants first)
+
+#### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
 Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows it.
 Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
 - [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
   climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 - [ ] close-up face + fist/arm for the mini-games (`face`, `fist` in `characters.ts`)
 
-### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
+#### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
 Done: idle (1), walk (14), face.
 - [ ] punch, low smash, stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 - [ ] her own close-up fist + arm (borrows Jasiri's)
 
-### Kabira (hidden for now, `CharacterDef.hidden`)
+#### Kabira (hidden for now, `CharacterDef.hidden`)
 - [ ] everything but idle (1) and walk (8); face, fist
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
-### More secret giants
+#### More secret giants
 - [ ] Project FUTA
 - [ ] Animal head
 
