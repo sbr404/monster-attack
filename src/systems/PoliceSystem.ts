@@ -17,10 +17,10 @@ import type { TrafficSystem } from './TrafficSystem';
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <X>(a: readonly X[]): X => a[(Math.random() * a.length) | 0];
 
-const SHOUTS = ['FREEZE!', 'HANDS UP!', 'STOP RIGHT THERE!', 'POLICE!', 'DROP THE BUS!', 'YOU\'RE UNDER ARREST!'];
+const SHOUTS = ['FREEZE!', 'HANDS UP!', 'STOP RIGHT THERE!', 'POLICE!', 'ON YOUR KNEES!', 'YOU\'RE UNDER ARREST!'];
 /** The HUD call when the wanted level goes up. */
-const CALLS = ['POLICE!', 'BACKUP!', 'ALL UNITS!', 'ALL OUT!'];
-const BREAKS = ['MOMMY!', 'I QUIT!', 'NOT PAID ENOUGH!', 'RETREAT!', 'NOPE!', 'BACKUP!!'];
+const CALLS = ['POLICE!', 'BACKUP!', 'ALL UNITS!', 'HUNT HER DOWN!'];
+const BREAKS = ['SCREW THIS!', 'I QUIT!', 'NOT PAID ENOUGH!', 'RETREAT!', 'NOPE!', 'THIS IS MADNESS!', 'DIDN\'T TRAIN FOR THIS!'];
 const SWAT_SHOUTS = ['GO GO GO!', 'FLANK HER!', 'CONTACT!', 'SPREAD OUT!', 'TARGET THE KNEES!', 'MOVE MOVE!'];
 
 /**
