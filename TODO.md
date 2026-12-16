@@ -158,3 +158,5 @@ To replace one with a recording: load the file in Boot and play it under the sam
   `lines.txt` section) and is pushed back. Once the threshold is cleared, the camera whips to the right end, the set
   piece opens up, she's teleported there and the final fight starts
 
+- [ ] change the game's title, and create marketing materials
+- [ ] finalize all texts (`src/content/*.txt`: lines, news, tutorial, bios, screams; cutscenes, level blurbs, HUD calls)
