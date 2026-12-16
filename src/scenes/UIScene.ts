@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
-import { makeShout } from '../assets/art/shout';
+import { makeLabel, makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
@@ -520,14 +520,16 @@ export class UIScene extends Phaser.Scene {
     const edge = [y - 24, y + 22].map((ey) =>
       this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1),
     );
-    const shadow = this.add.bitmapText(GAME_WIDTH / 2 + 2, y + 2, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.ink).setDepth(BAR_DEPTH + 1);
-    const t = this.add.bitmapText(GAME_WIDTH / 2, y, 'font', a.text).setOrigin(0.5).setLetterSpacing(-1).setScale(6).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
-    for (const [k, s] of [[60, 5], [120, 4]] as const) {
-      this.time.delayedCall(k, () => {
-        t.setScale(s);
-        shadow.setScale(s);
-      });
-    }
+    // the display font (white, tinted), not the small bitmap font scaled up
+    // (a size step down until it fits the band)
+    let key = makeLabel(this, a.text, 34, P.white);
+    for (let size = 32; size >= 20 && this.textures.get(key).getSourceImage().width > GAME_WIDTH - 16; size -= 2) key = makeLabel(this, a.text, size, P.white);
+    const shadow = this.add.image(GAME_WIDTH / 2 + 2, y + 2, key).setOrigin(0.5).setScale(2).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1);
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
+    this.time.delayedCall(60, () => {
+      t.setScale(1);
+      shadow.setScale(1);
+    });
     // flashes between yellow and white and judders while the street explodes
     let flash = false;
     const pulse = this.time.addEvent({

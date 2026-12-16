@@ -169,3 +169,5 @@ To replace one with a recording: load the file in Boot and play it under the sam
   - [ ] spit-take: she bites, pulls a face and spits it out like a shotgun blast through a row of tinies (bad-taste uniforms like cops: "TASTES LIKE DONUTS")
   - [ ] grape stomp: rapid stomps on a crowd build up a pool
   - [ ] butt drop: she plops down on a crowd (big squash, a seat-shaped crater), a flat tiny stuck to her behind; she peels it off and flicks it away
+- [ ] the big red band (wanted level 4, mini-game wins, mega mutation; `UIScene.bigBanner`): replace its style (now a flat
+  blood-red band with yellow edges; the text is the display font)
