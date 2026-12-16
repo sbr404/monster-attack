@@ -208,6 +208,10 @@ export const RECIPES = {
     { wave: 'sine', f0: 280, f1: 150, at: 0.12, dur: 0.1, vol: 0.5, curve: 1 },
     { wave: 'noise', dur: 0.25, vol: 0.15, lp0: 500, flutter: 22 },
   ],
+  slurp: [
+    { wave: 'noise', dur: 0.5, attack: 0.06, vol: 0.55, lp0: 350, lp1: 2600, flutter: 30, curve: 1.2 },
+    { wave: 'sine', f0: 260, f1: 720, dur: 0.4, attack: 0.04, vol: 0.3, flutter: 18, curve: 1 },
+  ],
   // --- carnage
   splat: [
     { wave: 'noise', dur: 0.16, vol: 0.7, lp0: 2600, lp1: 350, flutter: 40 },

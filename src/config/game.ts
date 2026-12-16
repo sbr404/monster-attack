@@ -46,6 +46,8 @@ export const Depth = {
   civilians: 20,
   vehicles: 22,
   monster: 30,
+  /** Riot vans: in front of her legs (walking doesn't flatten them, so she mustn't seem to stand in one). */
+  vans: 30.5,
   held: 31,
   particles: 40,
   popups: 50,

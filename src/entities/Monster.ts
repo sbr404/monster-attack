@@ -914,7 +914,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           const g = this.world(this.def.tear.grip);
           const k = Phaser.Math.Clamp((t - 0.4) / (QuirkTuning.tearAt - 0.4), 0, 1);
           const wob = k > 0 ? (Math.floor(t * 30) % 2 ? 1 : -1) * Math.round(k) : 0;
-          p.s.setPosition(g.x + wob, g.y + 6).setScale(1 + k * QuirkTuning.tearStretch, 1).setFlipX(this.facing < 0);
+          p.s.setPosition(g.x + wob, g.y - 2).setScale(1 + k * QuirkTuning.tearStretch, 1).setFlipX(this.facing < 0);
           if (k > 0 && Math.random() < 0.15) this.d.cam.shake(0.03);
           if (t >= QuirkTuning.tearAt) this.tearApart();
         }
@@ -1578,7 +1578,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       // chugging: tipped up to her lips; otherwise carried upright like a soda can
       if (this.action === 'chug') {
         const m = this.world(hands.mouth);
-        h.setPosition(m.x + this.facing * 7, m.y + 6).setAngle(-this.facing * 110);
+        h.setPosition(m.x + this.facing * 7, m.y + 2).setAngle(-this.facing * 110);
       } else h.setPosition(w.x, w.y + 7).setAngle(0);
       h.setDepth(Depth.held);
     } else if (h instanceof Vehicle && h.wrung && this.action === 'drink') {

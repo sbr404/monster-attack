@@ -162,7 +162,7 @@ export class LunchBreak extends MiniGame {
     this.cursorR = Math.floor(T.rows / 2);
     this.cursor = scene.add.image(0, 0, 'office', Assets.frame('office', 'cursor')).setOrigin(0).setDepth(D_CURSOR);
     // behind the office workers (and the desks): they stay readable with the tongue in their room
-    this.reticle = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongue0')).setOrigin(0.5).setDepth(D_ROOM + 0.05);
+    this.reticle = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongue0')).setOrigin(0.5).setDepth(D_DESK + 0.05);
     this.tongue = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueBody')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
     this.tip = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueTip')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
     this.placeCursor();

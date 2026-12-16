@@ -71,7 +71,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.speed = isBus ? 32 : isCart ? 0 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setDepth(Depth.vehicles);
+    this.setOrigin(0.5, 1).setDepth(model === 'riot' ? Depth.vans : Depth.vehicles);
     const fh = isBus || isCart || isRiot ? 24 : 16;
     const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : model === 'compact' ? 20 : 24;
     const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : 9;

@@ -130,7 +130,7 @@ src/
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
   very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art) and collects scraps of clothes;
-  pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's tongue art, `[id.lick]` line).
+  pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's tongue art, `[id.lick]` line); between the first two cars the hand pulls out of the picture, she licks it clean off-screen (slurp, `[id.lick]` line from her corner) and it slides back in clean.
   The whole set is shot `ElTrainTuning.lift` px above the street (the camera cuts up, `CameraFx.snap`), away from street noise.
   Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
   drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.
@@ -202,7 +202,7 @@ src/
   never while she's `locked`). Kills near her while they're close add to their `fear`; at `panicKills` they drop it and act
   like any panicking tiny. Nothing arrives and nobody shoots in cutscenes and mini-games. Tuning `PoliceTuning`.
   SWAT (same system, levels with a `swat` / `riot` force, `SwatTuning`): each wanted level also sends riot vans (`Vehicle` model
-  'riot', `isRiot`, sheet `riot`): they pull up, `crew` SWAT get out (`SWAT_VARIANT` sheet `civ6`, `armored`: walking over them
+  'riot', `isRiot`, sheet `riot`, drawn in front of her legs at `Depth.vans`): they pull up, `crew` SWAT get out (`SWAT_VARIANT` sheet `civ6`, `armored`: walking over them
   only pushes them aside), the roof turret fires while anyone's aboard. Officers flank her on both sides (`side`) and fire bursts.
   The van is armoured: walking, landing, punches and squeezes only CLANG; F stomps (and slams) dent it, `traffic.vanStomps`
   of them (by her power) flatten it; E while holding it (action 'shake') drops the crew still aboard into her mouth; thrown, it
