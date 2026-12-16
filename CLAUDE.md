@@ -101,7 +101,7 @@ src/
   mailboxes, trash cans, hydrants, benches; art `art/clutter.ts`, sheet `clutter`) and parks `LevelDef.hotdogs` hot dog
   carts (a `Vehicle` with model 'hotdog', `isCart`: picked up and thrown like a car; E while holding eats it whole,
   `Monster.eatCart`, `PropTuning.hotdogHeal`), plus `LevelDef.icecream` ice cream trucks (model 'icecream', `Vehicle.treat`)
-  with a queue around them: stepping on one emits `treat` (HP), eating it heals more; ice cream goes through `fx.icecream`. Walking, landing, punches, stomps, supers and thrown cars knock props
+  with a queue around them: stepping on one emits `treat` (HP), eating it heals more (two bites: the first crumples it into a cone in her fist, `PropTuning.icecreamBite`); ice cream goes through `fx.icecream`. Walking, landing, punches, stomps, supers and thrown cars knock props
   over (`props.hitRange` / `hitRect`). Tuning: `PropTuning` in `config/game.ts`.
 - Happy Food Corp.: the Lunch Break towers are `corp`-style buildings (picked in `GameScene.buildCity`,
   neon sign `corpsign` from `art/office.ts`, owned by `OfficeTower`).

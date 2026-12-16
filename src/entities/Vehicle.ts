@@ -42,6 +42,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   flightDir = 0;
   /** Thrown down into the street (S + throw): flies past the buildings. */
   spiked = false;
+  /** Ice cream truck: bitten once (crumpled into the cone in her fist, half its heal eaten). */
+  bitten = false;
   /** Has already decided whether to flee from the giant. */
   reacted = false;
   /** Bus only: bit i set = part i (frame space, rear→front) has been flattened. */

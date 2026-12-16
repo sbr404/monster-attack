@@ -1099,13 +1099,29 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
-  /** A whole hot dog cart (umbrella and all) or ice cream truck. */
+  /** A whole hot dog cart (umbrella and all) or ice cream truck. The truck takes two bites: the first crumples it
+   * into a cone in her fist (`PropTuning.icecreamBite` of its heal), the second eats the cone. */
   private eatCart(v: Vehicle) {
-    this.holding = null;
     const { x: mx, y: my } = this.world(this.def.hands.mouth);
-    this.d.traffic.consume(v);
     const ice = v.treat === 'icecream';
-    const hp = ice ? PropTuning.icecreamHeal : PropTuning.hotdogHeal;
+    const bite = Math.round(PropTuning.icecreamHeal * PropTuning.icecreamBite);
+    if (ice && !v.crumpled) {
+      v.crumpled = true;
+      v.bitten = true;
+      v.setFrameName('crumpled');
+      this.d.fx.icecream(mx, my, 50, 110, this.facing * 0.4);
+      this.d.fx.metal(mx, my, [P.white, P.pink], 6, 80, this.facing * 0.4);
+      this.heal(bite);
+      this.d.popups.word('crunch', mx, my - 14);
+      this.d.popups.text(`+${bite} HP`, this.x, this.body.y - 10, P.monsterLight);
+      this.d.hitStop.trigger(3);
+      this.d.cam.shake(0.15);
+      this.squash(1.08, 0.95);
+      return;
+    }
+    this.holding = null;
+    this.d.traffic.consume(v);
+    const hp = ice ? PropTuning.icecreamHeal - (v.bitten ? bite : 0) : PropTuning.hotdogHeal;
     if (ice) this.d.fx.icecream(mx, my, 70, 130, this.facing * 0.4);
     else this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
     this.d.fx.debris(mx, my, [P.silver, P.gray, P.steel], 6, 100, this.facing * 0.5);

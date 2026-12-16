@@ -475,6 +475,8 @@ export const PropTuning = {
   hotdogHeal: 30,
   /** The ice cream truck: HP for eating it whole, or just for stepping on it; people queueing around it [min, max]. */
   icecreamHeal: 25,
+  /** Share of `icecreamHeal` the first bite gives (the truck crumples into a cone in her fist; the second bite eats it). */
+  icecreamBite: 0.5,
   icecreamStompHeal: 10,
   icecreamCrowd: [8, 12] as [number, number],
 };
