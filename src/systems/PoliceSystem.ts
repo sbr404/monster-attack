@@ -8,6 +8,7 @@ import type { Monster } from '../entities/Monster';
 import type { Vehicle } from '../entities/Vehicle';
 import type { CrowdSystem } from './CrowdSystem';
 import type { GameEvents } from './GameEvents';
+import { announce } from './ComboSystem';
 import { News } from './News';
 import type { Effects } from './particles/Effects';
 import type { Popups } from './Popups';
@@ -17,27 +18,34 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <X>(a: readonly X[]): X => a[(Math.random() * a.length) | 0];
 
 const SHOUTS = ['FREEZE!', 'HANDS UP!', 'STOP RIGHT THERE!', 'POLICE!', 'DROP THE BUS!', 'YOU\'RE UNDER ARREST!'];
+/** The HUD call when the wanted level goes up. */
+const CALLS = ['POLICE!', 'BACKUP!', 'ALL UNITS!', 'ALL OUT!'];
 const BREAKS = ['MOMMY!', 'I QUIT!', 'NOT PAID ENOUGH!', 'RETREAT!', 'NOPE!', 'BACKUP!!'];
 
 /**
- * The police: a wanted level (0-3 stars, registry `wanted`) rises with the destruction and cools off while she's
- * quiet. While it's up, black-and-white cruisers drive in (up to `PoliceTuning.cruisers` by stars, capped by the
- * level's `police` `ForceSpec.max`), pull up near her and their officers get out and shoot (a little HP a hit).
- * Officers are civilians (`COP_VARIANT`, mode 'cop'), so every way of killing tinies works on them; one who sees
- * too many people die near the giant (`panicKills`) loses their nerve and becomes a plain panicking tiny.
+ * The police, in waves. The wanted level (0-4, registry `wanted`; 4 = ALL OUT) only goes up, with the share of the
+ * street's storeys destroyed (`PoliceTuning.wantedAt`). Each new level sends one wave of black-and-white cruisers
+ * (`waveTotal`, at most `waveAtOnce` in play), which pull up near her; their officers get out and shoot (a little HP a
+ * hit). Beat the wave (officers dead or panicked) and the street is quiet until the next level. Officers are civilians
+ * (`COP_VARIANT`, mode 'cop'), so every way of killing tinies works on them; one who sees too many people die near the
+ * giant (`panicKills`) loses their nerve and becomes a plain panicking tiny. Nothing arrives and nobody shoots outside free
+ * play (cutscenes, mini-games).
  */
 export class PoliceSystem {
   // (read by the dev HUD)
-  heat = 0;
-  stars = 0;
-  dispatch = 2;
-  private announced = false;
-  readonly max: number;
+  level = 0;
+  /** Cruisers sent in this level's wave. */
+  sent = 0;
+  dispatch = 0;
+  /** Share of the street's storeys destroyed. */
+  destroyed = 0;
+  readonly on: boolean;
   readonly cruisers = new Set<Vehicle>();
   readonly cops = new Set<Civilian>();
   shotsFired = 0;
   shotsHit = 0;
   hpLost = 0;
+  private announced = false;
 
   constructor(
     private registry: Phaser.Data.DataManager,
@@ -49,25 +57,38 @@ export class PoliceSystem {
     private fx: Effects,
     private popups: Popups,
     events: GameEvents,
+    private destroyedShare: () => number,
   ) {
-    this.max = forces.find((f) => f.kind === 'police')?.max ?? 0;
-    registry.set('wanted', this.max > 0 ? 0 : null);
-    if (!this.max) return;
+    this.on = forces.some((f) => f.kind === 'police');
+    registry.set('wanted', this.on ? 0 : null);
+    if (!this.on) return;
     events.onT('kill', (n) => {
-      this.heat += n * T.heatPerKill;
       // everyone on duty near her sees it happen
       for (const c of this.cops) if (c.armed && Math.abs(c.x - this.monster.x) < T.fearRadius) c.fear += n;
     });
-    events.onT('wrecked', () => (this.heat += T.heatPerWreck));
-    events.onT('leveled', () => (this.heat += T.heatPerLevel));
+  }
+
+  /** Cruisers in play: on their way, or with officers still armed. */
+  get inPlay(): number {
+    const enRoute = [...this.cruisers].filter((v) => !v.deployed).length;
+    return enRoute + Math.ceil([...this.cops].filter((c) => c.armed && c.mode !== 'dead').length / T.crew);
+  }
+
+  /** This level's wave size (0 = unlimited), and how many at once. */
+  get waveTotal(): number {
+    return this.level ? T.waveTotal[this.level - 1] : 0;
+  }
+
+  get waveAtOnce(): number {
+    return this.level ? T.waveAtOnce[this.level - 1] : 0;
   }
 
   /** `active`: free play (no cutscene, mini-game, win or death): only then do they come and shoot. */
   update(dt: number, active: boolean) {
-    if (!this.max) return;
-    this.heat = Math.min(T.stars[2] * 1.33, Math.max(0, this.heat - T.heatDecay * dt));
-    this.stars = T.stars.filter((h) => this.heat >= h).length;
-    this.registry.set('wanted', this.stars);
+    if (!this.on) return;
+    this.destroyed = this.destroyedShare();
+    const level = T.wantedAt.filter((at) => this.destroyed >= at).length;
+    if (level > this.level) this.raise(level);
 
     for (const v of this.cruisers) if (v.mode === 'dead' || v.mode === 'flat' || v.mode === 'wreck' || v.mode === 'thrown' || v.mode === 'held') this.cruisers.delete(v);
     for (const v of this.cruisers) if (!v.deployed) this.drive(v, active);
@@ -76,26 +97,39 @@ export class PoliceSystem {
       else if (c.armed) this.duty(c, dt, active);
     }
 
-    // send for more
+    // the wave: more while there's room, until it's all been sent
+    if (!this.level || !active) return;
     this.dispatch -= dt;
-    if (active && this.dispatch <= 0) {
+    const left = this.waveTotal === 0 || this.sent < this.waveTotal;
+    if (this.dispatch <= 0 && left && this.inPlay < this.waveAtOnce) {
       this.dispatch = T.dispatchEvery;
-      const want = Math.min(this.max, T.cruisers[this.stars]);
-      const enRoute = [...this.cruisers].filter((v) => !v.deployed).length;
-      const crews = Math.ceil([...this.cops].filter((c) => c.armed).length / T.crew);
-      if (enRoute + crews < want) this.send();
+      if (this.send()) this.sent++;
+    }
+  }
+
+  /** A new wanted level: stars, siren, a call on the HUD, and a fresh wave. */
+  private raise(level: number) {
+    this.level = level;
+    this.sent = 0;
+    this.dispatch = T.waveDelay;
+    this.registry.set('wanted', level);
+    announce(this.registry, CALLS[level - 1], 0.6 + level * 0.1, level === 4);
+    this.fx.sfx?.play('siren', { x: this.monster.x });
+    if (!this.announced) {
+      this.announced = true;
+      News.breaking(this.registry, 'police');
     }
   }
 
   /** A cruiser comes in from whichever edge of the screen is further along the street. */
-  private send() {
+  private send(): boolean {
     const view = this.camera.worldView;
     const mx = this.monster.x;
     let left = Math.random() < 0.5;
     if (view.x - 40 < World.trafficFrom + 20 || view.x < 60) left = false;
     if (view.right + 40 > World.width - 60) left = true;
     const x = left ? view.x - 40 : view.right + 40;
-    if (x < 20 || x > World.width - 20) return;
+    if (x < 20 || x > World.width - 20) return false;
     const v = this.traffic.spawn('police', x, mx > x ? 1 : -1);
     v.reacted = true;
     v.speed = T.cruiserSpeed;
@@ -103,10 +137,7 @@ export class PoliceSystem {
     v.setFlipX(v.dir < 0);
     this.cruisers.add(v);
     this.fx.sfx?.play('siren', { x: Math.max(view.x, Math.min(view.right, x)) });
-    if (!this.announced) {
-      this.announced = true;
-      News.breaking(this.registry, 'police');
-    }
+    return true;
   }
 
   private drive(v: Vehicle, active: boolean) {

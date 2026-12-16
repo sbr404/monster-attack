@@ -90,7 +90,7 @@ export const SprintTuning = {
 export const StatTuning = {
   /** Stars that give the `at3` values (today's feel). */
   mid: 3,
-  punchDamage: { at3: 4.5, per: 0.9 },
+  punchDamage: { at3: 6.75, per: 1.35 },
   stompMul: { at3: 1.5, per: 0.3 },
   walkSpeed: { at3: 62, per: 8 },
   jumpVelocity: { at3: -255, per: -12 },
@@ -343,17 +343,17 @@ export const CenterpieceTuning = {
 
 /** Opposing forces, so far the police (`systems/PoliceSystem`). */
 export const PoliceTuning = {
-  /** Wanted heat: per person killed, per car / bus wrecked, per building leveled; lost per second. */
-  heatPerKill: 1,
-  heatPerWreck: 3,
-  heatPerLevel: 25,
-  heatDecay: 1.5,
-  /** Heat for one, two, three wanted stars (it tops out a third above the last). */
-  stars: [10, 60, 160],
-  /** Cruisers on the street at once by stars (0..3), capped by the level's `ForceSpec.max`. */
-  cruisers: [0, 1, 2, 4],
-  /** Seconds between new cruisers while there's room for one. */
-  dispatchEvery: 5,
+  /**
+   * Wanted levels 1..4 (4 = ALL OUT, three red stars): reached at this share of the street's storeys destroyed (only goes
+   * up). Each level sends one wave: `waveTotal` cruisers in all (0 = unlimited), at most `waveAtOnce` in play at a time
+   * (on their way, or with officers still fighting). A beaten wave leaves the street quiet until the next level.
+   */
+  wantedAt: [0.1, 0.33, 0.66, 0.75],
+  waveTotal: [2, 8, 12, 0],
+  waveAtOnce: [2, 3, 4, 4],
+  /** Seconds before a wave's first cruiser, and between cruisers while there's room for one. */
+  waveDelay: 1.5,
+  dispatchEvery: 3,
   /** Officers per cruiser. */
   crew: 2,
   cruiserSpeed: 110,

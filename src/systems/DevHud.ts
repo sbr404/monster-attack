@@ -170,15 +170,16 @@ export class DevHud {
 
   private policeLines(): string[] {
     const p = this.s.police;
-    if (!p.max) return ['== POLICE', 'NONE ON THIS STREET'];
-    const next = PoliceTuning.stars.find((h) => h > p.heat);
+    if (!p.on) return ['== POLICE', 'NONE ON THIS STREET'];
+    const next = PoliceTuning.wantedAt.find((at) => at > p.destroyed);
     const cruisers = [...p.cruisers];
     const cops = [...p.cops];
     const armed = cops.filter((c) => c.armed);
     return [
       '== POLICE',
-      `HEAT ${Math.round(p.heat)}${next ? `/${next}` : ' MAX'}  STARS ${p.stars}  NEXT CAR ${f1(Math.max(0, p.dispatch))}S`,
-      `CRUISERS ${cruisers.filter((v) => !v.deployed).length} EN ROUTE ${cruisers.filter((v) => v.deployed).length} PARKED (MAX ${p.max})`,
+      `WANTED ${p.level}${p.level === 4 ? ' ALL OUT' : ''}  WRECKED ${Math.round(p.destroyed * 100)}%${next ? ` NEXT AT ${Math.round(next * 100)}%` : ''}`,
+      `WAVE ${p.sent}/${p.waveTotal || 'ENDLESS'}  IN PLAY ${p.inPlay}/${p.waveAtOnce}  NEXT CAR ${f1(Math.max(0, p.dispatch))}S`,
+      `CRUISERS ${cruisers.filter((v) => !v.deployed).length} EN ROUTE ${cruisers.filter((v) => v.deployed).length} PARKED`,
       `OFFICERS ${armed.length} ARMED ${cops.length - armed.length} PANICKED`,
       `FEAR ${armed.map((c) => Math.round(c.fear)).join(' ') || '-'} /${PoliceTuning.panicKills}`,
       `SHOTS ${p.shotsFired} HIT ${p.shotsHit}  HP LOST ${f1(p.hpLost)}`,

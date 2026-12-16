@@ -31,7 +31,7 @@ export interface ClutterSpec {
   run?: [number, number];
 }
 
-/** Opposing forces (police so far: `systems/PoliceSystem`). `max`: police = cruisers on the street at once. */
+/** Opposing forces (police so far: `systems/PoliceSystem`, in waves by wanted level; `max` is not used by the police). */
 export type ForceKind = 'police' | 'swat' | 'riot' | 'army' | 'tank';
 export interface ForceSpec {
   kind: ForceKind;

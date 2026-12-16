@@ -226,7 +226,9 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events);
+    this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () =>
+      1 - this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0) / this.storeys,
+    );
     this.dev = new DevHud({
       scene: this,
       def: this.def,

@@ -217,9 +217,11 @@ export class UIScene extends Phaser.Scene {
     const wanted: number | null = this.registry.get('wanted') ?? null;
     this.wantedText.setVisible(wanted !== null);
     for (const [i, st] of this.wantedStars.entries()) {
-      st.setVisible(wanted !== null).setFrame(Assets.frame('wanted', (wanted ?? 0) > i ? 'star' : 'starOff'));
-      // the top star blinks
-      st.setAlpha(this.statsA * ((wanted ?? 0) === i + 1 && Math.floor(this.time.now / 250) % 2 ? 0.55 : 1));
+      const w = wanted ?? 0;
+      // 4: all out, three blood-red stars pulsing; else the top star blinks
+      st.setVisible(wanted !== null).setFrame(Assets.frame('wanted', w >= 4 ? 'starRed' : w > i ? 'star' : 'starOff'));
+      const blink = w >= 4 ? Math.floor(this.time.now / 180) % 2 === 1 : w === i + 1 && Math.floor(this.time.now / 250) % 2 === 1;
+      st.setAlpha(this.statsA * (blink ? 0.55 : 1));
     }
     const fans = this.registry.get('fansLeft');
     if (typeof fans === 'number') this.cityText.setText(`FANS LEFT: ${fans}`);

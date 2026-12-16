@@ -40,11 +40,12 @@ export function drawPoliceCar(pen: Pen, frame: string) {
 }
 
 /** The HUD's wanted stars (`wanted` sheet, 9x9). */
-export const WANTED_FRAMES = ['star', 'starOff'] as const;
+export const WANTED_FRAMES = ['star', 'starOff', 'starRed'] as const;
 
 export function drawWanted(pen: Pen, frame: string) {
-  const c = frame === 'star' ? P.yellow : P.steel;
-  const hi = frame === 'star' ? P.white : P.gray;
+  // (starRed: the police all out)
+  const c = frame === 'star' ? P.yellow : frame === 'starRed' ? P.bloodLight : P.steel;
+  const hi = frame === 'star' ? P.white : frame === 'starRed' ? P.peach : P.gray;
   pen.vline(4, 1, 2, c).hline(1, 3, 7, c).hline(2, 4, 5, c).hline(3, 5, 3, c);
   pen.px(2, 6, c).px(3, 6, c).px(5, 6, c).px(6, 6, c).px(1, 7, c).px(2, 7, c).px(6, 7, c).px(7, 7, c);
   pen.px(4, 2, hi);

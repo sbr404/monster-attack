@@ -185,13 +185,17 @@ src/
   (with a cooldown) to do her own thing instead; the payloads are small functions in `Monster.runQuirk` / `chompHandful`
   that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
-- Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`; `max` = cruisers at once): a wanted heat from kills,
-  wrecks and leveled buildings gives 0-3 stars (registry `wanted`, HUD stars from the `wanted` sheet); black-and-white
-  cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`; flashing emergency lights throw a smooth red / blue glow, texture `sirenGlow` from `makeSirenGlow`) drive in, pull up and their officers get out. Officers
-  are civilians (`COP_VARIANT` sheet, mode 'cop', `armed`), so squish / grab / eat / throw all work on them; on duty they keep
-  their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger). Kills near her while they're close
-  add to their `fear`; at `panicKills` they drop it and act like any panicking tiny. They hold fire in cutscenes and
-  mini-games. Tuning `PoliceTuning`. SWAT and the army come next (see TODO).
+- Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`): waves. The wanted level (0-4, registry `wanted`;
+  HUD stars from the `wanted` sheet, 4 = ALL OUT: three red stars pulsing) only goes up, with the share of storeys
+  destroyed (`PoliceTuning.wantedAt`: 10 / 33 / 66 / 75%). Each new level calls it out on the HUD and sends one wave
+  (`waveTotal` cruisers, 0 = endless, at most `waveAtOnce` in play); beaten (officers dead or panicked), the street is quiet
+  until the next level. Black-and-white cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`; flashing
+  emergency lights throw a smooth red / blue glow, texture `sirenGlow` from `makeSirenGlow`) drive in, pull up and their
+  officers get out. Officers are civilians (`COP_VARIANT` sheet, mode 'cop', `armed`), so squish / grab / eat / throw all
+  work on them; on duty they keep their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger,
+  never while she's `locked`). Kills near her while they're close add to their `fear`; at `panicKills` they drop it and act
+  like any panicking tiny. Nothing arrives and nobody shoots in cutscenes and mini-games. Tuning `PoliceTuning`. Later
+  forces (SWAT, army) will use the same wanted levels with other units (see TODO).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,

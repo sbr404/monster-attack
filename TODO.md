@@ -149,8 +149,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] opposing forces, step 1: police (`systems/PoliceSystem`): wanted stars, black-and-white cruisers, officers who shoot
   and lose their nerve after too many kills near them (`PoliceTuning`)
 - [x] dev HUD (period key): giant, attacks, building, police; level, street, performance, cheats
+- [x] police in waves: wanted 1-4 at 10 / 33 / 66 / 75% destroyed, 2 / 8 / 12 / endless cruisers, quiet between waves
 - [ ] police: playtest and tune `PoliceTuning`; art (`police.png` cruiser, officer sheet)
-- [ ] SWAT (level 3): armoured riot van (not crushed by walking or a squeeze; stomps to flatten scale with power: 1 at 5 stars,
+- [ ] SWAT (level 3), same wanted levels, other units: armoured riot van (not crushed by walking or a squeeze; stomps to flatten scale with power: 1 at 5 stars,
   2 at 3, 3 at 1-2; eating it shakes the crew out into her mouth, then it can be thrown, more damage than a car); braver (`panicKills` ~20)
 - [ ] army (level 4): tanks firing shells, soldiers with rockets
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
