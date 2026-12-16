@@ -81,14 +81,36 @@ See `docs/sprite-guides/hotdog.png` and `icecream.png`.
 ### `police.png` (32x16 cells, 4 columns; placeholder painter `art/police.ts` until a PNG exists)
 The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and blue swapped: it flashes between them),
 `flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. Add `url: 'sprites/vehicles/police.png'` to the
-`police` sheet in `manifest.ts` once it's drawn. Officers are a civilian sheet of their own (`civ5`, 8x12, the civilian
+`police` sheet in `manifest.ts` once it's drawn. Officers are a civilian sheet of their own (`people/civ5.png`, 8x12, the civilian
 frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `wanted` (9x9: `star`, `starOff`).
 
 ### `riot.png` (40x24 cells, 6 columns; placeholder painter `art/police.ts` until a PNG exists)
 The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (light bar red / blue), `fire0`, `fire1`
 (the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`. Faces **right**, wheels on
 y=23. Add `url: 'sprites/vehicles/riot.png'` to the `riot` sheet in `manifest.ts` once it's drawn. SWAT officers are the
-civilian sheet `civ6` (8x12, all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
+civilian sheet `people/civ6.png` (8x12, all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
+
+## People: `public/sprites/people/`
+
+### `civ0.png` … `civ6.png`: 8x12 cells, 12 columns
+One sheet per look: `civ0`-`civ4` civilians, `civ5` police officer, `civ6` SWAT. Frames: `walk0 walk1` (walking),
+`panic0 panic1` (running, arms up), `held0 held1` (wriggling in a fist), `fall` (tumbling through the air), `flat`
+(squished), `cower0 cower1` (crouched, hands over head), `aim0 aim1` (officers: gun out, `aim1` fires; civilians
+never use them). Face **right**, feet on y=10. Add more looks by adding a colour set to `CIVILIAN_VARIANTS`
+(`art/civilian.ts`) and a sheet. See `docs/sprite-guides/civ.png`.
+
+## Effects: `public/sprites/effects/`
+
+### `particles.png`: 8x8 cells, 16 columns (2 rows)
+Every particle; a particle's position is its cell's centre (about 4,4). Frames 0-13 are **tinted at runtime, so draw
+them white**: `px1 px2 chunk3 chunk4 shard dust3 dust5 dust7 dust9 splatS splatM splatL drop spark`. The rest keep
+their colours: `gibHead gibArm gibLeg gibTorso bone skull eyeball`, the tiny people `tiny0`-`tiny4` (people seen from
+afar: flung out of windows, in crowds), `flatPerson`, and vehicle bits `wheel panel tread`.
+See `docs/sprite-guides/particles.png`.
+
+### `bighead.png`: 15x15 cells, 3 columns
+Fernanda's pop quirk, the squeezed tiny's swollen head: `head0` (small), `head1` (the one shown), `head2` (biggest).
+Drawn centred on the tiny's head. See `docs/sprite-guides/bighead.png`.
 
 ## Props: `public/sprites/props/`
 
@@ -174,8 +196,8 @@ It is the 384x216 view plus a 20px margin on every side (for the shake). The hol
 only stains the opaque part. Riders hang on at `EL_POV_GRIPS` (`src/assets/art/eltrain.ts`, view px).
 
 ### Mouth close-ups: `public/sprites/<giant>/mouth.png`
-Two 64x64 frames side by side: `open`, `chomp`. Drawn 2x through the hole; set `mouth: { url, x, y }` in
-`characters.ts` (x / y = the mouth in a frame, where the riders drop in).
+Two square frames side by side (64x64; other sizes with `size`, e.g. Fernanda's 80x80): `open`, `chomp`. Drawn 2x
+through the hole; set `mouth: { url, x, y, size? }` in `characters.ts` (x / y = the mouth in a frame, where the riders drop in).
 
 ## Reaction faces (64x64, transparent background)
 Pop up framed in the HUD's lower left (`CharacterDef.reactions`): `public/sprites/maxine/faces/` (`cackle` = gloat,

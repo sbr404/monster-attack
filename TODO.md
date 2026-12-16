@@ -75,12 +75,12 @@ Done: idle (1), walk (14), face.
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
-- [ ] **civilians** `civ0`…`civN`, 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat`
+- [ ] **civilians** `public/sprites/people/civ0.png`…`civ6.png` (5 civilians, cop, SWAT), 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat cower0 cower1 aim0 aim1`
 - [x] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame: 4 colour rows of two cars + shared wrecks
   (`sedan wagon flat crumpled` / `van compact …` / `pickup suv …` / `taxi cab …`)
 - [ ] cars: optional wheel / bounce frames (driving cars just bob 1px now, a raised copy of the sheet)
 - [x] **bus** `public/sprites/vehicles/bus.png`, 72x24: 8 rows, one per squished-parts combination (`m0` … `m7`)
-- [ ] **bent bus** `public/sprites/vehicles/bus_bent.png`, 44x22 (picked-up state)
+- [x] **bent bus** `public/sprites/vehicles/bus_bent.png`, 44x22 (picked-up state)
 - [x] **wrung bus** `public/sprites/vehicles/bus_wrung.png`, 27x23
 
 ## Props & world
@@ -97,7 +97,8 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),
   fonts `font` / `fontInk`
 
-## Effects (`particles`, 8x8 cells)
+## Effects (`public/sprites/effects/particles.png`, 8x8 cells)
+- [ ] Fernanda's pop head `public/sprites/effects/bighead.png` (15x15: `head0 head1 head2`)
 Tintable frames must be drawn **white**.
 - [ ] tintable: `px1 px2 chunk3 chunk4 shard dust3 dust5 dust7 dust9 splatS splatM splatL drop spark`
 - [ ] coloured: `gibHead gibArm gibLeg gibTorso bone skull eyeball`
