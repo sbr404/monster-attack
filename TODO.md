@@ -75,7 +75,7 @@ Done: idle (1), walk (14), face.
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
-- [ ] **civilians** `public/sprites/people/civ0.png`…`civ6.png` (5 civilians, cop, SWAT), 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat cower0 cower1 aim0 aim1`
+- [ ] **civilians** `public/sprites/people/civ0.png`…`civ6.png` (5 civilians, cop, SWAT), 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat cower0 cower1 aim0 aim1 headless`
 - [x] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame: 4 colour rows of two cars + shared wrecks
   (`sedan wagon flat crumpled` / `van compact …` / `pickup suv …` / `taxi cab …`)
 - [ ] cars: optional wheel / bounce frames (driving cars just bob 1px now, a raised copy of the sheet)

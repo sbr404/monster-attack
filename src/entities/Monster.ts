@@ -1189,8 +1189,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const { fx, popups, cam, hitStop } = this.d;
     const x = p.head.x;
     const y = p.head.y;
-    p.s.destroy();
     p.head.destroy();
+    // the headless body stays in her fist while it gushes, then she eats it
+    const body = p.s;
+    body.stop().setFrame(Assets.frame(`civ${p.variant}`, 'headless'));
     this.sfx?.play('squish', { x });
     fx.blood(x, y, 60, 150, 0, 1.4);
     fx.gibs(x, y, p.variant, this.facing, 90);
@@ -1199,15 +1201,30 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     cam.shake(0.2);
     this.squash(1.1, 0.9);
     this.feed(1, x, y);
+    const jets = Math.floor((QuirkTuning.popFountain * 1000) / 40);
     this.scene.time.addEvent({
       delay: 40,
-      repeat: Math.floor((QuirkTuning.popFountain * 1000) / 40),
+      repeat: jets,
       callback: () => {
-        if (!this.active) return;
+        if (!this.active) return body.destroy();
         const h = this.world(this.fistPoint());
+        if (body.active) body.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
         fx.bloodJet(h.x + this.facing * QuirkTuning.popJetDx, h.y - 2 + QuirkTuning.popJetDy, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
       },
     });
+    this.scene.time.delayedCall(QuirkTuning.popFountain * 1000 + 120, () => body.active && this.gulpBody(body));
+  }
+
+  /** The pop's headless body, gulped down once the fountain has run dry. */
+  private gulpBody(body: Phaser.GameObjects.Sprite) {
+    const { x, y } = this.world(this.def.hands.mouth);
+    body.destroy();
+    if (this.dead) return;
+    if (this.action === 'none' && !this.holding) this.playAnim('eat', true);
+    this.d.fx.blood(x, y, 14, 80, this.facing * 0.3, 0.8);
+    this.d.popups.word('eat', x, y - 12);
+    this.sfx?.play('chomp', { x });
+    this.squash(1.06, 0.95);
   }
 
   /** A tiny flies a path (0..1) with a per-frame callback, then `done`. */

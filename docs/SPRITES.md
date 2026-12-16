@@ -92,11 +92,12 @@ civilian sheet `people/civ6.png` (8x12, all black, helmet and visor; `aim0` / `a
 
 ## People: `public/sprites/people/`
 
-### `civ0.png` … `civ6.png`: 8x12 cells, 12 columns
+### `civ0.png` … `civ6.png`: 8x12 cells, 13 columns
 One sheet per look: `civ0`-`civ4` civilians, `civ5` police officer, `civ6` SWAT. Frames: `walk0 walk1` (walking),
 `panic0 panic1` (running, arms up), `held0 held1` (wriggling in a fist), `fall` (tumbling through the air), `flat`
 (squished), `cower0 cower1` (crouched, hands over head), `aim0 aim1` (officers: gun out, `aim1` fires; civilians
-never use them). Face **right**, feet on y=10. Add more looks by adding a colour set to `CIVILIAN_VARIANTS`
+never use them), `headless` (Fernanda's pop: the limp body left in her fist, neck stump on top; she eats it after the
+fountain). `flat` is unused (squished people become the `flatPerson` particle). Face **right**, feet on y=10. Add more looks by adding a colour set to `CIVILIAN_VARIANTS`
 (`art/civilian.ts`) and a sheet. See `docs/sprite-guides/civ.png`.
 
 ## Effects: `public/sprites/effects/`

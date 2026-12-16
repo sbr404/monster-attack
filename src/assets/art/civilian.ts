@@ -31,6 +31,8 @@ export const CIVILIAN_FRAMES = [
   'cower0', 'cower1',
   // officers: pistol out (aim1 fires)
   'aim0', 'aim1',
+  // Fernanda's pop: the body left in her fist once the head has burst (neck stump on top)
+  'headless',
 ] as const;
 
 /** Frame is 8x12; figure faces RIGHT, feet on y=10. */
@@ -120,6 +122,14 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
       }
       break;
     }
+    case 'headless': {
+      // limp in the fist: no head, a gushing stump at the neck
+      pen.px(4, 3, P.bloodLight).px(3, 3, P.blood).px(5, 3, P.blood);
+      pen.rect(3, 4, 3, 3, shirt);
+      pen.px(2, 5, shirt).px(2, 6, skin).px(6, 5, shirt).px(6, 6, skin);
+      pen.vline(3, 7, 3, pants).vline(5, 7, 3, pants);
+      break;
+    }
     case 'fall': {
       head(3);
       pen.rect(3, 6, 3, 2, shirt);
@@ -132,5 +142,5 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
   pen.outline(P.ink);
   // eye + screaming mouth
   if (frame.startsWith('walk') || frame.startsWith('aim')) pen.px(5, 2, P.ink);
-  else if (frame !== 'fall') pen.px(5, frame.startsWith('panic') ? 3 : 2, P.ink).px(5, frame.startsWith('panic') ? 4 : 3, P.bloodDark);
+  else if (frame !== 'fall' && frame !== 'headless') pen.px(5, frame.startsWith('panic') ? 3 : 2, P.ink).px(5, frame.startsWith('panic') ? 4 : 3, P.bloodDark);
 }
