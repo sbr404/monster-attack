@@ -162,3 +162,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] finalize all texts (`src/content/*.txt`: lines, news, tutorial, bios, screams; cutscenes, level blurbs, HUD calls)
 - [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`)
 - [ ] once we hit MVP: go over the code and refactor
+- [ ] new quirks / gags (from the brainstorm; assign to giants):
+  - [ ] bubble gum: she chews a tiny, blows a pink-red bubble, it pops into gibs all over her face, she licks them off
+  - [ ] wishbone: two tinies held at once, pulled apart; the big half wins, she makes a wish (speech bubble)
+  - [ ] juice box: a straw (flagpole) into a tiny, sucked flat with a crumple (needs custom animations)
+  - [ ] spit-take: she bites, pulls a face and spits it out like a shotgun blast through a row of tinies (bad-taste uniforms like cops: "TASTES LIKE DONUTS")
+  - [ ] grape stomp: rapid stomps on a crowd build up a pool
