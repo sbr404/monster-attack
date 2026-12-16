@@ -140,7 +140,7 @@ const DRAW: Record<ClutterKind, (pen: Pen, broken: boolean) => void> = {
 };
 
 /** The hot dog cart (32x24, a parked vehicle: frames drive0, drive1, flat, crumpled). */
-export const HOTDOG_FRAMES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
+export const HOTDOG_FRAMES = ['drive0', 'flat', 'crumpled'] as const;
 
 export function drawHotdog(pen: Pen, frame: string) {
   const stripes = (x: number, y: number, w: number, h: number) => {
@@ -176,7 +176,7 @@ export function drawHotdog(pen: Pen, frame: string) {
 }
 
 /** The ice cream truck (40x24, a parked vehicle like the cart: drive0, drive1, flat, crumpled). */
-export const ICECREAM_FRAMES = ['drive0', 'drive1', 'flat', 'crumpled'] as const;
+export const ICECREAM_FRAMES = ['drive0', 'flat', 'crumpled'] as const;
 
 export function drawIcecream(pen: Pen, frame: string) {
   const scoops = (x: number, y: number) => pen.rect(x, y, 3, 2, P.pink).rect(x + 3, y, 3, 2, P.monsterLight).rect(x + 6, y, 3, 2, P.skinDark);

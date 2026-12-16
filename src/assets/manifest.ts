@@ -134,8 +134,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 2, draw: (pen, f) => drawCenterpiece(pen, f) },
   { key: 'chemplant', url: 'sprites/props/chemplant.png', frameWidth: CHEMPLANT_W, frameHeight: CHEMPLANT_H, frames: CHEMPLANT_FRAMES, columns: 4, draw: (pen, f) => drawChemplant(pen, f) },
   { key: 'stadium', url: 'sprites/props/stadium.png', frameWidth: STADIUM_W, frameHeight: STADIUM_H, frames: STADIUM_FRAMES, columns: 4, draw: (pen, f) => drawStadium(pen, f) },
-  { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 32, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
-  { key: 'icecream', url: 'sprites/vehicles/icecream.png', frameWidth: 40, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
+  { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 36, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
+  { key: 'icecream', url: 'sprites/vehicles/icecream.png', frameWidth: 44, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },
   { key: 'subway', url: 'sprites/props/subway.png', frameWidth: 48, frameHeight: 32, frames: SUBWAY_FRAMES, draw: (pen, f) => drawSubway(pen, f) },
   // the bus crumpled in a fist (on pick-up), then wrung out (diagonal, user-drawn)
   { key: 'bus_bent', url: 'sprites/vehicles/bus_bent.png', frameWidth: 44, frameHeight: 22, frames: ['main'], draw: (pen) => drawBusBent(pen) },

@@ -73,7 +73,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const fh = isBus || isCart || isRiot ? 24 : 16;
     const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : model === 'compact' ? 20 : 24;
     const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : 9;
-    const fw = isBus ? 72 : model === 'icecream' || isRiot ? 40 : 32;
+    const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : model === 'hotdog' ? 36 : 32;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
     this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
     this.body.setCollideWorldBounds(true);
@@ -135,7 +135,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   setFrameName(state: string) {
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
-    else if (this.treat) this.setFrame(Assets.frame(this.treat, state));
+    // carts and trucks have one side view: no `drive1` frame
+    else if (this.treat) this.setFrame(Assets.frame(this.treat, state === 'drive1' ? 'drive0' : state));
     else if (this.isRiot) this.setFrame(Assets.frame('riot', state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
