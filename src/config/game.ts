@@ -240,10 +240,16 @@ export const QuirkTuning = {
   flickTime: 0.9,
   flickDist: 130,
   flickHeight: 95,
-  /** Pop: squeezes (the head puffs up purple on each), seconds between them, seconds of the gore fountain after the pop. */
+  /** Pop: squeezes (the head puffs up big and purple on each, then back), seconds between them, seconds the head stays
+   * puffed, and the gore jet after the pop: seconds, drops per 40 ms, speed, lean from straight up (rad, forward), cone half width. */
   popSqueezes: 3,
   popEvery: 0.45,
+  popPuff: 0.22,
   popFountain: 3,
+  popJet: 12,
+  popJetPower: 190,
+  popJetLean: 0.25,
+  popJetSpread: 0.1,
 };
 
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */

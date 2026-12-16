@@ -866,8 +866,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         }
         const N = QuirkTuning.popSqueezes;
         if (p.n < N && t >= p.n * QuirkTuning.popEvery) {
-          // squeeze: the head puffs up a size and goes more purple
-          p.head.setFrame(Assets.frame('bighead', `head${Math.min(2, p.n)}`)).setVisible(true);
+          // squeeze: the head puffs up big and purple (and goes back, until the last one)
+          p.head.setFrame(Assets.frame('bighead', 'head2')).setVisible(true);
           p.n++;
           this.playAnim('squeeze', true);
           this.sfx?.play('puff', { x: this.x });
@@ -875,6 +875,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           this.squash(1.05, 0.96);
           this.d.cam.shake(0.05);
         }
+        if (p.n < N && t - (p.n - 1) * QuirkTuning.popEvery >= QuirkTuning.popPuff) p.head.setVisible(false);
         this.trackPop();
         if (t >= N * QuirkTuning.popEvery) this.popBurst();
         break;
@@ -1095,7 +1096,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (!p) return;
     const h = this.world(this.fistPoint());
     p.s.setPosition(Math.round(h.x), Math.round(h.y + 6)).setFlipX(this.facing < 0);
-    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 10 - (p.n - 1)));
+    p.head.setPosition(Math.round(h.x), Math.round(h.y + 6 - 12));
   }
 
   /** POP: the head bursts, then the fist gushes gore for `popFountain` s (following her hand). */
@@ -1123,7 +1124,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       callback: () => {
         if (!this.active) return;
         const h = this.world(this.fistPoint());
-        fx.blood(h.x, h.y - 2, 4, 130, this.facing * 0.2, 1.6);
+        fx.bloodJet(h.x, h.y - 2, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
       },
     });
   }

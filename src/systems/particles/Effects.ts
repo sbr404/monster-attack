@@ -184,6 +184,27 @@ export class Effects {
     }
   }
 
+  /** A narrow jet of blood: `angle` from straight up (radians, + leans right), `spread` the cone's half width. */
+  bloodJet(x: number, y: number, count: number, power = 170, angle = 0, spread = 0.12) {
+    for (let i = 0; i < count; i++) {
+      const a = angle + rand(-spread, spread);
+      const v = power * rand(0.75, 1.15);
+      this.fx.emit({
+        frame: pick(['px1', 'px2', 'px2', 'drop']),
+        x: x + rand(-1, 1),
+        y: y + rand(-1, 1),
+        vx: Math.sin(a) * v,
+        vy: -Math.cos(a) * v,
+        gravity: 400,
+        tint: pick(BLOOD),
+        life: 4,
+        ground: GroundMode.Splat,
+        fade: false,
+        stick: 5,
+      });
+    }
+  }
+
   /** Radioactive green slush: splashes, drips and sticks to walls like blood does. */
   goo(x: number, y: number, count: number, power = 140, dir = 0, upBias = 1) {
     if (count >= 20) this.sfx?.play('splat', { x, vol: Math.min(1, count / 60), rate: 0.7 });
