@@ -6,7 +6,7 @@ import type { GameEvents } from './GameEvents';
 import type { Effects } from './particles/Effects';
 import type { Popups } from './Popups';
 
-const CHANTS = ['RUN!', 'MY SEASON TICKET!', 'GO TEAM!', 'NOT THE MASCOT!', 'REFEREE!', 'AAAAH!', 'DEFENSE!', 'MOVE!'];
+const CHANTS = ['RUN!', 'HOMEFIELD ADVANTAGE!', 'GO TEAM!', 'NOT THE MASCOT!', 'REFEREE!', 'AAAAH!', 'DEFENSE!', 'HUT HUT HUT!'];
 
 /**
  * Level 4's finale: the stadium's gate has burst and its fans pour out onto the street, a steady flood of tinies to
