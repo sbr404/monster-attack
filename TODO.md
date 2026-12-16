@@ -68,6 +68,11 @@ Done: idle (1), walk (14), face.
 
 ### Kabira (hidden for now, `CharacterDef.hidden`)
 - [ ] everything but idle (1) and walk (8); face, fist
+- [ ] so heavy her normal walk leaves craters and damages buildings
+
+### More secret giants
+- [ ] Project FUTA
+- [ ] Animal head
 
 ## Mini-games
 - [ ] **Apartment Squish**: a pointing hand + fingertip per giant (`CharacterDef.poke`; everyone uses the shared
@@ -100,6 +105,8 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **street damage** `streetDamage` 48x20: `crack0 crack1 print crater craterBig` (drawn on the street, origin top centre)
 - [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
+- [ ] building style: civic
+- [ ] building style: industrial
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),
   fonts `font` / `fontInk`
 
@@ -122,6 +129,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
+- [ ] mini-game buildings take reduced damage from super attacks
+- [ ] "giga camera" (zoomed out when grown) cuts off too much of the street (maybe hidden behind the news ticker)
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
 - [ ] tutorial: playtest the trigger positions and texts
