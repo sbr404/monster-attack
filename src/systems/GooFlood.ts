@@ -10,7 +10,7 @@ import type { Effects } from './particles/Effects';
 import type { Popups } from './Popups';
 
 const MELT = ['BLUB!', 'GLORP!', 'FIZZ!', 'BLURBLE!'];
-const CRIES = ['IT BURNS!', 'MY SHOES!', 'I CANT MOVE!', 'GLUB GLUB!', 'HELP!', 'ITS GREEN!'];
+const CRIES = ['IT BURNS!', 'MY SHOES!', 'I CANT MOVE!', 'GLUB GLUB!', 'HELP!', 'ITS GREEN!', 'I\'M MELTING!'];
 
 /**
  * The chemical plant's goo flood: a shallow, glowing green band that runs out along the street from where the plant
