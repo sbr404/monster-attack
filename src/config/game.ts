@@ -253,11 +253,6 @@ export const QuirkTuning = {
   /** Pop: squeezes (the head puffs up big and purple on each, then back), seconds between them, seconds the head stays
    * puffed, and the gore jet after the pop: seconds, drops per 40 ms, speed, lean from straight up (rad, forward), cone half width. */
   popSqueezes: 3,
-  /** Tear (Maxine): the tiny tears in two this far into her `tear` anim (when its f8 shows), and the move ends at `tearEnd`. */
-  tearAt: 1.0,
-  tearEnd: 2.15,
-  /** How much wider the tiny is stretched just before it tears. */
-  tearStretch: 0.7,
   popEvery: 0.45,
   popPuff: 0.22,
   popFountain: 1.5,
@@ -268,6 +263,18 @@ export const QuirkTuning = {
   /** Where the jet starts from the fist (px; x forward, the way she faces). */
   popJetDx: 5,
   popJetDy: -5,
+  /** Tear (Maxine): the tiny tears in two this far into her `tear` anim (when its f8 shows), and the move ends at `tearEnd`. */
+  tearAt: 1.0,
+  tearEnd: 2.15,
+  /** How much wider the tiny is stretched just before it tears. */
+  tearStretch: 0.7,
+  /** Bubble (Fernanda): seconds chewing, per growing frame (f0-3), per wobbling frame of the full bubble (f4-7), the
+   * burst (f8) shown before it goes, and how much gore it throws (1 = about a tear's worth). */
+  bubbleChew: 0.55,
+  bubbleGrow: 0.13,
+  bubbleWobble: 0.22,
+  bubbleBurst: 0.12,
+  bubbleGore: 1.6,
 };
 
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */

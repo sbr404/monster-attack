@@ -165,7 +165,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`)
 - [ ] once we hit MVP: go over the code and refactor
 - [ ] new quirks / gags (from the brainstorm; assign to giants):
-  - [ ] bubble gum: she chews a tiny, blows a pink-red bubble, it pops into gibs all over her face, she licks them off
+  - [x] bubble gum (Fernanda, `bubble.png`): she chews a tiny, blows a bubble, it bursts into gore
+  - [ ] bubble gum: she licks the gibs off her face afterwards (needs a lick anim)
   - [x] tear (Maxine, `tear.png`): one tiny gripped in both hands, stretched, torn in two (SPLOORT!)
   - [ ] wishbone: two tinies held at once, pulled apart; the big half wins, she makes a wish (speech bubble)
   - [ ] juice box: a straw (flagpole) into a tiny, sucked flat with a crumple (needs custom animations)

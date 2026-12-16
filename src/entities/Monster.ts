@@ -44,7 +44,7 @@ type Locomotion = 'ground' | 'air' | 'climb';
 /** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
 export const quirkDebug: { force: QuirkKind | null } = { force: null };
 
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake' | 'tear';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake' | 'tear' | 'bubble';
 type Holdable = Civilian | Vehicle | Barrel;
 
 /**
@@ -107,6 +107,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private shakeAt = 0;
   /** Pop quirk under way: the tiny in her fist, its puffed-up head, squeezes done, its variant (for the gibs). */
   private popper: { s: Phaser.GameObjects.Sprite; head: Phaser.GameObjects.Image; n: number; variant: number } | null = null;
+  /** The bubble quirk's bubble at her lips: the frame showing, chews done, the tiny's variant (for the gibs). */
+  private bubbler: { img: Phaser.GameObjects.Image; variant: number; frame: number; chews: number } | null = null;
   /** The tear quirk's tiny, held in both hands until it tears. */
   private tearer: { s: Phaser.GameObjects.Sprite; variant: number } | null = null;
   private superLock = 0;
@@ -879,6 +881,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     // the pop was cut short (hurt, grabbed, a mini-game): it goes off right away
     if (this.popper && this.action !== 'pop') this.popBurst();
     if (this.tearer && this.action !== 'tear') this.tearApart();
+    if (this.bubbler && this.action !== 'bubble') this.bubblePop();
     switch (this.action) {
       case 'pop': {
         const p = this.popper;
@@ -916,6 +919,26 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           if (t >= QuirkTuning.tearAt) this.tearApart();
         }
         if (t >= QuirkTuning.tearEnd) this.action = 'none';
+        break;
+      }
+      case 'bubble': {
+        // chew, chew... then the bubble swells from her lips (see `bubblePop`)
+        const b = this.bubbler;
+        const Q = QuirkTuning;
+        const grown = Q.bubbleChew + 4 * Q.bubbleGrow;
+        const burst = grown + 4 * Q.bubbleWobble;
+        if (b && this.def.bubble) {
+          const i = t < Q.bubbleChew ? -1 : t < grown ? Math.floor((t - Q.bubbleChew) / Q.bubbleGrow) : Math.min(7, 4 + Math.floor((t - grown) / Q.bubbleWobble));
+          if (b.chews < 2 && t >= b.chews * (Q.bubbleChew / 2)) (b.chews++, this.playAnim('eat', true), this.sfx?.play('chomp', { x: this.x }));
+          const m = this.world(this.def.bubble.mouth);
+          const flip = this.facing < 0;
+          b.img.setPosition(Math.round(m.x), Math.round(m.y)).setFlipX(flip).setOrigin(flip ? 46 / 48 : 2 / 48, 40 / 48).setScale(this.size);
+          if (i >= 0) {
+            if (b.frame !== i) (b.frame = i), b.img.setFrame(Assets.frame('fernanda_bubble', `f${i}`)).setVisible(true), i < 4 && this.sfx?.play('puff', { x: m.x });
+          }
+          if (t >= burst) this.bubblePop();
+        }
+        if (t >= burst + Q.bubbleBurst + 0.2) this.action = 'none';
         break;
       }
       case 'punch':
@@ -1256,6 +1279,32 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.feed(1, mid.x, mid.y);
   }
 
+  /** BLORP: the bubble bursts (f8) and showers the street with what she chewed. */
+  private bubblePop() {
+    const b = this.bubbler;
+    if (!b) return;
+    this.bubbler = null;
+    const { fx, popups, cam, hitStop } = this.d;
+    const img = b.img.setVisible(true).setFrame(Assets.frame('fernanda_bubble', 'f8'));
+    const r = 22 * this.size * Math.min(1, (b.frame + 1) / 4);
+    const x = Math.round(img.x + (img.flipX ? -1 : 1) * r);
+    const y = Math.round(img.y + 8 * this.size - r);
+    const g = QuirkTuning.bubbleGore;
+    fx.blood(x, y, Math.round(70 * g), 170, 0, 1.2);
+    fx.blood(x, y, Math.round(40 * g), 180, -1, 0.7);
+    fx.blood(x, y, Math.round(40 * g), 180, 1, 0.7);
+    fx.gibs(x, y, b.variant, -1, 120);
+    fx.gibs(x, y, b.variant, 1, 120);
+    fx.spitBones(x, y, this.facing);
+    popups.word('bubble', x, y - 14);
+    this.sfx?.play('squish', { x });
+    hitStop.trigger(4);
+    cam.shake(0.25);
+    this.squash(1.08, 0.94);
+    this.feed(1, x, y);
+    this.scene.time.delayedCall(QuirkTuning.bubbleBurst * 1000, () => img.destroy());
+  }
+
   /** The pop's headless body, gulped down once the fountain has run dry. */
   private gulpBody(body: Phaser.GameObjects.Sprite) {
     const { x, y } = this.world(this.def.hands.mouth);
@@ -1319,6 +1368,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.tearer = { s, variant };
         this.startAction('tear', this.scene.anims.exists(`${this.def.anim}_tear`) ? 'tear' : 'squeeze');
         this.d.popups.word('held', s.x, s.y - 16);
+        break;
+      }
+      case 'bubble': {
+        // Fernanda: chewed like gum, blown into a bubble that bursts (see the 'bubble' action and `bubblePop`)
+        const variant = c.variant;
+        this.decoy(c).destroy();
+        const { x, y } = this.world(this.def.hands.mouth);
+        popups.word('eat', x, y - 12);
+        fx.blood(x, y, 10, 60, f * 0.3, 0.6);
+        const img = this.scene.add.image(x, y, 'fernanda_bubble', Assets.frame('fernanda_bubble', 'f0')).setDepth(Depth.held + 0.1).setVisible(false);
+        this.bubbler = { img, variant, frame: -1, chews: 0 };
+        this.startAction('bubble', 'eat');
         break;
       }
       case 'pop': {

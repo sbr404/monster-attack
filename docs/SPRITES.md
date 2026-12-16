@@ -200,6 +200,12 @@ only stains the opaque part. Riders hang on at `EL_POV_GRIPS` (`src/assets/art/e
 Two square frames side by side (64x64; other sizes with `size`, e.g. Fernanda's 80x80): `open`, `chomp`. Drawn 2x
 through the hole; set `mouth: { url, x, y, size? }` in `characters.ts` (x / y = the mouth in a frame, where the riders drop in).
 
+### Quirk sheets
+- `public/sprites/maxine/tear.png`: 13 frames 128x128 (`maxine_tear`; f4-7 the grip, f8 the tear). Same feet line as `idle.png`.
+- `public/sprites/fernanda/bubble.png`: 9 frames 48x48 (`fernanda_bubble`): f0-3 the bubble growing, f4-7 the full bubble
+  wobbling, f8 the burst. Drawn at her size; the frame's (2, 40) sits on her lips (`CharacterDef.bubble.mouth`), so it
+  grows up and forward; mirrored when she faces left.
+
 ## Reaction faces (64x64, transparent background)
 Pop up framed in the HUD's lower left (`CharacterDef.reactions`): `public/sprites/maxine/faces/` (`cackle` = gloat,
 `laugh` = happy, `shout` = angry) and `public/sprites/jasiri/faces/` (`laugh` = gloat, `grin` = happy; no angry one

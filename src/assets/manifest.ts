@@ -99,6 +99,8 @@ export const SHEETS: SheetAsset[] = [
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
   { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(14), draw: silhouette },
+  // bubble quirk: f0-3 blown up, f4-7 the full bubble wobbling, f8 the burst
+  { key: 'fernanda_bubble', url: 'sprites/fernanda/bubble.png', frameWidth: 48, frameHeight: 48, frames: frames(9), draw: (p) => p.ellipse(24, 24, 20, 20, P.blood) },
   { key: 'jasiri_idle', url: 'sprites/jasiri/idle.png', frameWidth: 64, frameHeight: 117, frames: frames(12), draw: silhouette },
   { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },

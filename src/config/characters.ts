@@ -92,7 +92,7 @@ function linesFor(id: string): Record<SayKind, string[]> {
  * flick: flick them away in a trail of blood. spike: slam them into the street.
  * handful: grab a dozen at once and stuff them in her mouth.
  */
-export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop' | 'tear';
+export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop' | 'tear' | 'bubble';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -166,6 +166,8 @@ export interface CharacterDef {
   quirks: QuirkKind[];
   /** `tear` quirk (her `<anim>_tear` anim): where both hands grip the tiny, and the two fists it's torn apart into (frame space). */
   tear?: { grip: FramePoint; left: FramePoint; right: FramePoint };
+  /** `bubble` quirk (her `<anim>_bubble` sheet, 48x48 frames): where the bubble comes out of her lips (frame space). */
+  bubble?: { mouth: FramePoint };
   lines: Record<SayKind, string[]>;
   superAttack: SuperAttack;
   /** Skin tone of the close-up fist (mini-games). */
@@ -413,7 +415,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // a dancer: light on her feet, quick, high jumps, softer punches
     stats: { power: 2, speed: 4, jump: 4, toughness: 3, appetite: 3 },
     bio: bioFor('fernanda'),
-    quirks: ['pop'],
+    quirks: ['pop', 'bubble'],
+    bubble: { mouth: { x: 36, y: 22 } },
     lines: linesFor('fernanda'),
     superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
