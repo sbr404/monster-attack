@@ -98,12 +98,12 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
   fonts `font` / `fontInk`
 
 ## Effects (`public/sprites/effects/particles.png`, 8x8 cells)
-- [ ] Fernanda's pop head `public/sprites/effects/bighead.png` (15x15: `head0 head1 head2`)
+- [x] Fernanda's pop head `public/sprites/effects/bighead.png` (15x15: `head0 head1 head2`)
 Tintable frames must be drawn **white**.
-- [ ] tintable: `px1 px2 chunk3 chunk4 shard dust3 dust5 dust7 dust9 splatS splatM splatL drop spark`
-- [ ] coloured: `gibHead gibArm gibLeg gibTorso bone skull eyeball`
-- [ ] tiny people: `tiny0 tiny1 tiny2 tiny3 tiny4`, `flatPerson`
-- [ ] vehicle bits: `wheel panel tread`
+- [x] tintable: `px1 px2 chunk3 chunk4 shard dust3 dust5 dust7 dust9 splatS splatM splatL drop spark`
+- [x] coloured: `gibHead gibArm gibLeg gibTorso bone skull eyeball`
+- [x] tiny people: `tiny0 tiny1 tiny2 tiny3 tiny4`, `flatPerson`
+- [x] vehicle bits: `wheel panel tread`
 - [ ] **comic words** sheet (SPLAT!, SQUISH!, CRUNCH!, *STOMP*, WHOOSH, GLUG!, PERFECT!, …):
   today they're bitmap-font text in `Popups.word`
 - [ ] stomp **shock ring / dust wave** sprite (now particles)
