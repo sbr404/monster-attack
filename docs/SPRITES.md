@@ -174,3 +174,7 @@ Two 64x64 frames side by side: `open`, `chomp`. Drawn 2x through the hole; set `
 Pop up framed in the HUD's lower left (`CharacterDef.reactions`): `public/sprites/maxine/faces/` (`cackle` = gloat,
 `laugh` = happy, `shout` = angry) and `public/sprites/jasiri/faces/` (`laugh` = gloat, `grin` = happy; no angry one
 yet, her `face.png` stands in).
+
+## Game frame (`public/ui/frame.png`)
+48x48, a 9-slice: 16x16 corners, the 16 px edges between them repeat (CSS `border-image ... 16 round` in `index.html`),
+the middle 16x16 is not drawn. One frame pixel = one game pixel; `main.ts` (`FRAME`) scales it with the display zoom.

@@ -211,7 +211,7 @@ export const ThrowTuning = {
 export const LevelTuning = {
   winRatio: 0.9,
   /** People killed count towards the destruction %: 1% per this many, up to `killCap` (a share, 0..1). */
-  killsPerPercent: 100,
+  killsPerPercent: 200,
   killCap: 0.1,
   /** Seconds between the last storey falling and the win screen. */
   winDelay: 1.6,
@@ -344,7 +344,7 @@ export const CenterpieceTuning = {
 /** Opposing forces, so far the police (`systems/PoliceSystem`). */
 export const PoliceTuning = {
   /**
-   * Wanted levels 1..4 (4 = ALL OUT, three red stars): reached at this share of the street's storeys destroyed (only goes
+   * Wanted levels 1..4 (4 = ALL OUT, three red stars): reached at this share of the city wrecked (the level goal %, kills included) (only goes
    * up). Each level sends one wave: `waveTotal` cruisers in all (0 = unlimited), at most `waveAtOnce` in play at a time
    * (on their way, or with officers still fighting). A beaten wave leaves the street quiet until the next level.
    */

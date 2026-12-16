@@ -51,6 +51,7 @@ src/
   minigames/         MiniGame (base, host, Interactable, runner), BeatTrack (rhythm judge), SubwayRush, BarBrawl (Sky High Bar), LunchBreak (office tower), ParkingGarage, ApartmentSquish, ElTrain
 ```
 - Gameplay tuning numbers live in `src/config/game.ts`, not in entity code.
+- Page: `index.html` centres the canvas inside a frame (`public/ui/frame.png`, 9-slice, see docs/SPRITES.md); `fitZoom` leaves room for it.
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
   positions, crowd & traffic density, intro/outro cutscene ids, map node and `blurb` (story text on the map panel), future `forces`). GameScene builds the
   level from it and sets `World` (width, crowd, traffic; use `World.width`, never a fixed street length).
@@ -186,8 +187,8 @@ src/
   that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
   in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
 - Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`): waves. The wanted level (0-4, registry `wanted`;
-  HUD stars from the `wanted` sheet, 4 = ALL OUT: three red stars pulsing) only goes up, with the share of storeys
-  destroyed (`PoliceTuning.wantedAt`: 10 / 33 / 66 / 75%). Each new level calls it out on the HUD and sends one wave
+  HUD stars from the `wanted` sheet, 4 = ALL OUT: three red stars pulsing) only goes up, with the city wrecked % (the level goal,
+  kills included; `PoliceTuning.wantedAt`: 10 / 33 / 66 / 75%). Each new level calls it out on the HUD and sends one wave
   (`waveTotal` cruisers, 0 = endless, at most `waveAtOnce` in play); beaten (officers dead or panicked), the street is quiet
   until the next level. Black-and-white cruisers (`Vehicle` model 'police', sheet `police`, `art/police.ts`; flashing
   emergency lights throw a smooth red / blue glow, texture `sirenGlow` from `makeSirenGlow`) drive in, pull up and their

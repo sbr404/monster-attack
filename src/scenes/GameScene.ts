@@ -226,9 +226,7 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () =>
-      1 - this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0) / this.storeys,
-    );
+    this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () => this.cityDestroyed());
     this.dev = new DevHud({
       scene: this,
       def: this.def,
@@ -370,10 +368,8 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('superMax', this.monster.def.superAttack.kills);
     this.registry.set('particles', this.fxLayer.alive + this.decalLayer.alive);
 
-    // the city falls: 90% wrecked wins the level (storeys gone, plus 1% per 100 people killed, up to 10%)
-    const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
-    const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
-    const gone = Math.min(1, 1 - standing / this.storeys + Math.min(LevelTuning.killCap, people / LevelTuning.killsPerPercent / 100));
+    // the city falls: 90% wrecked wins the level
+    const gone = this.cityDestroyed();
     this.registry.set('cityDestroyed', gone);
     // a finale level (the stadium) is won when the last fan is out instead
     if (this.def.finale ? !!this.stampede?.done : gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
@@ -382,6 +378,13 @@ export class GameScene extends Phaser.Scene {
       this.gameOver = true;
       this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name, level: this.level }));
     }
+  }
+
+  /** Share of the city wrecked (0..1): storeys gone, plus 1% per `killsPerPercent` people killed (up to `killCap`). The win goal and the wanted level both read it. */
+  private cityDestroyed() {
+    const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
+    const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
+    return Math.min(1, 1 - standing / this.storeys + Math.min(LevelTuning.killCap, people / LevelTuning.killsPerPercent / 100));
   }
 
   /** Run a cutscene (`content/cutscenes.ts`); an unknown id just calls `then`. */

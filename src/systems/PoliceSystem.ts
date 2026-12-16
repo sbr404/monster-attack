@@ -24,7 +24,7 @@ const BREAKS = ['MOMMY!', 'I QUIT!', 'NOT PAID ENOUGH!', 'RETREAT!', 'NOPE!', 'B
 
 /**
  * The police, in waves. The wanted level (0-4, registry `wanted`; 4 = ALL OUT) only goes up, with the share of the
- * street's storeys destroyed (`PoliceTuning.wantedAt`). Each new level sends one wave of black-and-white cruisers
+ * city wrecked (the level goal %, kills included) (`PoliceTuning.wantedAt`). Each new level sends one wave of black-and-white cruisers
  * (`waveTotal`, at most `waveAtOnce` in play), which pull up near her; their officers get out and shoot (a little HP a
  * hit). Beat the wave (officers dead or panicked) and the street is quiet until the next level. Officers are civilians
  * (`COP_VARIANT`, mode 'cop'), so every way of killing tinies works on them; one who sees too many people die near the
@@ -37,7 +37,7 @@ export class PoliceSystem {
   /** Cruisers sent in this level's wave. */
   sent = 0;
   dispatch = 0;
-  /** Share of the street's storeys destroyed. */
+  /** Share of the city wrecked (the level goal %). */
   destroyed = 0;
   readonly on: boolean;
   readonly cruisers = new Set<Vehicle>();

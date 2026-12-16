@@ -18,7 +18,10 @@ const H = GAME_HEIGHT * RES;
  * Display zoom in half steps: a game pixel (RES canvas pixels) is then always a whole number of
  * screen pixels at normal zoom (2x on a 1920x1080 window, 1.5x on a 1366x768 one).
  */
-const fitZoom = () => Math.max(0.5, Math.floor(2 * Math.min(window.innerWidth / W, window.innerHeight / H)) / 2);
+/** The frame around the game (`public/ui/frame.png`, 16 px a side), in canvas pixels: one frame pixel per game pixel. */
+const FRAME = 16 * RES;
+const fitZoom = () => Math.max(0.5, Math.floor(2 * Math.min(window.innerWidth / (W + 2 * FRAME), window.innerHeight / (H + 2 * FRAME))) / 2);
+const setFrame = (z: number) => document.getElementById('game')?.style.setProperty('--frame', `${FRAME * z}px`);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -30,17 +33,18 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: {
     mode: Phaser.Scale.NONE,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
     zoom: fitZoom(),
   },
   // Physics systems are configured per scene (see GameScene).
   scene: [BootScene, TitleScene, SelectScene, MapScene, GameScene, UIScene, GameOverScene, ResultsScene, EndScene, ArtPreviewScene],
 });
 
-// Keep the zoom filling the window as it resizes.
+// Keep the zoom filling the window as it resizes (the page centres the framed game).
+setFrame(game.scale.zoom);
 window.addEventListener('resize', () => {
   const z = fitZoom();
   if (z !== game.scale.zoom) game.scale.setZoom(z);
+  setFrame(z);
 });
 
 // Expose the game for debugging / automated playtests in dev builds only.
