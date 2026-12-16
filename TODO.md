@@ -160,3 +160,4 @@ To replace one with a recording: load the file in Boot and play it under the sam
 
 - [ ] change the game's title, and create marketing materials
 - [ ] finalize all texts (`src/content/*.txt`: lines, news, tutorial, bios, screams; cutscenes, level blurbs, HUD calls)
+- [ ] once we hit MVP: go over the code and refactor
