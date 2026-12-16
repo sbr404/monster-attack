@@ -953,8 +953,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (t >= 0.2) this.action = 'none';
         break;
       case 'smash':
-        if (fire(0.1)) this.resolveHit(this.def.lowSmash);
-        if (t >= 0.26) this.action = 'none';
+        if (fire(this.def.lowHit?.at ?? 0.1)) this.resolveHit(this.def.lowSmash);
+        if (t >= (this.def.lowHit?.end ?? 0.26)) this.action = 'none';
         break;
       case 'reach':
         if (t >= 0.18) this.action = 'none';

@@ -13,7 +13,7 @@ body centre the same on every sheet). Facing right.
 ## Characters
 
 ### Maxine (`public/sprites/maxine/`)
-Done: walk (8), idle (8), flex (8), pickup (8), portrait. MVP-approved: jump take-off, land, hurt, super (Titan Stampede).
+Done: walk (8), idle (8), flex (8), pickup (8), portrait, kick (16, the low punch), tear (13). MVP-approved: jump take-off, land, hurt, super (Titan Stampede).
 
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f1)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
@@ -22,7 +22,7 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait. MVP-approved: jump tak
 - [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
-Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8), reaction faces (laugh, grin, angry: shout / scream / gasp). MVP-approved: jump / fall / land, hurt, throw,
+Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8), kick (16, the low punch), reaction faces (laugh, grin, angry: shout / scream / gasp). MVP-approved: jump / fall / land, hurt, throw,
 super (Power Surge).
 
 - [ ] **punch** 3–4 (now: idle f2, f0, f1)

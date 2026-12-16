@@ -151,6 +151,8 @@ export interface CharacterDef {
   pickupGrabAt: number;
   /** Down+J: low smash in front (`_smash` anim). Without it, Down+J only smashes a roof under the feet. */
   lowSmash: ReachBox | null;
+  /** The low hit's timing (s): when it lands and when the move ends; default a quick jab (0.1 / 0.26). */
+  lowHit?: { at: number; end: number };
   canClimb: boolean;
   /** Where things are held, frame space. */
   hands: { hold: FramePoint; walk: FramePoint; mouth: FramePoint; squeeze: FramePoint; ground: FramePoint };
@@ -228,7 +230,9 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'maxine',
     hasPickup: true,
     pickupGrabAt: 0.27,
-    lowSmash: { dx: 4, w: 30, low: -2, high: 40 },
+    // the low punch is a kick (kick.png): the foot sweeps up to knee-high and well out in front
+    lowSmash: { dx: 4, w: 42, low: -2, high: 70 },
+    lowHit: { at: 0.17, end: 0.5 },
     canClimb: true,
     hands: {
       hold: { x: 92, y: 38 },
@@ -317,7 +321,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'jasiri',
     hasPickup: true,
     pickupGrabAt: 0.22,
-    lowSmash: { dx: 2, w: 30, low: -2, high: 40 },
+    lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
+    lowHit: { at: 0.17, end: 0.5 },
     canClimb: true,
     hands: {
       hold: { x: 55, y: 37 },
