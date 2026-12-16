@@ -109,7 +109,7 @@ afar: flung out of windows, in crowds), `flatPerson`, and vehicle bits `wheel pa
 See `docs/sprite-guides/particles.png`.
 
 ### `bighead.png`: 15x15 cells, 3 columns
-Fernanda's pop quirk, the squeezed tiny's swollen head: `head0` (small), `head1` (the one shown), `head2` (biggest).
+Fernanda's pop quirk, the squeezed tiny's swollen head: `head0` then `head1` on every squeeze (it swells), `head2` unused.
 Drawn centred on the tiny's head. See `docs/sprite-guides/bighead.png`.
 
 ## Props: `public/sprites/props/`

@@ -885,8 +885,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         }
         const N = QuirkTuning.popSqueezes;
         if (p.n < N && t >= p.n * QuirkTuning.popEvery) {
-          // squeeze: the head puffs up purple (and goes back, until the last one)
-          p.head.setFrame(Assets.frame('bighead', 'head1')).setVisible(true);
+          // squeeze: the head puffs up purple, head0 then head1 (and goes back, until the last one)
+          p.head.setFrame(Assets.frame('bighead', 'head0')).setVisible(true);
           p.n++;
           this.playAnim('squeeze', true);
           this.sfx?.play('puff', { x: this.x });
@@ -894,7 +894,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           this.squash(1.05, 0.96);
           this.d.cam.shake(0.05);
         }
-        if (p.n < N && t - (p.n - 1) * QuirkTuning.popEvery >= QuirkTuning.popPuff) p.head.setVisible(false);
+        const since = t - (p.n - 1) * QuirkTuning.popEvery;
+        if (p.n > 0 && since >= QuirkTuning.popPuff / 2) p.head.setFrame(Assets.frame('bighead', 'head1'));
+        if (p.n < N && since >= QuirkTuning.popPuff) p.head.setVisible(false);
         this.trackPop();
         if (t >= N * QuirkTuning.popEvery) this.popBurst();
         break;
