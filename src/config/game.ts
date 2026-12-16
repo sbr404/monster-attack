@@ -253,6 +253,11 @@ export const QuirkTuning = {
   /** Pop: squeezes (the head puffs up big and purple on each, then back), seconds between them, seconds the head stays
    * puffed, and the gore jet after the pop: seconds, drops per 40 ms, speed, lean from straight up (rad, forward), cone half width. */
   popSqueezes: 3,
+  /** Tear (Maxine): the tiny tears in two this far into her `tear` anim (when its f8 shows), and the move ends at `tearEnd`. */
+  tearAt: 1.0,
+  tearEnd: 2.15,
+  /** How much wider the tiny is stretched just before it tears. */
+  tearStretch: 0.7,
   popEvery: 0.45,
   popPuff: 0.22,
   popFountain: 1.5,

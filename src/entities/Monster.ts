@@ -44,7 +44,7 @@ type Locomotion = 'ground' | 'air' | 'climb';
 /** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
 export const quirkDebug: { force: QuirkKind | null } = { force: null };
 
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake' | 'tear';
 type Holdable = Civilian | Vehicle | Barrel;
 
 /**
@@ -107,6 +107,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private shakeAt = 0;
   /** Pop quirk under way: the tiny in her fist, its puffed-up head, squeezes done, its variant (for the gibs). */
   private popper: { s: Phaser.GameObjects.Sprite; head: Phaser.GameObjects.Image; n: number; variant: number } | null = null;
+  /** The tear quirk's tiny, held in both hands until it tears. */
+  private tearer: { s: Phaser.GameObjects.Sprite; variant: number } | null = null;
   private superLock = 0;
   /** Running (Shift). */
   private sprinting = false;
@@ -876,6 +878,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     };
     // the pop was cut short (hurt, grabbed, a mini-game): it goes off right away
     if (this.popper && this.action !== 'pop') this.popBurst();
+    if (this.tearer && this.action !== 'tear') this.tearApart();
     switch (this.action) {
       case 'pop': {
         const p = this.popper;
@@ -899,6 +902,20 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (p.n < N && since >= QuirkTuning.popPuff) p.head.setVisible(false);
         this.trackPop();
         if (t >= N * QuirkTuning.popEvery) this.popBurst();
+        break;
+      }
+      case 'tear': {
+        // both hands on the tiny, it stretches wider and wider... (see `tearApart`)
+        const p = this.tearer;
+        if (p && this.def.tear) {
+          const g = this.world(this.def.tear.grip);
+          const k = Phaser.Math.Clamp((t - 0.4) / (QuirkTuning.tearAt - 0.4), 0, 1);
+          const wob = k > 0 ? (Math.floor(t * 30) % 2 ? 1 : -1) * Math.round(k) : 0;
+          p.s.setPosition(g.x + wob, g.y + 6).setScale(1 + k * QuirkTuning.tearStretch, 1).setFlipX(this.facing < 0);
+          if (k > 0 && Math.random() < 0.15) this.d.cam.shake(0.03);
+          if (t >= QuirkTuning.tearAt) this.tearApart();
+        }
+        if (t >= QuirkTuning.tearEnd) this.action = 'none';
         break;
       }
       case 'punch':
@@ -1215,6 +1232,30 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.scene.time.delayedCall(QuirkTuning.popFountain * 1000 + 120, () => body.active && this.gulpBody(body));
   }
 
+  /** SPLOORT: the tiny tears in two, a half flung out of each fist. */
+  private tearApart() {
+    const p = this.tearer;
+    if (!p) return;
+    this.tearer = null;
+    p.s.destroy();
+    const { fx, popups, cam, hitStop } = this.d;
+    const tear = this.def.tear;
+    const l = tear ? this.world(tear.left) : { x: p.s.x, y: p.s.y };
+    const r = tear ? this.world(tear.right) : { x: p.s.x, y: p.s.y };
+    const mid = { x: Math.round((l.x + r.x) / 2), y: Math.round((l.y + r.y) / 2) };
+    fx.gibs(l.x, l.y, p.variant, -1, 110);
+    fx.gibs(r.x, r.y, p.variant, 1, 110);
+    fx.blood(l.x, l.y, 45, 160, -0.9, 0.9);
+    fx.blood(r.x, r.y, 45, 160, 0.9, 0.9);
+    fx.blood(mid.x, mid.y, 30, 120, 0, 1.3);
+    popups.word('tear', mid.x, mid.y - 16);
+    this.sfx?.play('squish', { x: mid.x });
+    hitStop.trigger(4);
+    cam.shake(0.25);
+    this.squash(1.08, 0.94);
+    this.feed(1, mid.x, mid.y);
+  }
+
   /** The pop's headless body, gulped down once the fountain has run dry. */
   private gulpBody(body: Phaser.GameObjects.Sprite) {
     const { x, y } = this.world(this.def.hands.mouth);
@@ -1269,6 +1310,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         cam.shake(0.14);
         this.squash(1.08, 0.92);
         this.feed(1, hand.x, hand.y);
+        break;
+      }
+      case 'tear': {
+        // Maxine: both hands on it, pulled apart (see the 'tear' action and `tearApart`)
+        const variant = c.variant;
+        const s = this.decoy(c);
+        this.tearer = { s, variant };
+        this.startAction('tear', this.scene.anims.exists(`${this.def.anim}_tear`) ? 'tear' : 'squeeze');
+        this.d.popups.word('held', s.x, s.y - 16);
         break;
       }
       case 'pop': {

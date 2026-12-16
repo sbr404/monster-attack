@@ -24,6 +24,7 @@ const WORDS = {
   woosh: ['WOOSH', 'FWOOSH'],
   zap: ['ZZZAP!', 'BZZT!', 'CRACKLE!'],
   pop: ['POP!', 'KA-POP!', 'BLORP!'],
+  tear: ['SPLOORT!', 'SKRRITCH!', 'RRRIP!'],
   ping: ['PING!', '*TWINKLE*'],
   burp: ['BUUURP!', 'BURP!', 'URRRP!'],
   /** Street clutter. */

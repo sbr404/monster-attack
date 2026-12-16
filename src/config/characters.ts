@@ -92,7 +92,7 @@ function linesFor(id: string): Record<SayKind, string[]> {
  * flick: flick them away in a trail of blood. spike: slam them into the street.
  * handful: grab a dozen at once and stuff them in her mouth.
  */
-export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop';
+export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop' | 'tear';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -164,6 +164,8 @@ export interface CharacterDef {
   bio: string;
   /** Her signature quirks (see `QuirkKind`). */
   quirks: QuirkKind[];
+  /** `tear` quirk (her `<anim>_tear` anim): where both hands grip the tiny, and the two fists it's torn apart into (frame space). */
+  tear?: { grip: FramePoint; left: FramePoint; right: FramePoint };
   lines: Record<SayKind, string[]>;
   superAttack: SuperAttack;
   /** Skin tone of the close-up fist (mini-games). */
@@ -232,7 +234,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     portrait: { key: 'maxine_portrait', frame: 0 },
     stats: { power: 3, speed: 2, jump: 2, toughness: 3, appetite: 3 },
     bio: bioFor('maxine'),
-    quirks: ['flick'],
+    quirks: ['flick', 'tear'],
+    tear: { grip: { x: 77, y: 44 }, left: { x: 62, y: 50 }, right: { x: 80, y: 48 } },
     lines: linesFor('maxine'),
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },

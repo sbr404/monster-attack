@@ -87,6 +87,8 @@ export const SHEETS: SheetAsset[] = [
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
   { key: 'maxine_jumpseq', url: 'sprites/maxine/jump.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
   { key: 'maxine_stance', url: 'sprites/maxine/stance.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  // the tear quirk: arms cross over the chest (grip), fists part (the tear, f8), back to the stance
+  { key: 'maxine_tearseq', url: 'sprites/maxine/tear.png', frameWidth: 128, frameHeight: 128, frames: frames(13), draw: silhouette },
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
   { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
@@ -286,6 +288,8 @@ export const ANIMS: AnimAsset[] = [
 
   // Jasiri: idle / taunt (laugh, then guard with fists at the face) / walk / eat / pick-up.
   // Maxine's fighting-stance bounce: an idle fidget now and then
+  // slower on the strain and the follow-through (`QuirkTuning.tearAt` = when f8 shows)
+  { key: 'maxine_tear', sheet: 'maxine_tearseq', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f5', 'f6', 'f6', 'f7', 'f7', 'f7', 'f8', 'f8', 'f9', 'f9', 'f9', 'f10', 'f10', 'f10', 'f11', 'f11', 'f11', 'f12', 'f12', 'f12'], frameRate: 12, repeat: 0 },
   { key: 'maxine_fidget', sheet: 'maxine_stance', frames: [...EIGHT, ...EIGHT], frameRate: 10, repeat: 0 },
 
   // Ruòqiáng: idle / walk / hand-to-mouth; the other actions borrow the closest frames.
