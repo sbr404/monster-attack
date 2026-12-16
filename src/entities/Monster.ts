@@ -1,7 +1,7 @@
 import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, TILE } from '../config/game';
+import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { SWAT_VARIANT } from '../assets/art/civilian';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
@@ -503,7 +503,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         else this.startGrab();
       } else if (input.pressed('throw') && this.holding && this.punchCooldown <= 0) {
         this.act(this.holding instanceof Vehicle ? 'throwCar' : 'throw');
-        this.throwHeld();
+        this.throwHeld(input.down('down'));
       } else if (input.pressed('punch') && this.punchCooldown <= 0) {
         this.act('punch');
         if (ay > 0 && grounded && this.def.lowSmash) this.startAction('smash');
@@ -841,16 +841,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.squash(1.04, 0.97);
   }
 
-  private throwHeld() {
+  /** `down` (S held): thrown `ThrowTuning.downAngle` degrees down into the street, at the same speed. */
+  private throwHeld(down = false) {
     const h = this.holding;
     if (!h) return;
     this.holding = null;
     this.punchCooldown = this.T.punchCooldownMs / 1000;
-    const vx = this.facing * (h instanceof Vehicle ? 270 : 260);
-    if (h instanceof Barrel) h.throw(vx, -150);
-    else if (h instanceof Vehicle) this.d.traffic.throw(h, vx, -150);
-    else this.d.crowd.throw(h, vx, -150);
-    for (const c of this.bundle) this.d.crowd.throw(c, vx * (0.6 + Math.random() * 0.7), -150 - Math.random() * 70);
+    let vx = this.facing * (h instanceof Vehicle ? 270 : 260);
+    let vy = -150;
+    if (down) {
+      const speed = Math.hypot(vx, vy);
+      const a = (ThrowTuning.downAngle * Math.PI) / 180;
+      vx = this.facing * speed * Math.cos(a);
+      vy = speed * Math.sin(a);
+    }
+    if (h instanceof Barrel) h.throw(vx, vy);
+    else if (h instanceof Vehicle) this.d.traffic.throw(h, vx, vy);
+    else this.d.crowd.throw(h, vx, vy);
+    for (const c of this.bundle) this.d.crowd.throw(c, vx * (0.6 + Math.random() * 0.7), vy - (down ? 0 : Math.random() * 70));
     this.bundle = [];
     this.say('throw');
     this.sfx?.play('woosh', { x: this.x });

@@ -280,7 +280,7 @@ export class GameScene extends Phaser.Scene {
       if (m && input.down('grow') && !this.monster.dead) this.monster.growLevel(Number(m[1]) || 10);
     });
     // Dev cheats (numpad, or comma + number row): 1 god mode, 2 kill everything on screen, 3 win the mini-game, 4 fill the super,
-    // 5 mega mutation, 6 force a quirk, 7 win the level
+    // 5 mega mutation, 6 force a quirk, 7 win the level, 8 wanted level up (past 4: back to 0, held)
     let comma = false;
     this.input.keyboard?.on('keyup-COMMA', () => (comma = false));
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
@@ -309,6 +309,11 @@ export class GameScene extends Phaser.Scene {
         case 'Numpad7':
           this.win();
           break;
+        case 'Numpad8': {
+          const w = this.police.cheatStep();
+          popups.text(w === null ? 'NO POLICE HERE' : `WANTED ${w}${w === 0 ? ' (HELD)' : ''}`, m.x, m.body.y - 14, Palette.yellow, 1, 16);
+          break;
+        }
         case 'Numpad6': {
           // cycle the forced signature quirk: off -> each of hers -> off
           const qs = m.def.quirks;

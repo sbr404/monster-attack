@@ -156,6 +156,7 @@ src/
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)`.
+- Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed.
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:
   each tread shakes the camera, and a sprint also tramples props and dents the buildings she brushes.
@@ -211,7 +212,7 @@ src/
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,
   officers, fear, shots); page 2 the level (% wrecked, storeys, kills, combo), the street (people by state, cars, next
   mini-game, set-piece stage), performance and the cheat keys. Read-only; add a line there when a new system wants watching.
-- Dev cheats (numpad, or hold comma + the number row, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
+- Dev cheats (numpad, or hold comma + the number row, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level, 8 wanted level +1 (`PoliceSystem.cheatStep`; past 4 back to 0 and `frozen` until pressed again).
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.

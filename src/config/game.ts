@@ -207,6 +207,8 @@ export const ThrowTuning = {
   carRadius: 12,
   personDamage: 4,
   personRadius: 6,
+  /** S held while throwing: the throw goes this many degrees below level (speed kept). */
+  downAngle: 45,
 };
 
 /** Super attacks on buildings that house a mini-game not played yet: this share of each storey's facade is knocked

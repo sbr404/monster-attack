@@ -57,6 +57,8 @@ export class PoliceSystem {
   /** Alternates the side of her a new SWAT officer takes. */
   private nextSide = 1;
   private announced = false;
+  /** Dev cheat: the wanted level is set by hand and doesn't rise on its own. */
+  frozen = false;
 
   constructor(
     private registry: Phaser.Data.DataManager,
@@ -114,7 +116,7 @@ export class PoliceSystem {
     if (!this.on) return;
     this.destroyed = this.destroyedShare();
     const level = T.wantedAt.filter((at) => this.destroyed >= at).length;
-    if (level > this.level) this.raise(level);
+    if (level > this.level && !this.frozen) this.raise(level);
 
     for (const v of this.cruisers) if (v.mode === 'dead' || v.mode === 'flat' || v.mode === 'wreck' || v.mode === 'thrown' || v.mode === 'held') this.cruisers.delete(v);
     for (const v of this.cruisers) if (!v.deployed) this.drive(v, active);
@@ -139,6 +141,17 @@ export class PoliceSystem {
       this.vanDispatch = S.vanEvery;
       if (this.send('riot')) this.vansSent++;
     }
+  }
+
+  /** Dev cheat: one wanted level up (with its call and wave); past ALL OUT back to 0, held there until pressed again. */
+  cheatStep(): number | null {
+    if (!this.on) return null;
+    if (this.level >= 4) {
+      this.level = 0;
+      this.frozen = true;
+      this.registry.set('wanted', 0);
+    } else this.raise(this.level + 1);
+    return this.level;
   }
 
   /** A new wanted level: stars, siren, a call on the HUD, and a fresh wave. */
