@@ -404,6 +404,78 @@ SPIKE!
 POINT FOR ME!
 GAME, SET, MATCH!
 
+# ===== MONIKA =====
+[monika.grab]
+SERVUS, LITTLE ONE!
+GOT YOU!
+HALLO, SNACK!
+
+[monika.grabCar]
+A LITTLE SCHNITZEL!
+CRUNCHY!
+
+[monika.grabBus]
+THE WHOLE TOUR GROUP!
+
+[monika.eat]
+MAHLZEIT!
+LECKER!
+MORE!
+
+[monika.squeeze]
+SQUEEZE!
+POP!
+
+[monika.drink]
+PROST!
+AAAH!
+
+[monika.throw]
+FLY, LITTLE ONE!
+CATCH!
+
+[monika.bus]
+HEY! RUDE!
+THAT TICKLED!
+
+[monika.super]
+ALPINE AVALANCHE!
+
+[monika.die]
+AUF... WIEDERSEHEN...
+
+[monika.win]
+JODELAHIHU!
+TOO EASY!
+NEXT TOWN!
+
+[monika.train]
+ALL ABOARD!
+SNACK CAR!
+TICKETS, PLEASE!
+
+[monika.laugh]
+HA HA HA!
+LOOK AT THEM RUN!
+
+[monika.barrel]
+OOH, A DRINK!
+
+[monika.mega]
+EVEN TALLER!
+
+[monika.hotdog]
+WURSTL!
+THE WHOLE STAND!
+
+[monika.icecream]
+THE WHOLE TRUCK!
+SO SWEET!
+
+[monika.lick]
+MMM!
+LECKER!
+
 # ===== FERNANDA =====
 [fernanda.grab]
 OLHA SO!

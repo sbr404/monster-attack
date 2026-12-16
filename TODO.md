@@ -58,6 +58,11 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
 - [ ] everything but idle (1), walk (8) and flag; face (her flag shows once she has one), fist
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
+#### Monika (hidden, from Austria; 96x152, feet at y=150, body centre x=44; the tallest at 144 px)
+Done: idle (1), flag. Placeholder stats, bio and lines (`monika` sections).
+- [ ] everything else (all actions show the idle now); face (her flag shows once she has one), fist (borrows Maxine's),
+  reaction faces, a quirk, a super of her own (now "ALPINE AVALANCHE!", a stomp)
+
 #### More secret giants
 - [ ] Project FUTA
 - [ ] Animal head

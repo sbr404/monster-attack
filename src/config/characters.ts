@@ -453,6 +453,43 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lines: linesFor('fernanda'),
     superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
   },
+  {
+    id: 'monika',
+    hidden: true,
+    flag: 'sprites/monika/flag.png',
+    skin: 'light',
+    // no fist art of her own yet: borrows Maxine's (same skin tone)
+    fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
+    name: 'MONIKA',
+    nameColor: Palette.yellow,
+    frameWidth: 96,
+    frameHeight: 152,
+    feetY: 150,
+    centerX: 44,
+    body: { w: 40, h: 140 },
+    anim: 'monika',
+    hasPickup: false,
+    pickupGrabAt: 0,
+    lowSmash: null,
+    canClimb: true,
+    hands: {
+      hold: { x: 82, y: 42 },
+      walk: { x: 70, y: 62 },
+      mouth: { x: 50, y: 30 },
+      squeeze: { x: 72, y: 46 },
+      ground: { x: 60, y: 140 },
+    },
+    punch: { dx: 10, w: 34, low: 64, high: 116 },
+    grabGround: { dx: 6, w: 38, low: -4, high: 34 },
+    deathLift: 34,
+    portrait: { key: 'monika_idle', frame: 0 },
+    // the tallest: strong and sturdy, slow, low jumps (placeholder stars)
+    stats: { power: 4, speed: 2, jump: 2, toughness: 4, appetite: 3 },
+    bio: bioFor('monika'),
+    quirks: [],
+    lines: linesFor('monika'),
+    superAttack: { kind: 'stomp', name: 'ALPINE AVALANCHE!', kills: 280, anim: 'jump', reach: 100 },
+  },
 ];
 
 export const CHARACTERS: CharacterDef[] = DEFS.map((d) => ({ ...d, tuning: statsTuning(d.stats) }));
