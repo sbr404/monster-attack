@@ -41,6 +41,7 @@ super (Power Surge).
 #### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
 Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows it.
 Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
+Done: reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
 - [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
   climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 - [ ] close-up face for the mini-games (fist + arm done)

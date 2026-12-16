@@ -275,6 +275,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
     flag: 'sprites/ruoqiang/flag.png',
+    reactions: {
+      gloat: ['sprites/ruoqiang/faces/sneer.png', 'sprites/ruoqiang/faces/grin.png'],
+      happy: 'sprites/ruoqiang/faces/grin.png',
+      angry: ['sprites/ruoqiang/faces/shout.png', 'sprites/ruoqiang/faces/annoyed.png', 'sprites/ruoqiang/faces/shocked.png', 'sprites/ruoqiang/faces/sad.png'],
+    },
     faceMouth: { x: 33, y: 59 },
     fist: { fist: 'sprites/ruoqiang/fist.png', arm: 'sprites/ruoqiang/arm.png', shrink: 2 },
     hasPickup: false,
