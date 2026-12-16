@@ -100,7 +100,7 @@ export const SHEETS: SheetAsset[] = [
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
   { key: 'fernanda_eatseq', url: 'sprites/fernanda/eat.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
-  { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(14), draw: silhouette },
+  { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(15), draw: silhouette },
   // bubble quirk: f0-3 blown up, f4-7 the full bubble wobbling, f8 the burst
   { key: 'fernanda_bubble', url: 'sprites/fernanda/bubble.png', frameWidth: 48, frameHeight: 48, frames: frames(9), draw: (p) => p.ellipse(24, 24, 20, 20, P.blood) },
   { key: 'jasiri_idle', url: 'sprites/jasiri/idle.png', frameWidth: 64, frameHeight: 117, frames: frames(12), draw: silhouette },
@@ -339,9 +339,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'kabira_stomp', sheet: 'kabira_walk', frames: ['f1', 'f2', 'f2', 'f4', 'f4', 'f0'], frameRate: 14, repeat: 0 },
   // Fernanda: idle / walk only so far (placeholder set)
   { key: 'fernanda_idle', sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: -1 },
-  { key: 'fernanda_walk', sheet: 'fernanda_walk', frames: frames(14), frameRate: 14, repeat: -1 },
+  { key: 'fernanda_walk', sheet: 'fernanda_walk', frames: frames(15), frameRate: 15, repeat: -1 },
   { key: 'fernanda_jump', sheet: 'fernanda_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
-  { key: 'fernanda_fall', sheet: 'fernanda_walk', frames: ['f10'], frameRate: 1, repeat: 0 },
+  { key: 'fernanda_fall', sheet: 'fernanda_walk', frames: ['f11'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_land', sheet: 'fernanda_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_punch', sheet: 'fernanda_walk', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 20, repeat: 0 },
   { key: 'fernanda_smash', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 16, repeat: 0 },
