@@ -130,7 +130,7 @@ src/
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
   very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art) and collects scraps of clothes;
-  pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's tongue art, `[id.lick]` line); between the first two cars the hand pulls out of the picture, she licks it clean off-screen (slurp, `[id.lick]` line from her corner) and it slides back in clean.
+  pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's wiggling tongue `tongue0/1` slides along it, `[id.lick]` line); between the first two cars the hand pulls out of the picture, she licks it clean off-screen (slurp, `[id.lick]` line from her corner) and it slides back in clean.
   The whole set is shot `ElTrainTuning.lift` px above the street (the camera cuts up, `CameraFx.snap`), away from street noise.
   Each station gets an office tower just past the track's right end (`ElTrainTuning.tower`, placed in `GameScene.buildCity`,
   drawn at `ElStation.towerDepth` in front of deck and train via `Building.setDepth`): a lost train drives off behind it.
@@ -155,7 +155,7 @@ src/
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Ruòqiáng falls back
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue). Scripted mini-game moments on the street use
-  `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)`.
+  `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)` / `minigameSlam` (Subway Rush's winning leap and slam, `SubwayTuning.slam*`).
 - Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed; it flies past buildings (`spiked`) and only hits the street, people and cars.
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:
@@ -189,8 +189,8 @@ src/
 - Signature quirks: `CharacterDef.quirks` (`QuirkKind`: squish, zap, juggle, flick, spike, handful, pop (Fernanda: action 'pop', `bighead` sheet; after the pop she holds the `headless` civilian frame while it gushes, then eats it), tear (Maxine: action 'tear', her `maxine_tear` anim from `tear.png`; the tiny held at `CharacterDef.tear.grip`, stretched, then torn into the two fists at `QuirkTuning.tearAt`), bubble (Fernanda: action 'bubble', her `fernanda_bubble` sheet from `bubble.png` blown at `CharacterDef.bubble.mouth`, then it bursts into gore)) and `QuirkTuning` in
   `config/game.ts`. When she eats a held civilian (or, for `handful`, grabs one), there's a `QuirkTuning.chance` roll
   (with a cooldown) to do her own thing instead; the payloads are small functions in `Monster.runQuirk` / `chompHandful`
-  that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk]`
-  in `lines.txt`. A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
+  that reuse the eat/squeeze anims and `Effects`. They always feed her (`Monster.feed`). Her quirk line is `[id.quirk.<kind>]` (e.g. `[maxine.quirk.tear]`), else `[id.quirk]`,
+  in `lines.txt` (`quirkLines`). A `<anim>_<quirk>` anim, if defined (Jasiri's `squish`), replaces the squeeze anim for that quirk. Dev: `quirkDebug.force` (exported from `Monster.ts`) always does that quirk.
 - Police (`systems/PoliceSystem`, levels with a `police` `ForceSpec`): waves. The wanted level (0-4, registry `wanted`;
   HUD stars from the `wanted` sheet, 4 = ALL OUT: three red stars pulsing) only goes up, with the city wrecked % (the level goal,
   kills included; `PoliceTuning.wantedAt`: 10 / 33 / 66 / 75%). Each new level calls it out on the HUD and sends one wave

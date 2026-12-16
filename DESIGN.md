@@ -142,8 +142,8 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   pane blows in, in a wave from the middle, revealing a 5x4 grid of office rooms; her face
   (portrait) in the lower left corner.
   Office workers pop up from behind their desks; arrows/WASD move a tongue reticle room to
-  room, F shoots her tongue out of her mouth: the teeth snap shut over the room and the tiny
-  is reeled in. Fat guys count double. 8 points within 20 s (a countdown above the grid; every
+  room, F snaps her teeth shut over the room (upper row over the lower, both over the tiny): the tiny
+  is crunched there and gore bursts out of her mouth on the portrait; an empty room just gets a clack. Fat guys count double. 8 points within 20 s (a countdown above the grid; every
   one that gets away makes the pop-ups quicker) → back on the street she reaches into the
   tower, grabs a squirming handful, stuffs it all in (blood everywhere), munches (the same
   squash-pulse chew as Ruòqiáng's inhale, `Monster.munch`), gulps (full HP and super), burps;

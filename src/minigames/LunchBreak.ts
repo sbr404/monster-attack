@@ -39,13 +39,12 @@ interface Tiny {
   show: number;
 }
 
-// draw order inside the set: rooms, tinies, desks, then the reticle; face/tongue/teeth over the particles
+// draw order inside the set: rooms, tinies, desks, then the reticle; her face and teeth over the particles
 const D_ROOM = STAGE_DEPTH + 0.1;
 const D_TINY = STAGE_DEPTH + 0.2;
 const D_DESK = STAGE_DEPTH + 0.3;
 const D_CURSOR = Depth.props;
 const D_FACE = Depth.particles - 2;
-const D_TONGUE = Depth.particles - 1;
 const D_JAWS = Depth.particles + 1;
 
 /**
@@ -77,8 +76,6 @@ export class LunchBreak extends MiniGame {
   private cursorR = 0;
   private cursor!: Phaser.GameObjects.Image;
   private reticle!: Phaser.GameObjects.Image;
-  private tongue!: Phaser.GameObjects.Image;
-  private tip!: Phaser.GameObjects.Image;
   private tongueState: 'ready' | 'out' | 'back' | 'locked' = 'ready';
   private tongueT = 0;
   private tongueTime = 0;
@@ -161,12 +158,10 @@ export class LunchBreak extends MiniGame {
     this.cursorC = Math.floor(T.cols / 2);
     this.cursorR = Math.floor(T.rows / 2);
     this.cursor = scene.add.image(0, 0, 'office', Assets.frame('office', 'cursor')).setOrigin(0).setDepth(D_CURSOR);
-    // behind the office workers (and the desks): they stay readable with the tongue in their room
+    // over the desks and office workers: the aim stays readable
     this.reticle = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongue0')).setOrigin(0.5).setDepth(D_DESK + 0.05);
-    this.tongue = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueBody')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
-    this.tip = scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueTip')).setOrigin(0, 0.5).setDepth(D_TONGUE).setVisible(false);
     this.placeCursor();
-    this.showHint('ARROWS: AIM   F: LICK');
+    this.showHint('ARROWS: AIM   F: CHOMP');
     this.hint = true;
     this.drawClock();
     News.breaking(scene.registry, 'office-start');
@@ -324,7 +319,7 @@ export class LunchBreak extends MiniGame {
   }
 
   private updateTongue(dt: number) {
-    if (!this.tongue?.active) return;
+    if (!this.reticle?.active) return;
     this.tongueT += dt;
     const st = this.tongueState;
     if (st === 'ready') return;
@@ -332,13 +327,8 @@ export class LunchBreak extends MiniGame {
       if (this.tongueT > T.missLock) this.tongueState = 'ready';
       return;
     }
-    let k = Math.min(1, this.tongueT / this.tongueTime);
-    if (st === 'back') k = 1 - k;
-    this.drawTongue(k);
     if (st === 'out' && this.tongueT >= this.tongueTime) this.lick();
     else if (st === 'back' && this.tongueT >= this.tongueTime) {
-      this.tongue.setVisible(false);
-      this.tip.setVisible(false);
       if (this.catch) this.swallow(this.catch);
       this.catch = null;
       this.tongueState = this.tongueTime === T.retractMiss ? 'locked' : 'ready';
@@ -346,17 +336,23 @@ export class LunchBreak extends MiniGame {
     }
   }
 
-  /** The tongue from her mouth, `k` (0..1) of the way to the target room. */
-  private drawTongue(k: number) {
-    const dx = this.target.x - this.mouth.x;
-    const dy = this.target.y - this.mouth.y;
-    const len = Math.max(1, Math.hypot(dx, dy) * k);
-    const a = Math.atan2(dy, dx);
-    this.tongue.setVisible(true).setPosition(this.mouth.x, this.mouth.y).setRotation(a).setScale(len / ROOM_W, 1);
-    const ex = this.mouth.x + Math.cos(a) * len;
-    const ey = this.mouth.y + Math.sin(a) * len;
-    this.tip.setVisible(true).setPosition(Math.round(ex), Math.round(ey)).setRotation(a);
-    if (this.catch) this.catch.sprite.setPosition(Math.round(ex), Math.round(ey + 5));
+  /** Her teeth snap shut over a room (upper row in front of the lower, both in front of whoever's in it). */
+  private snapTeeth(rm: Room, shut: () => void) {
+    const { scene } = this.h;
+    const cx = rm.x;
+    const bot = scene.add.image(cx, rm.y + 9, 'office', Assets.frame('office', 'jawBot')).setOrigin(0).setDepth(D_JAWS);
+    const top = scene.add.image(cx, rm.y - 9, 'office', Assets.frame('office', 'jawTop')).setOrigin(0).setDepth(D_JAWS + 0.01);
+    scene.tweens.add({ targets: top, y: rm.y, duration: 55, ease: 'Quad.In' });
+    scene.tweens.add({
+      targets: bot,
+      y: rm.y,
+      duration: 55,
+      ease: 'Quad.In',
+      onComplete: () => {
+        shut();
+        scene.tweens.add({ targets: [top, bot], alpha: 0, delay: 110, duration: 150, onComplete: () => (top.destroy(), bot.destroy()) });
+      },
+    });
   }
 
   /** The tongue reaches the room: anyone showing there is licked up (the teeth snap shut on them). */
@@ -369,6 +365,7 @@ export class LunchBreak extends MiniGame {
     this.tongueT = 0;
     if (!t || !catchable) {
       this.tongueTime = T.retractMiss;
+      this.snapTeeth(rm, () => sfx.play('chomp', { x: rm.x + ROOM_W / 2, rate: 1.4, vol: 0.5 }));
       popups.text('MISS!', this.target.x, rm.y - 2, P.silver, 1, 10);
       sfx.play('miss', { vol: 0.5 });
       return;
@@ -378,55 +375,50 @@ export class LunchBreak extends MiniGame {
   }
 
   private chomp(rm: Room, t: Tiny) {
-    const { scene, fx, sfx, popups, hitStop, cam, events } = this.h;
+    const { fx, sfx, popups, hitStop, cam, events } = this.h;
     t.state = 'eaten';
     rm.tiny = null;
     this.catch = t;
     const pts = t.fat ? T.fatPoints : 1;
     this.points += pts;
     this.eaten++;
-    t.sprite.setDepth(D_TONGUE + 0.1);
     if (t.fat) t.sprite.setFrame(Assets.frame('office', 'fat1'));
     else t.sprite.play(`${t.sprite.texture.key}_held`);
-    // the teeth snap shut over the room
-    const cx = rm.x;
-    const top = scene.add.image(cx, rm.y - 9, 'office', Assets.frame('office', 'jawTop')).setOrigin(0).setDepth(D_JAWS);
-    const bot = scene.add.image(cx, rm.y + 9, 'office', Assets.frame('office', 'jawBot')).setOrigin(0).setDepth(D_JAWS);
-    scene.tweens.add({ targets: top, y: rm.y, duration: 55, ease: 'Quad.In' });
-    scene.tweens.add({
-      targets: bot,
-      y: rm.y,
-      duration: 55,
-      ease: 'Quad.In',
-      onComplete: () => {
-        const x = rm.x + ROOM_W / 2;
-        const y = rm.y + 8;
-        fx.blood(x, y, t.fat ? 60 : 36, 170, 0, 1.2);
-        fx.gibs(x, y, (Math.random() * 5) | 0, 0, 110);
-        if (t.fat) fx.bloodFountain(x, y, 300);
-        sfx.play('chomp', { x });
-        sfx.play('splat', { x, rate: 0.9 + Math.random() * 0.3 });
-        hitStop.trigger(2);
-        cam.shake(t.fat ? 0.3 : 0.18);
-        popups.word(Math.random() < 0.5 ? 'eat' : 'glug', x, rm.y - 4);
-        popups.text(`${Math.min(this.points, T.goal)}/${T.goal}`, x, rm.y - 14, P.white, 1, 10);
-        if (t.fat) popups.comment('FAT ONE! X2', x, rm.y - 26, 12);
-        scene.tweens.add({ targets: [top, bot], alpha: 0, delay: 110, duration: 150, onComplete: () => (top.destroy(), bot.destroy()) });
-      },
+    // the teeth snap shut over the room, crunching whoever's in it
+    this.snapTeeth(rm, () => {
+      t.sprite.setVisible(false);
+      const x = rm.x + ROOM_W / 2;
+      const y = rm.y + 8;
+      fx.blood(x, y, t.fat ? 60 : 36, 170, 0, 1.2);
+      fx.gibs(x, y, (Math.random() * 5) | 0, 0, 110);
+      if (t.fat) fx.bloodFountain(x, y, 300);
+      sfx.play('chomp', { x });
+      sfx.play('splat', { x, rate: 0.9 + Math.random() * 0.3 });
+      hitStop.trigger(2);
+      cam.shake(t.fat ? 0.3 : 0.18);
+      popups.word(Math.random() < 0.5 ? 'eat' : 'glug', x, rm.y - 4);
+      popups.text(`${Math.min(this.points, T.goal)}/${T.goal}`, x, rm.y - 14, P.white, 1, 10);
+      if (t.fat) popups.comment('FAT ONE! X2', x, rm.y - 26, 12);
     });
     events.emitT('kill', 1, true);
     events.emitT('score', Score.eat * 2 * pts, rm.x + ROOM_W / 2, rm.y);
   }
 
-  /** In the mouth: crunch, a bob of the head, a little heal. */
+  /** Her face takes the bite: a crunch, gore bursting out of her mouth, a bob of the head, a little heal. */
   private swallow(t: Tiny) {
-    const { scene, fx, sfx, monster } = this.h;
+    const { scene, fx, sfx, monster, hitStop } = this.h;
     t.sprite.destroy();
-    sfx.play('chew', { x: this.mouth.x });
-    fx.blood(this.mouth.x, this.mouth.y, 6, 60, 0.4, 0.2);
+    const { x, y } = this.mouth;
+    sfx.play('chew', { x });
+    sfx.play('squish', { x, vol: 0.6 });
+    fx.blood(x, y, t.fat ? 70 : 40, 160, 0, 1);
+    fx.blood(x, y, t.fat ? 30 : 16, 120, 0.6, 0.3);
+    fx.gibs(x, y, (Math.random() * 5) | 0, 0, 100);
+    if (t.fat) fx.spitBones(x, y, 1);
+    hitStop.trigger(2);
     monster.heal(monster.def.tuning.eatHeal * (t.fat ? 2 : 1));
-    const y = this.face.y;
-    scene.tweens.add({ targets: this.face, y: y + 2, duration: 60, yoyo: true, onComplete: () => this.face.setY(y) });
+    const fy = this.face.y;
+    scene.tweens.add({ targets: this.face, y: fy + 3, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.face.setY(fy) });
   }
 
   // ------------------------------------------------------------------ the office workers
@@ -536,7 +528,7 @@ export class LunchBreak extends MiniGame {
     for (const rm of this.rooms) rm.tiny = null;
     this.showHint(null);
     this.hint = false;
-    const objs = [...this.props, this.face, this.cursor, this.reticle, this.tongue, this.tip, ...(this.set ? this.set.floors.map((f) => f.blitter) : [])];
+    const objs = [...this.props, this.face, this.cursor, this.reticle, ...(this.set ? this.set.floors.map((f) => f.blitter) : [])];
     for (const o of this.hidden) if (o.active) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(true);
     this.hidden.length = 0;
     this.h.fx.release(this.viewLeft - TILE, -1000, this.viewLeft + GAME_WIDTH / T.zoom + TILE, GROUND_Y + 2, T.strike, (x, y) => {
@@ -554,8 +546,6 @@ export class LunchBreak extends MiniGame {
     this.face?.destroy();
     this.cursor?.destroy();
     this.reticle?.destroy();
-    this.tongue?.destroy();
-    this.tip?.destroy();
     if (this.set) this.h.destruction.removeStage(this.set);
     this.set = null;
   }

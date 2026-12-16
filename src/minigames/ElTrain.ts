@@ -379,10 +379,8 @@ export class ElTrain extends MiniGame {
     this.measureFinger();
     this.lickT = 0;
     this.lickStage = this.handBlood;
-    this.tongue = [
-      scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueBody')).setOrigin(0, 0.5).setScale(HAND.scale),
-      scene.add.image(0, 0, 'office', Assets.frame('office', 'tongueTip')).setOrigin(0, 0.5).setScale(HAND.scale).setFlipX(true),
-    ];
+    // Lunch Break's wiggling tongue tip, hanging down onto the finger
+    this.tongue = [scene.add.image(0, 0, 'office', Assets.frame('office', 'tongue0')).setOrigin(0.5, 1).setScale(HAND.scale)];
     this.rig.add(this.tongue);
     this.buildPortrait('happy');
     this.h.sfx.play('splat', { x: this.rig.x, rate: 0.6, vol: 0.5 });
@@ -408,9 +406,9 @@ export class ElTrain extends MiniGame {
     const top = this.topside![Math.max(0, Math.min(this.topside!.length - 1, u))];
     const tx = this.hand.x + u * HAND.scale;
     const ty = this.hand.y + (Math.max(0, top) + 1) * HAND.scale;
-    const [body, tip] = this.tongue;
-    tip.setPosition(tx - 2 * HAND.scale, ty);
-    body.setPosition(tx + 3 * HAND.scale, ty).setDisplaySize(GAME_WIDTH * 2, 16 * HAND.scale);
+    const [tip] = this.tongue;
+    const wiggle = Math.floor(this.lickT / 0.12) % 2;
+    tip.setFrame(Assets.frame('office', wiggle ? 'tongue1' : 'tongue0')).setPosition(Math.round(tx), Math.round(ty + 2 * HAND.scale));
     // what it passes comes off
     for (const sc of [...this.scraps]) {
       if (sc.x < u) continue;

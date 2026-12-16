@@ -1,6 +1,7 @@
 import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
+import { quirkLines } from '../config/characters';
 import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { SWAT_VARIANT } from '../assets/art/civilian';
 import { announce } from '../systems/ComboSystem';
@@ -228,6 +229,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.sayText(lines[(Math.random() * lines.length) | 0]);
   }
 
+  /** Her line for this quirk (`[id.quirk.<kind>]`, else `[id.quirk]`). */
+  private sayQuirk(kind: QuirkKind) {
+    const lines = quirkLines(this.def, kind);
+    this.sayText(lines[(Math.random() * lines.length) | 0]);
+  }
+
   sayText(msg: string, ms?: number) {
     this.d.popups.say(msg, () => ({ ...this.world(this.def.hands.mouth), dir: this.facing }), ms);
   }
@@ -400,7 +407,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const rooted = this.action !== 'none' && this.action !== 'punch';
 
     // ---- rooftops (only when falling / standing, never while climbing)
-    if (this.loco !== 'climb') this.resolveRoofs();
+    if (this.loco !== 'climb' && !this.leaping) this.resolveRoofs();
     const grounded = b.blocked.down || this.onRoof;
 
     if (this.loco !== 'climb') {
@@ -780,7 +787,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         .slice(0, QuirkTuning.handful - 1);
       if (wide.length + 1 >= QuirkTuning.handfulMin) {
         this.pendingBundle = wide;
-        this.say('quirk');
+        this.sayQuirk('handful');
       } else this.quirkCooldown = 0; // not enough people: try again next time
     }
 
@@ -1345,7 +1352,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const { fx, popups, cam, hitStop } = this.d;
     const f = this.facing;
     const hand = this.world(this.fistPoint());
-    this.say('quirk');
+    this.sayQuirk(kind);
     switch (kind) {
       case 'squish': {
         // crushed in her fist for fun: a pop, a squirt of juice down her wrist, the rest on the street
@@ -1704,6 +1711,48 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** World position of one of her hand / mouth points in the current pose. */
   point(kind: keyof CharacterDef['hands']): { x: number; y: number } {
     return this.world(this.def.hands[kind]);
+  }
+
+  /** A scripted mini-game leap is under way (no rooftops catch her). */
+  private leaping = false;
+
+  /** Mini-game slam: a scripted leap straight up (`height` px), a beat in the air, then down hard; `impact` on landing. */
+  minigameSlam(height: number, rise: number, hang: number, drop: number, impact: () => void) {
+    const b = this.body as Phaser.Physics.Arcade.Body;
+    const y0 = this.y;
+    // the body rides the tweens (physics off for the leap)
+    b.setVelocity(0, 0);
+    b.moves = false;
+    this.leaping = true;
+    this.scriptPose('jump', rise + hang + drop + 1);
+    this.squash(0.85, 1.2);
+    this.sfx?.play('jump', { x: this.x, rate: 0.8 });
+    this.d.fx.dustWave(this.x, y0, 50, 18);
+    this.scene.tweens.add({
+      targets: this,
+      y: y0 - height,
+      duration: rise * 1000,
+      ease: 'Quad.Out',
+      onComplete: () => {
+        this.playAnim('fall', true);
+        this.scene.tweens.add({
+          targets: this,
+          y: y0,
+          delay: hang * 1000,
+          duration: drop * 1000,
+          ease: 'Quad.In',
+          onComplete: () => {
+            b.moves = true;
+            this.leaping = false;
+            b.reset(this.x, y0);
+            this.scriptPose('land', 0.5);
+            this.d.fx.dustWave(this.x, y0, 90, 40);
+            this.d.street.crater(this.x, 2, this.size);
+            impact();
+          },
+        });
+      },
+    });
   }
 
   /** Turn to face world x. */

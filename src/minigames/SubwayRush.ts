@@ -10,7 +10,7 @@ import { News } from '../systems/News';
 import { BeatTrack, type Beat, type Judgement } from './BeatTrack';
 import { MiniGame } from './MiniGame';
 
-type Phase = 'intro' | 'rush' | 'windup' | 'finale';
+type Phase = 'intro' | 'rush' | 'windup' | 'leap' | 'finale';
 
 interface Commuter {
   beat: Beat;
@@ -84,9 +84,12 @@ export class SubwayRush extends MiniGame {
           News.breaking(this.h.scene.registry, 'subway-windup');
           this.h.sfx.play('power', { x: this.entrance.x });
         }
-        if (pressed || this.phaseTime > T.windup + T.windupTimeout) this.go('finale');
+        if (pressed || this.phaseTime > T.windup + T.windupTimeout) this.leap();
         break;
       }
+      case 'leap':
+        // up out of the picture... and down on the entrance (the slam lands the finale)
+        break;
       case 'finale':
         if (this.phaseTime === dt) {
           if (this.track.failed) this.derailed();
@@ -105,6 +108,16 @@ export class SubwayRush extends MiniGame {
       this.track.perfects++;
     }
     this.go('finale');
+  }
+
+  /** The finale came from the leap (no extra stomp on the landing). */
+  private slammed = false;
+
+  /** The win: she leaps up out of the picture and slams down on the entrance. */
+  private leap() {
+    this.go('leap');
+    this.slammed = true;
+    this.h.monster.minigameSlam(T.slamHeight, T.slamRise, T.slamHang, T.slamDrop, () => this.phase === 'leap' && this.go('finale'));
   }
 
   private go(p: Phase) {
@@ -241,7 +254,7 @@ export class SubwayRush extends MiniGame {
     const { monster, fx, sfx, cam, hitStop, events, destruction, scene, popups } = this.h;
     const ex = this.entrance.x;
     const reg = scene.registry;
-    monster.minigameStomp(1);
+    if (!this.slammed) monster.minigameStomp(1);
     monster.squash(1.4, 0.7);
     sfx.play('boom', { x: ex });
     sfx.play('rumble', { x: ex });

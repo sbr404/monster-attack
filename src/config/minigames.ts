@@ -17,6 +17,11 @@ export const SubwayTuning = {
   windup: 0.9,
   windupTimeout: 1.2,
   outro: 4.2,
+  /** The winning slam: how high she leaps (px), seconds up, hanging up there, and coming down. */
+  slamHeight: 90,
+  slamRise: 0.32,
+  slamHang: 0.22,
+  slamDrop: 0.13,
   /** How long the "stomp them" hint stays up. */
   hintTime: 1.8,
   /**

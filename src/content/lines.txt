@@ -3,7 +3,8 @@
 # Kinds: grab, grabCar, grabBus, eat, squeeze, drink, throw, bus (hit by a bus),
 #        super (shouted on the super attack), die, win (after a won mini-game),
 #        barrel (picks up a lab barrel), mega (drank it: mega mutation),
-#        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...),
+#        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...;
+#        [id.quirk.<kind>] sections, e.g. [maxine.quirk.tear], give a quirk its own lines),
 #        hotdog (ate a whole hot dog cart), icecream (ate a whole ice cream truck),
 #        lick (El Train: licks her bloody finger clean).
 # Lines starting with # are comments. Text is shown in capitals.
@@ -103,9 +104,18 @@ MINT! MY FAVOURITE!
 
 [maxine.quirk]
 BYE-BYE, TINY!
+
+[maxine.quirk.flick]
+BYE-BYE, TINY!
 FLY, LITTLE ONE!
 TO THE MOON!
 WHEEE, FOR REAL!
+
+[maxine.quirk.tear]
+MAKE A WISH!
+ONE FOR EACH HAND!
+PULL!
+ENOUGH FOR TWO!
 
 # ===== RUOQIANG =====
 [ruoqiang.grab]
@@ -287,10 +297,16 @@ COLD! COLD! COLD!
 
 [jasiri.quirk]
 SQUISHY!
+
+[jasiri.quirk.squish]
+SQUISHY!
 OOPS, MY HAND SLIPPED!
 STRESS RELIEF!
+
+[jasiri.quirk.zap]
 ZAP ZAP!
 FEEL THE SPARK!
+SHOCKING, ISN'T IT?
 
 # ===== KABIRA =====
 [kabira.grab]
@@ -377,10 +393,16 @@ I SCREAM, YOU SCREAM!
 
 [kabira.quirk]
 ALL OF YOU!
+
+[kabira.quirk.handful]
+ALL OF YOU!
 BUFFET TIME!
 HANDFUL OF TINIES!
+
+[kabira.quirk.spike]
 SPIKE!
 POINT FOR ME!
+GAME, SET, MATCH!
 
 # ===== FERNANDA =====
 [fernanda.grab]
@@ -467,8 +489,17 @@ BRAIN FREEZE!
 
 [fernanda.quirk]
 SQUEEZE, SQUEEZE...
+
+[fernanda.quirk.pop]
+SQUEEZE, SQUEEZE...
 WHO'S A LITTLE BALLOON?
 HOLD YOUR BREATH, BONITO!
+
+[fernanda.quirk.bubble]
+WANNA SEE A BUBBLE?
+CHEW, CHEW...
+WATCH THIS, BONITO!
+BUBBLE TIME!
 
 [maxine.lick]
 MMM. SALTY!

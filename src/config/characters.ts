@@ -26,15 +26,19 @@ const KINDS: SayKind[] = ['quirk', 'grab', 'grabCar', 'grabBus', 'eat', 'squeeze
 
 /** Every giant's dialogue, from `src/content/lines.txt` (`[id.kind]` sections, one line each). */
 const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
+/** Per-quirk lines (`[id.quirk.<kind>]` sections), said instead of the plain `[id.quirk]` ones. */
+const QUIRK_LINES: Record<string, Partial<Record<string, string[]>>> = {};
 {
   let cur: string[] | null = null;
   for (const raw of RAW_LINES.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
-    const head = /^\[(\w+)\.(\w+)\]$/.exec(line);
+    const head = /^\[(\w+)\.(\w+)(?:\.(\w+))?\]$/.exec(line);
     if (head) {
+      const id = head[1].toLowerCase();
       const kind = KINDS.find((k) => k.toLowerCase() === head[2].toLowerCase());
-      cur = kind ? (((LINES[head[1].toLowerCase()] ??= {})[kind] ??= [])) : null;
+      if (head[3]) cur = kind === 'quirk' ? ((QUIRK_LINES[id] ??= {})[head[3].toLowerCase()] ??= []) : null;
+      else cur = kind ? (((LINES[id] ??= {})[kind] ??= [])) : null;
       continue;
     }
     cur?.push(line.toUpperCase());
@@ -79,6 +83,12 @@ const BIOS: Record<string, string> = {};
 
 function bioFor(id: string): string {
   return BIOS[id] ?? '';
+}
+
+/** Her lines for one quirk (`[id.quirk.<kind>]`), else her plain quirk lines. */
+export function quirkLines(def: CharacterDef, kind: QuirkKind): string[] {
+  const own = QUIRK_LINES[def.id]?.[kind.toLowerCase()];
+  return own?.length ? own : def.lines.quirk;
 }
 
 function linesFor(id: string): Record<SayKind, string[]> {
