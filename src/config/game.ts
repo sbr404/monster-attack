@@ -111,6 +111,8 @@ export const MonsterTuning = {
   walkSpeed: 70,
   jumpVelocity: -230,
   gravity: 520,
+  /** Climbing buildings (W against a facade) is switched off for now; the code stays. */
+  climb: false,
   climbSpeed: 50,
   punchDamage: 3,
   punchCooldownMs: 260,

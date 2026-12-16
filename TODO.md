@@ -22,13 +22,12 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait. MVP-approved: jump tak
 - [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
-Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8). MVP-approved: jump / fall / land, hurt, throw,
+Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8), reaction faces (laugh, grin, angry: shout / scream / gasp). MVP-approved: jump / fall / land, hurt, throw,
 super (Power Surge).
 
-- [ ] **reaction face, angry** `faces/shout.png` 64x64 (her regular face stands in)
 - [ ] **punch** 3–4 (now: idle f2, f0, f1)
 - [ ] **drink** 4–6 (now: taunt f9–f14)
-- [ ] **climb** 4–6
+- [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
 - [ ] placeholder, cropped frames (the art touches the cell's top edge, or the left one where noted; 64x117 cells):
   `eat.png` all 8; `idle.png` f0–f3 (f2, f3 also left); `run.png` f0–f2, f6, f11, f12; `walk.png` f0, f3, f4, f7;
   `taunt.png` f0, f7, f8, f15; `stomp.png` f0, f1, f7; `pickup.png` f0, f7; `jump.png` f0, f8; `death.png` f0, f1;

@@ -478,7 +478,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
 
       // W / Up in front of a facade: grab on and climb (from the street or mid-jump)
-      if (this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) {
+      if (this.T.climb && this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) {
         this.startClimb();
         this.act('climb');
       }
