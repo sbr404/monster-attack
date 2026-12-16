@@ -99,6 +99,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
+  { key: 'fernanda_eatseq', url: 'sprites/fernanda/eat.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
   { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(14), draw: silhouette },
   // bubble quirk: f0-3 blown up, f4-7 the full bubble wobbling, f8 the burst
   { key: 'fernanda_bubble', url: 'sprites/fernanda/bubble.png', frameWidth: 48, frameHeight: 48, frames: frames(9), draw: (p) => p.ellipse(24, 24, 20, 20, P.blood) },
@@ -346,8 +347,12 @@ export const ANIMS: AnimAsset[] = [
   { key: 'fernanda_smash', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 16, repeat: 0 },
   { key: 'fernanda_pickup', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 10, repeat: 0 },
   ...['reach', 'hold', 'hurt', 'victory'].map((a): AnimAsset => ({ key: `fernanda_${a}`, sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: 0 })),
-  { key: 'fernanda_eat', sheet: 'fernanda_idle', frames: ['f0', 'fernanda_walk:f0', 'f0', 'fernanda_walk:f0'], frameRate: 10, repeat: 0 },
-  { key: 'fernanda_squeeze', sheet: 'fernanda_idle', frames: ['f0', 'fernanda_walk:f0', 'f0', 'fernanda_walk:f0'], frameRate: 14, repeat: 0 },
+  // eat.png: f0 idle, f1-2 the hand comes up, f3-5 at her mouth, f6-7 back out (the bite lands on f3)
+  { key: 'fernanda_eat', sheet: 'fernanda_eatseq', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 12, repeat: 0 },
+  // her bubble quirk starts as a plain bite (`<anim>_<quirk>` replaces the squeeze)
+  { key: 'fernanda_bubble', sheet: 'fernanda_eatseq', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 12, repeat: 0 },
+  // squeezing (the pop): the hand held out in front, pumping
+  { key: 'fernanda_squeeze', sheet: 'fernanda_eatseq', frames: ['f7', 'f0', 'f7', 'f0', 'f7', 'f0'], frameRate: 14, repeat: 0 },
   { key: 'fernanda_drink', sheet: 'fernanda_idle', frames: ['f0', 'fernanda_walk:f0'], frameRate: 3, repeat: 3 },
   { key: 'fernanda_climb', sheet: 'fernanda_walk', frames: ['f2', 'f9'], frameRate: 4, repeat: -1 },
   { key: 'fernanda_stomp', sheet: 'fernanda_walk', frames: ['f1', 'f3', 'f3', 'f6', 'f6', 'f0'], frameRate: 14, repeat: 0 },

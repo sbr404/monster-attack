@@ -936,7 +936,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const burst = grown + 4 * Q.bubbleWobble;
         if (b && this.def.bubble) {
           const i = t < Q.bubbleChew ? -1 : t < grown ? Math.floor((t - Q.bubbleChew) / Q.bubbleGrow) : Math.min(7, 4 + Math.floor((t - grown) / Q.bubbleWobble));
-          if (b.chews < 2 && t >= b.chews * (Q.bubbleChew / 2)) (b.chews++, this.playAnim('eat', true), this.sfx?.play('chomp', { x: this.x }));
+          // the bite is the eat anim; then a chew or two with her mouth (no hand)
+          if (b.chews < 2 && t >= b.chews * (Q.bubbleChew / 2) + 0.15) (b.chews++, this.squash(1.04, 0.97), this.sfx?.play('chew', { x: this.x }));
           const m = this.world(this.def.bubble.mouth);
           const flip = this.facing < 0;
           b.img.setPosition(Math.round(m.x), Math.round(m.y)).setFlipX(flip).setOrigin(flip ? 46 / 48 : 2 / 48, 40 / 48).setScale(this.size * QuirkTuning.bubbleScale);
@@ -1388,7 +1389,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         fx.blood(x, y, 10, 60, f * 0.3, 0.6);
         const img = this.scene.add.image(x, y, 'fernanda_bubble', Assets.frame('fernanda_bubble', 'f0')).setDepth(Depth.held + 0.1).setVisible(false);
         this.bubbler = { img, variant, frame: -1, chews: 0 };
-        this.startAction('bubble', 'eat');
+        // the eat anim carries on (the hand's at her mouth): only the action changes
+        this.action = 'bubble';
+        this.actionTime = 0;
+        this.actionFired = false;
         break;
       }
       case 'pop': {
