@@ -13,7 +13,7 @@ import { pixelView } from '../systems/View';
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
 /** Where the line-up stands: first giant's x and the most space between two (closer when more stand there). */
-const LINE = { x0: 34, step: 52, x1: 222 };
+const LINE = { x0: 30, step: 52, x1: 172 };
 const STARS = 5;
 
 /**
