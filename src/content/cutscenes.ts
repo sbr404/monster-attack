@@ -30,6 +30,6 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
   ],
   'outro-final': [
     { do: 'victory', s: 2.6 },
-    { do: 'card', text: 'THE CAPITAL HAS FALLEN!', s: 2.4 },
+    { do: 'card', text: 'TOUCHDOWN!', s: 2.4 },
   ],
 };
