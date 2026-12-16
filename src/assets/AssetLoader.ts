@@ -114,6 +114,7 @@ export const Assets = {
     scene.load.image('elRidersSrc', 'sprites/eltrain/riders.png');
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
+      if (c.flag) scene.load.image(`flag_${c.id}`, c.flag);
       for (const [mood, urls] of Object.entries(c.reactions ?? {})) {
         [urls].flat().forEach((url, n) => scene.load.image(`react_${c.id}_${mood}_${n}`, url));
       }

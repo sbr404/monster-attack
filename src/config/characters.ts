@@ -188,6 +188,8 @@ export interface CharacterDef {
   sideHand?: number;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
+  /** Her country's flag (30x20 PNG), pinned to her framed face on the select screen. Texture key `flag_<id>`. */
+  flag?: string;
   /**
    * Reaction-shot faces (64x64 PNGs, bigger ones cropped to the middle; textures `react_<id>_<mood>_<n>`), one or more per
    * mood (a random one each time); a missing mood shows `face`.
@@ -212,6 +214,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'maxine',
     skin: 'light',
     face: 'sprites/maxine/face.png',
+    flag: 'sprites/maxine/flag.png',
     reactions: {
       gloat: 'sprites/maxine/faces/cackle.png',
       happy: 'sprites/maxine/faces/laugh.png',
@@ -271,6 +274,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     body: { w: 26, h: 114 },
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
+    flag: 'sprites/ruoqiang/flag.png',
     faceMouth: { x: 33, y: 59 },
     fist: { fist: 'sprites/ruoqiang/fist.png', arm: 'sprites/ruoqiang/arm.png', shrink: 2 },
     hasPickup: false,
@@ -302,6 +306,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'jasiri',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
+    flag: 'sprites/jasiri/flag.png',
     reactions: {
       gloat: 'sprites/jasiri/faces/laugh.png',
       happy: 'sprites/jasiri/faces/grin.png',
@@ -350,6 +355,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'kabira',
     hidden: true,
+    flag: 'sprites/kabira/flag.png',
     skin: 'dark',
     // no fist art of her own yet: borrows Jasiri's (same skin tone)
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
@@ -391,6 +397,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     skin: 'dark',
     sideHand: 2,
     face: 'sprites/fernanda/face.png',
+    flag: 'sprites/fernanda/flag.png',
     // El Train finale: her bloody bite (open, chomp), 80x80 frames
     mouth: { url: 'sprites/fernanda/mouth.png', x: 41, y: 53, size: 80 },
     reactions: {
