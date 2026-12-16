@@ -1178,7 +1178,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       callback: () => {
         if (!this.active) return;
         const h = this.world(this.fistPoint());
-        fx.bloodJet(h.x, h.y - 2, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
+        fx.bloodJet(h.x + this.facing * QuirkTuning.popJetDx, h.y - 2 + QuirkTuning.popJetDy, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
       },
     });
   }

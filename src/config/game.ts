@@ -245,11 +245,14 @@ export const QuirkTuning = {
   popSqueezes: 3,
   popEvery: 0.45,
   popPuff: 0.22,
-  popFountain: 3,
+  popFountain: 1.5,
   popJet: 12,
   popJetPower: 190,
   popJetLean: 0.25,
   popJetSpread: 0.1,
+  /** Where the jet starts from the fist (px; x forward, the way she faces). */
+  popJetDx: 5,
+  popJetDy: -5,
 };
 
 /** The science lab: punch it and radioactive barrels fall out; drinking one is a mega mutation. */

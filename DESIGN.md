@@ -217,7 +217,7 @@ CRUNCH!, …) are bitmap-font text today; a word sheet would replace `Popups.wor
 ## Signature quirks
 Now and then (21%, with a cooldown) a giant does her own thing instead of a plain bite, still for HP and score:
 Maxine flicks them into the sky on a blood trail; Ruòqiáng tosses them up and catches them in her mouth; Jasiri squishes
-them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street; hidden for now); Fernanda (the Brazilian dancer) squeezes them three times, the head puffing up big and purple and back each time, until it pops and her fist shoots a jet of gore for 3 s.
+them in her fist or zaps them to a skeleton; Kabira grabs a dozen at once and stuffs them in (or spikes one into the street; hidden for now); Fernanda (the Brazilian dancer) squeezes them three times, the head puffing up big and purple and back each time, until it pops and her fist shoots a jet of gore for 1.5 s.
 
 ## Street clutter
 Breakable props on the sidewalk, placed per level: in the suburb pines (they topple with a TIMBER! and flatten
