@@ -148,6 +148,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] El Train: playtest and tune (`ElTrainTuning`)
 - [x] opposing forces, step 1: police (`systems/PoliceSystem`): wanted stars, black-and-white cruisers, officers who shoot
   and lose their nerve after too many kills near them (`PoliceTuning`)
+- [x] dev HUD (period key): giant, attacks, building, police; level, street, performance, cheats
 - [ ] police: playtest and tune `PoliceTuning`; art (`police.png` cruiser, officer sheet)
 - [ ] SWAT (level 3): armoured riot van (not crushed by walking or a squeeze; stomps to flatten scale with power: 1 at 5 stars,
   2 at 3, 3 at 1-2; eating it shakes the crew out into her mouth, then it can be thrown, more damage than a car); braver (`panicKills` ~20)

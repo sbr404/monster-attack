@@ -10,12 +10,17 @@ import { Sfx } from '../systems/audio/Sfx';
 import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
 import type { MiniPads } from '../minigames/MiniGame';
+import type { DevHudText } from '../systems/DevHud';
 import { pixelView } from '../systems/View';
 import type { TutorialView } from '../systems/Tutorial';
 import type { PortraitShot, ReactionShot } from '../systems/Reactions';
 import { ReactionTuning } from '../config/game';
 import { KEY_CAP_W, KEY_FACE_H, KEY_WIDE_W } from '../assets/art/keys';
 import { TutorialTuning } from '../config/game';
+
+const DEV_KEY = 'monster-attack.devhud';
+const DEV_Y = 52;
+const DEV_DEPTH = 1000;
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
 /** News ticker: bar height (px) and crawl speed (px/s). */
@@ -57,6 +62,9 @@ export class UIScene extends Phaser.Scene {
   private stats: Phaser.GameObjects.GameObject[] = [];
   private statsA = 1;
   private showDebug = false;
+  /** Dev HUD (period key: page 1, page 2, off; filled by GameScene's `DevHud` via registry `devHud`). */
+  private devText: Phaser.GameObjects.BitmapText[] = [];
+  private devBack: Phaser.GameObjects.Image[] = [];
   /** Mini-game instructions (registry `miniHint`, `miniClock`, `miniPads`): on the HUD, out of the camera's tilt and lens. */
   private miniHint!: Phaser.GameObjects.BitmapText;
   private miniClock!: Phaser.GameObjects.BitmapText;
@@ -136,10 +144,35 @@ export class UIScene extends Phaser.Scene {
     });
     this.debug = this.add.bitmapText(GAME_WIDTH - 6, 44, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);
     this.input.keyboard?.on('keydown-F1', () => (this.showDebug = !this.showDebug));
+
+    // dev HUD: green text on dark panels, over everything
+    this.registry.set('devPage', Number(localStorage.getItem(DEV_KEY) ?? 0) || 0);
+    this.devBack = [0, 1].map(() => this.add.image(0, 0, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setAlpha(0.7).setDepth(DEV_DEPTH).setVisible(false));
+    this.devText = [0, 1].map((i) => this.add.bitmapText(i ? GAME_WIDTH - 4 : 4, DEV_Y, 'fontPlain', '').setOrigin(i, 0).setTint(P.monsterLight).setDepth(DEV_DEPTH + 1));
+    this.input.keyboard?.on('keydown-PERIOD', () => {
+      const page = ((this.registry.get('devPage') ?? 0) + 1) % 3;
+      this.registry.set('devPage', page);
+      localStorage.setItem(DEV_KEY, String(page));
+    });
+  }
+
+  private updateDevHud() {
+    const page: number = this.registry.get('devPage') ?? 0;
+    const hud: DevHudText | null = page ? (this.registry.get('devHud') ?? null) : null;
+    for (const [i, t] of this.devText.entries()) {
+      const lines = hud ? (i ? hud.right : hud.left) : [];
+      t.setText(lines.join('\n')).setVisible(lines.length > 0);
+      const back = this.devBack[i];
+      back.setVisible(lines.length > 0);
+      if (!lines.length) continue;
+      const b = t.getTextBounds().global;
+      back.setPosition(b.x - 2, b.y - 2).setDisplaySize(b.width + 4, b.height + 4);
+    }
   }
 
   update(_t: number, delta: number) {
     this.updateTicker(delta / 1000);
+    this.updateDevHud();
     const hp = Phaser.Math.Clamp(this.registry.get('hp') ?? 0, 0, this.maxHp);
     const ratio = hp / this.maxHp;
     const low = ratio < 0.3;

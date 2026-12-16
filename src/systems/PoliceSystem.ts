@@ -27,13 +27,17 @@ const BREAKS = ['MOMMY!', 'I QUIT!', 'NOT PAID ENOUGH!', 'RETREAT!', 'NOPE!', 'B
  * too many people die near the giant (`panicKills`) loses their nerve and becomes a plain panicking tiny.
  */
 export class PoliceSystem {
-  private heat = 0;
-  private stars = 0;
-  private dispatch = 2;
+  // (read by the dev HUD)
+  heat = 0;
+  stars = 0;
+  dispatch = 2;
   private announced = false;
-  private readonly max: number;
-  private cruisers = new Set<Vehicle>();
-  private cops = new Set<Civilian>();
+  readonly max: number;
+  readonly cruisers = new Set<Vehicle>();
+  readonly cops = new Set<Civilian>();
+  shotsFired = 0;
+  shotsHit = 0;
+  hpLost = 0;
 
   constructor(
     private registry: Phaser.Data.DataManager,
@@ -170,7 +174,13 @@ export class PoliceSystem {
     const gy = c.y - 8;
     c.think = 0.07;
     this.fx.gunshot(gx, gy, tx, ty);
-    if (Math.random() < T.hitChance) m.sting(T.damage, tx, ty);
+    this.shotsFired++;
+    if (Math.random() < T.hitChance) {
+      const before = m.hp;
+      m.sting(T.damage, tx, ty);
+      this.shotsHit++;
+      this.hpLost += before - m.hp;
+    }
   }
 
   /** Too much: the gun goes, and so do they. */

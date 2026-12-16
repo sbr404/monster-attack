@@ -30,6 +30,7 @@ import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { GooFlood } from '../systems/GooFlood';
 import { Stampede } from '../systems/Stampede';
 import { PoliceSystem } from '../systems/PoliceSystem';
+import { DevHud } from '../systems/DevHud';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
 import { RooftopBar } from '../entities/RooftopBar';
@@ -51,6 +52,7 @@ export class GameScene extends Phaser.Scene {
   /** Level 4's finale: the fans pouring out of the stadium. */
   stampede: Stampede | null = null;
   police!: PoliceSystem;
+  private dev!: DevHud;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
   private decalLayer!: ParticleSystem;
@@ -225,6 +227,22 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events);
+    this.dev = new DevHud({
+      scene: this,
+      def: this.def,
+      monster: this.monster,
+      destruction: this.destruction,
+      crowd: this.crowd,
+      traffic: this.traffic,
+      police: this.police,
+      props: this.props,
+      combo: this.combo,
+      street,
+      fxLayer: this.fxLayer,
+      decalLayer: this.decalLayer,
+      interactables: () => this.interactables,
+      storeys: () => this.storeys,
+    });
 
     events.onT('kill', (n, eaten) => {
       this.registry.inc(eaten ? 'eaten' : 'kills', n);
@@ -316,6 +334,7 @@ export class GameScene extends Phaser.Scene {
     this.setFrozen(this.hitStop.tick());
     this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.body.y, this.monster.size);
     this.placeBackdrop();
+    this.dev.update(dt);
     if (this.frozen) return;
 
     this.cutscene?.update(dt);

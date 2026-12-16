@@ -192,6 +192,11 @@ src/
   their `post` distance and shoot (`fx.gunshot`, `Monster.sting`: HP without a stagger). Kills near her while they're close
   add to their `fear`; at `panicKills` they drop it and act like any panicking tiny. They hold fire in cutscenes and
   mini-games. Tuning `PoliceTuning`. SWAT and the army come next (see TODO).
+- Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
+  drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
+  stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,
+  officers, fear, shots); page 2 the level (% wrecked, storeys, kills, combo), the street (people by state, cars, next
+  mini-game, set-piece stage), performance and the cheat keys. Read-only; add a line there when a new system wants watching.
 - Dev cheats (numpad, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level.
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
