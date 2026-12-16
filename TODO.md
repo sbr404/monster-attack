@@ -7,7 +7,7 @@ art lands. How to drop a sheet in: see "Replacing placeholder art" in `CLAUDE.md
 Run `npm run dev` and open `http://localhost:5173/?art` to see every sheet as the game
 currently draws it.
 
-Frame sizes: **Maxine 128x128**, **Jasiri 59x117** (keep each character's feet line and
+Frame sizes: **Maxine 128x128**, **Jasiri 64x117** (keep each character's feet line and
 body centre the same on every sheet). Facing right.
 
 ## Characters
@@ -18,7 +18,7 @@ Done: walk (8), idle (8), flex (8), pickup (8), portrait, kick (16, the low punc
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f1)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
 - [ ] **fall** 1–2 (now: walk f3)
-- [ ] **climb** 4–6 (now: walk f1/f5 + wriggle)
+- [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
 - [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
@@ -39,21 +39,23 @@ super (Power Surge).
 ## Later: the other giants (primary giants first)
 
 #### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
-Only `public/sprites/ruoqiang/idle.png` (1 frame) exists: every animation shows it.
 Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
-Done: reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
-- [ ] idle loop, walk, pickup (then set `hasPickup`), punch, eat, squeeze, drink, throw,
-  climb, jump/fall/land, hurt, stomp, victory, super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
-- [ ] close-up face for the mini-games (fist + arm done)
+Done: idle (1), walk (8), eat (8, `mouth.png`; also her squeeze, drink, chew, fidget), face, close-up fist + arm, flag,
+reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
+- [ ] **pickup** (then set `hasPickup`; now: walk frames)
+- [ ] idle loop, punch, low punch, throw, climb, jump/fall/land, hurt, stomp, victory,
+  super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 
 #### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
-Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), punch (8, 96 wide), face, close-up fist + arm.
+Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), punch (8, 96 wide), bubble (9), face,
+close-up fist + arm, flag, reaction faces (gloat, cackle, laugh, shout), mouth close-up.
 Placeholder: kick (14, spin kick as the low punch; temporary).
-- [ ] stomp, jump/fall/land, hurt, reach/hold, eat, squeeze, drink, throw, climb, death
+- [ ] **pickup** (then set `hasPickup`; now: walk frames)
+- [ ] stomp, jump/fall/land, hurt, reach/hold, drink, throw, climb, death
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
-- [ ] everything but idle (1) and walk (8); face, fist
+- [ ] everything but idle (1), walk (8) and flag; face (her flag shows once she has one), fist
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
 #### More secret giants
@@ -140,6 +142,10 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] finale prop: the football stadium at the end of level 4, destroyed in stages like the chemical plant; 10,000 fans pour out
 - [ ] sandbox mode: no failing or dying, in the levels or the mini-games
 - [x] character select screen between Title and Map: line-up, framed face, stat stars, bio (`SelectScene`)
+- [x] country flags on the select-screen portraits (US, Kenya, Brazil, China, Canada)
+- [x] walk speed +20% for every giant (`StatTuning.walkSpeed`)
+- [x] climbing switched off for now (`MonsterTuning.climb`)
+- [x] per-quirk lines (`[id.quirk.<kind>]` in `lines.txt`)
 - [x] stats (power, speed, jump, toughness, appetite) build each giant's tuning (`StatTuning`); bios in `content/bios.txt`
 - [ ] balance the giants' stars; replace the draft bios
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
