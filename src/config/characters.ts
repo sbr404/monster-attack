@@ -418,7 +418,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     hasPickup: false,
     pickupGrabAt: 0,
     lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
-    lowHit: { at: 0.17, end: 0.5 },
+    lowHit: { at: 0.13, end: 0.46 },
     canClimb: true,
     hands: {
       hold: { x: 64, y: 27 },

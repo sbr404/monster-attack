@@ -347,7 +347,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'fernanda_fall', sheet: 'fernanda_walk', frames: ['f11'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_land', sheet: 'fernanda_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
   { key: 'fernanda_punch', sheet: 'fernanda_punchseq', frames: ['f3', 'f4', 'f5', 'f5', 'f6', 'f7'], frameRate: 30, repeat: 0 },
-  { key: 'fernanda_smash', sheet: 'fernanda_kick', frames: ['f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13'], frameRate: 24, repeat: 0 },
+  // (48 fps: the wind-up f2-3 snaps through at one tick each, the rest held two)
+  { key: 'fernanda_smash', sheet: 'fernanda_kick', frames: ['f2', 'f3', ...[4, 5, 6, 7, 8, 9, 10, 11, 12, 13].flatMap((i) => [`f${i}`, `f${i}`])], frameRate: 48, repeat: 0 },
   { key: 'fernanda_pickup', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 10, repeat: 0 },
   ...['reach', 'hold', 'hurt', 'victory'].map((a): AnimAsset => ({ key: `fernanda_${a}`, sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: 0 })),
   // eat.png: f0 idle, f1-2 the hand comes up, f3-5 at her mouth, f6-7 back out (the bite lands on f3)
