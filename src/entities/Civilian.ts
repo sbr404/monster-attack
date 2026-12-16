@@ -25,6 +25,8 @@ export class Civilian extends Phaser.Physics.Arcade.Sprite {
   lastVy = 0;
   /** Thrown civilians remember the thrower's direction for splats. */
   flightDir = 0;
+  /** Thrown down into the street (S + throw): flies past the buildings. */
+  spiked = false;
   /** Set while standing in a hole in a building. */
   home: Home | null = null;
   /** While falling: the highest point (feet y) of the fall, for the fatal-height check. */

@@ -40,6 +40,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   age = 0;
   /** Direction it was thrown in. */
   flightDir = 0;
+  /** Thrown down into the street (S + throw): flies past the buildings. */
+  spiked = false;
   /** Has already decided whether to flee from the giant. */
   reacted = false;
   /** Bus only: bit i set = part i (frame space, rear→front) has been flattened. */

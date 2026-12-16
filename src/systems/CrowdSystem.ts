@@ -182,6 +182,7 @@ export class CrowdSystem {
   throw(c: Civilian, vx: number, vy: number) {
     c.mode = 'thrown';
     c.flightDir = Math.sign(vx);
+    c.spiked = vy > 0;
     c.body.setEnable(true);
     c.body.reset(c.x, c.y);
     c.body.setVelocity(vx, vy);
@@ -268,7 +269,7 @@ export class CrowdSystem {
     const b = c.body;
     // Smack into a building facade → splat and damage it.
     const tile = this.destruction.tileAt(c.x, c.y - 5);
-    if (tile && Math.abs(b.velocity.x) > 60 && Math.random() < 0.25) {
+    if (tile && !c.spiked && Math.abs(b.velocity.x) > 60 && Math.random() < 0.25) {
       const r = ThrowTuning.personRadius;
       this.destruction.hitRect(c.x - r, c.y - 5 - r, r * 2, r * 2, ThrowTuning.personDamage, c.flightDir);
       this.hitStop.trigger(2);

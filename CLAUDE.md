@@ -156,7 +156,7 @@ src/
   to the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)`.
-- Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed.
+- Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed; it flies past buildings (`spiked`) and only hits the street, people and cars.
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:
   each tread shakes the camera, and a sprint also tramples props and dents the buildings she brushes.

@@ -285,6 +285,7 @@ export class TrafficSystem {
   private launch(v: Vehicle, vx: number, vy: number) {
     v.mode = 'thrown';
     v.flightDir = Math.sign(vx) || 1;
+    v.spiked = vy > 0;
     v.setDepth(Depth.vehicles);
     v.body.setEnable(true);
     v.body.reset(v.x, v.y);
@@ -422,7 +423,7 @@ export class TrafficSystem {
     const b = v.body;
     // smash into a building
     const hit = this.destruction.tileAt(v.x, v.y - b.height / 2);
-    if (hit && Math.abs(b.velocity.x) > 50) {
+    if (hit && !v.spiked && Math.abs(b.velocity.x) > 50) {
       // a riot van hits a lot harder than a car
       const r = ThrowTuning.carRadius * (v.isRiot ? SwatTuning.throwRadiusMul : 1);
       this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isRiot ? SwatTuning.throwDamageMul : 1), v.flightDir);

@@ -24,6 +24,8 @@ export interface BarrelDeps {
 export class Barrel extends Phaser.GameObjects.Sprite {
   mode: 'fly' | 'rest' | 'held' | 'thrown' | 'gone' = 'fly';
   vx = 0;
+  /** Thrown down into the street (S + throw): flies past the buildings. */
+  private spiked = false;
   vy = 0;
   private glowT = 0;
   private dripT = 0;
@@ -61,6 +63,7 @@ export class Barrel extends Phaser.GameObjects.Sprite {
 
   throw(vx: number, vy: number) {
     this.launch(vx, vy);
+    this.spiked = vy > 0;
     this.mode = 'thrown';
     this.setDepth(Depth.vehicles);
   }
@@ -99,7 +102,7 @@ export class Barrel extends Phaser.GameObjects.Sprite {
     this.y += this.vy * dt;
     this.angle += this.spin * dt;
     // a thrown barrel bursts on whatever wall it meets
-    if (this.mode === 'thrown' && this.d.destruction.tileAt(this.x, this.y - 6)) return this.burst();
+    if (this.mode === 'thrown' && !this.spiked && this.d.destruction.tileAt(this.x, this.y - 6)) return this.burst();
     // it tumbles out in front of the buildings, all the way down to the street
     const ground = GROUND_Y;
     if (this.y < ground) return;
