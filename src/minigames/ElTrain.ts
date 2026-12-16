@@ -229,10 +229,10 @@ export class ElTrain extends MiniGame {
     }
   }
 
-  /** Her hand from the side (light or dark; clean, a little or very bloody), mirrored to point left. */
+  /** Her hand from the side (her set in `side.png`; clean, a little or very bloody), mirrored to point left. */
   private handTexture(blood = 0): string {
     const { scene, monster } = this.h;
-    const tone = monster.def.skin === 'dark' ? 1 : 0;
+    const tone = monster.def.sideHand ?? (monster.def.skin === 'dark' ? 1 : 0);
     const key = `elHand${tone}_${blood}`;
     if (scene.textures.exists(key)) return key;
     const tex = scene.textures.createCanvas(key, HAND.w, HAND.h)!;

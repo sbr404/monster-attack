@@ -182,6 +182,8 @@ export interface CharacterDef {
   superAttack: SuperAttack;
   /** Skin tone of the close-up fist (mini-games). */
   skin: FistTone;
+  /** Her set of three in `hands/side.png` (El Train's hand: 0 light, 1 dark, 2 Fernanda, 3 Ruòqiáng); default by `skin`. */
+  sideHand?: number;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
   /**
@@ -254,6 +256,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'ruoqiang',
     skin: 'light',
+    sideHand: 3,
     // HUD/bubble font has no accents: the name is RUÒQIÁNG
     name: 'RUOQIANG',
     nameColor: Palette.bloodLight,
@@ -382,6 +385,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'fernanda',
     skin: 'dark',
+    sideHand: 2,
     face: 'sprites/fernanda/face.png',
     // El Train finale: her bloody bite (open, chomp), 80x80 frames
     mouth: { url: 'sprites/fernanda/mouth.png', x: 41, y: 53, size: 80 },

@@ -161,9 +161,9 @@ the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.pn
 
 ## El Train: `public/sprites/eltrain/`
 
-### `public/sprites/hands/side.png`: 121x67 frames, 6 in a row
-Her pointing hand from the side (drawn mirrored, 3x): light skin clean, a little bloody, very bloody, then the same
-for dark skin. The finger turns bloodier a third and two thirds of the way into each car (`ElTrainTuning.bloodAt`).
+### `public/sprites/hands/side.png`: 121x67 frames, 12 in a row
+Her pointing hand from the side (drawn mirrored, 3x), four sets of clean / a little bloody / very bloody: light skin,
+dark skin, Fernanda, Ruòqiáng (`CharacterDef.sideHand`, else light or dark by `skin`). The finger turns bloodier a third and two thirds of the way into each car (`ElTrainTuning.bloodAt`).
 
 ### `side.png`: one 184x60 frame
 The car cut open from the side (stages 1 and 2): back wall with windows, poles, bench seats, floor (top at y 48),
