@@ -229,8 +229,8 @@ yet, her `face.png` stands in).
 
 ## Big banner ribbon (`public/ui/banner.png`, 318x71)
 The red ribbon behind the big band text (HUNT HER DOWN!, ALL OUT!, …). Its middle stretches to fit long text (up to the
-screen width); the outer 60 px at each end (tails, corner dots) stay as drawn. The text sits on the plate's middle row,
-y 29 (`BannerArt` in `UIScene.ts`).
+screen width); the outer 60 px at each end (tails, corner dots) stay as drawn. The text's middle sits at
+y 32 (`BannerArt` in `UIScene.ts`).
 
 ## Game frame (`public/ui/frame.png`)
 48x48, a 9-slice: 16x16 corners, the 16 px edges between them repeat (CSS `border-image ... 16 round` in `index.html`),
