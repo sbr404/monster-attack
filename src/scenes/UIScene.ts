@@ -42,7 +42,7 @@ const TUT_TEXT_W = 96;
 const TUT_PAD = 4;
 
 /** The big banner's ribbon art (`public/ui/banner.png`): size, the plate's middle row, the ends that don't stretch, room beside the text. */
-const BannerArt = { w: 318, h: 71, plateY: 32, ends: 60, pad: 44 };
+const BannerArt = { w: 318, h: 71, plateY: 31, ends: 60, pad: 44 };
 
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
