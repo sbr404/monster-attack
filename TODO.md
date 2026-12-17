@@ -126,6 +126,10 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
+- [ ] **hand-view**: a framed comic close-up panel (lower right; reaction faces own the lower left) that slides in
+  while she holds something (tiny, car, barrel): her close-up fist (`CharacterDef.fist`) with it at 2–3x, the tiny
+  struggling; squeezes, quirks and eats play out in it (squish + blood + a word, or the fist lifts out for the bite), then
+  it slides out. Art: a few grip poses per giant (open / closed / squeeze), else squash-and-stretch on the fist
 - [x] mini-game buildings take reduced damage from super attacks (battered, storeys stay: `DestructionSystem.superHit`)
 - [x] "giga camera": zoomed out, the view drops so the whole street shows above the news ticker (`CameraFx.streetDrop`)
 - [x] a "NEW:" mini-game card goes away when its building is wrecked before she plays it
