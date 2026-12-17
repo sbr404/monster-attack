@@ -482,7 +482,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     nameColor: Palette.yellow,
     frameWidth: 96,
     frameHeight: 152,
-    feetY: 152,
+    feetY: 147,
     centerX: 44,
     body: { w: 40, h: 140 },
     anim: 'monika',
