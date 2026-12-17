@@ -15,13 +15,22 @@ export const EL_SIDE = {
   right: 180,
 } as const;
 
+/** `side.png` (free-form): the car's shell, one bench and one stretch of front railing (ceiling rail, handles, pole). */
+export const EL_SIDE_FRAMES = ['main', 'bench', 'rail'] as const;
+export const EL_SIDE_RECTS = { main: [0, 0, 184, 60], bench: [12, 87, 40, 21], rail: [0, 128, 59, 40] } as const;
+/** Where the pieces go (car px, top-left): benches against the back wall (behind the riders), the railing in front of everyone. */
+export const EL_BENCHES = [15, 74, 133].map((x) => ({ x, y: 27 }));
+export const EL_RAILS = [6, 65, 124].map((x) => ({ x, y: 9 }));
+/** The pole in a rail piece starts at this x (piece px): a snapped pole crops the piece there. */
+export const EL_RAIL_POLE = 55;
+
 /** Side car fittings that break as the finger passes them (car px): windows, grab poles, bench seats. */
-/** Each is also where its broken sprite goes (its box in `breaks.png`, top-left at x, y). */
-export type ElBreak = { kind: 'window' | 'pole' | 'seat'; x: number; y: number; w: number; h: number };
+/** Each is also where its broken sprite goes (its box in `breaks.png`, top-left at x, y); `at` is its bench / rail piece. */
+export type ElBreak = { kind: 'window' | 'pole' | 'seat'; x: number; y: number; w: number; h: number; at?: number };
 export const EL_BREAKS: ElBreak[] = [
   ...[6, 41, 76, 111, 146].map((x) => ({ kind: 'window' as const, x, y: 9, w: 32, h: 19 })),
-  ...[55, 116].map((x) => ({ kind: 'pole' as const, x, y: 13, w: 11, h: 35 })),
-  ...[12, 72, 132].map((x) => ({ kind: 'seat' as const, x, y: 25, w: 41, h: 23 })),
+  ...EL_RAILS.slice(0, 2).map((r, at) => ({ kind: 'pole' as const, x: r.x + EL_RAIL_POLE - 3, y: 14, w: 11, h: 35, at })),
+  ...EL_BENCHES.map((b, at) => ({ kind: 'seat' as const, x: b.x, y: 25, w: 41, h: 23, at })),
 ];
 
 /**
@@ -80,9 +89,20 @@ export const EL_STREET_CAR = { w: 50, h: 24 };
 const BODY = P.silver;
 const STRIPE = P.navy;
 
-/** The car cut open along its length: back wall with windows, poles, the floor, the bogies. */
-export function drawElSide(pen: Pen) {
+/** The car cut open along its length: back wall with windows, the floor, the bogies; a bench; a stretch of railing. */
+export function drawElSide(pen: Pen, frame: string) {
   const { w, floor, left, right } = EL_SIDE;
+  if (frame === 'bench') {
+    pen.rect(0, 0, 40, 14, P.glassDark).rect(0, 0, 40, 2, P.glass);
+    pen.vline(2, 14, 7, P.gray).vline(37, 14, 7, P.gray);
+    return;
+  }
+  if (frame === 'rail') {
+    pen.hline(0, 1, 59, P.white);
+    for (const x of [17, 31, 45]) pen.vline(x, 2, 3, P.orange);
+    pen.rect(EL_RAIL_POLE + 1, 1, 2, 39, P.orange);
+    return;
+  }
   // back wall (inside)
   pen.rect(2, 2, w - 4, floor - 2, P.steel);
   pen.rect(2, 2, w - 4, 5, BODY).hline(2, 7, w - 4, P.gray);
@@ -93,15 +113,6 @@ export function drawElSide(pen: Pen) {
     pen.px(x + 5, 14, P.yellow).px(x + 15, 18, P.white);
     pen.hline(x + 1, 11, 20, P.glassDark);
   }
-  // bench seats along the back wall
-  for (const b of EL_BREAKS) {
-    if (b.kind !== 'seat') continue;
-    pen.rect(b.x, b.y, b.w, b.h, P.glassDark).rect(b.x, b.y, b.w, 2, P.glass);
-    pen.vline(b.x + 2, b.y + b.h, floor - b.y - b.h, P.gray).vline(b.x + b.w - 3, b.y + b.h, floor - b.y - b.h, P.gray);
-  }
-  // grab poles and the ceiling rail
-  pen.hline(3, 8, w - 6, P.white);
-  for (const x of [60, 120]) pen.vline(x, 8, floor - 8, P.white);
   // end walls: the far one closed, the near one open where the finger gets in
   pen.rect(0, 0, left, floor + 4, BODY).vline(left - 1, 2, floor, P.gray);
   pen.rect(right, 0, w - right, 20, BODY);

@@ -16,7 +16,7 @@ import { BURST_FRAMES, BURST_H, BURST_W, drawBurst } from './art/burst';
 import { LAB_FRAMES, drawLab } from './art/lab';
 import { GARAGE_FRAMES, drawGarage } from './art/garage';
 import { APARTMENT_FRAMES, ROOM, drawApartment, drawRoomFrame } from './art/apartment';
-import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_BREAK_RECTS, EL_STATION_RECTS, EL_MAW_FRAMES, EL_POV, EL_SIDE, EL_STATION_CELL, EL_STATION_FRAMES, drawElBreak, drawElMaw, drawElPov, drawElSide, drawElStation } from './art/eltrain';
+import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_BREAK_RECTS, EL_STATION_RECTS, EL_MAW_FRAMES, EL_POV, EL_SIDE, EL_SIDE_FRAMES, EL_SIDE_RECTS, EL_STATION_CELL, EL_STATION_FRAMES, drawElBreak, drawElMaw, drawElPov, drawElSide, drawElStation } from './art/eltrain';
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
@@ -134,7 +134,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'garage', frameWidth: 20, frameHeight: 20, frames: [...GARAGE_FRAMES], draw: (pen, f) => drawGarage(pen, f) },
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'aptRoom', url: 'sprites/apartment/room.png', frameWidth: ROOM.w, frameHeight: ROOM.h, frames: ['main'], draw: (pen) => drawRoomFrame(pen) },
-  { key: 'elSide', url: 'sprites/eltrain/side.png', frameWidth: EL_SIDE.w, frameHeight: EL_SIDE.h, frames: ['main'], draw: (pen) => drawElSide(pen) },
+  { key: 'elSide', url: 'sprites/eltrain/side.png', frameWidth: EL_SIDE.w, frameHeight: EL_SIDE.h, frames: [...EL_SIDE_FRAMES], rects: EL_SIDE_RECTS, draw: (pen, f) => drawElSide(pen, f) },
   { key: 'elPov', url: 'sprites/eltrain/pov.png', frameWidth: EL_POV.w, frameHeight: EL_POV.h, frames: ['main'], draw: (pen) => drawElPov(pen) },
   { key: 'elMaw', url: 'sprites/eltrain/maw.png', frameWidth: 64, frameHeight: 40, frames: [...EL_MAW_FRAMES], draw: (pen, f) => drawElMaw(pen, f) },
   { key: 'elBreaks', url: 'sprites/eltrain/breaks.png', frameWidth: EL_BREAK_CELL, frameHeight: EL_BREAK_CELL, frames: [...EL_BREAK_FRAMES], rects: EL_BREAK_RECTS, draw: (pen, f) => drawElBreak(pen, f) },

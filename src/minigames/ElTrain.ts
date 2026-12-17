@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { GroundMode } from '../systems/particles/ParticleSystem';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { EL_BREAKS, EL_POV, EL_POV_GRIPS, EL_RIDER_CELL, EL_RIDER_COUNT, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
+import { EL_BENCHES, EL_BREAKS, EL_RAIL_POLE, EL_RAILS, EL_POV, EL_POV_GRIPS, EL_RIDER_CELL, EL_RIDER_COUNT, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
 import { Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, Score } from '../config/game';
 import { ElTrainTuning as T } from '../config/minigames';
 import { Palette as P, hex } from '../config/palette';
@@ -156,6 +156,9 @@ export class ElTrain extends MiniGame {
   private load = 0;
   private stains = 0;
   private patches = 0;
+  /** This car's benches (behind the riders) and front railing (in front of them). */
+  private benches: Phaser.GameObjects.Image[] = [];
+  private rails: Phaser.GameObjects.Image[] = [];
   /** This car's fittings still in one piece (they break as the finger passes). */
   private fittings: ElBreak[] = [];
 
@@ -269,6 +272,11 @@ export class ElTrain extends MiniGame {
     this.front?.destroy();
     this.front = this.add(scene.add.container(x0, SIDE_Y).setDepth(D.front));
     car.add(scene.add.image(-EL_SIDE.w / 2, -EL_SIDE.h / 2, 'elSide', Assets.frame('elSide', 'main')).setOrigin(0));
+    const piece = (p: { x: number; y: number }, name: string) =>
+      scene.add.image(this.lu(p.x), this.lv(p.y), 'elSide', Assets.frame('elSide', name)).setOrigin(0);
+    this.benches = EL_BENCHES.map((b) => piece(b, 'bench'));
+    car.add(this.benches);
+    this.rails = EL_RAILS.map((r) => piece(r, 'rail'));
     // the blood pool on the floor (drawn in front of their feet)
     if (!scene.textures.exists(POOL_KEY)) scene.textures.createCanvas(POOL_KEY, this.level.length * 2, 12);
     this.poolTex = scene.textures.get(POOL_KEY) as Phaser.Textures.CanvasTexture;
@@ -299,6 +307,7 @@ export class ElTrain extends MiniGame {
     // back to front: the back wall's riders, the finger's path, then (in front of the finger) the front wall's
     rs.sort((a, b) => a.lane - b.lane || (a.on ? 1 : 0) - (b.on ? 1 : 0));
     for (const r of rs) (r.lane === 2 ? this.front : car).add(r.s);
+    this.front.add(this.rails);
     this.riders = rs;
     car.add(this.pool);
     this.carTotal = n;
@@ -676,8 +685,8 @@ export class ElTrain extends MiniGame {
     r.lane = lane;
     const from = r.s.parentContainer;
     from?.remove(r.s);
-    if (lane === 2) this.front?.add(r.s);
-    else this.car?.addAt(r.s, 1 + this.stains + this.patches);
+    if (lane === 2) this.front?.addAt(r.s, this.front.getIndex(this.rails[0]));
+    else this.car?.addAt(r.s, this.under());
   }
 
   private placeRiders() {
@@ -725,8 +734,21 @@ export class ElTrain extends MiniGame {
   /** The broken fitting's sprite over the car's art, above the stains, behind the riders. */
   private patch(f: ElBreak) {
     const img = this.h.scene.add.image(Math.round(this.lu(f.x)), Math.round(this.lv(f.y)), 'elBreaks', Assets.frame('elBreaks', f.kind)).setOrigin(0);
-    this.car?.addAt(img, 1 + this.stains + this.patches);
+    if (f.kind === 'pole') {
+      // the railing is in front of the riders: crop its pole off, the stump goes there too
+      const rail = this.rails[f.at ?? 0];
+      rail?.setCrop(0, 0, EL_RAIL_POLE, rail.height);
+      this.front?.add(img);
+      return;
+    }
+    if (f.kind === 'seat') this.benches[f.at ?? 0]?.setVisible(false);
+    this.car?.addAt(img, this.under());
     this.patches++;
+  }
+
+  /** Index in the car just above its art, benches, stains and broken fittings (where back-lane riders go). */
+  private under() {
+    return 1 + this.benches.length + this.stains + this.patches;
   }
 
   /** A streak of blood on the wall where someone got rubbed along. */
@@ -867,6 +889,7 @@ export class ElTrain extends MiniGame {
     scene.time.delayedCall(350, () => {
       if (this.phase !== 'swap') return;
       base.setVisible(false);
+      for (const img of [...this.benches, ...this.rails]) img.setVisible(false);
       for (let i = 0; i < T.slices; i++) {
         const img = scene.add
           .image(this.lu((i + 0.5) * sw), this.lv(EL_SIDE.h / 2), 'elSide', Assets.frame('elSide', 'main'))
@@ -1043,8 +1066,8 @@ export class ElTrain extends MiniGame {
     this.stains++;
     const big = Math.random() < 0.3;
     const img = this.h.scene.add.image(Math.round(this.lu(p.u)), Math.round(this.lv(p.v)), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(tint);
-    // over the walls, behind the riders
-    this.car.addAt(img, 1);
+    // over the walls and benches, behind the riders
+    this.car.addAt(img, 1 + this.benches.length);
     return true;
   }
 

@@ -164,11 +164,14 @@ the same size, or tell Claude the new size. See `docs/sprite-guides/apartment.pn
 Her pointing hand from the side (drawn mirrored, 3x), four sets of clean / a little bloody / very bloody: light skin,
 dark skin, Fernanda, Ruòqiáng (`CharacterDef.sideHand`, else light or dark by `skin`). The finger turns bloodier a third and two thirds of the way into each car (`ElTrainTuning.bloodAt`).
 
-### `side.png`: one 184x60 frame
-The car cut open from the side (stages 1 and 2): back wall with windows, poles, bench seats, floor (top at y 48),
-bogies. The far (left) end is closed, the right end open above y 20 (the finger comes in there). The fittings that
-break sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): five windows (32x19 at y 9) from x 6, 41, 76, 111, 146; poles
-(11x35 at y 13) at x 55 and 116; seats (41x23 at y 25) at x 12, 72, 132.
+### `side.png` (free-form, boxes in `EL_SIDE_RECTS`): `main bench rail`
+The car cut open from the side (stages 1 and 2), in three layers. Boxes: main 0,0 184x60 (the shell: back wall with
+windows, floor (top at y 48), bogies; the far (left) end closed, the right end open above y 20, where the finger comes
+in); bench 12,87 40x21; rail 0,128 59x40 (ceiling rail, handles and a pole at its right end, x 55-58). Placed in car px
+(`EL_BENCHES`, `EL_RAILS`): the bench 3x at x 15, 74, 133 (y 27), behind the riders; the rail 3x at x 6, 65, 124 (y 9),
+in front of everyone. A snapped pole crops its rail piece at x 55; a split seat hides its bench. The fittings that break
+sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): five windows (32x19 at y 9) from x 6, 41, 76, 111, 146; the first two
+rails' poles; the three benches.
 
 ### `breaks.png` (free-form, boxes in `EL_BREAK_RECTS`): `window pole seat`
 Each fitting broken, drawn over the car where the finger passed: the box's top-left goes on the fitting's `x, y`
