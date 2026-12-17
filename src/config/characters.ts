@@ -379,6 +379,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'kabira',
     hidden: true,
     flag: 'sprites/kabira/flag.png',
+    face: 'sprites/kabira/face.png',
+    faceMouth: { x: 52, y: 49 },
     skin: 'dark',
     // no fist art of her own yet: borrows Jasiri's (same skin tone)
     fist: { fist: 'sprites/jasiri/fist.png', arm: 'sprites/jasiri/arm.png', shrink: 2 },
