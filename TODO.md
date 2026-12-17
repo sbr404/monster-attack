@@ -151,7 +151,15 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 4 The Capital hand-placed: downtown + subway plaza, El Train 1, government quarter, bar, towers + Lunch Break,
   lab, El Train 2, garage, the stadium finale (`finale`: won when the stampede is over, not by %)
 - [ ] government quarter: its own stately `civic` building style (plain concrete for now)
-- [ ] stadium stampede: replace with a mini-game; tune `StadiumTuning` (1,000 fans, each counted as 10)
+- [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
+- [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
+  kneels / crouches and it starts. Split screen: left, her face (mouth strip) over the crowd, the player's fist stuffing
+  handfuls of tinies into her mouth like popcorn; right, a side view of her stomach (middle of the road: not anatomical,
+  not too cartoony) filling with green acid, tinies dropping in from above, the acid sloshing (El Train's pool physics)
+  and dissolving them (the goo flood's dissolve), bones / skulls bobbing up. Mashing keeps the acid up as dissolving uses
+  it; too much food over too little acid jams the stuffing (burp, gore). Timer; win = a huge burp, loss = indigestion
+  facepalm. Score: fans dissolved (ties into FANS LEFT). Buttons not decided yet (stuff / mash). Art: stomach set,
+  acid surface / bubbles, stuffing fist (or the close-up fist + civ sprites)
 - [ ] centerpiece art (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`; all placeholders)
 - [ ] animated backgrounds
 - [x] finale prop: the football stadium at the end of level 4, destroyed in stages like the chemical plant; 10,000 fans pour out
