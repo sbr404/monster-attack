@@ -103,6 +103,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: ['f0'], draw: silhouette },
   { key: 'monika_idle', url: 'sprites/monika/idle.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_kick', url: 'sprites/monika/kick.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
+  { key: 'monika_punchseq', url: 'sprites/monika/punch.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_jumpseq', url: 'sprites/monika/jump.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_walk', url: 'sprites/monika/walk.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
   { key: 'monika_pickup', url: 'sprites/monika/pickup.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
@@ -371,7 +372,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monika_drink', sheet: 'monika_eat', frames: ['f3', 'f4', 'f5', 'f5', 'f5', 'f5', 'f5', 'f5', 'f6', 'f7'], frameRate: 6, repeat: 0 },
   // kick.png (placeholder): her low punch, the leg out on f4 (`lowHit`)
   { key: 'monika_smash', sheet: 'monika_kick', frames: [...EIGHT], frameRate: 16, repeat: 0 },
-  ...['punch', 'reach', 'hold', 'hurt', 'victory', 'climb', 'stomp'].map(
+  // punch.png (placeholder): wind-up f1-f5, the fist out on f6 (the hit lands 0.06 s in), back on f7
+  { key: 'monika_punch', sheet: 'monika_punchseq', frames: ['f4', 'f5', 'f6', 'f6', 'f6', 'f7'], frameRate: 30, repeat: 0 },
+  ...['reach', 'hold', 'hurt', 'victory', 'climb', 'stomp'].map(
     (a): AnimAsset => ({ key: `monika_${a}`, sheet: 'monika_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
   ),
   // Fernanda: idle / walk only so far (placeholder set)
