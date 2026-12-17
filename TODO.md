@@ -137,6 +137,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
   it slides out. Art: a few grip poses per giant (open / closed / squeeze), else squash-and-stretch on the fist
 - [x] mini-game buildings take reduced damage from super attacks (battered, storeys stay: `DestructionSystem.superHit`)
 - [x] "giga camera": zoomed out, the view drops so the whole street shows above the news ticker (`CameraFx.streetDrop`)
+- [x] Mega walks over riot vans and SWAT (flattens them); tanks the same once the army is in
+- [x] Giga Giant easter egg: a second barrel while Mega (8x, slow motion, every step flattens the screen); maybe her own art later
 - [x] a "NEW:" mini-game card goes away when its building is wrecked before she plays it
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)

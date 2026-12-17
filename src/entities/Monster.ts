@@ -2,7 +2,7 @@ import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
 import { quirkLines } from '../config/characters';
-import { Depth, GROUND_Y, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
+import { Depth, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { SWAT_VARIANT } from '../assets/art/civilian';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
@@ -67,6 +67,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Mega mutation (lab barrel): seconds left, and the growth level to go back to. */
   mega = 0;
   private megaFrom = 1;
+  /** Giga (second barrel while Mega): seconds left, and the time to the next footfall. */
+  giga = 0;
+  private gigaStepIn = 0;
   private megaFlash = 0;
   private chugFx: Phaser.Time.TimerEvent | null = null;
   /** Body slam: when it landed (action time). */
@@ -276,7 +279,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   grow(to: number) {
     this.growTween?.stop();
     const from = this.size;
-    to = Phaser.Math.Clamp(to, 0.5, 6);
+    to = Phaser.Math.Clamp(to, 0.5, this.giga > 0 ? 100 : 6);
     if (Math.abs(to - from) < 0.01) return;
     // grow in a few visible spurts rather than a smooth slide
     this.growTween = this.scene.tweens.addCounter({
@@ -313,7 +316,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   private get speedMul(): number {
-    return this.mega > 0 ? LabTuning.megaSpeed : 1;
+    return this.giga > 0 ? LabTuning.gigaSpeed : this.mega > 0 ? LabTuning.megaSpeed : 1;
   }
 
   // ----------------------------------------------------------------- mega mutation
@@ -346,7 +349,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (!(b instanceof Barrel)) return;
     this.holding = null;
     b.empty();
-    this.startMega();
+    if (this.mega > 0) this.startGiga();
+    else this.startMega();
   }
 
   /** Twice the size, faster, and nothing can hurt her: for a little while. */
@@ -367,8 +371,87 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.say('mega');
   }
 
+  /** Easter egg: a second barrel while Mega. Eight times bigger, slow motion, every step flattens the screen. */
+  startGiga() {
+    this.giga = LabTuning.gigaTime;
+    this.gigaStepIn = LabTuning.gigaStep * 0.5;
+    this.mega = Math.max(this.mega, 1);
+    this.hp = this.T.maxHp;
+    this.boost = 0;
+    this.runTime = 0;
+    // she outgrows the world's ceiling: let her through, and stand her on the street herself
+    this.scene.physics.world.setBounds(0, -20000, World.width, GROUND_Y + 20000);
+    this.grow(this.sizeAt(LabTuning.megaLevel) * LabTuning.gigaScale);
+    this.sfx?.play('mutate', { x: this.x, rate: 0.5 });
+    this.sfx?.play('boom', { x: this.x });
+    this.d.cam.shake(1);
+    this.d.cam.lensHit(1);
+    this.d.hitStop.trigger(8);
+    this.d.fx.goo(this.x, this.y - 60, 80, 260);
+    this.d.events.emitT('quake', this.x, this.y, 900);
+    announce(this.scene.registry, 'GIGA!', 1, true);
+    News.breaking(this.scene.registry, 'lab-giga');
+    this.say('giga');
+  }
+
+  private updateGiga(dt: number) {
+    if (this.giga <= 0) return;
+    this.giga -= dt;
+    const b = this.body;
+    if (Math.abs(b.velocity.x) > 1) {
+      this.gigaStepIn -= dt;
+      if (this.gigaStepIn <= 0) {
+        this.gigaStepIn = LabTuning.gigaStep;
+        this.gigaStep();
+      }
+    }
+    if (this.giga > 0) return;
+    this.giga = 0;
+    this.scene.physics.world.setBounds(0, -400, World.width, GROUND_Y + 400);
+    this.mega = 0.001; // wears off at once: straight back to her normal size
+  }
+
+  /** One Giga footfall: everything on screen is flattened. */
+  private gigaStep() {
+    const v = this.scene.cameras.main.worldView;
+    const x0 = v.x - 40;
+    const x1 = v.right + 40;
+    const feet = this.body.bottom;
+    this.sfx?.play('boom', { x: this.x });
+    this.sfx?.play('stomp', { x: this.x });
+    this.d.cam.shake(1);
+    this.d.cam.wobble(0.03 * (Math.random() < 0.5 ? -1 : 1));
+    this.d.hitStop.trigger(4);
+    this.d.fx.dustWave(this.x, feet, x1 - x0, 60);
+    this.d.fx.shockRing(this.x, feet - 4, 600, (x1 - x0) / 2);
+    this.d.street.crater(this.x, 1, 3);
+    this.d.popups.word('stomp', this.x, feet - 30);
+    this.d.events.emitT('quake', this.x, feet, 600);
+    // people: the first few splat properly, the rest are simply gone
+    let gore = 0;
+    let quiet = 0;
+    for (const c of this.d.crowd.inRect(x0, -2000, x1 - x0, GROUND_Y + 2010, true, true)) {
+      if (gore < LabTuning.gigaGore && c.mode !== 'inside') this.d.crowd.squish(c), gore++;
+      else this.d.crowd.kill(c), quiet++;
+    }
+    if (quiet > 0) {
+      this.d.events.emitT('kill', quiet, false);
+      this.d.events.emitT('score', Score.squish * quiet, this.x, feet - 40);
+    }
+    for (const car of this.d.traffic.inRect(x0, -2000, x1 - x0, GROUND_Y + 2010, ['drive', 'thrown', 'wreck']))
+      this.d.traffic.stomp(car, car.x - 40, car.x + 40, 'stomp', true);
+    this.d.props.hitRange(x0, x1, this.x);
+    for (const bld of this.d.destruction.buildings)
+      if (bld.floors.length && !bld.doomed && bld.right > x0 && bld.x < x1) this.d.destruction.superHit(bld, 60, Math.sign(bld.x - this.x));
+  }
+
   private updateMega(dt: number) {
     if (this.mega <= 0) return;
+    if (this.giga > 0) {
+      // the Giga glow: steady, she's past flickering
+      if (!this.isTinted) this.setTint(P.monsterLight).setTintMode(Phaser.TintModes.MULTIPLY);
+      return;
+    }
     this.mega -= dt;
     // radioactive glow: pulses green, flickers fast as it wears off
     this.megaFlash -= dt;
@@ -399,6 +482,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
     if (this.god) this.hp = T.maxHp;
     else if (!this.locked && this.mega <= 0) this.hp -= T.hungerPerSecond * dt;
+    this.updateGiga(dt);
     this.updateMega(dt);
     if (this.hp <= 0) {
       this.die();
@@ -418,7 +502,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const rooted = this.action !== 'none' && this.action !== 'punch';
 
     // ---- rooftops (only when falling / standing, never while climbing)
-    if (this.loco !== 'climb' && !this.leaping) this.resolveRoofs();
+    if (this.loco !== 'climb' && !this.leaping && this.giga <= 0) this.resolveRoofs();
     const grounded = b.blocked.down || this.onRoof;
 
     if (this.loco !== 'climb') {
@@ -468,7 +552,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         }
       }
 
-      if (!this.locked && input.pressed('jump') && grounded && !rooted) {
+      if (!this.locked && this.giga <= 0 && input.pressed('jump') && grounded && !rooted) {
         this.sfx?.play('jump', { x: this.x });
         b.setVelocityY(T.jumpVelocity);
         this.leapVx = ax !== 0 ? ax * Math.max(T.leapSpeed, Math.abs(b.velocity.x)) : 0;
@@ -489,15 +573,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
 
       // W / Up in front of a facade: grab on and climb (from the street or mid-jump)
-      if (this.T.climb && this.def.canClimb && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) {
+      if (this.T.climb && this.def.canClimb && this.giga <= 0 && ay < 0 && !rooted && !this.holding && this.canClimbAt(this.x, this.chestY())) {
         this.startClimb();
         this.act('climb');
       }
     }
 
     // ---- actions
-    if (this.locked) {
-      // a mini-game drives the giant
+    if (this.locked || this.giga > 0) {
+      // a mini-game drives the giant (Giga: she can only walk)
     } else if (this.action === 'none') {
       if (input.pressed('stomp') && grounded && this.loco === 'ground') {
         this.startStomp();

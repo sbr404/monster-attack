@@ -353,7 +353,7 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50) / 1000;
     this.setFrozen(this.hitStop.tick());
-    this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.body.y, this.monster.size);
+    this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.giga > 0 ? GROUND_Y : this.monster.body.y, this.monster.giga > 0 ? 2 : this.monster.size);
     this.placeBackdrop();
     this.dev.update(dt);
     if (this.frozen) return;

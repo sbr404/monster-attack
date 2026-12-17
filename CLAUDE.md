@@ -93,7 +93,9 @@ src/
 - Leveled buildings leave a rubble pile (`rubble` sheet, `art/rubble.ts`).
 - Science lab: one `lab`-style building per street (`ScienceLab`, picked in `GameScene.buildCity`).
   Every `LabTuning.hitsPerBarrel` punches a `Barrel` falls out; pick it up (E), chug it (E) for
-  `Monster.startMega` (growth level 10, invulnerable, faster) or throw it (R) to splash goo.
+  `Monster.startMega` (growth level 10, invulnerable, faster) or throw it (R) to splash goo. Easter egg: a second barrel while
+  Mega is `Monster.startGiga` (`LabTuning.giga*`: 8x her Mega size, slow motion, walk only, the camera stays on her feet;
+  every `gigaStep` s of walking `gigaStep()` flattens everything in view: people, cars, props, buildings via `superHit`).
   Lab props live in `art/lab.ts`; goo goes through `fx.goo`.
 - Suburb styles (`HOUSE_STYLES` in `art/tiles.ts`, `shop`, `apartment`): houses get one extra attic storey
   (eaves + shingles + chimney, `EXTRA_TILE_TYPES`, built in `Building`), shops an awning and display windows on

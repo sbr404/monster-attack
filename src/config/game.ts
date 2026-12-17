@@ -297,6 +297,14 @@ export const LabTuning = {
   megaTime: 12,
   megaLevel: 10,
   megaSpeed: 1.5,
+  /** Giga (a second barrel while Mega): seconds, size as a multiple of her Mega size, her speed and anim speed
+   *  (slow motion), seconds between two earth-shaking footfalls, and the most people squished WITH effects per step
+   *  (the rest just vanish into the crater). */
+  gigaTime: 10,
+  gigaScale: 8,
+  gigaSpeed: 0.35,
+  gigaStep: 1.3,
+  gigaGore: 14,
   /** Seconds of chugging. */
   chugTime: 1.6,
   /** A thrown barrel bursts: people within this radius melt (px). */
