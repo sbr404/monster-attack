@@ -441,6 +441,8 @@ export const ElTrainTuning = {
   /** Scraps of clothes that stick to the finger: per pop, and at most. */
   scraps: 2,
   maxScraps: 30,
+  /** Share of the bits on the finger that are gore (skull, eye, bone) instead of cloth. */
+  goreScraps: 0.2,
   /** The finale: a face portrait (no mouth sheet) is lifted so its mouth is at most this far below the face's top (2x px; a mouth sheet's is about 94). */
   povMouthY: 94,
   /** Easter egg: E with a bloody finger and she licks it clean (seconds for the lick, there and back). */

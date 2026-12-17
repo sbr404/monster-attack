@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { GroundMode } from '../systems/particles/ParticleSystem';
 import { CIVILIAN_VARIANTS } from '../assets/art/civilian';
-import { EL_BENCHES, EL_BREAKS, EL_SCRAP_FRAMES, EL_RAIL_POLE, EL_RAILS, EL_POV, EL_POV_GRIPS, EL_RIDER_CELL, EL_RIDER_COUNT, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
+import { EL_BENCHES, EL_BREAKS, EL_CLOTH_FRAMES, EL_GORE_FRAMES, EL_RAIL_POLE, EL_RAILS, EL_POV, EL_POV_GRIPS, EL_RIDER_CELL, EL_RIDER_COUNT, EL_SIDE, type ElBreak } from '../assets/art/eltrain';
 import { Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, Score } from '../config/game';
 import { ElTrainTuning as T } from '../config/minigames';
 import { Palette as P, hex } from '../config/palette';
@@ -361,14 +361,15 @@ export class ElTrain extends MiniGame {
       if (top < 0) continue;
       const y = Math.random() < 0.5 ? top + Math.random() * 1.5 : bot - Math.random() * 1.5;
       const c = SCRAP_COLORS[(Math.random() * SCRAP_COLORS.length) | 0];
-      // a torn bit of cloth (`scraps.png`, white), tinted to their clothes
+      // a torn bit of cloth (`scraps.png`, white / grey shading), tinted to their clothes; now and then a gory bit as drawn
+      const gore = Math.random() < T.goreScraps;
+      const pick = <F extends readonly string[]>(fs: F) => fs[(Math.random() * fs.length) | 0];
       const img = this.h.scene.add
-        .image(0, 0, 'elScraps', Assets.frame('elScraps', EL_SCRAP_FRAMES[(Math.random() * EL_SCRAP_FRAMES.length) | 0]))
+        .image(0, 0, 'elScraps', Assets.frame('elScraps', gore ? pick(EL_GORE_FRAMES) : pick(EL_CLOTH_FRAMES)))
         .setOrigin(0.5)
         .setFlipX(Math.random() < 0.5)
-        .setAngle(Phaser.Math.Between(-30, 30))
-        .setTint(c)
-        .setTintMode(Phaser.TintModes.FILL);
+        .setAngle(Phaser.Math.Between(-30, 30));
+      if (!gore) img.setTint(c);
       this.rig.add(img);
       this.scraps.push({ img, x, y });
     }

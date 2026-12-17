@@ -227,12 +227,18 @@ export function drawElPov(pen: Pen) {
 }
 
 /** Her mouth wide open (drawn over the 3x portrait), and closing on a gulp. */
-/** Scraps of clothes on the finger (`scraps.png`, 8x8 cells): drawn white, tinted to the riders' colours. */
-export const EL_SCRAP_FRAMES = ['scrap0', 'scrap1', 'scrap2', 'scrap3', 'scrap4', 'scrap5'] as const;
+/** Bits stuck to the finger (`scraps.png`, 8x8 cells): torn cloth (white / grey, tinted to the riders' colours), then gore in its own colours. */
+export const EL_CLOTH_FRAMES = ['scrap0', 'scrap1', 'scrap2', 'scrap3', 'scrap4', 'scrap5'] as const;
+export const EL_GORE_FRAMES = ['skull', 'eye', 'bone'] as const;
+export const EL_SCRAP_FRAMES = [...EL_CLOTH_FRAMES, ...EL_GORE_FRAMES] as const;
 
-/** Placeholder scrap: a small torn white patch. */
+/** Placeholder bit: a small torn white patch (gore: a red blob). */
 export function drawElScrap(pen: Pen, frame: string) {
-  const r = seeded(frame.charCodeAt(5) * 13);
+  const r = seeded(frame.charCodeAt(frame.length - 1) * 13);
+  if (!frame.startsWith('scrap')) {
+    pen.rect(2, 2, 4, 4, P.white).px(3, 3, P.ink).px(5, 4, P.blood);
+    return;
+  }
   for (let y = 2; y < 6; y++) for (let x = 1; x < 7; x++) if (r() < 0.75) pen.px(x, y, P.white);
 }
 
