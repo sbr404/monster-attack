@@ -14,12 +14,11 @@ body centre the same on every sheet). Facing right.
 
 ### Maxine (`public/sprites/maxine/`)
 Done: walk (8), idle (8), run (16), flex (8), stance (8, idle fidget), pickup (8), jump (16: take-off / fall / land), kick (16, the low punch), tear (13), death (16),
-laugh (13, cutscenes), face, reaction faces (cackle, growl, laugh, shout, snarl), mouth, fist + arm, flag. MVP-approved: jump, land, hurt, super (Titan Stampede),
+laugh (13, cutscenes), facepalm (14, a lost mini-game), face, reaction faces (cackle, growl, laugh, shout, snarl), mouth, fist + arm, flag. MVP-approved: jump, land, hurt, super (Titan Stampede),
 eat, squeeze, hold / reach, drink (flex frames).
 
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f0, f1)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
-- [ ] optional: **facepalm** (mini-game lost; now nothing)
 - [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
 
 ### Jasiri (`public/sprites/jasiri/`)

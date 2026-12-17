@@ -91,6 +91,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_jumpseq', url: 'sprites/maxine/jump.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
   { key: 'maxine_stance', url: 'sprites/maxine/stance.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // the tear quirk: arms cross over the chest (grip), fists part (the tear, f8), back to the stance
+  { key: 'maxine_facepalmseq', url: 'sprites/maxine/facepalm.png', frameWidth: 128, frameHeight: 128, frames: frames(14), draw: silhouette },
   { key: 'maxine_laughseq', url: 'sprites/maxine/laugh.png', frameWidth: 128, frameHeight: 128, frames: frames(13), draw: silhouette },
   { key: 'maxine_tearseq', url: 'sprites/maxine/tear.png', frameWidth: 128, frameHeight: 128, frames: frames(13), draw: silhouette },
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
@@ -304,6 +305,8 @@ export const ANIMS: AnimAsset[] = [
   // Maxine's fighting-stance bounce: an idle fidget now and then
   // slower on the strain and the follow-through (`QuirkTuning.tearAt` = when f8 shows)
   { key: 'maxine_tear', sheet: 'maxine_tearseq', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f5', 'f6', 'f6', 'f7', 'f7', 'f7', 'f8', 'f8', 'f9', 'f9', 'f9', 'f10', 'f10', 'f10', 'f11', 'f11', 'f11', 'f12', 'f12', 'f12'], frameRate: 12, repeat: 0 },
+  // a lost mini-game: hand to the forehead (rubbing it), then she slumps in shame
+  { key: 'maxine_facepalm', sheet: 'maxine_facepalmseq', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f3', 'f4', 'f3', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f13', 'f13'], frameRate: 9, repeat: 0 },
   { key: 'maxine_laugh', sheet: 'maxine_laughseq', frames: frames(13), frameRate: 12, repeat: -1 },
   { key: 'maxine_fidget', sheet: 'maxine_stance', frames: [...EIGHT, ...EIGHT], frameRate: 10, repeat: 0 },
 
