@@ -81,9 +81,10 @@ export class TrafficSystem {
    * Stepped on (or otherwise crushed) across [x0, x1]. Cars pancake whole; the bus
    * only loses the parts under the foot and needs all three squished to pop.
    */
-  stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999, how: 'walk' | 'land' | 'stomp' = 'stomp'): void {
-    if (v.isRiot) return this.dent(v, how);
-    if (!v.isBus || v.wrung) return this.flatten(v);
+  stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999, how: 'walk' | 'land' | 'stomp' = 'stomp', crush = false): void {
+    // (`crush`: a mega giant's foot, which flattens even an armoured van outright)
+    if (v.isRiot && !crush) return this.dent(v, how);
+    if (!v.isBus || v.wrung || crush) return this.flatten(v);
     let parts = v.busPartsIn(x0, x1);
     if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
     for (const i of parts) this.squashBusPart(v, i);

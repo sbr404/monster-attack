@@ -548,10 +548,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       if (walking || falling) {
         // (SWAT just get stepped around: it takes a real attack)
         for (const c of people) {
-          if (c.armored && walking) c.x = c.x < this.x ? fx - 3 : fx + fw + 3;
+          if (c.armored && walking && this.mega <= 0) c.x = c.x < this.x ? fx - 3 : fx + fw + 3;
           else this.d.crowd.squish(c);
         }
-        if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw, 'walk');
+        if (this.action !== 'pickup') for (const v of cars) this.d.traffic.stomp(v, fx, fx + fw, 'walk', this.mega > 0);
         if (b.bottom > GROUND_Y - 4) this.d.props.hitRange(fx, fx + fw, this.x, undefined, walking);
       } else if (this.loco === 'ground') {
         for (const c of people) c.panic(this.x);
@@ -651,7 +651,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const x0 = this.x - r;
     const feet = this.body.bottom;
     for (const c of this.d.crowd.inRect(x0, feet - 12, r * 2, 14, false)) this.d.crowd.squish(c);
-    for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2, slam ? 'stomp' : 'land');
+    for (const v of this.d.traffic.inRect(x0, feet - 14, r * 2, 16, ['drive', 'wreck'])) this.d.traffic.stomp(v, x0, x0 + r * 2, slam ? 'stomp' : 'land', this.mega > 0);
     if (feet > GROUND_Y - 4) this.d.props.hitRange(x0, x0 + r * 2, this.x);
     const dmg = this.T.landDamage + (heavy ? 1 : 0) + (slam ? this.T.slamDamage : 0);
     if (this.onRoof) {
