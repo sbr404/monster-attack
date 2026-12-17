@@ -73,6 +73,7 @@ Done: idle (1), flag. Placeholder stats, bio and lines (`monika` sections).
 - [ ] Apartment Squish: repaint `public/sprites/apartment/room.png` (hole = transparent) and `furniture.png` (see `docs/SPRITES.md`)
 - [ ] Apartment Squish: rework, then put it back in levels 1 and 2 (`LevelDef.apartments`; only in the test level for now)
 - [ ] campaign map background (`MAP_IMAGE` = `public/ui/map.png`, placeholder in; final art, then move the nodes)
+- [ ] campaign map: a little chibi version of each giant standing on the current level node (replaces the pin marker; art per giant)
 
 - [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
 - [ ] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng (Maxine, Jasiri and Fernanda have one)
