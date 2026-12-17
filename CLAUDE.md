@@ -234,7 +234,7 @@ src/
 A sheet wider than her frame (Fernanda's `punch.png`) keeps her body centred: the extra width is split evenly on both sides.
 Anim frames may borrow from another sheet with `'sheet:frame'` (used by Maxine, whose
 missing actions reuse flex/pickup/walk frames; `flex.png` is the arm-flex sheet, `idle.png`
-the real idle, `stance.png` an idle fidget; Maxine's, Jasiri's and Fernanda's `kick.png` is their low punch (`<anim>_smash`, timing `CharacterDef.lowHit`); Maxine's and Jasiri's `jump.png` are 16-frame jump sequences, cut into jump / fall / land in the
+the real idle, `stance.png` an idle fidget, `laugh.png` her cutscene laugh; Maxine's, Jasiri's and Fernanda's `kick.png` is their low punch (`<anim>_smash`, timing `CharacterDef.lowHit`); Maxine's and Jasiri's `jump.png` are 16-frame jump sequences, cut into jump / fall / land in the
 manifest, the land anim playing out after a landing; Jasiri has her own `stomp.png`). A `<anim>_crouch` anim, if defined, is her crouch (S held on the ground, standing still; Maxine's and Jasiri's: pick-up frame 2). A `<anim>_stomp_quick` anim, if defined, is the mini-game stomp (`Monster.minigameStomp`: the foot comes down on the key; Jasiri's). A `<anim>_fidget` anim, if defined, plays now and then while idle; a `<anim>_facepalm` anim, if defined, plays when a mini-game is lost (`MiniGame.defeat()`). User-supplied character sprites
 (`public/sprites/maxine/`, `jasiri/`, `ruoqiang/`, `kabira/`, `fernanda/`, `monika/`) keep their own colours (a `<anim>_death` anim, if
 defined, replaces the stiff keel-over on death); measure each

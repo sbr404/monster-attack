@@ -13,18 +13,14 @@ body centre the same on every sheet). Facing right.
 ## Characters
 
 ### Maxine (`public/sprites/maxine/`)
-Done: walk (8), idle (8), run (16), flex (8), stance (8, idle fidget), pickup (8), jump (16: take-off / fall / land), kick (16, the low punch), tear (13), death (16), face,
-reaction faces (cackle, growl, laugh, shout, snarl), mouth, fist + arm, flag. MVP-approved: jump, land, hurt, super (Titan Stampede).
+Done: walk (8), idle (8), run (16), flex (8), stance (8, idle fidget), pickup (8), jump (16: take-off / fall / land), kick (16, the low punch), tear (13), death (16),
+laugh (13, cutscenes), face, reaction faces (cackle, growl, laugh, shout, snarl), mouth, fist + arm, flag. MVP-approved: jump, land, hurt, super (Titan Stampede),
+eat, squeeze, hold / reach, drink (flex frames).
 
 - [ ] **punch** 3–4 frames (now: flex f7, f0, f0, f1)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
-- [ ] **eat** 6–8 (now: flex f2–f6)
-- [ ] **squeeze** 2–3, looped (now: flex f6/f7)
-- [ ] **hold / reach** 1–2 (now: flex f0)
-- [ ] **drink** 4–6 (the lab barrel; now: flex f2–f5)
-- [ ] optional: **laugh** (cutscenes; now a bounce), **facepalm** (mini-game lost; now nothing)
+- [ ] optional: **facepalm** (mini-game lost; now nothing)
 - [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
-- [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
 Done: walk (8), idle (12), run (16), taunt (16, also laugh / victory), eat (8), pickup (8), stomp (8), kick (16, the low punch), death (16),
