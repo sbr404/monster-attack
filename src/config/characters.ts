@@ -474,10 +474,12 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'monika',
     hidden: true,
+    face: 'sprites/monika/face.png',
+    faceMouth: { x: 56, y: 52 },
     flag: 'sprites/monika/flag.png',
     reactions: {
       gloat: 'sprites/monika/faces/laugh.png',
-      happy: 'sprites/monika/faces/laugh.png',
+      happy: 'sprites/monika/face.png',
       angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png'],
     },
     skin: 'light',
