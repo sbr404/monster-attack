@@ -602,3 +602,85 @@ MMMMM!
 SECONDS!
 STILL HUNGRY!
 YUM YUM!
+
+# ===== CUTSCENES: level 1 intro (content/cutscenes.ts 'intro-1'; giants without lines say nothing) =====
+[maxine.intro1a]
+ALRIGHT, LITTLE ONES!
+HEY, TINY FOLKS!
+EYES UP, PIPSQUEAKS!
+
+[maxine.intro1b]
+LET'S HAVE SOME FUN!
+TIME TO FLEX ON YOU!
+READY TO RUMBLE?!
+
+[maxine.intro1c]
+KNOCK, KNOCK!
+DING-DONG, TINY!
+COMING THROUGH!
+
+[maxine.intro1d]
+MAXINE IS HERE!
+IT'S MAXINE TIME!
+SAY HI TO MAXINE!
+
+[jasiri.intro1a]
+ALRIGHT, LITTLE ONES!
+OH, HI, TINY BUGS!
+PSST, DOWN THERE!
+
+[jasiri.intro1b]
+LET'S HAVE SOME FUN!
+WANNA PLAY TAG?
+READY OR NOT!
+
+[jasiri.intro1c]
+KNOCK, KNOCK!
+PEEK-A-BOO!
+GUESS WHO?!
+
+[jasiri.intro1d]
+JASIRI IS HERE!
+JASIRI'S GOT YOU!
+IT'S JASIRI, HEHE!
+
+[fernanda.intro1a]
+ALRIGHT, LITTLE ONES!
+OLA, LITTLE CUTIES!
+HELLO, MY AUDIENCE!
+
+[fernanda.intro1b]
+LET'S HAVE SOME FUN!
+TIME TO PARTY!
+LET'S DANCE, TOWN!
+
+[fernanda.intro1c]
+KNOCK, KNOCK!
+PARTY AT THE DOOR!
+SURPRISE, DARLINGS!
+
+[fernanda.intro1d]
+FERNANDA IS HERE!
+IT'S FERNANDA TIME!
+FERNANDA'S IN TOWN!
+
+[ruoqiang.intro1a]
+ALRIGHT, LITTLE ONES.
+EXCUSE ME, EVERYONE.
+ATTENTION, NEIGHBORS.
+
+[ruoqiang.intro1b]
+LET'S HAVE SOME FUN.
+I HOPE YOU ARE READY.
+DINNER IS SERVED.
+
+[ruoqiang.intro1c]
+KNOCK, KNOCK.
+PARDON THE INTRUSION.
+MAY I COME IN?
+
+[ruoqiang.intro1d]
+RUOQIANG IS HERE.
+RUOQIANG HAS ARRIVED.
+I AM HERE NOW.
+

@@ -1,5 +1,5 @@
-import type * as Phaser from 'phaser';
-import type { SayKind } from '../config/characters';
+import * as Phaser from 'phaser';
+import { cutLines, type SayKind } from '../config/characters';
 import type { LevelDef } from '../config/levels';
 import type { Monster } from '../entities/Monster';
 import type { CameraFx } from './CameraFx';
@@ -19,8 +19,13 @@ export type CutStep =
   | { do: 'title'; s?: number }
   /** Any title card. */
   | { do: 'card'; text: string; sub?: string; s?: number }
-  /** The giant says one of her lines (`lines.txt` kind) or exactly `text`. */
-  | { do: 'say'; kind?: SayKind; text?: string; s?: number }
+  /** The giant says one of her lines: `line` a cutscene section (`[id.<line>]` in lines.txt), `kind` a regular one, or exactly `text`. */
+  | { do: 'say'; line?: string; kind?: SayKind; text?: string; s?: number }
+  /** She starts `dx` px from where she stands, outside the street if need be (to walk into the picture). */
+  | { do: 'enter'; dx: number }
+  /** Her pose (`CharacterDef.cutPose`, default victory) / her laugh (`cutLaugh`, else her laugh anim, else a bounce). */
+  | { do: 'pose'; s: number }
+  | { do: 'laugh'; s: number }
   /** She walks: `dir` -1 left / 1 right, for `s` seconds. */
   | { do: 'walk'; dir: -1 | 1; s: number }
   /** She plays an animation (`<anim>_<name>`) and holds it. */
@@ -69,6 +74,9 @@ export class Cutscene {
   private wait = 0;
   private faded = false;
   private panned = false;
+  /** Where she stood before an `enter` step (she's back inside the street by the end). */
+  private homeX: number | null = null;
+  private bounds: Phaser.Geom.Rectangle | null = null;
   done = false;
 
   constructor(
@@ -98,10 +106,26 @@ export class Cutscene {
         return this.card(level.name, level.tagline, st.s ?? 2.4);
       case 'card':
         return this.card(st.text, st.sub, st.s ?? 2);
-      case 'say':
-        if (st.text) monster.sayText(st.text);
+      case 'say': {
+        const pool = st.line ? cutLines(monster.def, st.line) : [];
+        if (pool.length) monster.sayText(pool[(Math.random() * pool.length) | 0]);
+        else if (st.text) monster.sayText(st.text);
         else monster.say(st.kind ?? 'grab');
         return st.s ?? 1.4;
+      }
+      case 'enter':
+        this.homeX ??= monster.x;
+        // widen the physics world past the street's left end for the walk-in (the street floor is its bottom edge)
+        this.bounds ??= new Phaser.Geom.Rectangle().setTo(scene.physics.world.bounds.x, scene.physics.world.bounds.y, scene.physics.world.bounds.width, scene.physics.world.bounds.height);
+        scene.physics.world.setBounds(this.bounds.x + Math.min(0, st.dx), this.bounds.y, this.bounds.width - Math.min(0, st.dx), this.bounds.height);
+        monster.body.reset(monster.x + st.dx, monster.y);
+        return 0;
+      case 'pose':
+        monster.scriptPose(monster.def.cutPose ?? 'victory', st.s);
+        return st.s;
+      case 'laugh':
+        monster.cutLaugh(st.s);
+        return st.s;
       case 'walk':
         monster.scriptAx = st.dir;
         scene.time.delayedCall(st.s * 1000, () => (monster.scriptAx = 0));
@@ -150,6 +174,12 @@ export class Cutscene {
     const { monster, cam, scene } = this.h;
     monster.scriptAx = 0;
     monster.locked = false;
+    if (this.homeX !== null) {
+      // skipped mid-walk: back inside the street
+      if (monster.x < this.homeX) monster.body.reset(this.homeX, monster.y);
+      const b = this.bounds!;
+      scene.physics.world.setBounds(b.x, b.y, b.width, b.height);
+    }
     if (this.panned) cam.focus(null);
     if (this.faded) scene.cameras.main.fadeIn(200);
     scene.registry.set('cinematic', false);

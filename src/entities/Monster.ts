@@ -1725,6 +1725,18 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.startAction('pose', anim);
   }
 
+  /** A cutscene laugh: her laugh anim (`cutLaugh`, else `<anim>_laugh`), else bouncing on the spot; with a laugh line. */
+  cutLaugh(seconds: number) {
+    const anim = this.def.cutLaugh ?? 'laugh';
+    if (this.scene.anims.exists(`${this.def.anim}_${anim}`)) this.scriptPose(anim, seconds);
+    else {
+      this.scriptPose('idle', seconds);
+      const n = Math.max(1, Math.floor(seconds / 0.2));
+      this.scene.time.addEvent({ delay: 200, repeat: n - 1, callback: () => this.squash(1.06, 0.92) });
+    }
+    this.say('laugh');
+  }
+
   /** World position of one of her hand / mouth points in the current pose. */
   point(kind: keyof CharacterDef['hands']): { x: number; y: number } {
     return this.world(this.def.hands[kind]);

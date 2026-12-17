@@ -63,7 +63,9 @@ src/
   under the info panel). Title → Select (`SelectScene`: the line-up, her framed face with her flag pinned to it (`CharacterDef.flag`, 30x20 `public/sprites/<id>/flag.png`, drawn half size), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
-  shake, news, sfx, fade) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
+  shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
+  pose / laugh (`CharacterDef.cutPose` / `cutLaugh`: victory, her laugh anim, else a bounce, plus a `[id.laugh]` line);
+  `say` with `line: 'intro1a'` picks from her `[id.intro1a]` section in lines.txt, any section name that isn't a regular kind) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
   stats fade out; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
   `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).

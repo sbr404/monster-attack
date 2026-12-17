@@ -28,6 +28,8 @@ const KINDS: SayKind[] = ['quirk', 'grab', 'grabCar', 'grabBus', 'eat', 'squeeze
 const LINES: Record<string, Partial<Record<SayKind, string[]>>> = {};
 /** Per-quirk lines (`[id.quirk.<kind>]` sections), said instead of the plain `[id.quirk]` ones. */
 const QUIRK_LINES: Record<string, Partial<Record<string, string[]>>> = {};
+/** Any other `[id.key]` section (cutscene lines such as `[maxine.intro1a]`), by lower-case key. */
+const CUT_LINES: Record<string, Partial<Record<string, string[]>>> = {};
 {
   let cur: string[] | null = null;
   for (const raw of RAW_LINES.split(/\r?\n/)) {
@@ -38,7 +40,7 @@ const QUIRK_LINES: Record<string, Partial<Record<string, string[]>>> = {};
       const id = head[1].toLowerCase();
       const kind = KINDS.find((k) => k.toLowerCase() === head[2].toLowerCase());
       if (head[3]) cur = kind === 'quirk' ? ((QUIRK_LINES[id] ??= {})[head[3].toLowerCase()] ??= []) : null;
-      else cur = kind ? (((LINES[id] ??= {})[kind] ??= [])) : null;
+      else cur = kind ? (((LINES[id] ??= {})[kind] ??= [])) : ((CUT_LINES[id] ??= {})[head[2].toLowerCase()] ??= []);
       continue;
     }
     cur?.push(line.toUpperCase());
@@ -83,6 +85,11 @@ const BIOS: Record<string, string> = {};
 
 function bioFor(id: string): string {
   return BIOS[id] ?? '';
+}
+
+/** Her cutscene lines for `key` (`[id.key]` in lines.txt); empty if she has none. */
+export function cutLines(def: CharacterDef, key: string): string[] {
+  return CUT_LINES[def.id]?.[key.toLowerCase()] ?? [];
 }
 
 /** Her lines for one quirk (`[id.quirk.<kind>]`), else her plain quirk lines. */
@@ -201,6 +208,9 @@ export interface CharacterDef {
   poke?: { hand: string; finger: string };
   /** Left out of the title screen's choice for now (code and art kept). */
   hidden?: boolean;
+  /** Cutscenes: her pose (`pose` step; default `victory`) and laugh (`laugh` step; default her `laugh` anim, else a bounce). */
+  cutPose?: string;
+  cutLaugh?: string;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
   faceMouth?: { x: number; y: number };
   /** El Train finale: a 2-frame strip of square mouth close-ups (open, chomp; texture `mouth_<id>`; `size` px, default 64) and where the mouth is in a frame. Without it the face portrait and a drawn mouth stand in. */

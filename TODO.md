@@ -174,7 +174,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 
 - [ ] change the game's title, and create marketing materials
 - [ ] finalize all texts (`src/content/*.txt`: lines, news, tutorial, bios, screams; cutscenes, level blurbs, HUD calls)
-- [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`)
+- [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`); level 1's intro is in
+  (walk-in, pose, lines `[id.intro1a-d]` for Maxine, Jasiri, Fernanda, Ruòqiáng; Monika and Kabira say nothing yet)
 - [ ] once we hit MVP: go over the code and refactor
 - [ ] new quirks / gags (from the brainstorm; assign to giants):
   - [x] bubble gum (Fernanda, `bubble.png`): she chews a tiny, blows a bubble, it bursts into gore

@@ -2,13 +2,24 @@ import type { CutsceneScript } from '../systems/Cutscene';
 
 /**
  * Cutscenes before and after levels (which one plays is set per level in `config/levels.ts`).
- * Steps: wait, title (the level's name card), card, say, walk, anim, victory, pan / back,
- * shake, news, sfx, fade. See `CutStep` in `systems/Cutscene.ts`. Enter skips a cutscene.
+ * Steps: wait, title (the level's name card), card, say (`line`: her `[id.<line>]` lines), walk, anim, victory, pan / back,
+ * shake, news, sfx, fade, enter (start off-screen), pose, laugh. See `CutStep` in `systems/Cutscene.ts`. Enter skips a cutscene.
  */
 export const CUTSCENES: Record<string, CutsceneScript> = {
+  // she walks in from off-screen left; lines from `[<id>.intro1a]` … `[<id>.intro1d]` in lines.txt
   'intro-1': [
+    { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.6 },
-    { do: 'title', s: 2.6 },
+    { do: 'walk', dir: 1, s: 1.5 },
+    { do: 'pose', s: 1.0 },
+    { do: 'say', line: 'intro1a', s: 1.3 },
+    { do: 'say', line: 'intro1b', s: 1.3 },
+    { do: 'title', s: 2.4 },
+    { do: 'walk', dir: 1, s: 1.5 },
+    { do: 'say', line: 'intro1c', s: 1.2 },
+    { do: 'say', line: 'intro1d', s: 1.3 },
+    { do: 'laugh', s: 1.0 },
+    { do: 'pose', s: 1.0 },
   ],
   'intro-2': [
     { do: 'fade', out: false, s: 0.6 },
