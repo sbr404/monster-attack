@@ -79,11 +79,9 @@ NO REFUNDS!
 
 [maxine.laugh]
 HA HA HA!
-SQUISHY!
-GOTCHA!
+BOOM!
 
 [maxine.barrel]
-OOH, GLOWY!
 ENERGY DRINK!
 POST-WORKOUT!
 
@@ -94,13 +92,13 @@ GAINS!!!
 
 [maxine.hotdog]
 EXTRA MUSTARD!
-WITH THE CART? SURE!
+WITH EXTRA CART!
 FOOTLONG? CUTE.
 
 [maxine.icecream]
 BRAIN FREEZE!
-TWO SCOOPS? TRY TWO TONS!
-MINT! MY FAVOURITE!
+TWO SCOOPS?
+STRAWBERRY! MY FAVOURITE!
 
 [maxine.quirk]
 BYE-BYE, TINY!
@@ -112,7 +110,6 @@ TO THE MOON!
 WHEEE, FOR REAL!
 
 [maxine.quirk.tear]
-MAKE A WISH!
 ONE FOR EACH HAND!
 PULL!
 ENOUGH FOR TWO!
@@ -130,7 +127,7 @@ SO TINY!
 MINE NOW!
 
 [ruoqiang.grabBus]
-LUNCH BOX!
+IT'S FOR SCIENCE!
 EVERYONE INSIDE?
 MMMHMM!
 
@@ -142,7 +139,7 @@ NOT BAD!
 
 [ruoqiang.squeeze]
 OOPS!
-SQUEEZE!
+FAILED!
 SO FRAGILE!
 
 [ruoqiang.drink]
@@ -157,7 +154,7 @@ GOODBYE!
 
 [ruoqiang.bus]
 WRONG STOP!
-HA!
+THERE'S ALWAYS MORE!
 OOPS!
 
 [ruoqiang.super]
@@ -168,8 +165,8 @@ NOT... YET...
 
 [ruoqiang.win]
 TOO EASY!
-THANKS FOR PLAYING!
-IS THAT ALL?
+PROMISING RESULTS!
+NEEDS MORE TESTING!
 
 [ruoqiang.train]
 ALL ABOARD!
@@ -180,18 +177,17 @@ MIND THE GAP!
 
 [ruoqiang.laugh]
 HA HA!
-FOUND YOU!
-PEEKABOO!
+WELL WELL WELL!
 
 [ruoqiang.barrel]
 WHAT'S THIS?
-SMELLS FUNNY...
+FOR SCIENCE!
 GREEN TEA?
 
 [ruoqiang.mega]
 SO MUCH POWER!
 BOW BEFORE ME!
-DELICIOUS!
+UNEXPECTED RESULTS!
 
 [ruoqiang.hotdog]
 STREET FOOD!
@@ -206,7 +202,6 @@ SWEET!
 [ruoqiang.quirk]
 OPEN WIDE!
 CATCH!
-HOLE IN ONE!
 NOM... GOT YOU!
 
 # ===== JASIRI =====
@@ -272,8 +267,7 @@ COMMUTE'S OVER!
 
 [jasiri.laugh]
 HA HA HA!
-NO HIDING!
-SPLAT!
+PATHETIC!
 
 [jasiri.barrel]
 MUSCLE FUEL!
@@ -411,7 +405,7 @@ GOT YOU!
 HALLO, SNACK!
 
 [monika.grabCar]
-A LITTLE SCHNITZEL!
+A LITTLE JAUSE!
 CRUNCHY!
 
 [monika.grabBus]
@@ -419,7 +413,7 @@ THE WHOLE TOUR GROUP!
 
 [monika.eat]
 MAHLZEIT!
-LECKER!
+BUURP!
 MORE!
 
 [monika.squeeze]
@@ -435,7 +429,7 @@ FLY, LITTLE ONE!
 CATCH!
 
 [monika.bus]
-HEY! RUDE!
+OTHER TOURISTS!
 THAT TICKLED!
 
 [monika.super]
@@ -445,7 +439,7 @@ ALPINE AVALANCHE!
 AUF... WIEDERSEHEN...
 
 [monika.win]
-JODELAHIHU!
+THAT WAS ALL?
 TOO EASY!
 NEXT TOWN!
 
@@ -465,8 +459,8 @@ OOH, A DRINK!
 EVEN TALLER!
 
 [monika.hotdog]
-WURSTL!
-THE WHOLE STAND!
+WIENER!
+MORE MUSTARD!
 
 [monika.icecream]
 THE WHOLE TRUCK!
@@ -539,7 +533,6 @@ WHO NEEDS A TICKET?
 [fernanda.laugh]
 HA HA HA!
 SURPRESA!
-PEEKABOO!
 
 [fernanda.barrel]
 OOH, A COCKTAIL!
@@ -564,7 +557,7 @@ SQUEEZE, SQUEEZE...
 
 [fernanda.quirk.pop]
 SQUEEZE, SQUEEZE...
-WHO'S A LITTLE BALLOON?
+WHO'S TURNING PURPLE?
 HOLD YOUR BREATH, BONITO!
 
 [fernanda.quirk.bubble]
@@ -580,10 +573,9 @@ FINGER LICKIN GOOD!
 NOBODY SAW THAT.
 
 [jasiri.lick]
-PROTEIN!
 CLEAN PLATE CLUB.
-MMM. GAINS!
 EVERY LAST DROP.
+MMHH PROTEINS!
 
 [fernanda.lick]
 DELICIOSO!
