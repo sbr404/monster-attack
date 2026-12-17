@@ -306,6 +306,8 @@ export const LabTuning = {
 /** Reaction shots: how long the framed face stays up (s), the gap between two, and what sets one off. */
 export const ReactionTuning = {
   hold: 1.4,
+  /** The eating streak's chewing close-up flips open / chomp every this many ms. */
+  chewMs: 170,
   cooldown: 5,
   /** Eaten this many within `eatWindow` s: a happy face. */
   eatStreak: 4,

@@ -181,7 +181,7 @@ src/
   explains the mini-game for `TutorialTuning.explainTime` s and goes away). The lab comes in from level 3.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
-  eating streaks, big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`, one or more
+  eating streaks (her El Train mouth strip `mouth_<id>` chewing, open / chomp, `ReactionTuning.chewMs`, if she has one), big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`, one or more
   64x64 PNGs per mood in `public/sprites/<id>/faces/` (bigger ones cropped to the middle), textures `react_<id>_<mood>_<n>`): `reactionFace` picks one of her faces at random
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.

@@ -254,8 +254,8 @@ export class UIScene extends Phaser.Scene {
   private shot: Phaser.GameObjects.Container | null = null;
 
   /** A comic-panel frame round her face, built about its centre (so it can pop and tilt); `W` is its size. */
-  private facePanel(key: string, mood: ReactionShot['mood']): { box: Phaser.GameObjects.Container; W: number } {
-    const p = facePanel(this, key, mood);
+  private facePanel(key: string, mood: ReactionShot['mood'], frame?: number) {
+    const p = facePanel(this, key, mood, frame);
     p.box.setDepth(BAR_DEPTH + 2);
     return p;
   }
@@ -269,7 +269,12 @@ export class UIScene extends Phaser.Scene {
   private onReaction(_p: unknown, v: ReactionShot | null) {
     if (!v || this.portraitBox) return; // a standing portrait has the corner
     this.shot?.destroy();
-    const { box, W } = this.facePanel(v.key, v.mood);
+    const { box, W, face } = this.facePanel(v.key, v.mood, v.chew ? 0 : undefined);
+    if (v.chew) {
+      // chewing: open / chomp
+      let k = 0;
+      const chew = this.time.addEvent({ delay: ReactionTuning.chewMs, loop: true, callback: () => (face.active ? face.setFrame(++k % 2) : chew.remove()) });
+    }
     const at = this.panelAt(W);
     box.setPosition(-W, at.y).setAngle(Math.random() < 0.5 ? -4 : 4).setScale(0.6);
     this.shot = box;

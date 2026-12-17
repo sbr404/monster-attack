@@ -7,6 +7,8 @@ export interface ReactionShot {
   id: number;
   key: string;
   mood: ReactionMood;
+  /** Her chewing close-up (the El Train mouth strip, `mouth_<id>`): the HUD flips open / chomp. */
+  chew?: boolean;
 }
 
 let shotId = 0;
@@ -60,7 +62,9 @@ export class Reactions {
       this.eats = this.eats.filter((t) => this.time - t < T.eatWindow);
       if (this.eats.length >= T.eatStreak) {
         this.eats = [];
-        this.show('happy');
+        // mid-chew, if she has a mouth close-up
+        if (this.textures.exists(`mouth_${this.def.id}`)) this.show('happy', false, `mouth_${this.def.id}`);
+        else this.show('happy');
       }
     });
   }
@@ -74,14 +78,14 @@ export class Reactions {
   }
 
   /** Pop her face up (skipped while one is up or cooling down, unless `force`; never in cutscenes). */
-  show(mood: ReactionMood, force = false) {
+  show(mood: ReactionMood, force = false, chew?: string) {
     if (this.registry.get('cinematic') === 'cut') return;
     if (this.cool > 0 && !force) return;
     // mini-games keep their own faces on screen: only their result gets a shot
     if (this.registry.get('cinematic') && !force) return;
-    const key = reactionFace(this.textures, this.def, mood);
+    const key = chew ?? reactionFace(this.textures, this.def, mood);
     if (!key) return;
     this.cool = T.cooldown;
-    this.registry.set('reaction', { id: ++shotId, key, mood } satisfies ReactionShot);
+    this.registry.set('reaction', { id: ++shotId, key, mood, chew: !!chew } satisfies ReactionShot);
   }
 }
