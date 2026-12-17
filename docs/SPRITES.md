@@ -78,16 +78,15 @@ The hot dog cart and the ice cream truck: `drive0` (the side view; they have one
 **right** (flipped when driving left); wheels on the bottom row.
 See `docs/sprite-guides/hotdog.png` and `icecream.png`.
 
-### `police.png` (32x16 cells, 4 columns; placeholder painter `art/police.ts` until a PNG exists)
+### `police.png` (32x16 cells, 4 columns)
 The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and blue swapped: it flashes between them),
-`flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. Add `url: 'sprites/vehicles/police.png'` to the
-`police` sheet in `manifest.ts` once it's drawn. Officers are a civilian sheet of their own (`people/civ5.png`, 8x12, the civilian
-frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `wanted` (9x9: `star`, `starOff`).
+`flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. See `docs/sprite-guides/police.png`. Officers are a civilian sheet of their own (`people/civ5.png`, 8x12, the civilian
+frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `public/sprites/ui/wanted.png` (9x9 cells: `star`, `starOff`, `starRed` (ALL OUT); `docs/sprite-guides/wanted.png`).
 
-### `riot.png` (40x24 cells, 6 columns; placeholder painter `art/police.ts` until a PNG exists)
+### `riot.png` (40x24 cells, 6 columns)
 The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (light bar red / blue), `fire0`, `fire1`
 (the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`. Faces **right**, wheels on
-y=23. Add `url: 'sprites/vehicles/riot.png'` to the `riot` sheet in `manifest.ts` once it's drawn. SWAT officers are the
+y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
 civilian sheet `people/civ6.png` (8x12, all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
 ## People: `public/sprites/people/`

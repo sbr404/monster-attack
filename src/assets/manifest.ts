@@ -71,11 +71,11 @@ export const SHEETS: SheetAsset[] = [
   ),
   // police officers (a civilian sheet of their own)
   { key: `civ${COP_VARIANT}`, url: `sprites/people/civ${COP_VARIANT}.png`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
-  { key: 'police', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
+  { key: 'police', url: 'sprites/vehicles/police.png', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
   { key: 'bighead', url: 'sprites/effects/bighead.png', frameWidth: BIGHEAD_SIZE, frameHeight: BIGHEAD_SIZE, frames: [...BIGHEAD_FRAMES], draw: (pen, f) => drawBigHead(pen, f) },
   { key: `civ${SWAT_VARIANT}`, url: `sprites/people/civ${SWAT_VARIANT}.png`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, SWAT) },
-  { key: 'riot', frameWidth: 40, frameHeight: 24, frames: [...RIOT_FRAMES], draw: (pen, f) => drawRiotVan(pen, f) },
-  { key: 'wanted', frameWidth: 9, frameHeight: 9, frames: [...WANTED_FRAMES], draw: (pen, f) => drawWanted(pen, f) },
+  { key: 'riot', url: 'sprites/vehicles/riot.png', frameWidth: 40, frameHeight: 24, frames: [...RIOT_FRAMES], draw: (pen, f) => drawRiotVan(pen, f) },
+  { key: 'wanted', url: 'sprites/ui/wanted.png', frameWidth: 9, frameHeight: 9, frames: [...WANTED_FRAMES], draw: (pen, f) => drawWanted(pen, f) },
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)
   { key: 'maxine_walk', url: 'sprites/maxine/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_run', url: 'sprites/maxine/run.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
