@@ -486,8 +486,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     centerX: 44,
     body: { w: 40, h: 140 },
     anim: 'monika',
-    hasPickup: false,
-    pickupGrabAt: 0,
+    hasPickup: true,
+    pickupGrabAt: 0.29,
     lowSmash: null,
     canClimb: true,
     hands: {

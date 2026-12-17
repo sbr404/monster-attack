@@ -102,6 +102,9 @@ export const SHEETS: SheetAsset[] = [
   // ---- Kabira (75x126, facing right, feet at y=125): one idle frame + an 8-frame walk; every other action borrows them
   { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: ['f0'], draw: silhouette },
   { key: 'monika_idle', url: 'sprites/monika/idle.png', frameWidth: 96, frameHeight: 152, frames: ['f0'], draw: silhouette },
+  { key: 'monika_walk', url: 'sprites/monika/walk.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
+  { key: 'monika_pickup', url: 'sprites/monika/pickup.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
+  { key: 'monika_eat', url: 'sprites/monika/eat.png', frameWidth: 96, frameHeight: 152, frames: frames(11), draw: silhouette },
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
@@ -351,8 +354,15 @@ export const ANIMS: AnimAsset[] = [
   { key: 'kabira_drink', sheet: 'kabira_idle', frames: ['f0', 'kabira_walk:f0'], frameRate: 3, repeat: 3 },
   { key: 'kabira_climb', sheet: 'kabira_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'kabira_stomp', sheet: 'kabira_walk', frames: ['f1', 'f2', 'f2', 'f4', 'f4', 'f0'], frameRate: 14, repeat: 0 },
-  // Monika (hidden): only her idle so far, every action shows it
-  ...['idle', 'walk', 'jump', 'fall', 'land', 'punch', 'smash', 'pickup', 'reach', 'hold', 'hurt', 'victory', 'eat', 'squeeze', 'drink', 'climb', 'stomp'].map(
+  // Monika (hidden): idle, walk, pickup and eat (the eat sheet also squeezes and drinks); the rest show her idle
+  { key: 'monika_walk', sheet: 'monika_walk', frames: frames(12), frameRate: 12, repeat: -1 },
+  // pickup.png: bends down, the hands lowest on f7 (`pickupGrabAt`), back up
+  { key: 'monika_pickup', sheet: 'monika_pickup', frames: frames(12), frameRate: 24, repeat: 0 },
+  // eat.png: hand up to the mouth (f4-f7), down again; the bite lands on f4
+  { key: 'monika_eat', sheet: 'monika_eat', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9'], frameRate: 18, repeat: 0 },
+  { key: 'monika_squeeze', sheet: 'monika_eat', frames: ['f1', 'f2', 'f1', 'f2', 'f1', 'f2'], frameRate: 14, repeat: 0 },
+  { key: 'monika_drink', sheet: 'monika_eat', frames: ['f3', 'f4', 'f5', 'f5', 'f5', 'f5', 'f5', 'f5', 'f6', 'f7'], frameRate: 6, repeat: 0 },
+  ...['idle', 'jump', 'fall', 'land', 'punch', 'smash', 'reach', 'hold', 'hurt', 'victory', 'climb', 'stomp'].map(
     (a): AnimAsset => ({ key: `monika_${a}`, sheet: 'monika_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
   ),
   // Fernanda: idle / walk only so far (placeholder set)
