@@ -386,8 +386,10 @@ export const ANIMS: AnimAsset[] = [
   // squish quirk: only the first half of the eat (the arm half way to her face), held while the tiny bursts
   { key: 'jasiri_squish', sheet: 'jasiri_eat', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_zap', sheet: 'jasiri_eat', frames: ['f1'], frameRate: 1, repeat: 0 },
-  { key: 'jasiri_squeeze', sheet: 'jasiri_taunt', frames: ['f11', 'f12', 'f13', 'f12', 'f13', 'f12'], frameRate: 14, repeat: 0 },
-  { key: 'jasiri_drink', sheet: 'jasiri_taunt', frames: ['f9', 'f10', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f12', 'f11', 'f12', 'f13', 'f14'], frameRate: 6, repeat: 0 },
+  // squeeze (a car): the arm comes up a little (eat f1 / f2)
+  { key: 'jasiri_squeeze', sheet: 'jasiri_eat', frames: ['f1', 'f2', 'f1', 'f2', 'f1', 'f2'], frameRate: 14, repeat: 0 },
+  // drink (the lab barrel): the eat motion, the barrel held at her mouth for the chug
+  { key: 'jasiri_drink', sheet: 'jasiri_eat', frames: ['f2', 'f3', 'f4', 'f4', 'f4', 'f4', 'f4', 'f4', 'f5', 'f6'], frameRate: 6, repeat: 0 },
   { key: 'jasiri_taunt', sheet: 'jasiri_taunt', frames: frames(9), frameRate: 20, repeat: 0 },
   // laughing pose held for the super-attack wind-up (to be replaced with a flex)
   { key: 'jasiri_laugh', sheet: 'jasiri_taunt', frames: ['f2', 'f3', 'f4', 'f5', 'f4', 'f3'], frameRate: 10, repeat: -1 },
