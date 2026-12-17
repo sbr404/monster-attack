@@ -24,6 +24,21 @@ export const EL_RAILS = [6, 65, 124].map((x) => ({ x, y: 8 }));
 /** The pole in a rail piece starts at this x (piece px): a snapped pole crops the piece there. */
 export const EL_RAIL_POLE = 55;
 
+/** `crushed.png`: the side car squeezed between cars, two 184x60 frames (it swaps to the second on the last squeezes). */
+export const EL_CRUSHED_FRAMES = ['crushed0', 'crushed1'] as const;
+
+/** Placeholder crushed car: a blood-soaked crumple, narrower in the second frame. */
+export function drawElCrushed(pen: Pen, frame: string) {
+  const r = seeded(frame.length * 3 + (frame === 'crushed1' ? 5 : 0));
+  const inset = frame === 'crushed1' ? 22 : 6;
+  const top = frame === 'crushed1' ? 18 : 8;
+  for (let y = top; y < 54 - (top - 8) / 2; y++)
+    for (let x = inset; x < EL_SIDE.w - inset; x++) {
+      if (r() < 0.08) continue;
+      pen.px(x, y, r() < 0.5 ? P.blood : r() < 0.5 ? P.bloodDark : P.steel);
+    }
+}
+
 /** Side car fittings that break as the finger passes them (car px): windows, grab poles, bench seats. */
 /** Each is also where its broken sprite goes (its box in `breaks.png`, top-left at x, y); `at` is its bench / rail piece. */
 export type ElBreak = { kind: 'window' | 'pole' | 'seat'; x: number; y: number; w: number; h: number; at?: number };

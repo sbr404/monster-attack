@@ -173,6 +173,10 @@ in front of everyone; riders' heads stay below its top edge. A snapped pole crop
 sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): five windows (32x19 at y 9) from x 6, 41, 76, 111, 146; the first two
 rails' poles; the three benches.
 
+### `crushed.png`: two 184x60 frames, `crushed0 crushed1`
+The side car squeezed between cars: it swaps to `crushed0` on the first squeeze and `crushed1` on the last ones
+(placed like `side.png`'s main frame; the old procedural fold is commented out in `ElTrain.nextCar`).
+
 ### `breaks.png` (free-form, boxes in `EL_BREAK_RECTS`): `window pole seat`
 Each fitting broken, drawn over the car where the finger passed: the box's top-left goes on the fitting's `x, y`
 in `EL_BREAKS`. Boxes: window 0,0 32x19; pole 32,0 11x35; seat 44,12 41x23. If you move or resize a piece,

@@ -694,7 +694,7 @@ export class ElTrain extends MiniGame {
     for (const r of this.riders) {
       let base = r.on ? EL_SIDE.floor - LANE_LIFT[r.lane] - SHOULDERS : EL_SIDE.floor - LANE_LIFT[r.lane];
       // heads stay below the front railing's top edge (shoulder riders hunch down)
-      base = Math.max(base, EL_RAILS[0].y + Math.ceil(r.s.displayHeight));
+      base = Math.max(base, EL_RAILS[0].y + 1 + Math.ceil(r.s.displayHeight));
       const jig = r.squash > 0.2 ? Math.round(Math.sin(t * 60 + r.u) * r.squash) : 0;
       // panicking: a nervous hop
       const bob = Math.sin(t * 13 + r.ph) > 0.4 ? 1 : 0;
@@ -884,9 +884,34 @@ export class ElTrain extends MiniGame {
     // the whole hand pulls out of the picture (she licks it clean off-screen before the next car)
     scene.tweens.add({ targets: this, tipU: TIP_OUT, duration: 450, ease: 'Quad.In', onUpdate: () => this.placeFinger() });
     this.tipV = 0;
-    // the crunch: the car's art in slices, folded up a little more each squeeze
-    const slices: Phaser.GameObjects.Image[] = [];
+    // the crunch: the car swaps to the crushed art (`crushed.png`: crushed0, then crushed1), jolting each squeeze
     const base = car.getAt(0) as Phaser.GameObjects.Image;
+    let crushed: Phaser.GameObjects.Image | null = null;
+    scene.time.delayedCall(350, () => {
+      if (this.phase !== 'swap') return;
+      base.setVisible(false);
+      // the railing, broken poles and the blood pool go with the old art
+      front.setVisible(false);
+      this.pool?.setVisible(false);
+      // on top of everything in the car (the stains can't follow the crumple)
+      crushed = scene.add.image(this.lu(0), this.lv(0), 'elCrushed', Assets.frame('elCrushed', 'crushed0')).setOrigin(0);
+      car.add(crushed);
+    });
+    for (let k = 1; k <= T.crunches; k++) {
+      scene.time.delayedCall(350 + k * T.crunchGap * 1000, () => {
+        if (this.phase !== 'swap') return;
+        if (k >= T.crunches - 1) crushed?.setFrame(Assets.frame('elCrushed', 'crushed1'));
+        car.setScale(1.06, 0.9);
+        front.setScale(car.scaleX, car.scaleY);
+        scene.tweens.add({ targets: [car, front], scaleX: 1, scaleY: 1, duration: 120, ease: 'Quad.Out' });
+        this.blast(0.6);
+        this.h.fx.bloodFountain(car.x + (Math.random() - 0.5) * 60 * (1 - (k / T.crunches) * (1 - T.crunchTo)), car.y - 10, 500);
+        sfx.play('crunch', { x: car.x });
+        this.juice(0.5 + k * 0.15);
+      });
+    }
+    /* the old crunch (procedural): the car's art in slices, folded up a little more each squeeze
+    const slices: Phaser.GameObjects.Image[] = [];
     const sw = EL_SIDE.w / T.slices;
     scene.time.delayedCall(350, () => {
       if (this.phase !== 'swap') return;
@@ -918,6 +943,7 @@ export class ElTrain extends MiniGame {
         this.juice(0.5 + k * 0.15);
       });
     }
+    */
     const dropAt = 350 + (T.crunches + 1) * T.crunchGap * 1000;
     scene.time.delayedCall(dropAt, () => {
       if (this.phase !== 'swap') return;
