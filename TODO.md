@@ -161,6 +161,30 @@ To replace one with a recording: load the file in Boot and play it under the sam
   it; too much food over too little acid jams the stuffing (burp, gore). Timer; win = a huge burp, loss = indigestion
   facepalm. Score: fans dissolved (ties into FANS LEFT). Buttons not decided yet (stuff / mash). Art: stomach set,
   acid surface / bubbles, stuffing fist (or the close-up fist + civ sprites)
+  - Flow (decided): in level 4 it starts in the middle of the stampede (after she has stomped a few) and ends the level
+    when it's done.
+  - **Step 1, the stomach alone (planned, waiting for the user's go; user is adding sprites / anims first):**
+    - `minigames/StadiumSnack.ts`, started in the test level with F at a temporary marker; the stomach set full-screen
+      for now (the right half later). Art: `public/sprites/stomach/stomach.png` (96x96, drawn 2x on a dark backdrop).
+      Boundaries: `docs/sprite-guides/stomach-boundaries.svg` (viewBox = the PNG's pixels): black path = inner wall
+      (flatten the béziers to a ~60-point polygon; close it off at the gullet and the tail so nothing slips out), red
+      line (51,24)→(57,28) = entry point and direction of the tinies, green line y 75.5 (x 40-64) = lowest acid level.
+    - Controls: mash **A** = feed a gulp of 30 tinies (a few at a time down the entry line); mash **F** = raise the acid.
+      The acid drains faster the more undigested tinies are in the stomach.
+    - Acid: volume → level through a precomputed area-by-height table of the wall polygon; the surface is a spring
+      height field (like El Train's blood pool), sloshing, splash droplets via the particle system, dipped where tinies land.
+    - Tinies: the street civilians at 1x (`people/civs.png`, 8x12, all looks incl. cop / SWAT): `fall` / `held0/1` while
+      dropping in, `panic0/1` floating, tinted greener while dissolving, `flat` (or `fall` on its side) once dead. Each is a
+      small circle: custom verlet solver (no Matter), walls + each other via a grid, a few passes, speed capped; buoyant
+      below the acid surface (bob with the waves); dead ones are heavier, sink and pile on the bottom; settled bodies
+      sleep until the stomach moves or something lands on them. Expect some overlap in the pile (fine, cartoony).
+    - Dead ones then pop very cartoonishly into skulls and bones (El Train scraps `elScraps`: skull / bone), which bob up
+      and fade out, freeing room.
+    - Stomach motion: a semi-rhythmic sway / bob from her movement; the picture moves by whole pixels only, the physics
+      gets it as inertial forces (that's what sloshes acid and bodies). Later: drawn contraction frames (2-3) swapped in.
+    - Tuning `StomachTuning` in `config/minigames.ts` (gulp 30, acid per mash, drain per undigested tiny, dissolve /
+      bone times, sway); update CLAUDE.md, SPRITES.md.
+  - Later steps: the stuffing half (face + fist), timer, jam / burp, win / loss, the level 4 hookup, FANS LEFT.
 - [ ] centerpiece art (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`; all placeholders)
 - [ ] animated backgrounds
 - [x] finale prop: the football stadium at the end of level 4, destroyed in stages like the chemical plant; 10,000 fans pour out
