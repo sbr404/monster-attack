@@ -71,6 +71,9 @@ export class LunchBreak extends MiniGame {
   private tinies: Tiny[] = [];
 
   private face!: Phaser.GameObjects.Image;
+  /** Her chewing close-up (the El Train mouth strip), over the face while she chews; and its flip timer. */
+  private chewer: Phaser.GameObjects.Image | null = null;
+  private chewTimer: Phaser.Time.TimerEvent | null = null;
   private mouth = { x: 0, y: 0 };
   private cursorC = 0;
   private cursorR = 0;
@@ -419,6 +422,32 @@ export class LunchBreak extends MiniGame {
     monster.heal(monster.def.tuning.eatHeal * (t.fat ? 2 : 1));
     const fy = this.face.y;
     scene.tweens.add({ targets: this.face, y: fy + 3, duration: 70, yoyo: true, repeat: 1, onComplete: () => this.face.setY(fy) });
+    this.chew();
+  }
+
+  /** Her chewing close-up (`mouth_<id>`, its mouth on hers) stands in for the face: chomp / open a few times. */
+  private chew() {
+    const { scene, monster } = this.h;
+    const def = monster.def;
+    const key = `mouth_${def.id}`;
+    if (!def.mouth || !scene.textures.exists(key)) return;
+    this.chewTimer?.remove();
+    this.chewer ??= scene.add.image(0, 0, key, 1).setOrigin(0).setDepth(D_FACE);
+    this.chewer.setPosition(Math.round(this.mouth.x - def.mouth.x), Math.round(this.mouth.y - def.mouth.y)).setFrame(1).setVisible(true);
+    this.face.setVisible(false);
+    let k = 1;
+    this.chewTimer = scene.time.addEvent({
+      delay: T.chewMs,
+      repeat: T.chews * 2 - 1,
+      callback: () => {
+        if (!this.chewer) return;
+        this.chewer.setFrame(++k % 2 ? 1 : 0);
+        if (this.chewTimer?.getRepeatCount() === 0) {
+          this.chewer.setVisible(false);
+          this.face.setVisible(true);
+        }
+      },
+    });
   }
 
   // ------------------------------------------------------------------ the office workers
@@ -544,6 +573,9 @@ export class LunchBreak extends MiniGame {
     for (const o of this.props) o.destroy();
     this.props.length = 0;
     this.face?.destroy();
+    this.chewTimer?.remove();
+    this.chewer?.destroy();
+    this.chewer = null;
     this.cursor?.destroy();
     this.reticle?.destroy();
     if (this.set) this.h.destruction.removeStage(this.set);

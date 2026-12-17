@@ -83,7 +83,7 @@ Done: idle (1), flag. Placeholder stats, bio and lines (`monika` sections).
 - [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
 - [x] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng
 - [x] Chewing portraits: the El Train mouth strips (`mouth_<id>`) chew in the eating-streak reaction (open / chomp); giants without one (Kabira, Monika) get their happy face
-- [ ] maybe: the chewing close-up in Lunch Break's bite too
+- [x] the chewing close-up in Lunch Break's bite too (`LunchTuning.chews` / `chewMs`)
 - [x] art: hot dog cart and ice cream truck, Sky High Bar furniture, Lunch Break office set (tongue, teeth)
 - [x] El Train: per-giant side hands (`hands/side.png`: light, dark, Fernanda, Ruòqiáng)
 

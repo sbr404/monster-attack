@@ -156,7 +156,7 @@ src/
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Maxine, Jasiri, Fernanda and Ruòqiáng have their own,
   Kabira borrows Jasiri's; without one, the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
-  portrait (Lunch Break's tongue). Scripted mini-game moments on the street use
+  portrait (Lunch Break's tongue; after each bite her El Train mouth strip chews over the face there, its mouth on `faceMouth`). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)` / `minigameSlam` (Subway Rush's winning leap and slam, `SubwayTuning.slam*`).
 - Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed; it flies past buildings (`spiked`) and only hits the street, people and cars.
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;

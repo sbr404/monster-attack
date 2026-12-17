@@ -134,6 +134,9 @@ export const SkyBarTuning = {
 
 /** Lunch Break: the cutaway office tower (tongue whack-a-mole), see `minigames/LunchBreak.ts`. */
 export const LunchTuning = {
+  /** After a bite her chewing close-up (El Train mouth strip) chomps this many times, a flip every `chewMs` ms. */
+  chews: 3,
+  chewMs: 150,
   /** Only office buildings with at least this many floors (and still standing that high) qualify. */
   minFloors: 6,
   /** Stay this far (px) from subway entrances. */
