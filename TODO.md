@@ -192,7 +192,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   - [ ] spit-take: she bites, pulls a face and spits it out like a shotgun blast through a row of tinies (bad-taste uniforms like cops: "TASTES LIKE DONUTS")
   - [ ] grape stomp: rapid stomps on a crowd build up a pool
   - [ ] butt drop: she plops down on a crowd (big squash, a seat-shaped crater), a flat tiny stuck to her behind; she peels it off and flicks it away
-- [x] the big red band's text is now VT323, one pixel bolder (the band itself: still a flat blood-red band with yellow edges)
+- [x] the big red band's text is now VT323, one pixel bolder on a ribbon (`public/ui/banner.png`)
 - [x] small text in Micro 5 (variable-width bitmap fonts)
 - [ ] check font styles: streamline the shouts and banners (shout plate, red band, title card, judge, comments; maybe
   mini-game calls and fails as comments)

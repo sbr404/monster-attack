@@ -41,6 +41,9 @@ const TUT_Y = 48;
 const TUT_TEXT_W = 96;
 const TUT_PAD = 4;
 
+/** The big banner's ribbon art (`public/ui/banner.png`): size, the plate's middle row, the ends that don't stretch, room beside the text. */
+const BannerArt = { w: 318, h: 71, plateY: 29, ends: 60, pad: 44 };
+
 export class UIScene extends Phaser.Scene {
   private fill!: Phaser.GameObjects.Image;
   private score!: Phaser.GameObjects.BitmapText;
@@ -510,24 +513,23 @@ export class UIScene extends Phaser.Scene {
   /** A huge victory slab: a blood-red band slams across the screen with the text on it. */
   private bigBanner(a: Announcement) {
     const y = 50;
-    const band = this.add
-      .image(0, y - 22, 'ui', Assets.frame('ui', 'hpFrame'))
-      .setOrigin(0)
-      .setDisplaySize(GAME_WIDTH, 44)
-      .setTint(P.blood)
-      .setTintMode(Phaser.TintModes.FILL)
-      .setDepth(BAR_DEPTH + 1);
-    const edge = [y - 24, y + 22].map((ey) =>
-      this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1),
-    );
     // VT323, one pixel bolder (white, tinted); sizes on its pixel grid (a font pixel = size / 11.1),
-    // a step down until it fits the band
+    // a step down until it fits the ribbon at its widest
+    const B = BannerArt;
     let key = '';
     for (const size of [44.4, 33.3, 22.2]) {
       // (no ink outline: it closes the gaps between the bold letters; the drop shadow sets them off the band)
       key = makeLabel(this, a.text, size, P.white, BAND_FONT, true, false);
-      if (this.textures.get(key).getSourceImage().width <= GAME_WIDTH - 16) break;
+      if (this.textures.get(key).getSourceImage().width <= GAME_WIDTH - B.pad * 2) break;
     }
+    // the ribbon (`public/ui/banner.png`): its plate stretches in the middle to fit the text, the ends stay
+    const textW = this.textures.get(key).getSourceImage().width as number;
+    const bw = Math.min(GAME_WIDTH, Math.max(B.w, textW + B.pad * 2));
+    const band = this.add
+      .nineslice(GAME_WIDTH / 2, y - B.plateY, 'banner', undefined, bw, B.h, B.ends, B.ends, 0, 0)
+      .setOrigin(0.5, 0)
+      .setDepth(BAR_DEPTH + 1);
+    const edge: Phaser.GameObjects.GameObject[] = [];
     const shadow = this.add.image(GAME_WIDTH / 2 + 2, y + 2, key).setOrigin(0.5).setScale(2).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1);
     const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
     this.time.delayedCall(60, () => {

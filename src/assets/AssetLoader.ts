@@ -113,6 +113,7 @@ export const Assets = {
       }
     }
     // Apartment Squish: the pointing hand and the fingertip (shared until each giant has her own, `CharacterDef.poke`)
+    scene.load.image('banner', 'ui/banner.png');
     scene.load.image('pokeHand', 'sprites/hands/point.png');
     scene.load.image('pokeFinger', 'sprites/hands/finger.png');
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
