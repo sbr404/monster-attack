@@ -80,24 +80,24 @@ See `docs/sprite-guides/hotdog.png` and `icecream.png`.
 
 ### `police.png` (32x16 cells, 4 columns)
 The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and blue swapped: it flashes between them),
-`flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. See `docs/sprite-guides/police.png`. Officers are a civilian sheet of their own (`people/civ5.png`, 8x12, the civilian
+`flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. See `docs/sprite-guides/police.png`. Officers are a civilian row of their own (`people/civs.png` row 6, `civ5`: the civilian
 frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `public/sprites/ui/wanted.png` (9x9 cells: `star`, `starOff`, `starRed` (ALL OUT); `docs/sprite-guides/wanted.png`).
 
 ### `riot.png` (40x24 cells, 6 columns)
 The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (light bar red / blue), `fire0`, `fire1`
 (the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`. Faces **right**, wheels on
 y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
-civilian sheet `people/civ6.png` (8x12, all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
+civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
 ## People: `public/sprites/people/`
 
-### `civ0.png` … `civ6.png`: 8x12 cells, 13 columns
-One sheet per look: `civ0`-`civ4` civilians, `civ5` police officer, `civ6` SWAT. Frames: `walk0 walk1` (walking),
+### `civs.png`: 8x12 cells, 13 columns, 7 rows
+Everyone in one sheet, a row per look (top to bottom): `civ0`-`civ4` civilians, `civ5` police officer, `civ6` SWAT. Frames (columns): `walk0 walk1` (walking),
 `panic0 panic1` (running, arms up), `held0 held1` (wriggling in a fist), `fall` (tumbling through the air), `flat`
 (squished), `cower0 cower1` (crouched, hands over head), `aim0 aim1` (officers: gun out, `aim1` fires; civilians
 never use them), `headless` (Fernanda's pop: the limp body left in her fist, neck stump on top; she eats it after the
 fountain). `flat` is unused (squished people become the `flatPerson` particle). Face **right**, feet on y=10. Add more looks by adding a colour set to `CIVILIAN_VARIANTS`
-(`art/civilian.ts`) and a sheet. See `docs/sprite-guides/civ.png`.
+(`art/civilian.ts`) and a row at the bottom (the cop and SWAT rows move down: their row is `COP_VARIANT` / `SWAT_VARIANT`). See `docs/sprite-guides/civ.png`.
 
 ## Effects: `public/sprites/effects/`
 

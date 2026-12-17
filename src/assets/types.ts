@@ -22,6 +22,8 @@ export interface SheetAsset {
    * (The procedural fallback still draws a grid of frameWidth x frameHeight cells, from each cell's top-left.)
    */
   rects?: Record<string, readonly [number, number, number, number]>;
+  /** For a `url` sheet that shares its PNG with others: the cell (counted over the whole PNG) its first frame is in. */
+  startFrame?: number;
   /** Columns used when generating the sheet procedurally. */
   columns?: number;
   /** Procedural placeholder painter, called once per frame. */

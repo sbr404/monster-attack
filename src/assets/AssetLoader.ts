@@ -106,7 +106,11 @@ export const Assets = {
     scene.load.font(BAND_FONT, 'fonts/VT323-Regular.ttf', 'truetype');
     for (const s of SHEETS) {
       if (s.url && s.rects) scene.load.image(s.key, s.url);
-      else if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+      else if (s.url) {
+        const start = s.startFrame ?? 0;
+        const part = s.startFrame === undefined ? {} : { startFrame: start, endFrame: start + s.frames.length - 1 };
+        scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight, ...part });
+      }
     }
     // Apartment Squish: the pointing hand and the fingertip (shared until each giant has her own, `CharacterDef.poke`)
     scene.load.image('pokeHand', 'sprites/hands/point.png');

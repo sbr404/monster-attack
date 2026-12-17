@@ -62,7 +62,9 @@ export const SHEETS: SheetAsset[] = [
   ...CIVILIAN_VARIANTS.map(
     (v, i): SheetAsset => ({
       key: `civ${i}`,
-      url: `sprites/people/civ${i}.png`,
+      // all the people in one sheet (`people/civs.png`): a row each, civ0 … civ6
+      url: 'sprites/people/civs.png',
+      startFrame: i * CIVILIAN_FRAMES.length,
       frameWidth: 8,
       frameHeight: 12,
       frames: CIVILIAN_FRAMES,
@@ -70,10 +72,10 @@ export const SHEETS: SheetAsset[] = [
     }),
   ),
   // police officers (a civilian sheet of their own)
-  { key: `civ${COP_VARIANT}`, url: `sprites/people/civ${COP_VARIANT}.png`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
+  { key: `civ${COP_VARIANT}`, url: 'sprites/people/civs.png', startFrame: COP_VARIANT * CIVILIAN_FRAMES.length, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
   { key: 'police', url: 'sprites/vehicles/police.png', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
   { key: 'bighead', url: 'sprites/effects/bighead.png', frameWidth: BIGHEAD_SIZE, frameHeight: BIGHEAD_SIZE, frames: [...BIGHEAD_FRAMES], draw: (pen, f) => drawBigHead(pen, f) },
-  { key: `civ${SWAT_VARIANT}`, url: `sprites/people/civ${SWAT_VARIANT}.png`, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, SWAT) },
+  { key: `civ${SWAT_VARIANT}`, url: 'sprites/people/civs.png', startFrame: SWAT_VARIANT * CIVILIAN_FRAMES.length, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, SWAT) },
   { key: 'riot', url: 'sprites/vehicles/riot.png', frameWidth: 40, frameHeight: 24, frames: [...RIOT_FRAMES], draw: (pen, f) => drawRiotVan(pen, f) },
   { key: 'wanted', url: 'sprites/ui/wanted.png', frameWidth: 9, frameHeight: 9, frames: [...WANTED_FRAMES], draw: (pen, f) => drawWanted(pen, f) },
   // ---- Maxine: real spritesheets (128x128 frames, facing right, feet at y=126)

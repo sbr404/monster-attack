@@ -240,7 +240,7 @@ manifest, the land anim playing out after a landing; Jasiri has her own `stomp.p
 defined, replaces the stiff keel-over on death); measure each
 sheet's feet line and body centre and set `feetY` / `centerX` in `characters.ts`; the palette rule covers our art.
 Particle sheet frames in the "tintable" group must be drawn white (they're tinted at runtime).
-Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck, the rooftop bar's furniture (`props/skybar.png`), the centerpieces (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`), Lunch Break's office set with the tongue and teeth (`props/office.png`) and the subway entrance, the civilians / officers (`people/civ*.png`), the particles and Fernanda's pop head (`effects/`) are user-editable PNGs
+Building tiles, debris, cars, bus (all states), hot dog cart, ice cream truck, the rooftop bar's furniture (`props/skybar.png`), the centerpieces (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`), Lunch Break's office set with the tongue and teeth (`props/office.png`) and the subway entrance, the civilians / officers (`people/civs.png`, a row per look: civ0-4, cop, SWAT; `SheetAsset.startFrame` cuts each row), the particles and Fernanda's pop head (`effects/`) are user-editable PNGs
 (`public/sprites/buildings|vehicles|props|people|effects/`, layout in `docs/SPRITES.md`); their code painters
 are only a fallback. When adding frames to one of those sheets, append them and extend the
 PNG too (regenerate `docs/sprite-guides/`).

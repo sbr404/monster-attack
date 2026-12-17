@@ -83,7 +83,7 @@ Done: idle (1), flag. Placeholder stats, bio and lines (`monika` sections).
 ## People & vehicles
 Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/SPRITES.md`.
 
-- [ ] **civilians** `public/sprites/people/civ0.png`…`civ6.png` (5 civilians, cop, SWAT), 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat cower0 cower1 aim0 aim1 headless`
+- [x] **civilians** `public/sprites/people/civs.png` (one sheet: 5 civilians, cop, SWAT; 8x12, frames: `walk0 walk1 panic0 panic1 held0 held1 fall flat cower0 cower1 aim0 aim1 headless`)
 - [x] **cars** `public/sprites/vehicles/cars.png`, 32x16 per frame: 4 colour rows of two cars + shared wrecks
   (`sedan wagon flat crumpled` / `van compact …` / `pickup suv …` / `taxi cab …`)
 - [ ] cars: optional wheel / bounce frames (driving cars just bob 1px now, a raised copy of the sheet)
@@ -160,12 +160,12 @@ To replace one with a recording: load the file in Boot and play it under the sam
   and lose their nerve after too many kills near them (`PoliceTuning`)
 - [x] dev HUD (period key): giant, attacks, building, police; level, street, performance, cheats
 - [x] police in waves: wanted 1-4 at 10 / 33 / 66 / 75% destroyed, 2 / 8 / 12 / endless cruisers, quiet between waves
-- [ ] police: playtest and tune `PoliceTuning`; repaint the art (`vehicles/police.png` cruiser, `ui/wanted.png` stars, officer sheet `civ5`)
+- [ ] police: playtest and tune `PoliceTuning`; repaint the art (`vehicles/police.png` cruiser, `ui/wanted.png` stars, officer row `civ5`)
 - [x] SWAT (levels 3-4 and the test street): riot vans on top of the police waves (1 / 2 / endless from wanted 2), roof
   turret, armoured (stomps to flatten by power: 1 at 5 stars, 2 at 3-4, 3 at 1-2; eating shakes the driver and gunner out
   into her mouth, then it throws harder than a car); black SWAT officers with helmets and rifles, not squished by walking,
   flank her on both sides, fire bursts, braver (`SwatTuning`)
-- [ ] SWAT: playtest and tune `SwatTuning`; repaint the art (`vehicles/riot.png` van, SWAT officer sheet `civ6`)
+- [ ] SWAT: playtest and tune `SwatTuning`; repaint the art (`vehicles/riot.png` van, SWAT officer row `civ6`)
 - [ ] army (level 4): tanks firing shells, soldiers with rockets
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
