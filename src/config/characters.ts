@@ -210,6 +210,8 @@ export interface CharacterDef {
   hidden?: boolean;
   /** Cutscenes: her pose (`pose` step; default `victory`) and laugh (`laugh` step; default her `laugh` anim, else a bounce). */
   cutPose?: string;
+  /** Her pose when she wins (mini-games, the level outro): an anim suffix, default 'victory' (Maxine: 'laugh'). */
+  winPose?: string;
   cutLaugh?: string;
   /** Mouth on the face portrait (px from its top-left): Lunch Break's tongue comes out of here. */
   faceMouth?: { x: number; y: number };
@@ -241,6 +243,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     centerX: 61,
     body: { w: 28, h: 114 },
     anim: 'maxine',
+    winPose: 'laugh',
     hasPickup: true,
     pickupGrabAt: 0.27,
     // the low punch is a kick (kick.png): the foot sweeps up to knee-high and well out in front

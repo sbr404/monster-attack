@@ -1712,10 +1712,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return !this.locked && !this.dead && this.action === 'none' && this.loco === 'ground' && this.body.blocked.down;
   }
 
-  /** A quick victory pose (mini-game and level wins): her laugh (if she has one, looped), else her victory pose; a line, a little bounce. */
+  /** A quick victory pose (mini-game and level wins): her `winPose` (default victory), a line, a little bounce. */
   victoryPose(seconds = 1.6) {
     this.poseTime = seconds;
-    this.startAction('pose', this.scene.anims.exists(`${this.def.anim}_laugh`) ? 'laugh' : 'victory');
+    const win = this.def.winPose ?? 'victory';
+    this.startAction('pose', this.scene.anims.exists(`${this.def.anim}_${win}`) ? win : 'victory');
     this.squash(0.92, 1.12);
     this.say('win');
   }
