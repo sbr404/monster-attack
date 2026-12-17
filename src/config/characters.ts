@@ -475,6 +475,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'monika',
     hidden: true,
     flag: 'sprites/monika/flag.png',
+    reactions: {
+      gloat: 'sprites/monika/faces/laugh.png',
+      happy: 'sprites/monika/faces/laugh.png',
+      angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png'],
+    },
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
