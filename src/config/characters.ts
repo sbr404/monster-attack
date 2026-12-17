@@ -274,6 +274,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     id: 'ruoqiang',
     skin: 'light',
     sideHand: 3,
+    // El Train finale: her bloody bite (open, chomp), 80x80 frames
+    mouth: { url: 'sprites/ruoqiang/mouth.png', x: 40, y: 54, size: 80 },
     // HUD/bubble font has no accents: the name is RUÒQIÁNG
     name: 'RUOQIANG',
     nameColor: Palette.bloodLight,

@@ -124,7 +124,7 @@ src/
   cars (`elSide`: shell, bench, front railing; `elCrushed` when squeezed between cars), broken fittings (`elBreaks`), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
   the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
   and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
-  open / chomp strip, `mouth_<id>`; Maxine's, Jasiri's and Fernanda's `public/sprites/<id>/mouth.png`), else the face portrait (lifted so its mouth sits at `ElTrainTuning.povMouthY`); the hand from the side
+  open / chomp strip, `mouth_<id>`; Maxine's, Jasiri's, Fernanda's and Ruòqiáng's `public/sprites/<id>/mouth.png`), else the face portrait (lifted so its mouth sits at `ElTrainTuning.povMouthY`); the hand from the side
   is `public/sprites/hands/side.png` (121x67 frames, sets of three: light, dark, Fernanda, Ruòqiáng; `CharacterDef.sideHand`, else by `skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool); gibs and bones just fall out of the picture (no floor; a floor below the street kills them), and

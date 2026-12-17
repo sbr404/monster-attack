@@ -76,7 +76,7 @@ Done: idle (1), flag. Placeholder stats, bio and lines (`monika` sections).
 - [ ] campaign map: a little chibi version of each giant standing on the current level node (replaces the pin marker; art per giant)
 
 - [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
-- [ ] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng (Maxine, Jasiri and Fernanda have one)
+- [x] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng
 - [ ] Chewing portraits for every giant (face close-ups mid-chew, e.g. for Lunch Break's bite and the eating reactions)
 - [x] art: hot dog cart and ice cream truck, Sky High Bar furniture, Lunch Break office set (tongue, teeth)
 - [x] El Train: per-giant side hands (`hands/side.png`: light, dark, Fernanda, Ruòqiáng)
