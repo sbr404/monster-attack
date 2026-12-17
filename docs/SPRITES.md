@@ -221,6 +221,8 @@ through the hole; set `mouth: { url, x, y, size? }` in `characters.ts` (x / y = 
 - `public/sprites/fernanda/punch.png`: 8 frames 96x124 (`fernanda_punchseq`; the punch plays f3-7, f5 the jab). Wider
   than her 70-wide frame: the extra 26 px are split evenly (her body centre at x=46), `Monster.updateDisplayOrigin`
   keeps her in place. Any sheet may be wider this way (no `handFrames` for those).
+- `public/sprites/maxine/stomp.png`: 9 frames 128x128 (`maxine_stomp`: weight shift f0-4, knee up f5-6, the foot comes down on f7
+  at `CharacterDef.stompHit.at`, recover f8; `maxine_stomp_quick` f7-f8 for mini-games). Same feet line as `idle.png`.
 - `public/sprites/maxine/tear.png`: 13 frames 128x128 (`maxine_tear`; f4-7 the grip, f8 the tear). Same feet line as `idle.png`.
 - `public/sprites/fernanda/eat.png`: 8 frames 70x124 (`fernanda_eatseq`): f0 idle, f1-2 the hand comes up, f3-5 at
   her mouth, f6-7 back out. Her eat, the bubble's bite and (f0 / f7) the pop's squeeze; hand per frame in `handFrames`.

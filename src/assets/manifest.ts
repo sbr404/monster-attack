@@ -89,6 +89,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
   { key: 'maxine_jumpseq', url: 'sprites/maxine/jump.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
+  { key: 'maxine_stompseq', url: 'sprites/maxine/stomp.png', frameWidth: 128, frameHeight: 128, frames: frames(9), draw: silhouette },
   { key: 'maxine_stance', url: 'sprites/maxine/stance.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // the tear quirk: arms cross over the chest (grip), fists part (the tear, f8), back to the stance
   { key: 'maxine_facepalmseq', url: 'sprites/maxine/facepalm.png', frameWidth: 128, frameHeight: 128, frames: frames(14), draw: silhouette },
@@ -406,8 +407,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'jasiri_climb', sheet: 'jasiri_walk', frames: ['f1', 'f5'], frameRate: 4, repeat: -1 },
   { key: 'monster_drink', sheet: 'monster', frames: ['eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1', 'eat0', 'eat1'], frameRate: 6, repeat: 0 },
-  // stomp placeholders (raise a leg = walk stride, come down = crouch)
-  { key: 'maxine_stomp', sheet: 'maxine_walk', frames: ['f1', 'f2', 'f2', 'maxine_pickup:f2', 'maxine_pickup:f2', 'f0'], frameRate: 14, repeat: 0 },
+  // stomp.png: weight shift (0-4), knee up (5-6), the foot comes down on frame 7 (0.39 s in, `stompHit`), recover (8)
+  { key: 'maxine_stomp', sheet: 'maxine_stompseq', frames: frames(9), frameRate: 18, repeat: 0 },
+  { key: 'maxine_stomp_quick', sheet: 'maxine_stompseq', frames: ['f7', 'f7', 'f8', 'f8', 'f0'], frameRate: 18, repeat: 0 },
   // stomp.png: knee up (1-3), the foot comes down on frame 4 (the impact, 0.22 s in), squat and recover (5-7)
   { key: 'jasiri_stomp', sheet: 'jasiri_stompseq', frames: [...EIGHT], frameRate: 18, repeat: 0 },
   // mini-game stomps: the foot comes down right away (from the knee up)

@@ -448,8 +448,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private updateMega(dt: number) {
     if (this.mega <= 0) return;
     if (this.giga > 0) {
-      // the Giga glow: steady, she's past flickering
-      if (!this.isTinted) this.setTint(P.monsterLight).setTintMode(Phaser.TintModes.MULTIPLY);
+      // no glow at Giga size: just her
+      if (this.isTinted) this.clearTint();
       return;
     }
     this.mega -= dt;
@@ -1108,13 +1108,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (t >= this.poseTime) this.action = 'none';
         break;
       case 'stomp':
-        if (t >= 0.06 && t - this.lastDt < 0.06 && !this.locked) {
+        const hitAt = this.def.stompHit?.at ?? 0.22;
+        const wooshAt = Math.max(0.06, hitAt - 0.16);
+        if (t >= wooshAt && t - this.lastDt < wooshAt && !this.locked) {
           this.sfx?.play('woosh', { x: this.x, rate: 1.2 });
           const f = this.stompFoot();
           this.d.popups.word('woosh', f.x - this.facing * 8, f.y - 30 * this.size);
         }
-        if (fire(0.22)) this.stompImpact();
-        if (t >= 0.45) this.action = 'none';
+        if (fire(hitAt)) this.stompImpact();
+        if (t >= (this.def.stompHit?.end ?? 0.45)) this.action = 'none';
         break;
       case 'super': {
         const kind = this.def.superAttack.kind;

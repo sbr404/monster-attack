@@ -160,6 +160,8 @@ export interface CharacterDef {
   lowSmash: ReachBox | null;
   /** The low hit's timing (s): when it lands and when the move ends; default a quick jab (0.1 / 0.26). */
   lowHit?: { at: number; end: number };
+  /** Stomp timing (s): when the foot comes down and when the stomp is over (default 0.22 / 0.45). */
+  stompHit?: { at: number; end: number };
   canClimb: boolean;
   /** Where things are held, frame space. */
   hands: { hold: FramePoint; walk: FramePoint; mouth: FramePoint; squeeze: FramePoint; ground: FramePoint };
@@ -249,6 +251,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // the low punch is a kick (kick.png): the foot sweeps up to knee-high and well out in front
     lowSmash: { dx: 4, w: 42, low: -2, high: 70 },
     lowHit: { at: 0.17, end: 0.5 },
+    stompHit: { at: 0.39, end: 0.6 },
     canClimb: true,
     hands: {
       hold: { x: 92, y: 38 },
