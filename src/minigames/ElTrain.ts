@@ -692,7 +692,9 @@ export class ElTrain extends MiniGame {
   private placeRiders() {
     const t = this.time;
     for (const r of this.riders) {
-      const base = r.on ? EL_SIDE.floor - LANE_LIFT[r.lane] - SHOULDERS : EL_SIDE.floor - LANE_LIFT[r.lane];
+      let base = r.on ? EL_SIDE.floor - LANE_LIFT[r.lane] - SHOULDERS : EL_SIDE.floor - LANE_LIFT[r.lane];
+      // heads stay below the front railing's top edge (shoulder riders hunch down)
+      base = Math.max(base, EL_RAILS[0].y + Math.ceil(r.s.displayHeight));
       const jig = r.squash > 0.2 ? Math.round(Math.sin(t * 60 + r.u) * r.squash) : 0;
       // panicking: a nervous hop
       const bob = Math.sin(t * 13 + r.ph) > 0.4 ? 1 : 0;

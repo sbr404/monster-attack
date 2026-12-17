@@ -20,7 +20,7 @@ export const EL_SIDE_FRAMES = ['main', 'bench', 'rail'] as const;
 export const EL_SIDE_RECTS = { main: [0, 0, 184, 60], bench: [12, 87, 40, 21], rail: [0, 128, 59, 40] } as const;
 /** Where the pieces go (car px, top-left): benches against the back wall (behind the riders), the railing in front of everyone. */
 export const EL_BENCHES = [15, 74, 133].map((x) => ({ x, y: 27 }));
-export const EL_RAILS = [6, 65, 124].map((x) => ({ x, y: 9 }));
+export const EL_RAILS = [6, 65, 124].map((x) => ({ x, y: 8 }));
 /** The pole in a rail piece starts at this x (piece px): a snapped pole crops the piece there. */
 export const EL_RAIL_POLE = 55;
 

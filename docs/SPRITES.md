@@ -168,8 +168,8 @@ dark skin, Fernanda, Ruòqiáng (`CharacterDef.sideHand`, else light or dark by 
 The car cut open from the side (stages 1 and 2), in three layers. Boxes: main 0,0 184x60 (the shell: back wall with
 windows, floor (top at y 48), bogies; the far (left) end closed, the right end open above y 20, where the finger comes
 in); bench 12,87 40x21; rail 0,128 59x40 (ceiling rail, handles and a pole at its right end, x 55-58). Placed in car px
-(`EL_BENCHES`, `EL_RAILS`): the bench 3x at x 15, 74, 133 (y 27), behind the riders; the rail 3x at x 6, 65, 124 (y 9),
-in front of everyone. A snapped pole crops its rail piece at x 55; a split seat hides its bench. The fittings that break
+(`EL_BENCHES`, `EL_RAILS`): the bench 3x at x 15, 74, 133 (y 27), behind the riders; the rail 3x at x 6, 65, 124 (y 8),
+in front of everyone; riders' heads stay below its top edge. A snapped pole crops its rail piece at x 55; a split seat hides its bench. The fittings that break
 sit at `EL_BREAKS` (`src/assets/art/eltrain.ts`): five windows (32x19 at y 9) from x 6, 41, 76, 111, 146; the first two
 rails' poles; the three benches.
 
