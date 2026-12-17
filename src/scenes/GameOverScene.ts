@@ -23,7 +23,7 @@ export class GameOverScene extends Phaser.Scene {
     this.add.rectangle(0, 72, GAME_WIDTH, 76, P.ink, 0.85).setOrigin(0);
     this.add.bitmapText(GAME_WIDTH / 2, 82, 'font', `${data.name ?? 'THE GIANT'} STARVED`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.bloodLight);
     this.add.bitmapText(GAME_WIDTH / 2, 104, 'font', `SCORE ${data.score ?? 0}`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
-    this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `KILLED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
+    this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
     const prompt = this.add.bitmapText(GAME_WIDTH / 2, 134, 'font', 'ENTER: TRY AGAIN    ESC: MAP').setOrigin(0.5, 0).setLetterSpacing(-1);
     this.time.addEvent({ delay: 400, loop: true, callback: () => prompt.setVisible(!prompt.visible) });
     this.time.delayedCall(600, () => (this.ready = true));

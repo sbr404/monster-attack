@@ -146,4 +146,4 @@ export function drawDebris(pen: Pen, frame: string) {
   pen.outline(P.ink);
 }
 
-export const UI_FRAMES = ['hpFrame', 'hpFill', 'hpFillLow'] as const;
+export const UI_FRAMES = ['hpFrame', 'hpFill', 'hpFillLow', 'spFill'] as const;

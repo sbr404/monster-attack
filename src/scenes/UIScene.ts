@@ -20,6 +20,9 @@ import { TutorialTuning } from '../config/game';
 
 const DEV_KEY = 'monster-attack.devhud';
 const DEV_Y = 52;
+/** Top-left HUD: the HP bar's top, and where the bars start (after the HP / SP labels). */
+const HP_Y = 4;
+const BAR_X = 18;
 const DEV_DEPTH = 1000;
 
 /** HUD overlay: HP bar, score and kill / eaten counters. Runs on its own camera, so it never shakes. */
@@ -53,6 +56,8 @@ export class UIScene extends Phaser.Scene {
   private wantedStars: Phaser.GameObjects.Image[] = [];
   private cityText!: Phaser.GameObjects.BitmapText;
   private superText!: Phaser.GameObjects.BitmapText;
+  private spFill!: Phaser.GameObjects.Image;
+  private pts!: Phaser.GameObjects.BitmapText;
   private maxHp = 100;
   private debug!: Phaser.GameObjects.BitmapText;
   private comboText!: Phaser.GameObjects.BitmapText;
@@ -87,20 +92,27 @@ export class UIScene extends Phaser.Scene {
     this.pads = [];
     this.stats = [];
     this.shownScore = 0;
-    this.add.image(6, 12, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
-    this.fill = this.add.image(8, 14, 'ui', Assets.frame('ui', 'hpFill')).setOrigin(0);
+    // HP and SP (super) bars, labelled, 1px apart
+    const label = (y: number, t: string) => this.add.bitmapText(6, y, 'font', t).setLetterSpacing(-1).setTint(P.silver);
+    label(HP_Y, 'HP');
+    label(HP_Y + 9, 'SP');
+    this.add.image(BAR_X, HP_Y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
+    this.fill = this.add.image(BAR_X + 2, HP_Y + 2, 'ui', Assets.frame('ui', 'hpFill')).setOrigin(0);
+    this.add.image(BAR_X, HP_Y + 9, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
+    this.spFill = this.add.image(BAR_X + 2, HP_Y + 11, 'ui', Assets.frame('ui', 'spFill')).setOrigin(0);
     const def = getCharacter(this.registry.get('character'));
     this.maxHp = def.tuning.maxHp;
-    this.add.bitmapText(6, 4, 'font', def.name).setLetterSpacing(-1).setTint(def.nameColor);
     this.score = this.add.bitmapText(GAME_WIDTH - 6, 4, 'font', '0').setOrigin(1, 0).setLetterSpacing(-1).setScale(2);
-    this.superText = this.add.bitmapText(6, 22, 'font', '').setLetterSpacing(-1);
-    this.cityText = this.add.bitmapText(6, 31, 'font', '').setLetterSpacing(-1).setTint(P.silver);
+    this.pts = this.add.bitmapText(0, 10, 'font', 'PTS').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);
+    // full: PRESS Q blinks after the SP bar
+    this.superText = this.add.bitmapText(BAR_X + 76, HP_Y + 9, 'font', '').setLetterSpacing(-1);
+    this.cityText = this.add.bitmapText(6, 23, 'font', '').setLetterSpacing(-1).setTint(P.silver);
     this.counts = this.add.bitmapText(GAME_WIDTH - 6, 21, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.bloodLight);
     this.comboText = this.add.bitmapText(GAME_WIDTH - 6, 30, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.yellow);
     this.comboBar = this.add.image(GAME_WIDTH - 6, 39, 'ui', Assets.frame('ui', 'hpFillLow')).setOrigin(1, 0).setScale(0.5, 0.5);
     // wanted level (police): three stars under the city line, only on streets with police
-    this.wantedText = this.add.bitmapText(6, 40, 'font', 'WANTED').setLetterSpacing(-1).setTint(P.silver);
-    this.wantedStars = [0, 1, 2].map((i) => this.add.image(34 + i * 10, 39, 'wanted', Assets.frame('wanted', 'starOff')).setOrigin(0));
+    this.wantedText = this.add.bitmapText(6, 32, 'font', 'WANTED').setLetterSpacing(-1).setTint(P.silver);
+    this.wantedStars = [0, 1, 2].map((i) => this.add.image(34 + i * 10, 31, 'wanted', Assets.frame('wanted', 'starOff')).setOrigin(0));
     this.stats = [...this.children.list];
     // letterbox bars (registry 'cinematic': true in mini-games, 'cut' in cutscenes, which get taller bars)
     for (const y of [0, GAME_HEIGHT - CINE_BAR]) {
@@ -187,16 +199,14 @@ export class UIScene extends Phaser.Scene {
     const target: number = this.registry.get('score') ?? 0;
     if (this.shownScore < target) this.shownScore = Math.min(target, this.shownScore + Math.max(1, Math.ceil((target - this.shownScore) * 0.15)));
     this.score.setText(String(this.shownScore));
+    this.pts.setX(this.score.x - this.score.width - 3);
 
     const sc: number = this.registry.get('super') ?? 0;
     const sm: number = this.registry.get('superMax') ?? 1;
-    if (sc >= sm) {
-      this.superText.setText('SUPER READY! PRESS Q').setTint(P.yellow);
-      this.superText.setVisible(Math.floor(this.time.now / 250) % 2 === 0);
-    } else {
-      const bars = Math.floor((sc / sm) * 10);
-      this.superText.setText(`SUPER ${'#'.repeat(bars)}${'-'.repeat(10 - bars)}`).setTint(P.silver).setVisible(true);
-    }
+    const full = sc >= sm;
+    const blink = Math.floor(this.time.now / 250) % 2 === 0;
+    this.spFill.setCrop(0, 0, Math.round(68 * Math.min(1, sc / sm)), 4).setVisible(!full || blink);
+    this.superText.setText(full ? 'PRESS Q!' : '').setTint(P.yellow).setVisible(blink);
     const combo: number = this.registry.get('combo') ?? 0;
     const ct: number = this.registry.get('comboT') ?? 0;
     this.comboText.setText(combo >= 3 ? `COMBO X${combo}` : '');
@@ -229,7 +239,7 @@ export class UIScene extends Phaser.Scene {
     const fans = this.registry.get('fansLeft');
     if (typeof fans === 'number') this.cityText.setText(`FANS LEFT: ${fans}`);
     else this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
-    this.counts.setText(`KILLED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
+    this.counts.setText(`SMASHED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');
   }
 
@@ -415,14 +425,14 @@ export class UIScene extends Phaser.Scene {
     bar(0, GAME_WIDTH, 1, P.bloodLight).setDepth(1);
     this.tickerText = this.add.bitmapText(GAME_WIDTH, y + 2, 'font', '').setLetterSpacing(-1).setDepth(2);
     this.tickerTagBg = bar(0, 1, TICKER_H, P.blood).setDepth(3);
-    this.tickerTag = this.add.bitmapText(3, y + 2, 'font', 'NEWS').setLetterSpacing(-1).setDepth(4);
+    this.tickerTag = this.add.bitmapText(3, y + 2, 'font', 'GTS NEWS').setLetterSpacing(-1).setDepth(4);
     this.setTag(false);
     this.nextHeadline();
   }
 
   private setTag(breaking: boolean) {
     this.tickerBreaking = breaking;
-    this.tickerTag.setText(breaking ? 'BREAKING' : 'NEWS');
+    this.tickerTag.setText(breaking ? 'BREAKING' : 'GTS NEWS');
     this.tickerTagBg.setDisplaySize(this.tickerTag.width + 6, TICKER_H);
   }
 

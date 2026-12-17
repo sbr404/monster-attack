@@ -209,7 +209,7 @@ export const SHEETS: SheetAsset[] = [
       if (f === 'hpFrame') {
         pen.rect(0, 0, 72, 8, P.ink).rect(1, 1, 70, 6, P.white).rect(2, 2, 68, 4, P.night);
       } else {
-        const [c, hi] = f === 'hpFill' ? [P.monster, P.monsterLight] : [P.blood, P.bloodLight];
+        const [c, hi] = f === 'hpFill' ? [P.monster, P.monsterLight] : f === 'spFill' ? [P.orange, P.yellow] : [P.blood, P.bloodLight];
         pen.rect(0, 0, 68, 4, c).hline(0, 0, 68, hi);
       }
     },

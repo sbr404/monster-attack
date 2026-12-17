@@ -12,7 +12,7 @@ import { pixelView } from '../systems/View';
 /** The stat rows, in order (shared with the end screen). */
 export const RESULT_ROWS: [string, ResultKey][] = [
   ['SCORE', 'score'],
-  ['KILLED', 'kills'],
+  ['SMASHED', 'kills'],
   ['EATEN', 'eaten'],
   ['BUILDINGS LEVELED', 'leveled'],
   ['CARS WRECKED', 'wrecked'],
