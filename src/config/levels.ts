@@ -751,4 +751,4 @@ export function getLevel(id: number): LevelDef {
  * The campaign map's background (384x216 PNG in `public/`, e.g. 'sprites/map/map.png').
  * null: a placeholder is drawn. Move the nodes with each level's `map` to match the art.
  */
-export const MAP_IMAGE: string | null = null;
+export const MAP_IMAGE: string | null = 'ui/map.png';

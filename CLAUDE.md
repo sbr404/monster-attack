@@ -59,7 +59,7 @@ src/
   losing: GameOver (Enter retry, Esc map). `TEST_LEVEL` (id 0, `test: true`; V on the title screen) lines up every
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
-  `wrecked`, `minigame`). The map background is a placeholder until `MAP_IMAGE` is set (384x216 PNG; the bottom 44 px sit
+  `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
   under the info panel). Title → Select (`SelectScene`: the line-up, her framed face with her flag pinned to it (`CharacterDef.flag`, 30x20 `public/sprites/<id>/flag.png`, drawn half size), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
