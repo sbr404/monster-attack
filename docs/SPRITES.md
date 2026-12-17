@@ -177,6 +177,11 @@ rails' poles; the three benches.
 The side car squeezed between cars: it swaps to `crushed0` on the first squeeze and `crushed1` on the last ones
 (placed like `side.png`'s main frame; the old procedural fold is commented out in `ElTrain.nextCar`).
 
+### `scraps.png`: 8x8 cells, `scrap0` … `scrap5`
+Scraps of clothes that stick to the finger. Draw them **white**: each is tinted to a rider's shirt / trousers / coat colour
+(`SCRAP_COLORS` in `ElTrain.ts`) and tilted up to ±30°. Keep each inside its cell; add frames by appending cells and
+names to `EL_SCRAP_FRAMES`.
+
 ### `breaks.png` (free-form, boxes in `EL_BREAK_RECTS`): `window pole seat`
 Each fitting broken, drawn over the car where the finger passed: the box's top-left goes on the fitting's `x, y`
 in `EL_BREAKS`. Boxes: window 0,0 32x19; pole 32,0 11x35; seat 44,12 41x23. If you move or resize a piece,

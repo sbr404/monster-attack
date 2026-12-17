@@ -227,6 +227,15 @@ export function drawElPov(pen: Pen) {
 }
 
 /** Her mouth wide open (drawn over the 3x portrait), and closing on a gulp. */
+/** Scraps of clothes on the finger (`scraps.png`, 8x8 cells): drawn white, tinted to the riders' colours. */
+export const EL_SCRAP_FRAMES = ['scrap0', 'scrap1', 'scrap2', 'scrap3', 'scrap4', 'scrap5'] as const;
+
+/** Placeholder scrap: a small torn white patch. */
+export function drawElScrap(pen: Pen, frame: string) {
+  const r = seeded(frame.charCodeAt(5) * 13);
+  for (let y = 2; y < 6; y++) for (let x = 1; x < 7; x++) if (r() < 0.75) pen.px(x, y, P.white);
+}
+
 export function drawElMaw(pen: Pen, frame: string) {
   const open = frame === 'open';
   const ry = open ? 15 : 6;

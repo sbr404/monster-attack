@@ -121,7 +121,7 @@ src/
 - El Train: `LevelDef.eltrain` x positions place an `entities/ElStation` (pillars, deck and a three-car `train`
   container from the `elStation` sheet, used for the cinematic moments); F starts `minigames/ElTrain`. All its art is
   in `public/sprites/eltrain/` (layout in `docs/SPRITES.md`; painters in `art/eltrain.ts` are the fallback): side-cut
-  cars (`elSide`: shell, bench, front railing; `elCrushed` when squeezed between cars), broken fittings (`elBreaks`), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
+  cars (`elSide`: shell, bench, front railing; `elCrushed` when squeezed between cars), broken fittings (`elBreaks`), cloth scraps on the finger (`elScraps`, white, tinted), riders (`riders.png`, 128x128 people shrunk at load to `elRiders<n>`),
   the finale's inside view (`elPov`, `public/sprites/eltrain/pov.png`, hole = transparent; grip spots `EL_POV_GRIPS`)
   and the fallback mouth (`elMaw`) from `art/eltrain.ts`; her face through the hole is `CharacterDef.mouth` (64x64
   open / chomp strip, `mouth_<id>`; Maxine's, Jasiri's, Fernanda's and Ruòqiáng's `public/sprites/<id>/mouth.png`), else the face portrait (lifted so its mouth sits at `ElTrainTuning.povMouthY`); the hand from the side
