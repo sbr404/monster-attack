@@ -499,11 +499,16 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowHit: { at: 0.25, end: 0.5 },
     canClimb: true,
     hands: {
-      hold: { x: 82, y: 42 },
-      walk: { x: 70, y: 62 },
+      hold: { x: 84, y: 37 },
+      walk: { x: 84, y: 40 },
       mouth: { x: 50, y: 30 },
       squeeze: { x: 72, y: 46 },
       ground: { x: 60, y: 140 },
+    },
+    // the raised hand's pinch (fingertips + 6 px) per frame: the held tiny or car follows it
+    handFrames: {
+      monika_idle: [{ x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 38 }],
+      monika_walk: [{ x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 39 }, { x: 84, y: 40 }, { x: 84, y: 40 }, { x: 84, y: 40 }, { x: 84, y: 42 }, { x: 84, y: 41 }, { x: 84, y: 40 }, { x: 84, y: 39 }, { x: 84, y: 40 }, { x: 84, y: 40 }],
     },
     punch: { dx: 10, w: 34, low: 64, high: 116 },
     grabGround: { dx: 6, w: 38, low: -4, high: 34 },

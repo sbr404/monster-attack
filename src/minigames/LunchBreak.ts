@@ -591,7 +591,7 @@ export class LunchBreak extends MiniGame {
     this.strike();
     const b = this.building;
     monster.faceToward(b.x + b.width / 2 + (monster.x === b.x + b.width / 2 ? 1 : 0));
-    let t = T.strike + 0.15;
+    let t = T.strike + 0.15 + T.winWait;
     const at = (s: number, fn: () => void) => scene.time.delayedCall(s * 1000, () => !monster.dead && fn());
 
     // reach in through the empty window frames

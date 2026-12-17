@@ -134,6 +134,8 @@ export const SkyBarTuning = {
 
 /** Lunch Break: the cutaway office tower (tongue whack-a-mole), see `minigames/LunchBreak.ts`. */
 export const LunchTuning = {
+  /** Seconds to wait after winning before she reaches in for the fistful. */
+  winWait: 1,
   /** After a bite her chewing close-up (El Train mouth strip) chomps this many times, a flip every `chewMs` ms. */
   chews: 3,
   chewMs: 150,

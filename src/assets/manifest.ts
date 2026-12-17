@@ -376,7 +376,9 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monika_punch', sheet: 'monika_punchseq', frames: ['f4', 'f5', 'f6', 'f6', 'f6', 'f7'], frameRate: 30, repeat: 0 },
   // stomp: the kick's knee comes up (f2-f4), the foot goes down (f6, the impact at 0.22 s), back (f7, f0)
   { key: 'monika_stomp', sheet: 'monika_kick', frames: ['f2', 'f3', 'f4', 'f4', 'f6', 'f7', 'f0'], frameRate: 18, repeat: 0 },
-  ...['reach', 'hold', 'hurt', 'victory', 'climb'].map(
+  // holding something while standing still: her idle
+  { key: 'monika_hold', sheet: 'monika_idle', frames: pingPong(8), frameRate: 8, repeat: -1 },
+  ...['reach', 'hurt', 'victory', 'climb'].map(
     (a): AnimAsset => ({ key: `monika_${a}`, sheet: 'monika_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
   ),
   // Fernanda: idle / walk only so far (placeholder set)

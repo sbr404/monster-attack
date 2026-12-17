@@ -222,8 +222,8 @@ export class UIScene extends Phaser.Scene {
     for (const b of this.bars) b.setDisplaySize(GAME_WIDTH, Math.max(1, Math.round(this.barH)));
     this.bars[0].setVisible(bh > 0).setY(bh - Math.round(this.barH));
     this.bars[1].setVisible(bh > 0).setY(GAME_HEIGHT - bh);
-    // cutscenes: the stats step aside so the bars read as a letterbox
-    this.statsA = Phaser.Math.Clamp(this.statsA + ((cut ? -1 : 1) * dts) / CINE_SLIDE, 0, 1);
+    // cutscenes and mini-games: the stats step aside so the bars read as a letterbox
+    this.statsA = Phaser.Math.Clamp(this.statsA + ((cine ? -1 : 1) * dts) / CINE_SLIDE, 0, 1);
     for (const o of this.stats) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha?.(this.statsA);
     this.updateMiniHud();
     this.updateTutorial(dts);
