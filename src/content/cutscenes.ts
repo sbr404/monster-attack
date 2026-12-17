@@ -10,7 +10,7 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
   'intro-1': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.6 },
-    { do: 'shake', s: 0.6 },
+    /**{ do: 'shake', s: 0.6 },*/
     { do: 'walk', dir: 1, s: 2 },
     { do: 'pose', s: 1.0 },
     { do: 'say', line: 'intro1a', s: 1.3 },
