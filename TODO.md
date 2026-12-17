@@ -58,7 +58,7 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
-- [ ] everything but idle (1), walk (8), flag, face (`face.png`, the portrait cropped to 96x88) and reaction faces (laugh, grin, smile, shout); fist
+- [ ] everything but idle (12), walk (8), flag, face (`face.png`, the portrait cropped to 96x88) and reaction faces (laugh, grin, smile, shout); fist
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)

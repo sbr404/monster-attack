@@ -100,7 +100,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/mouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // ---- Kabira (75x126, facing right, feet at y=125): one idle frame + an 8-frame walk; every other action borrows them
-  { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: ['f0'], draw: silhouette },
+  { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: frames(12), draw: silhouette },
   { key: 'monika_idle', url: 'sprites/monika/idle.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_kick', url: 'sprites/monika/kick.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_punchseq', url: 'sprites/monika/punch.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
@@ -343,7 +343,7 @@ export const ANIMS: AnimAsset[] = [
   { key: 'ruoqiang_chew', sheet: 'ruoqiang_mouth', frames: ['f3', 'f4', 'f5', 'f4'], frameRate: 8, repeat: -1 },
   { key: 'ruoqiang_fidget', sheet: 'ruoqiang_mouth', frames: [...EIGHT], frameRate: 7, repeat: 0 },
   // Kabira: idle / walk only so far (placeholder set)
-  { key: 'kabira_idle', sheet: 'kabira_idle', frames: ['f0'], frameRate: 1, repeat: -1 },
+  { key: 'kabira_idle', sheet: 'kabira_idle', frames: frames(12), frameRate: 8, repeat: -1 },
   { key: 'kabira_walk', sheet: 'kabira_walk', frames: [...EIGHT], frameRate: 9, repeat: -1 },
   { key: 'kabira_jump', sheet: 'kabira_walk', frames: ['f2'], frameRate: 1, repeat: 0 },
   { key: 'kabira_fall', sheet: 'kabira_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
