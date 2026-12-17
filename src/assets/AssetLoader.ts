@@ -1,9 +1,9 @@
 import * as Phaser from 'phaser';
 import { ANIMS, SHEETS } from './manifest';
 import { Pen } from './Pen';
-import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS } from './art/font';
+import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, fontAdvance } from './art/font';
 import type { SheetAsset } from './types';
-import { SHOUT_FONT } from './art/shout';
+import { BAND_FONT, SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
 import { Palette } from '../config/palette';
 import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
@@ -103,6 +103,7 @@ export const Assets = {
   /** Queue real spritesheets (those with a `url`). */
   preload(scene: Phaser.Scene) {
     scene.load.font(SHOUT_FONT, 'fonts/Anton-Regular.ttf', 'truetype');
+    scene.load.font(BAND_FONT, 'fonts/VT323-Regular.ttf', 'truetype');
     for (const s of SHEETS) {
       if (s.url && s.rects) scene.load.image(s.key, s.url);
       else if (s.url) scene.load.spritesheet(s.key, s.url, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
@@ -181,17 +182,26 @@ export const Assets = {
     }
     for (const key of ['font', 'fontInk', 'fontPlain']) {
       if (scene.cache.bitmapFont.exists(key)) continue;
-      scene.cache.bitmapFont.add(
-        key,
-        Phaser.GameObjects.RetroFont.Parse(scene, {
+      const font = Phaser.GameObjects.RetroFont.Parse(scene, {
           image: key,
           width: FONT_CELL_W,
           height: FONT_CELL_H,
           chars: FONT_CHARS,
           charsPerRow: FONT_CHARS.length,
           lineSpacing: 1,
-        }),
-      );
+        });
+      // variable-width: each letter is cut to its own width (cells are left-aligned) and moves on by it
+      // (Parse returns { data, texture, frame }, not the BitmapFontData its type says)
+      const chars = (font as unknown as { data: Phaser.Types.GameObjects.BitmapText.BitmapFontData }).data.chars;
+      for (const ch of FONT_CHARS) {
+        const c = chars[ch.charCodeAt(0)] as Phaser.Types.GameObjects.BitmapText.BitmapFontCharacterData & { xAdvance: number };
+        const w = fontAdvance(ch);
+        c.u1 = c.u0 + ((c.u1 - c.u0) * w) / c.width;
+        c.width = w;
+        c.centerX = Math.floor(w / 2);
+        c.xAdvance = w;
+      }
+      scene.cache.bitmapFont.add(key, font);
     }
   },
 

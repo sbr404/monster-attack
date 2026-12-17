@@ -218,8 +218,10 @@ src/
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.
-- Bitmap fonts (3x5 glyphs, `art/font.ts`): `font` (white, ink outline), `fontInk` (ink, no outline: speech
+- Bitmap fonts (`art/font.ts`: Micro 5's letters, Google Fonts / SIL OFL, read off its 5 px grid into `MICRO`; variable-width,
+  `fontAdvance`; `drawText` for signs painted into sprites keeps the fixed 3x5 glyphs): `font` (white, ink outline), `fontInk` (ink, no outline: speech
   bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
+  The big red band (`UIScene.bigBanner`) is VT323 (`BAND_FONT`, `public/fonts`, SIL OFL) one pixel bolder, via `makeLabel(…, BAND_FONT, true)`.
 - Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
   `StompTuning.houseStomps` stomps and their tiles have `BuildingTuning.houseHp` of the normal HP.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.

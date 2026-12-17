@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
-import { makeLabel, makeShout } from '../assets/art/shout';
+import { BAND_FONT, makeLabel, makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
@@ -520,10 +520,13 @@ export class UIScene extends Phaser.Scene {
     const edge = [y - 24, y + 22].map((ey) =>
       this.add.image(0, ey, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(GAME_WIDTH, 2).setTint(P.yellow).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1),
     );
-    // the display font (white, tinted), not the small bitmap font scaled up
-    // (a size step down until it fits the band)
-    let key = makeLabel(this, a.text, 34, P.white);
-    for (let size = 32; size >= 20 && this.textures.get(key).getSourceImage().width > GAME_WIDTH - 16; size -= 2) key = makeLabel(this, a.text, size, P.white);
+    // VT323, one pixel bolder (white, tinted); sizes on its pixel grid (a font pixel = size / 11.1),
+    // a step down until it fits the band
+    let key = '';
+    for (const size of [44.4, 33.3, 22.2]) {
+      key = makeLabel(this, a.text, size, P.white, BAND_FONT, true);
+      if (this.textures.get(key).getSourceImage().width <= GAME_WIDTH - 16) break;
+    }
     const shadow = this.add.image(GAME_WIDTH / 2 + 2, y + 2, key).setOrigin(0.5).setScale(2).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1);
     const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
     this.time.delayedCall(60, () => {

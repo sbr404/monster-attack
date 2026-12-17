@@ -3,6 +3,8 @@ import { Palette as P } from '../../config/palette';
 
 /** The chunky display font for shout-out banners (public/fonts, SIL OFL). */
 export const SHOUT_FONT = 'Anton';
+/** The big red band's font (Google Fonts, SIL OFL, `public/fonts/VT323-OFL.txt`). */
+export const BAND_FONT = 'VT323';
 
 export interface ShoutStyle {
   /** Font size in px (letters are ~0.75 of this tall). */
@@ -121,15 +123,15 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
 }
 
 /**
- * A plain display-font label: Anton letters snapped to hard pixels, one palette colour
- * with a 1px ink outline. No plate. Returns the texture key (cached).
+ * A plain display-font label: Anton letters (or `font`) snapped to hard pixels, one palette colour
+ * with a 1px ink outline. No plate. `bold` thickens the strokes by 1px. Returns the texture key (cached).
  */
-export function makeLabel(scene: Phaser.Scene, text: string, size: number, color: number): string {
-  const key = `label:${size}:${color}:${text}`;
+export function makeLabel(scene: Phaser.Scene, text: string, size: number, color: number, family = SHOUT_FONT, bold = false): string {
+  const key = `label:${family}:${bold ? 'b' : ''}${size}:${color}:${text}`;
   if (scene.textures.exists(key)) return key;
   const m = document.createElement('canvas');
   const mc = m.getContext('2d', { willReadFrequently: true })!;
-  const font = `${size}px "${SHOUT_FONT}", Impact, sans-serif`;
+  const font = `${size}px "${family}", Impact, sans-serif`;
   const ls = mc as CanvasRenderingContext2D & { letterSpacing?: string };
   mc.font = font;
   ls.letterSpacing = '1px';
@@ -142,7 +144,8 @@ export function makeLabel(scene: Phaser.Scene, text: string, size: number, color
   mc.fillStyle = '#fff';
   mc.fillText(text, 2, Math.round(size * 0.95));
   const md = mc.getImageData(0, 0, tw, th).data;
-  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < tw && y < th && md[(y * tw + x) * 4 + 3] > 120;
+  const raw = (x: number, y: number) => x >= 0 && y >= 0 && x < tw && y < th && md[(y * tw + x) * 4 + 3] > 120;
+  const on = (x: number, y: number) => raw(x, y) || (bold && raw(x - 1, y));
   let x0 = tw, x1 = -1, y0 = th, y1 = -1;
   for (let y = 0; y < th; y++)
     for (let x = 0; x < tw; x++)
