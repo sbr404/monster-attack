@@ -13,25 +13,36 @@ body centre the same on every sheet). Facing right.
 ## Characters
 
 ### Maxine (`public/sprites/maxine/`)
-Done: walk (8), idle (8), flex (8), pickup (8), portrait, kick (16, the low punch), tear (13). MVP-approved: jump take-off, land, hurt, super (Titan Stampede).
+Done: walk (8), idle (8), run (16), flex (8), stance (8, idle fidget), pickup (8), jump (16: take-off / fall / land), kick (16, the low punch), tear (13), death (16), face,
+reaction faces (cackle, growl, laugh, shout, snarl), mouth, fist + arm, flag. MVP-approved: jump, land, hurt, super (Titan Stampede).
 
-- [ ] **punch** 3–4 frames (now: flex f7, f0, f1)
+- [ ] **punch** 3–4 frames (now: flex f7, f0, f0, f1)
 - [ ] **stomp** (knee up, slam down, recover) 5–6 (now: walk f1/f2 + pickup f2)
-- [ ] **fall** 1–2 (now: walk f3)
+- [ ] **eat** 6–8 (now: flex f2–f6)
+- [ ] **squeeze** 2–3, looped (now: flex f6/f7)
+- [ ] **hold / reach** 1–2 (now: flex f0)
+- [ ] **drink** 4–6 (the lab barrel; now: flex f2–f5)
+- [ ] optional: **laugh** (cutscenes; now a bounce), **facepalm** (mini-game lost; now nothing)
 - [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
 - [ ] placeholder, cropped frames (the art touches the cell's top edge): `walk.png` f3, f7
 
 ### Jasiri (`public/sprites/jasiri/`)
-Done: walk (8), idle (12), taunt (16), eat (8), pickup (8), stomp (8), kick (16, the low punch), reaction faces (laugh, grin, angry: shout / scream / gasp). MVP-approved: jump / fall / land, hurt, throw,
+Done: walk (8), idle (12), run (16), taunt (16, also laugh / victory), eat (8), pickup (8), stomp (8), kick (16, the low punch), death (16),
+facepalm (8), face, reaction faces (laugh, grin, angry: shout / scream / gasp), mouth, fist + arm, flag. MVP-approved: jump / fall / land, hurt, throw,
 super (Power Surge).
 
-- [ ] **punch** 3–4 (now: idle f2, f0, f1)
+- [ ] **punch** 3–4 (now: idle f2, f0, f0, f1)
+- [ ] **squeeze** 2–3, looped (now: taunt f11–f13)
+- [ ] **hold / reach** 1–2 (now: idle f0)
 - [ ] **drink** 4–6 (now: taunt f9–f14)
 - [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
 - [ ] placeholder, cropped frames (the art touches the cell's top edge, or the left one where noted; 64x117 cells):
   `eat.png` all 8; `idle.png` f0–f3 (f2, f3 also left); `run.png` f0–f2, f6, f11, f12; `walk.png` f0, f3, f4, f7;
   `taunt.png` f0, f7, f8, f15; `stomp.png` f0, f1, f7; `pickup.png` f0, f7; `jump.png` f0, f8; `death.png` f0, f1;
-  `facepalm.png` f0
+  `facepalm.png` f0; `kick.png` f0, f1, f14, f15
+
+### Both
+- [ ] chewing portraits (see below) and a chibi for the campaign map (see Mini-games / map)
 
 ### V2 (later)
 - [ ] improved animations for both primary giants (everything MVP-approved above)
