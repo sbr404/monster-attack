@@ -524,7 +524,8 @@ export class UIScene extends Phaser.Scene {
     // a step down until it fits the band
     let key = '';
     for (const size of [44.4, 33.3, 22.2]) {
-      key = makeLabel(this, a.text, size, P.white, BAND_FONT, true);
+      // (no ink outline: it closes the gaps between the bold letters; the drop shadow sets them off the band)
+      key = makeLabel(this, a.text, size, P.white, BAND_FONT, true, false);
       if (this.textures.get(key).getSourceImage().width <= GAME_WIDTH - 16) break;
     }
     const shadow = this.add.image(GAME_WIDTH / 2 + 2, y + 2, key).setOrigin(0.5).setScale(2).setTint(P.ink).setTintMode(Phaser.TintModes.FILL).setDepth(BAR_DEPTH + 1);

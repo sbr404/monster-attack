@@ -124,10 +124,10 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
 
 /**
  * A plain display-font label: Anton letters (or `font`) snapped to hard pixels, one palette colour
- * with a 1px ink outline. No plate. `bold` thickens the strokes by 1px. Returns the texture key (cached).
+ * with a 1px ink outline (`outline` false: none). No plate. `bold` thickens the strokes by 1px. Returns the texture key (cached).
  */
-export function makeLabel(scene: Phaser.Scene, text: string, size: number, color: number, family = SHOUT_FONT, bold = false): string {
-  const key = `label:${family}:${bold ? 'b' : ''}${size}:${color}:${text}`;
+export function makeLabel(scene: Phaser.Scene, text: string, size: number, color: number, family = SHOUT_FONT, bold = false, outline = true): string {
+  const key = `label:${family}:${bold ? 'b' : ''}${outline ? '' : 'n'}${size}:${color}:${text}`;
   if (scene.textures.exists(key)) return key;
   const m = document.createElement('canvas');
   const mc = m.getContext('2d', { willReadFrequently: true })!;
@@ -166,7 +166,7 @@ export function makeLabel(scene: Phaser.Scene, text: string, size: number, color
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       if (L(x, y)) put(x, y, color);
-      else if (L(x - 1, y) || L(x + 1, y) || L(x, y - 1) || L(x, y + 1) || L(x, y - 2)) put(x, y, P.ink);
+      else if (outline && (L(x - 1, y) || L(x + 1, y) || L(x, y - 1) || L(x, y + 1) || L(x, y - 2))) put(x, y, P.ink);
     }
   oc.putImageData(img, 0, 0);
   scene.textures.addCanvas(key, out);

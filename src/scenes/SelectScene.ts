@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { makeShout } from '../assets/art/shout';
+import { BAND_FONT, makeLabel, makeShout } from '../assets/art/shout';
 import { CHARACTERS, PLAYABLE, STAT_KEYS, getCharacter, type CharacterDef } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
@@ -104,8 +104,8 @@ export class SelectScene extends Phaser.Scene {
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => (this.info.push(o), o);
     const { x, y, w, h } = PANEL;
     keep(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(1, def.nameColor));
-    // the pixel font, 3x, in her colour (the outline stays ink)
-    keep(this.add.bitmapText(x + w / 2, y + 3, 'font', def.name).setOrigin(0.5, 0).setScale(3).setLetterSpacing(-1).setTint(def.nameColor));
+    // VT323 (the band's font, regular), in her colour with an ink outline
+    keep(this.add.image(x + w / 2, y + 3, makeLabel(this, def.name, 22.2, def.nameColor, BAND_FONT)).setOrigin(0.5, 0));
 
     // her face, framed (a random one of her faces)
     const key = reactionFace(this.textures, def, 'happy');
