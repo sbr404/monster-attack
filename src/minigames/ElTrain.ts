@@ -1406,7 +1406,7 @@ export class ElTrain extends MiniGame {
     this.go('end');
     this.won = true;
     this.endHud();
-    this.banner('ALL EATEN!', 1, true);
+    this.banner('LUNCH ON THE GO', 1, true);
     sfx.play('fanfare');
     News.breaking(scene.registry, 'eltrain-win');
     scene.time.delayedCall(1100, () => this.squeezeTrain());
