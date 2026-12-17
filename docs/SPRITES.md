@@ -83,10 +83,10 @@ The police cruiser, black and white: `drive0`, `drive1` (the light bar's red and
 `flat`, `crumpled`. Faces **right**, wheels on y=15, like the cars. See `docs/sprite-guides/police.png`. Officers are a civilian row of their own (`people/civs.png` row 6, `civ5`: the civilian
 frames plus `aim0` / `aim1`: pistol out, firing), and the HUD's wanted stars are `public/sprites/ui/wanted.png` (9x9 cells: `star`, `starOff`, `starRed` (ALL OUT); `docs/sprite-guides/wanted.png`).
 
-### `riot.png` (40x24 cells, 6 columns)
+### `riot.png` (40x24 cells, 12 columns)
 The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (light bar red / blue), `fire0`, `fire1`
-(the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`. Faces **right**, wheels on
-y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
+(the same with the turret's muzzle flash at the barrel tip, frame x 31, y 6), `flat`, `crumpled`, facing **right**; then the same six facing **left** (cells 6-11, drawn as seen: the game
+uses them when the van drives left, so the lettering reads right). Wheels on y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
 civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
 ## People: `public/sprites/people/`

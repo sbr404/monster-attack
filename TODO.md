@@ -166,7 +166,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   into her mouth, then it throws harder than a car); black SWAT officers with helmets and rifles, not squished by walking,
   flank her on both sides, fire bursts, braver (`SwatTuning`)
 - [ ] SWAT: playtest and tune `SwatTuning`; repaint the art (`vehicles/riot.png` van, SWAT officer row `civ6`)
-- [ ] SWAT van: left-facing frames (6 more cells appended to `riot.png`, same order), so "SWAT" isn't mirrored when it drives left
+- [x] SWAT van: left-facing frames (6 more cells appended to `riot.png`, same order), so "SWAT" isn't mirrored when it drives left
 - [ ] army (level 4): tanks firing shells, soldiers with rockets
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a

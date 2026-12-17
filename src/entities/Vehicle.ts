@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
-import { SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
+import { RIOT_FRAMES, SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
 import { Depth } from '../config/game';
 import { Palette as P } from '../config/palette';
 
@@ -10,6 +10,34 @@ export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead
 /** How far below the street line vehicles are drawn (they drive on the road, in front of the sidewalk). */
 /** The art hangs this far below the body: cars drive on the road, below the sidewalk line. */
 const ROAD_DROP = 8;
+const RIOT_LEFT = 'riotL';
+/**
+ * The riot van's left-facing frames: cells 6-11 of `riot.png` (the right-facing ones mirrored and repainted),
+ * stored mirrored again so a flipped van shows them as painted. False if the PNG has none (then it's just flipped).
+ */
+function riotLeft(scene: Phaser.Scene): boolean {
+  if (scene.textures.exists(RIOT_LEFT)) return true;
+  const src = scene.textures.get('riot').getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const n = RIOT_FRAMES.length;
+  const W = 40;
+  const H = 24;
+  if (src.width < W * n * 2) return false;
+  const tex = scene.textures.createCanvas(RIOT_LEFT, W * n, H);
+  if (!tex) return false;
+  const ctx = tex.getContext();
+  ctx.imageSmoothingEnabled = false;
+  for (let i = 0; i < n; i++) {
+    ctx.save();
+    ctx.translate((i + 1) * W, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(src, (n + i) * W, 0, W, H, 0, 0, W, H);
+    ctx.restore();
+    tex.add(i, 0, i * W, 0, W, H);
+  }
+  tex.refresh();
+  return true;
+}
+
 
 /** A car or bus full of soon-to-be-juice. Behaviour lives in TrafficSystem. */
 export class Vehicle extends Phaser.Physics.Arcade.Sprite {
@@ -133,13 +161,24 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     return this.crumpled ? 6 : 8;
   }
 
+  /** The last state set by `setFrameName` (a riot van picks its left- or right-facing art again when it turns). */
+  private frameState = 'drive0';
+
+  override setFlipX(value: boolean): this {
+    super.setFlipX(value);
+    if (this.isRiot && this.frameState) this.setFrameName(this.frameState);
+    return this;
+  }
+
   /** Set a frame by state name (drive0, drive1, flat, crumpled). Cars have one drive frame: drive1 is it 1px up (a bounce). */
   setFrameName(state: string) {
+    this.frameState = state;
     if (this.wrung || this.bent) return;
     if (this.isBus) this.setFrame(Assets.frame('bus', state === 'flat' ? `m${(1 << BUS_PARTS) - 1}` : `m${this.busMask}`));
     // carts and trucks have one side view: no `drive1` frame
     else if (this.treat) this.setFrame(Assets.frame(this.treat, state === 'drive1' ? 'drive0' : state));
-    else if (this.isRiot) this.setFrame(Assets.frame('riot', state));
+    // facing left: its own painted frames (so the lettering reads), when riot.png has them
+    else if (this.isRiot) this.setTexture(this.flipX && riotLeft(this.scene) ? RIOT_LEFT : 'riot', Assets.frame('riot', state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');
