@@ -363,14 +363,15 @@ const PORT_ORLEANDER: LevelLayout = {
     // mid-rises
     { x: 2615, cols: 9, floors: 5, style: 'brick' },
     { x: 2700, cols: 8, floors: 6, style: 'concrete' },
-    { x: 2780, cols: 9, floors: 5, style: 'brick' },
-    { x: 2865, cols: 10, floors: 4, style: 'brick' },
+    // the factory block around the chemical plant
+    { x: 2780, cols: 9, floors: 5, style: 'factoryBrick' },
+    { x: 2865, cols: 10, floors: 4, style: 'factoryTin' },
     // (the chemical plant stands at 3060)
     // parking garage 2
     { x: 3140, cols: 9, floors: 5, style: 'concrete' },
     { x: 3225, cols: 12, floors: 5, style: 'concrete' },
     // a mid-rise, the lab, then office towers to the end, Lunch Break 2 near it
-    { x: 3340, cols: 8, floors: 6, style: 'concrete' },
+    { x: 3340, cols: 8, floors: 6, style: 'factoryConcrete' },
     { x: 3420, cols: 9, floors: 5, style: 'brick' }, // the lab
     { x: 3502, cols: 8, floors: 10, style: 'office' },
     { x: 3576, cols: 10, floors: 9, style: 'office' },
@@ -460,11 +461,11 @@ const THE_CAPITAL: LevelLayout = {
     { x: 1945, cols: 10, floors: 7, style: 'concrete' },
     { x: 2035, cols: 9, floors: 8, style: 'office' },
     // the government quarter: wide, low, stately
-    { x: 2285, cols: 14, floors: 3, style: 'concrete' },
-    { x: 2410, cols: 12, floors: 4, style: 'concrete' },
-    { x: 2520, cols: 14, floors: 3, style: 'concrete' },
-    { x: 2650, cols: 12, floors: 4, style: 'concrete' },
-    { x: 2760, cols: 10, floors: 3, style: 'concrete' },
+    { x: 2285, cols: 14, floors: 3, style: 'civicSand' },
+    { x: 2410, cols: 12, floors: 4, style: 'civicGranite' },
+    { x: 2520, cols: 14, floors: 3, style: 'civicTownHall' },
+    { x: 2650, cols: 12, floors: 4, style: 'civicGranite' },
+    { x: 2760, cols: 10, floors: 3, style: 'civicSand' },
     // the Sky High Bar among mid-rises
     { x: 2860, cols: 9, floors: 5, style: 'brick' },
     { x: 2945, cols: 10, floors: 5, style: 'brick' },

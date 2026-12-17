@@ -151,7 +151,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] chemical plant centerpiece: 3 damage stages, then the goo flood (people stuck, dissolving; the giant soaks up HP) (`GooFlood`, `CenterpieceTuning`)
 - [x] level 4 The Capital hand-placed: downtown + subway plaza, El Train 1, government quarter, bar, towers + Lunch Break,
   lab, El Train 2, garage, the stadium finale (`finale`: won when the stampede is over, not by %)
-- [ ] government quarter: its own stately `civic` building style (plain concrete for now)
+- [x] civic building styles (`civicSand`, `civicGranite`, `civicTownHall`) for the level 4 government quarter; factory styles
+  (`factoryBrick`, `factoryTin`, `factoryConcrete`) around level 3's chemical plant (placeholder tiles, user-editable)
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
   kneels / crouches and it starts. Split screen: left, her face (mouth strip) over the crowd, the player's fist stuffing

@@ -3,10 +3,13 @@ import { seeded, type Pen } from '../Pen';
 
 /** The suburb's houses: one painter, four colours of siding (each its own style). */
 export const HOUSE_STYLES = ['houseBlue', 'housePeach', 'houseMint', 'housePink'] as const;
-export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage'] as const;
+/** Civic (the government quarter) and factory styles: user-supplied tiles only, the code painters treat them like concrete. */
+export const CIVIC_STYLES = ['civicSand', 'civicGranite', 'civicTownHall'] as const;
+export const FACTORY_STYLES = ['factoryBrick', 'factoryTin', 'factoryConcrete'] as const;
+export const BUILDING_STYLES = ['brick', 'concrete', 'office', 'lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage', ...CIVIC_STYLES, ...FACTORY_STYLES] as const;
 /** The original styles, in their sheet order; styles added later are appended after the stains. */
 const FIRST_STYLES = ['brick', 'concrete', 'office'] as const;
-const LATER_STYLES = ['lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage'] as const;
+const LATER_STYLES = ['lab', 'corp', ...HOUSE_STYLES, 'shop', 'apartment', 'garage', ...CIVIC_STYLES, ...FACTORY_STYLES] as const;
 export type BuildingStyle = (typeof BUILDING_STYLES)[number];
 export const isHouse = (s: BuildingStyle) => s.startsWith('house');
 
@@ -64,6 +67,12 @@ const INTERIOR_COLORS: Record<BuildingStyle, { wall: number; stripe: number; flo
   shop: { wall: P.white, stripe: P.silver, floor: P.concrete },
   apartment: { wall: P.skinLight, stripe: P.sand, floor: P.skinMid },
   garage: { wall: P.concreteDark, stripe: P.steel, floor: P.gray },
+  civicSand: { wall: P.sand, stripe: P.white, floor: P.skinDark },
+  civicGranite: { wall: P.white, stripe: P.silver, floor: P.brickDark },
+  civicTownHall: { wall: P.peach, stripe: P.sand, floor: P.skinDark },
+  factoryBrick: { wall: P.night, stripe: P.slate, floor: P.slate },
+  factoryTin: { wall: P.slate, stripe: P.steel, floor: P.night },
+  factoryConcrete: { wall: P.concreteDark, stripe: P.concrete, floor: P.night },
 };
 
 /** Science lab rooms: tanks of green goo, beakers, consoles, hazard signs. */
@@ -146,6 +155,12 @@ const STYLE_COLORS: Record<BuildingStyle, { base: number; dark: number; light: n
   shop: { base: P.white, dark: P.silver, light: P.white, trim: P.bloodLight },
   apartment: { base: P.sand, dark: P.concrete, light: P.white, trim: P.brickLight },
   garage: { base: P.concrete, dark: P.concreteDark, light: P.silver, trim: P.yellow },
+  civicSand: { base: P.sand, dark: P.concrete, light: P.white, trim: P.white },
+  civicGranite: { base: P.silver, dark: P.gray, light: P.white, trim: P.white },
+  civicTownHall: { base: P.brick, dark: P.brickDark, light: P.brickLight, trim: P.white },
+  factoryBrick: { base: P.brick, dark: P.brickDark, light: P.brickLight, trim: P.steel },
+  factoryTin: { base: P.steel, dark: P.slate, light: P.gray, trim: P.silver },
+  factoryConcrete: { base: P.concrete, dark: P.concreteDark, light: P.silver, trim: P.yellow },
 };
 
 /** House roofs: shingle colour (base, shadow lines, ridge highlight). */
@@ -170,6 +185,12 @@ export const STYLE_DEBRIS: Record<BuildingStyle, number[]> = {
   shop: [P.white, P.silver, P.bloodLight],
   apartment: [P.sand, P.concrete, P.white],
   garage: [P.concrete, P.concreteDark, P.gray],
+  civicSand: [P.sand, P.concrete, P.white],
+  civicGranite: [P.silver, P.gray, P.white],
+  civicTownHall: [P.brick, P.brickDark, P.white],
+  factoryBrick: [P.brick, P.brickDark, P.brickLight],
+  factoryTin: [P.steel, P.slate, P.gray],
+  factoryConcrete: [P.concrete, P.concreteDark, P.silver],
 };
 
 function wallTexture(pen: Pen, style: BuildingStyle) {

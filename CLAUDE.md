@@ -100,7 +100,8 @@ src/
 - Suburb styles (`HOUSE_STYLES` in `art/tiles.ts`, `shop`, `apartment`): houses get one extra attic storey
   (eaves + shingles + chimney, `EXTRA_TILE_TYPES`, built in `Building`), shops an awning and display windows on
   floor 0. `LevelDef.backdrop` 'suburb' swaps the skyline for hills and pines (`hillsFar`/`hillsNear`).
-  Style names are camelCase (frame names split on `_`).
+  Style names are camelCase (frame names split on `_`). Civic (`CIVIC_STYLES`: the level 4 government quarter) and factory
+  (`FACTORY_STYLES`: around level 3's chemical plant) styles are plain user tiles (the code painters treat them like concrete).
 - Street clutter: `systems/PropSystem` places breakable props (`LevelDef.clutter`: pines, fences, post boxes, lamps,
   mailboxes, trash cans, hydrants, benches; art `art/clutter.ts`, sheet `clutter`) and parks `LevelDef.hotdogs` hot dog
   carts (a `Vehicle` with model 'hotdog', `isCart`: picked up and thrown like a car; E while holding eats it whole,
