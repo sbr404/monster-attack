@@ -372,6 +372,8 @@ export const ElTrainTuning = {
   /** Between cars she crunches the car up: slices of its art, squeezes, seconds between them, how narrow it ends up. Then (after the second car) a cut across black: fade in, hold, fade out (s). */
   slices: 8,
   crunches: 3,
+  /** The lick's tongue hangs this much lower (px) on the finger. */
+  lickDrop: 6,
   crunchGap: 0.22,
   crunchTo: 0.45,
   blackIn: 0.45,

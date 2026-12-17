@@ -81,6 +81,11 @@ export class CrowdSystem {
     this.scream(c, true);
   }
 
+  /** Everyone standing in a hole jumps out into the street (a mini-game is starting there). */
+  evacuate() {
+    for (const c of this.all) if (c.mode === 'inside') this.leaveHole(c, Math.random() < 0.5 ? -1 : 1);
+  }
+
   private updateInsider(c: Civilian, dt: number, monsterX: number) {
     const h = c.home!;
     if (!h.building.floors.includes(h.floor)) {

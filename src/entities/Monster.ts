@@ -853,6 +853,17 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.popups.word('held', src.x + (Math.random() - 0.5) * 10, src.y - (h instanceof Vehicle ? 16 : 14));
   }
 
+  /** Drop whatever she's holding (a mini-game is starting): it falls at her feet. */
+  letGo() {
+    const h = this.holding;
+    this.holding = null;
+    if (h instanceof Barrel) h.drop();
+    else if (h instanceof Vehicle) this.d.traffic.throw(h, this.facing * 30, 40);
+    else if (h) this.d.crowd.throw(h, this.facing * 30, 40);
+    for (const c of this.bundle) this.d.crowd.throw(c, (Math.random() - 0.5) * 60, 40);
+    this.bundle = [];
+  }
+
   /** Let go of a squeezed-out wreck: it just falls from her hand. */
   private dropHeld() {
     const h = this.holding;

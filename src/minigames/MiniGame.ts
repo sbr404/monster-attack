@@ -171,6 +171,9 @@ export class MiniGameRunner {
     this.active = game;
     const { monster, cam, scene } = this.host;
     monster.locked = true;
+    // nothing in her hands and nobody in the windows to get into the shot
+    monster.letGo();
+    this.host.crowd.evacuate();
     cam.focus(game.focus);
     scene.registry.set('cinematic', true);
     announce(scene.registry, game.title, 0.6);

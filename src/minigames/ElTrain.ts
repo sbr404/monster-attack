@@ -417,7 +417,7 @@ export class ElTrain extends MiniGame {
     const ty = this.hand.y + (Math.max(0, top) + 1) * HAND.scale;
     const [tip] = this.tongue;
     const wiggle = Math.floor(this.lickT / 0.12) % 2;
-    tip.setFrame(Assets.frame('office', wiggle ? 'tongue1' : 'tongue0')).setPosition(Math.round(tx), Math.round(ty + 2 * HAND.scale));
+    tip.setFrame(Assets.frame('office', wiggle ? 'tongue1' : 'tongue0')).setPosition(Math.round(tx), Math.round(ty + 2 * HAND.scale + T.lickDrop));
     // what it passes comes off
     for (const sc of [...this.scraps]) {
       if (sc.x < u) continue;
