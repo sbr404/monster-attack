@@ -197,7 +197,7 @@ export interface CharacterDef {
   sideHand?: number;
   /** Close-up face portrait PNG (mini-games); falls back to a crop of the idle frame. Texture key `face_<id>`. */
   face?: string;
-  /** Her country's flag (30x20 PNG), pinned to her framed face on the select screen. Texture key `flag_<id>`. */
+  /** Her country's flag (15x10 PNG, drawn 1:1), pinned to her framed face on the select screen. Texture key `flag_<id>`. */
   flag?: string;
   /**
    * Reaction-shot faces (64x64 PNGs, bigger ones cropped to the middle; textures `react_<id>_<mood>_<n>`), one or more per

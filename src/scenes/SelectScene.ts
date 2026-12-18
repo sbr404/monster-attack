@@ -113,12 +113,12 @@ export class SelectScene extends Phaser.Scene {
       const { box, W } = facePanel(this, key, 'happy');
       box.setPosition(x + 6 + W / 2, y + 22 + W / 2);
       keep(box);
-      // her flag pinned to the frame's lower right corner (half size: one flag pixel per screen pixel), ink border
+      // her flag pinned to the frame's lower right corner (15x10, drawn 1:1), ink border
       if (this.textures.exists(`flag_${def.id}`)) {
         const fx = x + 6 + W - 13;
         const fy = y + 22 + W - 8;
         keep(this.add.rectangle(fx - 1, fy - 1, 17, 12, P.ink).setOrigin(0));
-        keep(this.add.image(fx, fy, `flag_${def.id}`).setOrigin(0).setScale(0.5));
+        keep(this.add.image(fx, fy, `flag_${def.id}`).setOrigin(0));
       }
     }
 
