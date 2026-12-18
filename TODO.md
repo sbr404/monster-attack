@@ -130,6 +130,17 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
+- [ ] **Future level idea: the festival parade** (not planned yet)
+  - The street is a parade: marching bands, majorettes, decorated floats, confetti, and giant balloon animals /
+    characters (original designs) floating above on ropes held by handlers. Huge cheering crowds line both sidewalks,
+    with food stands (cotton candy, pretzels).
+  - The giant shows up: the cheering turns to panic, handlers let go and the balloons drift off into the sky.
+  - Stepping on the band makes funny sounds (tuba honk, trumpet squeak, cymbal crash, a drum BOOM on every stomp).
+  - More ideas: grab a balloon by its rope and float up for a big jump (it pops with a whoosh and zips around);
+    pop balloon characters by punching or squeezing them (they deflate, flying wildly); pick up a float and throw it;
+    the candy thrown from floats heals her a little; confetti cannons and fireworks go off when floats are wrecked;
+    tinies in mascot costumes; a TV crane / news blimp covering the parade (ticker lines); a balloon caught in her hair.
+  - Possible finale or mini-game: "Parade Popper", pop the giant balloon characters before they float away.
 - [ ] **hand-view**: a framed comic close-up panel (lower right; reaction faces own the lower left) that slides in
   while she holds something (tiny, car, barrel): her close-up fist (`CharacterDef.fist`) with it at 2–3x, the tiny
   struggling; squeezes, quirks and eats play out in it (squish + blood + a word, or the fist lifts out for the bite), then
