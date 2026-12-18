@@ -141,10 +141,13 @@ To replace one with a recording: load the file in Boot and play it under the sam
     the candy thrown from floats heals her a little; confetti cannons and fireworks go off when floats are wrecked;
     tinies in mascot costumes; a TV crane / news blimp covering the parade (ticker lines); a balloon caught in her hair.
   - Possible finale or mini-game: "Parade Popper", pop the giant balloon characters before they float away.
-  - Mini-game idea, "Band Says": the marching band plays a short melody, one section at a time (e.g. brass, brass,
-    drums, tuba), then the player squishes the sections in the same order (each squish plays its note). Each round adds
-    a note; a wrong squish or a timeout is a sour note (the band laughs, she facepalms). Sections could map to keys
-    (A / S / D / F) or to where they stand on the street.
+  - Mini-game idea, "Band Says" (decided scene): she picks up a float and holds it at eye level; a large band stands
+    on it, shivering and frozen in fear. The sections "blurt" out their sounds in a seemingly random order (a short
+    melody, e.g. brass, brass, drums, tuba); she repeats it by squishing members of the right section with her finger,
+    in order, with A / D / J / K (one key per section). Each squish plays its note; each round adds a note; a wrong
+    section or a timeout is a sour note (the band laughs, she facepalms). After about 3 rounds the remaining band
+    members panic and try to flee, but she folds the float up, squishing everyone: one final loud chord (all sections
+    squished at once), then she drops the wreck.
 - [ ] **hand-view**: a framed comic close-up panel (lower right; reaction faces own the lower left) that slides in
   while she holds something (tiny, car, barrel): her close-up fist (`CharacterDef.fist`) with it at 2–3x, the tiny
   struggling; squeezes, quirks and eats play out in it (squish + blood + a word, or the fist lifts out for the bite), then
