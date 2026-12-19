@@ -2,25 +2,19 @@
 # One [id] section per giant; its lines are joined and shown in capitals. Keep it to about 3 short sentences.
 
 [maxine]
-Personal trainer from the west coast.
-One day she picked the wrong protein shake, now she's here to show off her gains to the world.
+Personal trainer from the west coast. One day she picked the wrong protein shake, now she's on a flexing tour to conquer the world.
 
 [jasiri]
-Bodybuilding champion. She outgrew her competition, then the stadium, then the city limits.
-Likes her snacks finely pasted.
+A powerhouse hunter from a legendary Kenyan tribe. Playful, teasing, and absurdly strong, she's hunting for prey worth chasing.
 
 [fernanda]
-Like most Brazilian women, she is an avid dancer.
-Unlike most Brazilian women, she is now 50 feet tall and rampaging through the city.
+Like most Brazilian women, she is an avid dancer. Unlike most Brazilian women, she is now 50 feet tall and rampaging through the city.
 
 [ruoqiang]
-Used to need a stool to reach the upper shelves of her science lab.
-Now the lab is gone. So are the stools.
+A quiet scientist whose growth serum worked too well. Polite, respectful, and finally letting loose with zero lab rules.
 
 [kabira]
-Wrestling legend, back from retirement. Slow, heavy and impossible to pin.
-Eats like she trains: a lot.
+A heavy-hitting Canadian wrestler who outgrew the ring. On hiatus, she's roaming the country for snacks and big-city slams.
 
 [monika]
-Austrian, alpine-fed and the tallest of them all.
-Yodels when she stomps. The valleys answer in screams.
+Newlywed tourist who grew huge from local food additive intolerances. She forgot her husband fast—this tourist town is her toy now.
