@@ -581,7 +581,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    // ---- a gabion wall (an army defense line) stops her; she smashes it, or jumps over (Mega and Giga go straight through)
+    // ---- a bunker (an army defense line) stops her; she smashes it, or jumps over (Mega and Giga go straight through)
     if (this.loco !== 'climb') {
       const w = this.d.props.wall(b.x - 1, b.right + 1, b.bottom);
       if (w) {

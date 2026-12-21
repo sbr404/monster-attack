@@ -44,8 +44,8 @@ interface Soldier {
 }
 
 /**
- * The army's defense lines (`LevelDef.armyLines`), always on the street: a gabion wall in front (it stops her: break it
- * or jump it), sandbags, soldiers dug in behind them (riflemen and rocket troops, `ARMY_VARIANT`) and tanks at the back
+ * The army's defense lines (`LevelDef.armyLines`), always on the street: a bunker (it stops her: break it
+ * or jump it), soldiers in front of it (riflemen and rocket troops, `ARMY_VARIANT`) and tanks at the back
  * (`Vehicle` model 'tank': armoured, a gun that aims at her and lobs shells, `systems/Projectiles`). A line holds its
  * ground and opens fire once she's within `ArmyTuning.lineRange`; it's broken when its tanks are wrecked (or carried
  * off) and its soldiers are dead or have fled. Soldiers are civilians (mode 'cop'), so every way of killing tinies works

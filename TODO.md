@@ -79,7 +79,7 @@ Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), ju
 - [ ] campaign map background (`MAP_IMAGE` = `public/ui/map.png`, placeholder in; final art, then move the nodes)
 - [ ] campaign map: a little chibi version of each giant standing on the current level node (replaces the pin marker; art per giant)
 
-- [ ] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
+- [x] **El Train** art: repaint the placeholders in `public/sprites/eltrain/` (side car, broken fittings, station + street cars, inside view, fallback mouth)
 - [x] El Train: mouth close-up (`CharacterDef.mouth`) for Ruòqiáng
 - [x] Chewing portraits: the El Train mouth strips (`mouth_<id>`) chew in the eating-streak reaction (open / chomp); giants without one (Kabira, Monika) get their happy face
 - [x] the chewing close-up in Lunch Break's bite too (`LunchTuning.chews` / `chewMs`)
@@ -104,7 +104,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
 - [x] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig patch` (user art; drawn on the street, origin top centre)
-- [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
+- [x] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] building style: civic
 - [ ] building style: industrial
@@ -135,9 +135,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
   still shots / panels with captions, before the map and before the end screen)
 - [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
   how many fans it starts after, how it feels coming out of the stampede)
-- [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): army
-  (`effects/ammo.png` shells / rockets, `people/soldiers.png`; tank, APC and bunker done), the hospital (`props/hospital.png`),
-  the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
+- [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): the soldiers
+  (`people/soldiers.png`; tank, APC, bunker and ammo done), the hospital (`props/hospital.png`), the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
 - [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
 - [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
 - [ ] **Future level idea: the festival parade** (not planned yet)
@@ -224,7 +223,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
     - Tuning `StomachTuning` in `config/minigames.ts` (gulp 30, acid per mash, drain per undigested tiny, dissolve /
       bone times, sway); update CLAUDE.md, SPRITES.md.
   - Later steps: the stuffing half (face + fist), timer, jam / burp, win / loss, the level 4 hookup, FANS LEFT.
-- [ ] centerpiece art (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`; all placeholders)
+- [x] centerpiece art (`props/centerpiece.png`, `props/chemplant.png`, `props/stadium.png`; done)
 - [ ] animated backgrounds
 - [x] finale prop: the football stadium at the end of level 4, destroyed in stages like the chemical plant; 10,000 fans pour out
 - [ ] sandbox mode: no failing or dying, in the levels or the mini-games
@@ -258,9 +257,6 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] army waves: playtest (APCs from wanted 3: squad, cannon, stomps / shake; tanks at ALL OUT); levels 1-4, El Train, Monika and her super are tested
 - [ ] army: playtest and tune `ArmyTuning`; real art (shells / rockets; soldiers exported to `people/soldiers.png`)
 - [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)
-- [ ] barricades (gabions, sandbags; unused now): bigger, more visible and recognizable, with their damage stages readable (user will
-  make the sprites; then resize `SIZE` in `PropSystem` / the `fort` sheet cells to match)
-- [ ] reuse the fortifications (gabions, sandbags) as progression blockers
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
   `lines.txt` section) and is pushed back. Once the threshold is cleared, the camera whips to the right end, the set

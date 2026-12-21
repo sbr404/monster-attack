@@ -107,10 +107,9 @@ export function drawApc(pen: Pen, frame: string) {
   if (frame.startsWith('fire')) pen.rect(45, 4, 2, 3, P.yellow).px(47, 5, P.orange).px(46, 3, P.white);
 }
 
-/** Fortifications (`fort` sheet, 16x16 cells, standing on the bottom edge, centred): intact, battered, broken. */
-export const FORT_FRAMES = ['sandbags_0', 'sandbags_1', 'sandbags_2', 'gabion_0', 'gabion_1', 'gabion_2'] as const;
-export type FortKind = 'sandbags' | 'gabion' | 'bunker';
-export const FORT_KINDS: readonly FortKind[] = ['sandbags', 'gabion', 'bunker'];
+/** Fortifications: the bunker is the only one now. */
+export type FortKind = 'bunker';
+export const FORT_KINDS: readonly FortKind[] = ['bunker'];
 
 /**
  * A defense line's fortification (`bunker` sheet, `public/sprites/props/bunker.png`, 144x32 cells): concrete barriers,
@@ -131,42 +130,6 @@ export function drawBunker(pen: Pen, frame: string) {
   }
   for (let x = 4; x < 138; x += 7) pen.ellipse(x, 28, 3.5, 2.2, P.sand).px(x - 1, 27, P.white);
   if (!hurt) for (let x = 30; x < 128; x += 4) pen.px(x, 10, P.silver).px(x + 1, 9, P.silver);
-  pen.outline(P.ink);
-}
-
-export function drawFort(pen: Pen, frame: string) {
-  const [kind, s] = frame.split('_');
-  const stage = Number(s);
-  if (kind === 'sandbags') {
-    // two rows of fat bags (one row knocked about, then a scattered heap)
-    const bag = (x: number, y: number) => pen.ellipse(x, y, 2.6, 1.6, P.sand).px(Math.round(x) - 1, y - 1, P.white).px(Math.round(x) + 1, y + 1, P.concrete);
-    if (stage === 2) {
-      bag(3, 14);
-      bag(9, 14);
-      bag(13, 13);
-      pen.px(6, 15, P.concrete).px(11, 15, P.sand);
-    } else {
-      for (let k = 0; k < 3; k++) bag(3 + k * 5, 14);
-      for (let k = 0; k < (stage ? 1 : 2); k++) bag(5.5 + k * 5, 11);
-      if (!stage) bag(8, 8);
-    }
-    pen.outline(P.ink);
-    return;
-  }
-  // gabion: a wire cage packed with stones (bulging, then burst open)
-  if (stage === 2) {
-    pen.ellipse(8, 14, 6, 2, P.concrete).px(4, 13, P.gray).px(9, 12, P.concreteDark).px(12, 14, P.gray);
-    pen.line(2, 15, 6, 11, P.silver).line(10, 11, 14, 15, P.silver);
-    pen.outline(P.ink);
-    return;
-  }
-  const top = stage ? 3 : 1;
-  pen.rect(2, top, 12, 16 - top, P.concrete);
-  for (let y = top + 1; y < 15; y += 3) for (let x = 3 + (y % 2); x < 13; x += 3) pen.px(x, y, (x + y) % 3 ? P.gray : P.concreteDark);
-  // the mesh
-  for (let x = 2; x <= 14; x += 4) pen.vline(x, top, 16 - top, P.silver);
-  for (let y = top; y < 16; y += 5) pen.hline(2, y, 13, P.silver);
-  if (stage) pen.px(13, 6, P.ink).px(12, 7, P.ink).px(14, 12, P.gray).px(1, 14, P.gray); // torn wire, spilled stones
   pen.outline(P.ink);
 }
 

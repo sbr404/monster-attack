@@ -101,7 +101,7 @@ export const ArmyTuning = {
   throwDamageMul: 4,
   throwRadiusMul: 2,
   /** Fortifications: hits per damage stage (two stages: whole, battered at half, then it's down). Walking into them doesn't count. */
-  fortHits: { sandbags: 2, gabion: 3, bunker: 5 } as Record<'sandbags' | 'gabion' | 'bunker', number>,
+  fortHits: { bunker: 5 } as Record<'bunker', number>,
 } as const;
 
 /** The street's end (`systems/LevelEnd`): the blocker and the drop-in once the goal is met. */

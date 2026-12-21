@@ -34,7 +34,7 @@ export interface ClutterSpec {
 
 /** Opposing forces (police so far: `systems/PoliceSystem`, in waves by wanted level; `max` is not used by the police). */
 export type ForceKind = 'police' | 'swat' | 'riot' | 'army' | 'tank';
-/** An army defense line: gabions and sandbags, soldiers dug in behind them, tanks at the back (layout in `ArmyTuning`). */
+/** An army defense line: a bunker, soldiers in front of it, tanks at the back (layout in `ArmyTuning`). */
 export interface ArmyLine {
   x: number;
   tanks: number;

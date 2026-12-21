@@ -29,16 +29,12 @@ const SIZE: Record<PropKind, { w: number; h: number }> = {
   trash: { w: 8, h: 9 },
   hydrant: { w: 6, h: 8 },
   bench: { w: 12, h: 6 },
-  sandbags: { w: 16, h: 8 },
-  gabion: { w: 12, h: 16 },
   bunker: { w: 136, h: 26 },
 };
 
-/** Fortifications (the army's lines): hits per damage stage; a gabion blocks her way while it stands. */
+/** Fortifications (the army's lines): hits per damage stage; the bunker blocks her way while it stands. */
 const isFort = (k: PropKind): k is FortKind => (FORT_KINDS as readonly string[]).includes(k);
 const FORT_DEBRIS: Record<FortKind, number[]> = {
-  sandbags: [P.sand, P.concrete, P.white],
-  gabion: [P.gray, P.concrete, P.concreteDark, P.silver],
   bunker: [P.concrete, P.concreteDark, P.sand, P.white, P.silver],
 };
 
@@ -63,7 +59,7 @@ export interface Prop {
   cool: number;
 }
 
-const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : kind === 'bunker' ? 'bunker' : isFort(kind) ? 'fort' : 'clutter');
+const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : isFort(kind) ? 'bunker' : 'clutter');
 const stagesOf = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].stages : isFort(kind) ? 2 : 1);
 const frameAt = (kind: PropKind, stage: number) => Assets.frame(sheet(kind), `${kind}_${stage}`);
 const frame = (kind: PropKind, broken: boolean) => frameAt(kind, broken ? stagesOf(kind) : 0);
@@ -175,15 +171,15 @@ export class PropSystem {
     return v;
   }
 
-  /** A fortification (an army line's sandbags or gabion wall). */
+  /** A fortification (an army line's bunker). */
   addFort(kind: FortKind, x: number): Prop {
     return this.add(kind, x);
   }
 
-  /** A standing gabion (or bunker) in her way across [x0, x1] (her feet below its top), else null. Mega and Giga go straight through. */
+  /** A standing bunker in her way across [x0, x1] (her feet below its top), else null. Mega and Giga go straight through. */
   wall(x0: number, x1: number, feet: number): Prop | null {
     for (const p of this.props) {
-      if (p.broken || (p.kind !== 'gabion' && p.kind !== 'bunker')) continue;
+      if (p.broken || p.kind !== 'bunker') continue;
       const s = SIZE[p.kind];
       if (p.x + s.w / 2 <= x0 || p.x - s.w / 2 >= x1 || feet < GROUND_Y - s.h + 3) continue;
       return p;
@@ -199,7 +195,7 @@ export class PropSystem {
     this.scene.tweens.add({ targets: objs, alpha: 0, duration: 600, onComplete: () => objs.forEach((o) => o.destroy()) });
   }
 
-  /** Knock a prop down outright (Mega walking through a gabion). */
+  /** Knock a prop down outright (Mega walking through a bunker). */
   smash(p: Prop, dir: number) {
     if (!p.broken) this.knock(p, dir);
   }
@@ -236,7 +232,7 @@ export class PropSystem {
     if (fort) {
       this.fx.debris(p.x, GROUND_Y - s.h / 2, FORT_DEBRIS[p.kind as FortKind], 12, 120, dir * 0.4);
       this.cam.shake(0.15);
-      this.popups.word(p.kind === 'sandbags' ? 'snap' : 'clang', p.x, GROUND_Y - s.h - 8);
+      this.popups.word('clang', p.x, GROUND_Y - s.h - 8);
       return false;
     }
     this.events.emitT('score', Score.prop * 10, p.x, GROUND_Y - s.h - 6);
