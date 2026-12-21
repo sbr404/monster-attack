@@ -483,6 +483,9 @@ export const Score = {
 export const CenterpieceTuning = {
   /** A `finale` level with the chemical plant is won this many seconds after it bursts (time to watch the flood). */
   floodWin: 3,
+  /** The chemical plant's green glow: size (x the police lights' 176x128), centre (px right of the plant, px up), alpha,
+   * pulse (s) and how much it swells; a little brighter per damage stage. */
+  glow: { scale: 3, dx: 10, y: 105, alpha: 0.7, pulse: 2.4, flicker: 0.12 },
   /** Hits to break each stage (punches, stomps, landings, sprints, thrown cars, supers; walking into it doesn't count). */
   hitsPerStage: 5,
   /** A hit counts at most this often (s). */

@@ -3,6 +3,7 @@ import { Assets } from '../assets/AssetLoader';
 import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, CENTERPIECE_SPEC, type CenterpieceKind } from '../assets/art/centerpiece';
 import { CLUTTER_DEBRIS, type ClutterKind } from '../assets/art/clutter';
 import { FORT_KINDS, type FortKind } from '../assets/art/army';
+import { SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
 import { ArmyTuning, CenterpieceTuning as CT, Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
 import type { LevelDef } from '../config/levels';
 import { Palette as P } from '../config/palette';
@@ -48,6 +49,8 @@ export interface Prop {
   age: number;
   /** A toppled pine: the fallen tree. */
   log?: Phaser.GameObjects.Image;
+  /** The chemical plant: its green glow, washed over the street around it. */
+  glow?: Phaser.GameObjects.Image;
   /** A big centerpiece (`stages` > 1, the chemical plant): damage stage, hits taken in it, seconds until the next hit counts. */
   stage: number;
   hits: number;
@@ -130,9 +133,16 @@ export class PropSystem {
   private add(kind: PropKind, x: number): Prop {
     const sprite = this.scene.add.image(x, GROUND_Y + 1, sheet(kind), frame(kind, false)).setOrigin(0.5, 1).setDepth(Depth.props);
     const p: Prop = { kind, x, sprite, broken: false, age: 0, stage: 0, hits: 0, cool: 0 };
+    if (kind === 'chemplant') {
+      // a toxic green glow behind it (the police lights' smooth gradient, tinted)
+      p.glow = this.scene.add.image(x + CT.glow.dx, GROUND_Y - CT.glow.y, makeSirenGlow(this.scene)).setScale(CT.glow.scale / SIREN_GLOW.res).setTint(P.monster).setAlpha(CT.glow.alpha).setDepth(Depth.props - 0.5);
+    }
     this.props.push(p);
     return p;
   }
+
+  /** The plant glow's pulse clock (s). */
+  private glowT = 0;
 
   /** Set while `rip` knocks a statue over, so `knock` doesn't drop a second one. */
   private ripping = false;
@@ -293,7 +303,8 @@ export class PropSystem {
     const s = SIZE[p.kind];
     const midY = GROUND_Y - s.h / 2;
     if (p.kind === 'chemplant') {
-      // burst: the tanks split and the goo gets out
+      // burst: the tanks split and the goo gets out (the glow flares, then dies)
+      if (p.glow) this.scene.tweens.add({ targets: p.glow, alpha: { from: 1, to: 0 }, duration: 1600, ease: 'Quad.easeIn' });
       this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS.chemplant, 50, 220, dir * 0.3);
       this.fx.goo(p.x, GROUND_Y - 50, 120, 220, 0, 1.1);
       this.fx.dust(p.x, GROUND_Y - 4, 24);
@@ -411,6 +422,10 @@ export class PropSystem {
     for (let i = this.props.length - 1; i >= 0; i--) {
       const p = this.props[i];
       p.cool = Math.max(0, p.cool - dt);
+      if (p.glow && !p.broken) {
+        this.glowT += dt;
+        p.glow.setAlpha(CT.glow.alpha + Math.sin(this.glowT * Math.PI * 2 / CT.glow.pulse) * CT.glow.flicker + p.stage * 0.05);
+      }
       if (p.kind === 'chemplant' && !p.broken && p.stage > 0 && Math.random() < dt * CT.leaks * p.stage) {
         this.fx.goo(p.x + Phaser.Math.Between(-40, 50), GROUND_Y - Phaser.Math.Between(20, 70), 3, 40, 0, 0.3);
       }
