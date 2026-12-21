@@ -633,10 +633,10 @@ export const PropTuning = {
   gushMs: 3500,
   /** Broken props fade away after this many seconds. */
   life: 25,
-  /** Eating a whole hot dog cart. */
-  hotdogHeal: 30,
-  /** The ice cream truck: HP for eating it whole, or just for stepping on it; people queueing around it [min, max]. */
-  icecreamHeal: 25,
+  /** Eating a whole hot dog cart heals this many times what one person does (her `eatHeal`). */
+  hotdogHeal: 2.5,
+  /** The ice cream truck: eaten whole, this many times a person's heal; HP for just stepping on it; people queueing around it [min, max]. */
+  icecreamHeal: 3.5,
   /** Share of `icecreamHeal` the first bite gives (the truck crumples into a cone in her fist; the second bite eats it). */
   icecreamBite: 0.5,
   icecreamStompHeal: 10,

@@ -1285,7 +1285,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private eatCart(v: Vehicle) {
     const { x: mx, y: my } = this.world(this.def.hands.mouth);
     const ice = v.treat === 'icecream';
-    const bite = Math.round(PropTuning.icecreamHeal * PropTuning.icecreamBite);
+    const whole = Math.round(this.T.eatHeal * (ice ? PropTuning.icecreamHeal : PropTuning.hotdogHeal));
+    const bite = Math.round(whole * PropTuning.icecreamBite);
     if (ice && !v.crumpled) {
       v.crumpled = true;
       v.bitten = true;
@@ -1302,7 +1303,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     this.holding = null;
     this.d.traffic.consume(v);
-    const hp = ice ? PropTuning.icecreamHeal - (v.bitten ? bite : 0) : PropTuning.hotdogHeal;
+    const hp = ice ? whole - (v.bitten ? bite : 0) : whole;
     if (ice) this.d.fx.icecream(mx, my, 70, 130, this.facing * 0.4);
     else this.d.fx.condiments(mx, my, 50, this.facing * 0.4);
     this.d.fx.debris(mx, my, [P.silver, P.gray, P.steel], 6, 100, this.facing * 0.5);

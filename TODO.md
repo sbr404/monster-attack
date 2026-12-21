@@ -255,6 +255,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   E shakes the crew out; a tank going up explodes. Clearing a line: LINE BROKEN! (`ArmyTuning`)
 - [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
 - [ ] army: tune level 4 in play (lines, waves, damage); APC / tank sprites
+- [ ] army waves: playtest (APCs from wanted 3: squad, cannon, stomps / shake; tanks at ALL OUT); levels 1-4, El Train, Monika and her super are tested
 - [ ] army: playtest and tune `ArmyTuning`; real art (tank, fortifications, shells / rockets, soldier row `civ7`)
 - [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)
 - [ ] barricades (gabions, sandbags; unused now): bigger, more visible and recognizable, with their damage stages readable (user will
@@ -267,6 +268,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 
 - [ ] change the game's title, and create marketing materials
 - [ ] finalize all texts (`src/content/*.txt`: lines, news, tutorial, bios, screams; cutscenes, level blurbs, HUD calls)
+- [ ] cutscenes: check them all in play (every level's intro / outro, every giant; skipping with Enter)
 - [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`); level 1's intro is in
   (walk-in, pose, lines `[id.intro1a-d]` for Maxine, Jasiri, Fernanda, Ruòqiáng; Monika and Kabira say nothing yet)
 - [ ] once we hit MVP: go over the code and refactor
