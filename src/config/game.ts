@@ -608,6 +608,8 @@ export const StadiumTuning = {
   escape: 520,
   /** Speed (px/s) range of a running fan. */
   speed: [40, 70] as [number, number],
+  /** Once this share of the fans is out of the gate, Stadium Snack starts (the finale); when it ends, the level is won. */
+  snackAt: 1 / 3,
 };
 
 /** Street clutter (`systems/PropSystem`) and the hot dog cart. */

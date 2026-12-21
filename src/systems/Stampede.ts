@@ -12,7 +12,7 @@ const CHANTS = ['RUN!', 'HOMEFIELD ADVANTAGE!', 'GO TEAM!', 'NOT THE MASCOT!', '
  * Level 4's finale: the stadium's gate has burst and its fans pour out onto the street, a steady flood of tinies to
  * stomp. Fans that get far enough away escape. When every one of them is out (squished, eaten or escaped) it's over;
  * a `finale` level is won then. The HUD shows how many are left (registry `fansLeft`).
- * (A mini-game will take its place later.)
+ * A `StadiumTuning.snackAt` share of the way out, Stadium Snack takes over (GameScene).
  */
 export class Stampede {
   private inside = T.fans;
@@ -20,6 +20,8 @@ export class Stampede {
   private acc = 0;
   escaped = 0;
   done = false;
+  /** Stadium Snack is running: nobody moves out here. */
+  paused = false;
 
   constructor(
     private registry: Phaser.Data.DataManager,
@@ -33,7 +35,7 @@ export class Stampede {
   }
 
   update(dt: number) {
-    if (this.done) return;
+    if (this.done || this.paused) return;
     // out of the gate, a few at a time
     this.acc += dt * T.rate;
     while (this.acc >= 1 && this.inside > 0 && this.fans.size < T.alive) {
@@ -68,5 +70,19 @@ export class Stampede {
     const left = this.inside + this.fans.size;
     this.registry.set('fansLeft', left * T.countAs);
     if (left === 0) this.done = true;
+  }
+
+  /** Share of the fans out of the gate so far (squished, eaten, escaped or still running). */
+  get out() {
+    return 1 - this.inside / T.fans;
+  }
+
+  /** Stadium Snack's over: the rest are dealt with (the street empties, FANS LEFT 0). */
+  clear() {
+    for (const c of this.fans) if (c.mode !== 'dead') this.crowd.kill(c);
+    this.fans.clear();
+    this.inside = 0;
+    this.registry.set('fansLeft', 0);
+    this.done = true;
   }
 }

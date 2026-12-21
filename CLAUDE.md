@@ -191,8 +191,10 @@ src/
   64x64 PNGs per mood in `public/sprites/<id>/faces/` (bigger ones cropped to the middle), textures `react_<id>_<mood>_<n>`): `reactionFace` picks one of her faces at random
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
-- Stadium Snack (prototype, step 1 of the level 4 finale; TODO.md): `minigames/StadiumSnack.ts`, started at a temporary SNACK marker
-  (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable). Split screen. Left (`minigames/SnackStands`): the
+- Stadium Snack (level 4's finale; TODO.md): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
+  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile); `finale` mode skips its own ending
+  (`StomachTuning.finaleCut`), then `Stampede.clear()` and the level's victory, won or lost. Also at a SNACK marker
+  (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
   stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with
   `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist, light / dark, shrunk 2x at load to
   `grabHand`; fallback `fist_<skin>`; shadow from `fist_<skin>`) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
@@ -248,7 +250,7 @@ src/
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;
   staged, the radiology vault glows at stage 2; down: event `hospital` (patients flee, an isotope flask, a lab `Barrel` with
   `isotope`, tumbles out); chugging it: event `isotopes` (no Mega), won `CenterpieceTuning.isotopeWin` s later), level 3's chemical plant (won `CenterpieceTuning.floodWin` s
-  after it bursts) and level 4's stadium (won when the stampede is over).
+  after it bursts) and level 4's stadium (won when Stadium Snack, started a third of the way into the stampede, is over).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,

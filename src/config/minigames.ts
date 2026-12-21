@@ -507,6 +507,8 @@ export const StomachTuning = {
   gibChance: 0.35,
   /** The set is shot this far above the street (px), clear of the street's particles. */
   setLift: 600,
+  /** As level 4's finale: seconds after the end before the cut back to the street (no ending of its own). */
+  finaleCut: 0.6,
   /** Buoyancy: live ones float (lift per px under the surface, capped), dead ones sink at `sink` of gravity; `drag` in the acid (per s). */
   lift: 60,
   liftMax: 2.2,

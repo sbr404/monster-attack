@@ -188,8 +188,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
   it; too much food over too little acid jams the stuffing (burp, gore). Timer; win = a huge burp, loss = indigestion
   facepalm. Score: fans dissolved (ties into FANS LEFT). Buttons not decided yet (stuff / mash). Art: stomach set,
   acid surface / bubbles, stuffing fist (or the close-up fist + civ sprites)
-  - Flow (decided): in level 4 it starts in the middle of the stampede (after she has stomped a few) and ends the level
-    when it's done.
+  - [x] Flow: in level 4 it starts a third of the way into the stampede and ends the level when it's done (won or lost:
+    the level's victory plays, no mini-game ending of its own).
   - [x] **Step 2, the stadium half: prototype in** (`minigames/SnackStands.ts`: stands, crowd patches, WASD hand, E grab,
     bite, delayed swallow; escapes and win / lose). Next: playtest and tune; real art (stands, a hovering / grabbing hand from
     above per giant, crowd sprites); hook it into the level 4 stampede and FANS LEFT.

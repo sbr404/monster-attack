@@ -100,7 +100,11 @@ export class StadiumSnack extends MiniGame {
   private ay = 0;
   private splashSfx = 0;
 
-  constructor(x: number) {
+  /** `finale`: level 4's ending; no ending of its own (banner, jingle, facepalm), the level's victory follows. */
+  constructor(
+    x: number,
+    readonly finale = false,
+  ) {
     super();
     this.vx = Math.round(x - GAME_WIDTH / 2);
     this.focus = { x, y: GAME_HEIGHT / 2 - LIFT, zoom: 1, tilt: 0, lens: 0.2 };
@@ -216,6 +220,11 @@ export class StadiumSnack extends MiniGame {
 
   private end(won: boolean) {
     this.showHint(null);
+    if (this.finale) {
+      // straight back to the street: the level's victory is the ending
+      this.ending = T.finaleCut;
+      return;
+    }
     if (won) {
       this.ending = 1.6;
       this.banner('BUUURP!', 0.7, true);

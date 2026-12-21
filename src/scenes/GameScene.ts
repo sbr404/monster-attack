@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
+import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -41,6 +41,7 @@ import { Garage } from '../entities/Garage';
 import { ElStation } from '../entities/ElStation';
 import { Flat } from '../entities/Flat';
 import { SnackSpot } from '../entities/SnackSpot';
+import { StadiumSnack } from '../minigames/StadiumSnack';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel, type BarrelDeps } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
@@ -61,6 +62,8 @@ export class GameScene extends Phaser.Scene {
   end: LevelEnd | null = null;
   /** A `finale` level's centerpiece is through (the stampede's over, or the flood's had its moment). */
   private finaleDone = false;
+  /** Level 4: Stadium Snack as the finale (started a third of the way into the stampede). */
+  private snack: StadiumSnack | null = null;
   private barrelDeps!: BarrelDeps;
   /** Level 2: the hospital's isotope vault once it's down (the flask comes from here), and whether she drank it. */
   private vaultAt: { x: number; y: number } | null = null;
@@ -124,6 +127,7 @@ export class GameScene extends Phaser.Scene {
     this.frozen = false;
     this.won = false;
     this.finaleDone = false;
+    this.snack = null;
     this.vaultAt = null;
     this.isotopesIn = false;
     this.floods = [];
@@ -428,6 +432,7 @@ export class GameScene extends Phaser.Scene {
     for (const f of this.floods) f.update(dt);
     this.floods = this.floods.filter((f) => !f.done);
     this.stampede?.update(dt);
+    this.updateSnack(free);
     this.destruction.update(this.time.now);
     this.decalLayer.update(dt);
     this.fxLayer.update(dt);
@@ -456,6 +461,27 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Share of the city wrecked (0..1): storeys gone, plus 1% per `killsPerPercent` people killed (up to `killCap`). The win goal and the wanted level both read it. */
+  /**
+   * Level 4's finale: a `StadiumTuning.snackAt` share of the fans out, the street freezes and Stadium Snack starts
+   * where she stands; when it's over (won or lost) the rest of the stampede is cleared and the level is won.
+   */
+  private updateSnack(free: boolean) {
+    const st = this.stampede;
+    if (!st || !this.def.finale || this.finaleDone) return;
+    if (!this.snack) {
+      if (free && !st.done && st.out >= StadiumTuning.snackAt) {
+        st.paused = true;
+        this.snack = new StadiumSnack(this.monster.x, true);
+        this.runner.start(this.snack);
+      }
+      return;
+    }
+    if (this.snack.done && this.runner.active !== this.snack) {
+      st.clear();
+      this.finaleDone = true;
+    }
+  }
+
   private cityDestroyed() {
     const standing = this.destruction.buildings.reduce((n, b) => n + b.floors.length, 0);
     const people = (this.registry.get('kills') ?? 0) + (this.registry.get('eaten') ?? 0);
