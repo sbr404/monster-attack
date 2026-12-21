@@ -131,6 +131,16 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
+- [ ] **Campaign intro and outro**: a short story at the start of the campaign and after the last level (maybe a few
+  still shots / panels with captions, before the map and before the end screen)
+- [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
+  how many fans it starts after, how it feels coming out of the stampede)
+- [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): army
+  (`vehicles/tank.png`, `vehicles/apc.png`, `props/fort.png`, `effects/ammo.png`), the hospital (`props/hospital.png`),
+  the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
+- [ ] **Monika's super attack** (proposal: ALPINE AVALANCHE!, a leap and a stomp that sends a rolling wave of rubble
+  down the street, burying people, sweeping cars along, knocking buildings over; waiting on a go-ahead)
+- [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
 - [ ] **Future level idea: the festival parade** (not planned yet)
   - The street is a parade: marching bands, majorettes, decorated floats, confetti, and giant balloon animals /
     characters (original designs) floating above on ropes held by handlers. Huge cheering crowds line both sidewalks,
@@ -177,7 +187,6 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 3's set piece: the chemical plant behind the blockade (factory district moved to the street's end; won 3 s into the flood)
 - [x] level 2's set piece: the hospital behind the police barricade; wrecked, it coughs up an isotope flask; chug it to win
 - [ ] level 1's set piece (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
-- [ ] hospital art (`props/hospital.png`, exported placeholder: paint over it)
 - [x] blocker art (`props/blocker.png`)
 - [ ] blocker: maybe damage stages
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
