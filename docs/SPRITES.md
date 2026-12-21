@@ -267,6 +267,9 @@ Side view of her stomach (the prototype's whole set). The physics reads its wall
 `src/assets/art/stomach.ts`, taken from `docs/sprite-guides/stomach-boundaries.svg` (black: inner wall, red: where the
 tinies drop in, green: the lowest acid level). If the drawing changes shape, redraw the SVG over it and tell Claude.
 
+### `hands/grab.png`: Stadium Snack's grab hand, 126x102 cells, 4 columns, drawn 2x (shrunk to 63x51 at load)
+`open_light`, `fist_light`, `open_dark`, `fist_dark`. It grabs at the palm, 50% across and 60% down the cell (`GRAB_HAND.grip`).
+
 ### `stands.png` (not made yet; procedural placeholder): two 192x216 frames, drawn 1:1
 The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the
 far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in front of her face). Fans walk over

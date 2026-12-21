@@ -194,8 +194,8 @@ src/
 - Stadium Snack (prototype, step 1 of the level 4 finale; TODO.md): `minigames/StadiumSnack.ts`, started at a temporary SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable). Split screen. Left (`minigames/SnackStands`): the
   stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with
-  `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`fist_<skin>`
-  open / fist / shadow) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
+  `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist, light / dark, shrunk 2x at load to
+  `grabHand`; fallback `fist_<skin>`; shadow from `fist_<skin>`) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
   `mouth_<id>` strip, blood onto the stands: `stain`) and `swallowDelay` s later they drop down the gullet. Right: her stomach
   (`stomach` sheet, `public/sprites/stomach/stomach.png`, 2x); Space (or F) raises the acid, which drains faster the more live
   tinies are inside; each press fills the REFLUX meter (HUD, registry `miniMeter`: a vertical bar at the right edge), which ebbs,

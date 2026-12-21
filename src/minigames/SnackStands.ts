@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import { STANDS } from '../assets/art/stomach';
+import { GRAB_HAND, STANDS } from '../assets/art/stomach';
 import { Depth } from '../config/game';
 import { StomachTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
@@ -53,6 +53,8 @@ export class SnackStands {
   private stainTex: Phaser.Textures.CanvasTexture;
   private stainDirty = false;
   private handKey: string;
+  /** The drawn grab hand's first frame for her skin (`GRAB_HAND`), -1 without it. */
+  private grab: number;
   /** The hand's target on the crowd (its shadow), view px. */
   private tx = 0;
   private ty = 0;
@@ -129,7 +131,19 @@ export class SnackStands {
     this.tx = x0 + STANDS.w / 2;
     this.ty = (A.y0 + A.y1) / 2;
     this.shadow = this.add(scene.add.image(0, 0, this.handKey, Assets.frame(this.handKey, 'shadow')).setOrigin(0.5, 45 / 48).setDepth(D.shadow).setAlpha(0.5));
-    this.hand = this.add(scene.add.image(0, 0, this.handKey, Assets.frame(this.handKey, 'open')).setOrigin(TIP.x / 32, TIP.y / 48).setDepth(D.hand));
+    // the drawn grab hand (open / fist, by skin), else the procedural fist
+    this.grab = scene.textures.exists(GRAB_HAND.key) ? (def.skin === 'dark' ? 2 : 0) : -1;
+    this.hand = this.add(
+      this.grab >= 0
+        ? scene.add.image(0, 0, GRAB_HAND.key, this.grab).setOrigin(GRAB_HAND.grip.x, GRAB_HAND.grip.y).setDepth(D.hand)
+        : scene.add.image(0, 0, this.handKey, Assets.frame(this.handKey, 'open')).setOrigin(TIP.x / 32, TIP.y / 48).setDepth(D.hand),
+    );
+  }
+
+  /** Open hand or fist. */
+  private setHand(fist: boolean) {
+    if (this.grab >= 0) this.hand.setFrame(this.grab + (fist ? 1 : 0));
+    else this.hand.setFrame(Assets.frame(this.handKey, fist ? 'fist' : 'open'));
   }
 
   private add<O extends Phaser.GameObjects.GameObject>(o: O): O {
@@ -245,7 +259,7 @@ export class SnackStands {
     this.fans = this.fans.filter((f) => !gone.has(f));
     this.held = gone.size;
     this.grabbed += this.held;
-    this.hand.setFrame(Assets.frame(this.handKey, 'fist'));
+    this.setHand(true);
     sfx.play('squish', { vol: 0.6 });
     popups.text(`${this.held}`, this.tx, this.ty - 30, P.yellow, 1, 8);
     // a few of them dangle from her fist on the way up
@@ -268,7 +282,7 @@ export class SnackStands {
     this.held = 0;
     for (const c of this.carried) c.destroy();
     this.carried = [];
-    this.hand.setFrame(Assets.frame(this.handKey, 'open'));
+    this.setHand(false);
     sfx.play('chomp', { vol: 0.9 });
     sfx.play('crunch', { vol: 0.6 });
     cam.shake(0.15);

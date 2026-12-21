@@ -549,7 +549,7 @@ export const StomachTuning = {
   /** Her hand: speed (px/s), how high it hovers over its shadow, the grab radius (px, half as tall) and most per grab. */
   handSpeed: 120,
   hover: 22,
-  grabR: 12,
+  grabR: 16,
   grabMax: 40,
   /** The grab's beats (s): down, up to her mouth, back; then a short cooldown. */
   dipTime: 0.12,

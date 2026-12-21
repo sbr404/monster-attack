@@ -7,6 +7,7 @@ import { BAND_FONT, SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
 import { Palette } from '../config/palette';
 import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
+import { GRAB_HAND } from './art/stomach';
 
 /** Downscale a loaded image by an integer factor `n`: average each n×n block (alpha-weighted), then threshold alpha. */
 function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
@@ -118,6 +119,7 @@ export const Assets = {
     scene.load.image('pokeFinger', 'sprites/hands/finger.png');
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
     scene.load.image('elRidersSrc', 'sprites/eltrain/riders.png');
+    scene.load.image('grabHandSrc', GRAB_HAND.url);
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
       if (c.flag) scene.load.image(`flag_${c.id}`, c.flag);
@@ -158,6 +160,14 @@ export const Assets = {
         const dst = `${part}_${c.id}`;
         if (scene.textures.exists(src) && !scene.textures.exists(dst)) shrink(scene, src, dst, c.fist.shrink ?? 1);
       }
+    }
+    // Stadium Snack's grab hand: drawn 2x big, shrunk to the stands' scale; frames open / fist per skin (`GRAB_HAND`)
+    if (scene.textures.exists('grabHandSrc') && !scene.textures.exists(GRAB_HAND.key)) {
+      shrink(scene, 'grabHandSrc', GRAB_HAND.key, GRAB_HAND.shrink);
+      const tex = scene.textures.get(GRAB_HAND.key);
+      const fw = GRAB_HAND.cell.w / GRAB_HAND.shrink;
+      const fh = Math.floor(GRAB_HAND.cell.h / GRAB_HAND.shrink);
+      GRAB_HAND.frames.forEach((_, i) => tex.add(i, 0, i * fw, 0, fw, fh));
     }
     // El Train riders: one strip of 128x128 people, shrunk to each size the mini-game draws them at
     if (scene.textures.exists('elRidersSrc')) {

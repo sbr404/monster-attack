@@ -92,3 +92,16 @@ export function drawStands(pen: Pen, frame: string) {
     for (let y = rim + 8; y < STANDS.h; y += 3) pen.hline(x, y, 5, P.gray);
   }
 }
+
+/**
+ * Stadium Snack's grab hand (`public/sprites/hands/grab.png`): 126x102 cells drawn 2x, shrunk at load to texture
+ * `grabHand`; frames open / fist, light skin then dark. `grip`: the palm (share of the cell), where it grabs.
+ */
+export const GRAB_HAND = {
+  url: 'sprites/hands/grab.png',
+  key: 'grabHand',
+  cell: { w: 126, h: 102 },
+  shrink: 2,
+  frames: ['open_light', 'fist_light', 'open_dark', 'fist_dark'],
+  grip: { x: 0.5, y: 0.6 },
+} as const;
