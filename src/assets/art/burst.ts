@@ -13,7 +13,7 @@ export const BURST_BODY = { x: 27 / 56, y: 20 / 59 };
 /** Drawn this many game pixels per art pixel (3 canvas pixels: still crisp). */
 export const BURST_SCALE = 1.5;
 /** How wide (game px) the word may be: a little wider than the bubble's body (it runs over the edges). */
-export const BURST_FIT = 76;
+export const BURST_FIT = 64;
 
 export function drawBurst(pen: Pen, frame: string, index: number) {
   const r = seeded(11 + index * 7);
