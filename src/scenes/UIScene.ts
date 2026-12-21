@@ -222,6 +222,10 @@ export class UIScene extends Phaser.Scene {
     for (const b of this.bars) b.setDisplaySize(GAME_WIDTH, Math.max(1, Math.round(this.barH)));
     this.bars[0].setVisible(bh > 0).setY(bh - Math.round(this.barH));
     this.bars[1].setVisible(bh > 0).setY(GAME_HEIGHT - bh);
+    if (cut !== this.tickerUp) {
+      this.tickerUp = cut;
+      [1, 1, 2, 3, 4].forEach((d, i) => this.ticker[i].setDepth(cut ? BAR_DEPTH + d : d));
+    }
     // cutscenes and mini-games: the stats step aside so the bars read as a letterbox
     this.statsA = Phaser.Math.Clamp(this.statsA + ((cine ? -1 : 1) * dts) / CINE_SLIDE, 0, 1);
     for (const o of this.stats) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha?.(this.statsA);
@@ -410,6 +414,9 @@ export class UIScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- news ticker
   private tickerText!: Phaser.GameObjects.BitmapText;
+  /** The ticker's parts, bottom to top (cutscenes lift them over the letterbox, so `news` steps show). */
+  private ticker: (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] = [];
+  private tickerUp = false;
   private tickerTag!: Phaser.GameObjects.BitmapText;
   private tickerTagBg!: Phaser.GameObjects.Image;
   private tickerX = 0;
@@ -421,11 +428,11 @@ export class UIScene extends Phaser.Scene {
     const y = GAME_HEIGHT - TICKER_H;
     const bar = (x: number, w: number, h: number, c: number) =>
       this.add.image(x, y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setDisplaySize(w, h).setTint(c).setTintMode(Phaser.TintModes.FILL);
-    bar(0, GAME_WIDTH, TICKER_H, P.ink).setDepth(1);
-    bar(0, GAME_WIDTH, 1, P.bloodLight).setDepth(1);
+    this.ticker = [bar(0, GAME_WIDTH, TICKER_H, P.ink).setDepth(1), bar(0, GAME_WIDTH, 1, P.bloodLight).setDepth(1)];
     this.tickerText = this.add.bitmapText(GAME_WIDTH, y + 2, 'font', '').setLetterSpacing(-1).setDepth(2);
     this.tickerTagBg = bar(0, 1, TICKER_H, P.blood).setDepth(3);
     this.tickerTag = this.add.bitmapText(3, y + 2, 'font', 'GTS NEWS').setLetterSpacing(-1).setDepth(4);
+    this.ticker.push(this.tickerText, this.tickerTagBg, this.tickerTag);
     this.setTag(false);
     this.nextHeadline();
   }

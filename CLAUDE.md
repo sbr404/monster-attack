@@ -66,7 +66,7 @@ src/
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
   pose / laugh (`CharacterDef.cutPose` / `cutLaugh`: victory, her laugh anim, else a bounce, plus a `[id.laugh]` line);
   `say` with `line: 'intro1a'` picks from her `[id.intro1a]` section in lines.txt, any section name that isn't a regular kind) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
-  stats fade out; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
+  stats fade out and the news ticker rides on top of the bottom bar, so `news` steps show; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
   `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
   Anything that kills people emits `kill(n, eaten)` so the HUD counters stay right.
