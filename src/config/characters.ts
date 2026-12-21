@@ -485,7 +485,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     faceMouth: { x: 32, y: 44 },
     flag: 'sprites/monika/flag.png',
     reactions: {
-      // laugh.png reads as pained: left out; pleased moments get the grin or the laughing portrait
+      // pained.png: left out; pleased moments get the grin or the laughing portrait
       gloat: ['sprites/monika/faces/grin.png', 'sprites/monika/face.png'],
       happy: ['sprites/monika/faces/grin.png', 'sprites/monika/face.png'],
       angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png'],

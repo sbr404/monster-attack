@@ -62,7 +62,7 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)
-Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; laugh.png unused, reads as pained; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).
+Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; pained.png unused; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).
 - [ ] death animation (`death.png`, then a `monika_death` anim)
 - [ ] the final jump, kick and punch; the rest (hurt, victory, climb; they show the idle now); fist (borrows Maxine's),
   a quirk, a super of her own (now "ALPINE AVALANCHE!", a stomp)
