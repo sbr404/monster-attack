@@ -33,7 +33,7 @@ export type CutStep =
   /** Victory jingle + her victory pose (with her win line). */
   | { do: 'victory'; s?: number }
   /** The camera looks `dx` px from her (and `zoom`), until `back`. */
-  | { do: 'pan'; dx: number; zoom?: number; s?: number }
+  | { do: 'pan'; dx: number; dy?: number; zoom?: number; s?: number }
   | { do: 'back'; s?: number }
   /** Screen shake (trauma 0..1). */
   | { do: 'shake'; trauma: number }
@@ -139,7 +139,7 @@ export class Cutscene {
         return st.s ?? 2.4;
       case 'pan':
         this.panned = true;
-        cam.focus({ x: monster.x + st.dx, y: monster.body.y + monster.body.height / 2, zoom: st.zoom ?? 1, tilt: 0, lens: 0 });
+        cam.focus({ x: monster.x + st.dx, y: monster.body.y + monster.body.height / 2 + (st.dy ?? 0), zoom: st.zoom ?? 1, tilt: 0, lens: 0 });
         return st.s ?? 0;
       case 'back':
         this.panned = false;

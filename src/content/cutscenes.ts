@@ -6,6 +6,15 @@ import type { CutsceneScript } from '../systems/Cutscene';
  * shake, news, sfx, fade, enter (start off-screen), pose, laugh. See `CutStep` in `systems/Cutscene.ts`. Enter skips a cutscene.
  */
 export const CUTSCENES: Record<string, CutsceneScript> = {
+  // level 4: the stampede freezes, the camera closes in, she's hungry (`[<id>.snack]`), her stomach growls, fade into Stadium Snack
+  'snack-in': [
+    { do: 'pan', dx: 20, dy: -28, zoom: 1.4, s: 0.6 },
+    { do: 'say', line: 'snack', text: 'SNACK TIME!', s: 1.3 },
+    { do: 'sfx', key: 'growl' },
+    { do: 'shake', trauma: 0.45 },
+    { do: 'wait', s: 0.8 },
+    { do: 'fade', out: true, s: 0.4 },
+  ],
   // she walks in from off-screen left; lines from `[<id>.intro1a]` … `[<id>.intro1d]` in lines.txt
   'intro-1': [
     { do: 'enter', dx: -160 },

@@ -203,6 +203,12 @@ export const RECIPES = {
     { wave: 'square', f0: 46, f1: 34, dur: 0.8, attack: 0.05, vol: 0.3, lp0: 400, flutter: 19, curve: 1.2 },
     { wave: 'noise', dur: 0.8, attack: 0.03, vol: 0.25, lp0: 600, lp1: 150, flutter: 31, curve: 1.3 },
   ],
+  // a hungry stomach: a long wobbling gurgle, up then down
+  growl: [
+    { wave: 'sine', f0: 70, f1: 115, dur: 0.5, attack: 0.05, vol: 0.65, vibDepth: 0.2, vibRate: 14, flutter: 18, curve: 1 },
+    { wave: 'sine', f0: 125, f1: 58, at: 0.42, dur: 0.65, vol: 0.6, vibDepth: 0.25, vibRate: 11, flutter: 22, curve: 1.2 },
+    { wave: 'noise', dur: 1.05, attack: 0.1, vol: 0.3, lp0: 320, lp1: 110, flutter: 25, curve: 1.3 },
+  ],
   glug: [
     { wave: 'sine', f0: 320, f1: 170, dur: 0.09, vol: 0.5, curve: 1 },
     { wave: 'sine', f0: 280, f1: 150, at: 0.12, dur: 0.1, vol: 0.5, curve: 1 },

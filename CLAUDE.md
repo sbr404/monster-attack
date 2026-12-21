@@ -195,7 +195,7 @@ src/
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
 - Stadium Snack (level 4's finale; TODO.md): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
-  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile); won, it ends as usual (BUUURP, jingle);
+  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile), after the `snack-in` cutscene (camera closes in, a `[id.snack]` line, the `growl` sfx, fade); won, it ends as usual (BUUURP, jingle);
   lost, `finale` mode skips its facepalm (`StomachTuning.finaleCut`); then `Stampede.clear()` and the level's outro either way. Also at a SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
   stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with

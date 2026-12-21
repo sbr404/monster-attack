@@ -64,6 +64,8 @@ export class GameScene extends Phaser.Scene {
   private finaleDone = false;
   /** Level 4: Stadium Snack as the finale (started a third of the way into the stampede). */
   private snack: StadiumSnack | null = null;
+  /** Level 4: the lead-in to Stadium Snack has started. */
+  private snackLeadIn = false;
   private barrelDeps!: BarrelDeps;
   /** Level 2: the hospital's isotope vault once it's down (the flask comes from here), and whether she drank it. */
   private vaultAt: { x: number; y: number } | null = null;
@@ -128,6 +130,7 @@ export class GameScene extends Phaser.Scene {
     this.won = false;
     this.finaleDone = false;
     this.snack = null;
+    this.snackLeadIn = false;
     this.vaultAt = null;
     this.isotopesIn = false;
     this.floods = [];
@@ -469,10 +472,14 @@ export class GameScene extends Phaser.Scene {
     const st = this.stampede;
     if (!st || !this.def.finale || this.finaleDone) return;
     if (!this.snack) {
-      if (free && !st.done && st.out >= StadiumTuning.snackAt) {
+      if (free && !st.done && st.out >= StadiumTuning.snackAt && !this.snackLeadIn) {
+        // the stampede freezes, a short lead-in (`snack-in`), then the mini-game fades in
         st.paused = true;
-        this.snack = new StadiumSnack(this.monster.x, true);
-        this.runner.start(this.snack);
+        this.snackLeadIn = true;
+        this.playCutscene('snack-in', () => {
+          this.snack = new StadiumSnack(this.monster.x, true);
+          this.runner.start(this.snack);
+        });
       }
       return;
     }
