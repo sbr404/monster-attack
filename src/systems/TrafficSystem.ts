@@ -39,7 +39,7 @@ export class TrafficSystem {
     // a street where the traffic starts further on (level 1) begins empty: cars only come in once she gets there
     if (!World.trafficFrom) {
       for (let i = 0; i < Math.round(T.initialCars * World.traffic); i++) {
-        this.spawn(CAR_MODELS[i % CAR_MODELS.length], rand(300, World.width - 100), World.trafficDir || (Math.random() < 0.5 ? -1 : 1));
+        this.spawn(CAR_MODELS[i % CAR_MODELS.length], rand(300, World.end - 100), World.trafficDir || (Math.random() < 0.5 ? -1 : 1));
       }
       this.spawn('bus', 700, -1);
     }
@@ -423,7 +423,7 @@ export class TrafficSystem {
         const camX = view.x;
         // driving right comes in from the left edge, driving left from the right
         const left = World.trafficDir ? World.trafficDir > 0 : Math.random() < 0.5;
-        const x = left ? Math.max(40, camX - 40) : Math.min(World.width - 40, camX + view.width + 40);
+        const x = left ? Math.max(40, camX - 40) : Math.min(World.end - 40, camX + view.width + 40);
         if (x < World.trafficFrom) return;
         const busFree = !this.all.some((v) => v.isBus && v.mode === 'drive');
         const bus = busFree && this.busCooldown <= 0 && Math.random() < T.busChance;
@@ -448,7 +448,7 @@ export class TrafficSystem {
     v.body.setVelocityX(v.dir * v.speed);
     v.animateWheels(dt);
     // drove off the end of the street
-    if ((v.dir < 0 && v.body.x <= 1) || (v.dir > 0 && v.body.right >= World.width - 1)) this.remove(v);
+    if ((v.dir < 0 && v.body.x <= 1) || (v.dir > 0 && v.body.right >= World.end - 1)) this.remove(v);
   }
 
   private updateThrown(v: Vehicle) {

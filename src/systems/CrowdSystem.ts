@@ -30,7 +30,7 @@ export class CrowdSystem {
     events.onT('eject', (x, y, dir) => this.eject(x, y, dir));
     events.onT('insider', (b, floor, col) => this.spawnInsider(b, floor, col));
     const x0 = Math.max(40, World.quietUntil);
-    for (let i = 0; i < Math.round(CivilianTuning.initial * World.crowd); i++) this.spawn(x0 + Math.random() * (World.width - 40 - x0));
+    for (let i = 0; i < Math.round(CivilianTuning.initial * World.crowd); i++) this.spawn(x0 + Math.random() * (World.end - 40 - x0));
   }
 
   get all(): Civilian[] {
@@ -216,7 +216,7 @@ export class CrowdSystem {
       if (c.mode === 'panic' && Math.random() < 0.004) this.scream(c);
 
       // Panicked people who reach the edge of the world escape.
-      if (c.mode === 'panic' && (c.x <= 3 || c.x >= World.width - 3)) {
+      if (c.mode === 'panic' && (c.x <= 3 || c.x >= World.end - 3)) {
         this.kill(c);
         continue;
       }
@@ -252,7 +252,7 @@ export class CrowdSystem {
           c.dir = Math.random() < 0.5 ? -1 : 1;
         } else {
           const left = Math.random() < 0.5;
-          const x = left ? Math.max(4, camX - 20) : Math.min(World.width - 4, camX + view.width + 20);
+          const x = left ? Math.max(4, camX - 20) : Math.min(World.end - 4, camX + view.width + 20);
           if (x < World.quietUntil) return;
           const c = this.spawn(x);
           c.dir = left ? 1 : -1;

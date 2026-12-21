@@ -130,6 +130,12 @@ Sky High Bar's rooftop furniture, each whole then broken: `counter counterBroken
 then `door lights` (no broken versions), `chair chairBroken lounger loungerBroken plant plantBroken bucket bucketBroken
 post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sprite-guides/skybar.png`.
 
+### `blocker.png` (procedural for now): 96x48 cells, 3 columns
+The roadblock at each street's end (`systems/LevelEnd`), standing on the bottom edge, nobody manning it: `cars` (a pile
+of wrecks, level 1), `police` (sawhorses and two empty cruisers, level 2), `army` (jersey barriers, tank traps,
+sandbags, wire; levels 3-4). It bursts apart when she breaks through (no broken frame needed yet). Put it at
+`public/sprites/props/blocker.png` and Claude sets the `url`.
+
 ### `centerpiece.png`: 48x64 cells, 3 columns (one row per centerpiece)
 Each level's centerpiece, whole then toppled: `statue_0 statue_1 statueLoose` (Bobby Slugger on the town square; `statueLoose`
 is the statue alone, off its plinth, feet on y 56: picked up, squeezed (cut off at the waist, y 36) and thrown; `statue_1` is

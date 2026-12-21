@@ -30,6 +30,8 @@ export const World = {
   trafficFrom: 0,
   /** 0: both ways; -1 / 1: all traffic drives that way. */
   trafficDir: 0,
+  /** Where the open street ends: the level's blocker until it's broken, else `width`. People, traffic and forces stay left of it. */
+  end: 3600,
 };
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
@@ -102,6 +104,23 @@ export const ArmyTuning = {
   throwRadiusMul: 2,
   /** Fortifications: hits per damage stage (two stages, then it's down). Walking into them doesn't count. */
   fortHits: { sandbags: 2, gabion: 3 } as Record<'sandbags' | 'gabion', number>,
+} as const;
+
+/** The street's end (`systems/LevelEnd`): the blocker and the drop-in once the goal is met. */
+export const LevelEndTuning = {
+  /** Walking into the blocker too early: seconds between her lines; she turns after `turnAfter` s and steps back `stepBack` px. */
+  nagEvery: 3,
+  turnAfter: 0.6,
+  stepBack: 6,
+  /** Goal met: the camera's pan (s), then she drops in `landAt` px before the blocker, from `dropFrom` px up at `dropSpeed`;
+   * she's back in control `landHold` s later. */
+  panTime: 1.2,
+  landAt: 50,
+  dropFrom: 320,
+  dropSpeed: 300,
+  landHold: 1.4,
+  /** Debris when she bursts through. */
+  debris: 40,
 } as const;
 
 /** Army waves (levels with an `army` / `tank` force), by the wanted level: APCs from `apcFrom`, rolling tanks at ALL OUT. */

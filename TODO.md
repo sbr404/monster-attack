@@ -122,7 +122,7 @@ Tintable frames must be drawn **white**.
 - [ ] stomp **shock ring / dust wave** sprite (now particles)
 - [ ] **combo banners** (KILLING SPREE! … EXTINCTION EVENT!) as art (now font text)
 
-## Sound (all synthesised in `src/systems/audio/synth.ts` today)
+ (all synthesised in `src/systems/audio/synth.ts` today)
 To replace one with a recording: load the file in Boot and play it under the same key.
 - [ ] `swing woosh punch jump land stomp boom power`
 - [ ] `chomp glug splat squish scream crunch crumble glass rumble honk`
@@ -171,6 +171,10 @@ To replace one with a recording: load the file in Boot and play it under the sam
   lab, El Train 2, garage, the stadium finale (`finale`: won when the stampede is over, not by %)
 - [x] civic building styles (`civicSand`, `civicGranite`, `civicTownHall`) for the level 4 government quarter; factory styles
   (`factoryBrick`, `factoryTin`, `factoryConcrete`) around level 3's chemical plant (placeholder tiles, user-editable)
+- [x] level progression: a blocker at each street's end (cars / police / army, `systems/LevelEnd`), her line and turn
+  back before the goal; goal met: camera pan, drop-in, burst through, walk to the set piece (level 4: the stadium)
+- [ ] level end set pieces for levels 1-3 (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
+- [ ] blocker sprites (`public/sprites/props/blocker.png`, layout in docs/SPRITES.md); maybe damage stages
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
   kneels / crouches and it starts. Split screen: left, her face (mouth strip) over the crowd, the player's fist stuffing

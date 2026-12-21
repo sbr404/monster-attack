@@ -132,7 +132,7 @@ export class Tutorial {
 
   /** Make sure there's something to practise on. */
   private bring(s: TutorialStep, x: number, facing: number) {
-    const ax = Math.max(40, Math.min(World.width - 40, x + facing * T.ahead));
+    const ax = Math.max(40, Math.min(World.end - 40, x + facing * T.ahead));
     for (let k = 0; k < (s.people ?? 0); k++) this.hooks.crowd.spawn(ax + (Math.random() - 0.5) * 40);
     if (s.car) this.hooks.traffic.spawn(CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0], ax + facing * 40, -facing);
     if (s.charge) this.hooks.charge();

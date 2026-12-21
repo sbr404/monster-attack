@@ -1,5 +1,6 @@
 import type { CenterpieceKind } from '../assets/art/centerpiece';
 import type { ClutterKind } from '../assets/art/clutter';
+import type { BlockerKind } from '../assets/art/blocker';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
 import type { ActKind } from '../systems/GameEvents';
 
@@ -118,6 +119,11 @@ export interface LevelDef {
   apartments: number[];
   /** Army defense lines (`systems/ArmySystem`), always there: at x, with this many tanks, riflemen and rocket troops. */
   armyLines?: ArmyLine[];
+  /** The street's end (`systems/LevelEnd`): a roadblock (left edge near x) she can't pass until the goal is met. */
+  blocker?: { kind: BlockerKind; x: number };
+  /** Past the blocker: the level's set piece; walking up to this x ends the level (placeholder; a `finale` level ends
+   * with its centerpiece instead). */
+  setPiece?: number;
   /** Stadium Snack prototype: a temporary marker at these x (F starts it; the test level only for now). */
   snack?: number[];
   /** El Train stations (an elevated train stopped over the street) at each x: the finger squisher. */
@@ -557,7 +563,7 @@ const THE_CAPITAL: LevelLayout = {
     { x: 5480, n: 14, spread: 80 },
   ],
   icecream: [],
-  centerpieces: [{ kind: 'stadium', x: 5760 }],
+  centerpieces: [{ kind: 'stadium', x: 5960 }],
 };
 
 export const LEVELS: LevelDef[] = [
@@ -566,7 +572,9 @@ export const LEVELS: LevelDef[] = [
     name: 'SLEEPY PINES',
     tagline: 'A QUIET LITTLE NEIGHBORHOOD',
     blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
-    width: 3450,
+    width: 3700,
+    blocker: { kind: 'cars', x: 3360 },
+    setPiece: 3560,
     seed: 'sleepy-pines',
     backdrop: 'suburb',
     zones: [
@@ -613,7 +621,9 @@ export const LEVELS: LevelDef[] = [
     backdrop: 'suburb',
     tagline: 'THIS TOWN IS ABOUT TO GET INTERESTING',
     blurb: 'FORT PLAINE WON "MOST UNINTERESTING TOWN" 5 TIMES IN A ROW.',
-    width: 3900,
+    width: 4150,
+    blocker: { kind: 'police', x: 3880 },
+    setPiece: 4060,
     seed: 'fort-plaine',
     zones: [CITY],
     lab: false,
@@ -644,7 +654,9 @@ export const LEVELS: LevelDef[] = [
     backdrop: 'city',
     tagline: 'THAT CHEMICAL PLANT WAS ALWAYS AN EYESORE',
     blurb: 'THE OUTSKIRTS OF PORT ORLEANDER: OFFICE TOWERS, A SUBWAY, A SCIENCE LAB AND A CHEMICAL PLANT FULL OF GREEN GOO. THE POLICE ARE READY THIS TIME.',
-    width: 4600,
+    width: 4850,
+    blocker: { kind: 'army', x: 4560 },
+    setPiece: 4740,
     seed: 'port-orleander',
     zones: [CITY],
     lab: true,
@@ -680,7 +692,8 @@ export const LEVELS: LevelDef[] = [
     backdrop: 'city',
     tagline: 'TEN YARDS TO THE ENDZONE',
     blurb: 'THE ARMY HAS DUG IN AROUND DOWNTOWN. AT THE WATERFRONT, 10,000 FANS ARE WATCHING THE BIG GAME. THEIR LAST BIG GAME.',
-    width: 6000,
+    width: 6200,
+    blocker: { kind: 'army', x: 5700 },
     seed: 'the-capital',
     zones: [CITY],
     lab: true,
@@ -731,14 +744,16 @@ export const TEST_LEVEL: LevelDef = {
   tagline: 'EVERY MINI-GAME IN A ROW',
   blurb: '',
   backdrop: 'city',
-  width: 2400,
+  width: 2700,
+  blocker: { kind: 'army', x: 2420 },
+  setPiece: 2580,
   seed: 'test-street',
   zones: [
     // the Sky High Bar's low block, the Happy Food Corp. tower, the parking garage, the lab
-    { until: 0.24, styles: ['concrete'], floors: [4, 5], cols: [8, 9], gap: [14, 20] },
-    { until: 0.36, styles: ['office'], floors: [7, 8], cols: [9, 10], gap: [14, 20] },
-    { until: 0.5, styles: ['brick'], floors: [5, 6], cols: [10, 11], gap: [14, 20] },
-    { until: 0.62, styles: ['concrete'], floors: [5, 6], cols: [8, 9], gap: [14, 20] },
+    { until: 0.213, styles: ['concrete'], floors: [4, 5], cols: [8, 9], gap: [14, 20] },
+    { until: 0.32, styles: ['office'], floors: [7, 8], cols: [9, 10], gap: [14, 20] },
+    { until: 0.444, styles: ['brick'], floors: [5, 6], cols: [10, 11], gap: [14, 20] },
+    { until: 0.551, styles: ['concrete'], floors: [5, 6], cols: [8, 9], gap: [14, 20] },
     CITY,
   ],
   lab: true,

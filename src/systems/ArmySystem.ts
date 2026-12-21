@@ -203,9 +203,9 @@ export class ArmySystem {
     const mx = this.monster.x;
     let left = Math.random() < 0.5;
     if (view.x - 40 < World.trafficFrom + 20 || view.x < 60) left = false;
-    if (view.right + 40 > World.width - 60) left = true;
+    if (view.right + 40 > World.end - 60) left = true;
     const x = left ? view.x - 40 : view.right + 40;
-    if (x < 20 || x > World.width - 20) return false;
+    if (x < 20 || x > World.end - 20) return false;
     const v = this.traffic.spawn(model, x, mx > x ? 1 : -1);
     v.reacted = true;
     v.setFlipX(v.dir < 0);
@@ -308,11 +308,11 @@ export class ArmySystem {
     if (c.fear >= T.panicKills) return this.flee(c);
     if (c.mode !== 'cop') return;
     const m = this.monster;
-    if (m.x + c.side * c.post < 10 || m.x + c.side * c.post > World.width - 10) c.side = -c.side;
+    if (m.x + c.side * c.post < 10 || m.x + c.side * c.post > World.end - 10) c.side = -c.side;
     const spot = m.x + c.side * c.post;
     let vx = 0;
     if (active && Math.abs(spot - c.x) > 10) vx = Math.sign(spot - c.x) * W.runSpeed;
-    if ((c.x < 6 && vx < 0) || (c.x > World.width - 6 && vx > 0)) vx = 0;
+    if ((c.x < 6 && vx < 0) || (c.x > World.end - 6 && vx > 0)) vx = 0;
     if (vx && c.burst <= 0) {
       c.body.setVelocityX(vx);
       c.setAnim('walk');

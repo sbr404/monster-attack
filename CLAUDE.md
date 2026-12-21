@@ -240,12 +240,18 @@ src/
   `isApc`, sheet `apc`, armoured like the riot van: `vanStomps`, E shakes out the crew) pull up, unload a squad (rifles, a rocket)
   that flanks her like SWAT, and fire the auto-cannon while the gunner's aboard; at ALL OUT tanks roll in from the screen's
   edges, park in range and shell her. Wrecked APCs explode like tanks.
+- Street's end (`systems/LevelEnd`, `LevelEndTuning`): `LevelDef.blocker` (`cars` / `police` / `army`, sheet `blocker`,
+  `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
+  people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met
+  (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down,
+  the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece) wins. Level 4
+  has no `setPiece`: the stadium behind the blocker is its finale (won by the stampede).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,
   officers, fear, shots); page 2 the level (% wrecked, storeys, kills, combo), the street (people by state, cars, next
   mini-game, set-piece stage), performance and the cheat keys. Read-only; add a line there when a new system wants watching.
-- Dev cheats (numpad, or hold comma + the number row, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 win the level, 8 wanted level +1 (`PoliceSystem.cheatStep`; past 4 back to 0 and `frozen` until pressed again).
+- Dev cheats (numpad, or hold comma + the number row, `GameScene`): 1 god mode, 2 kill everyone on screen, 3 win the mini-game (`MiniGame.cheatWin`), 4 fill the super, 5 mega mutation (lab barrel), 6 cycle the forced quirk (`quirkDebug.force`), 7 the level's goal (with a blocker; again: win the level), 8 wanted level +1 (`PoliceSystem.cheatStep`; past 4 back to 0 and `frozen` until pressed again).
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.

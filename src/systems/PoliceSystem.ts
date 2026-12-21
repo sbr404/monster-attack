@@ -176,9 +176,9 @@ export class PoliceSystem {
     const mx = this.monster.x;
     let left = Math.random() < 0.5;
     if (view.x - 40 < World.trafficFrom + 20 || view.x < 60) left = false;
-    if (view.right + 40 > World.width - 60) left = true;
+    if (view.right + 40 > World.end - 60) left = true;
     const x = left ? view.x - 40 : view.right + 40;
-    if (x < 20 || x > World.width - 20) return false;
+    if (x < 20 || x > World.end - 20) return false;
     const v = this.traffic.spawn(model, x, mx > x ? 1 : -1);
     v.reacted = true;
     v.setFlipX(v.dir < 0);
@@ -303,11 +303,11 @@ export class PoliceSystem {
     const dx = m.x - c.x;
     const face = Math.sign(dx) || 1;
     // their spot: on their own side of her (switch sides if pinned against the edge of the street)
-    if (m.x + c.side * c.post < 10 || m.x + c.side * c.post > World.width - 10) c.side = -c.side;
+    if (m.x + c.side * c.post < 10 || m.x + c.side * c.post > World.end - 10) c.side = -c.side;
     const spot = m.x + c.side * c.post;
     let vx = 0;
     if (active && Math.abs(spot - c.x) > 10) vx = Math.sign(spot - c.x) * S.runSpeed;
-    if ((c.x < 6 && vx < 0) || (c.x > World.width - 6 && vx > 0)) vx = 0;
+    if ((c.x < 6 && vx < 0) || (c.x > World.end - 6 && vx > 0)) vx = 0;
     c.body.setVelocityX(vx);
     // on the move between bursts; a burst is fired standing
     if (vx && c.burst <= 0) {
@@ -344,7 +344,7 @@ export class PoliceSystem {
     // close in or back off to their spot (a little slack so they don't jitter)
     if (active && d > c.post + 8) vx = face * T.runSpeed;
     else if (active && d < Math.min(c.post - 8, T.range[0])) vx = -face * T.runSpeed;
-    if (c.x < 6 || c.x > World.width - 6) vx = 0;
+    if (c.x < 6 || c.x > World.end - 6) vx = 0;
     c.body.setVelocityX(vx);
     if (vx) {
       c.setAnim('walk');

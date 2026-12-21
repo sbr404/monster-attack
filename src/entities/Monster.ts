@@ -125,7 +125,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   boost = 0;
   private strideAcc = 0;
   /** Sideways speed of the current leap (Space + direction), 0 for a straight jump. */
-  private leapVx = 0;
+  leapVx = 0;
   private climbTime = 0;
   /** Super attack in progress: dash (Maxine) or blast wind-up (Jasiri). */
   /** The dash super under way: direction, distance left, buildings it has already hit. */

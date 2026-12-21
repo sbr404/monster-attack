@@ -19,6 +19,7 @@ import { CrowdSystem } from '../systems/CrowdSystem';
 import { DestructionSystem } from '../systems/destruction/DestructionSystem';
 import { GameEvents } from '../systems/GameEvents';
 import { HitStop } from '../systems/HitStop';
+import { LevelEnd } from '../systems/LevelEnd';
 import { InputMap } from '../systems/Input';
 import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
@@ -56,6 +57,8 @@ export class GameScene extends Phaser.Scene {
   stampede: Stampede | null = null;
   police!: PoliceSystem;
   army!: ArmySystem;
+  /** The street's end: the blocker, the drop-in once the goal is met, the walk to the set piece. */
+  end: LevelEnd | null = null;
   projectiles!: Projectiles;
   private dev!: DevHud;
   private destruction!: DestructionSystem;
@@ -123,6 +126,7 @@ export class GameScene extends Phaser.Scene {
     World.quietUntil = this.def.layout?.quietUntil ?? 0;
     World.trafficFrom = this.def.layout?.trafficFrom ?? 0;
     World.trafficDir = this.def.layout?.trafficDir ?? 0;
+    World.end = this.def.blocker?.x ?? World.width;
     this.registry.set('level', this.level);
     this.registry.set('levelName', this.def.name);
     this.registry.set('fansLeft', null);
@@ -242,6 +246,7 @@ export class GameScene extends Phaser.Scene {
     this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () => this.cityDestroyed());
     this.projectiles = new Projectiles(this, fx, popups, this.camFx, events, this.monster, this.crowd, this.traffic, this.props, this.destruction, street);
     this.army = new ArmySystem(this.registry, this.cameras.main, this.def.forces, this.def.armyLines ?? [], this.crowd, this.traffic, this.props, this.monster, fx, popups, this.projectiles, events);
+    this.end = this.def.blocker ? new LevelEnd(this, this.def, this.monster, this.camFx, this.hitStop, fx, popups) : null;
     this.dev = new DevHud({
       scene: this,
       def: this.def,
@@ -319,7 +324,9 @@ export class GameScene extends Phaser.Scene {
           m.startMega();
           break;
         case 'Numpad7':
-          this.win();
+          // with a blocker: the goal (the drop-in), then the set piece; pressed again, straight to the win
+          if (this.end && !this.end.open) this.reachGoal();
+          else this.win();
           break;
         case 'Numpad8': {
           const w = this.police.cheatStep();
@@ -381,8 +388,11 @@ export class GameScene extends Phaser.Scene {
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
     const free = !this.cutscene && !this.runner.active && !this.won && !this.monster.dead && !this.monster.locked;
-    this.police.update(dt, free);
-    this.army.update(dt, free);
+    this.end?.update(dt, free);
+    // the way out is open: the police and the army stand down
+    const fighting = free && !this.end?.open;
+    this.police.update(dt, fighting);
+    this.army.update(dt, fighting);
     this.projectiles.update(dt);
     this.props.update(dt);
     for (const f of this.floods) f.update(dt);
@@ -402,7 +412,12 @@ export class GameScene extends Phaser.Scene {
     const gone = this.cityDestroyed();
     this.registry.set('cityDestroyed', gone);
     // a finale level (the stadium) is won when the last fan is out instead
-    if (this.def.finale ? !!this.stampede?.done : gone >= (this.def.winRatio ?? LevelTuning.winRatio)) this.win();
+    const goal = gone >= (this.def.winRatio ?? LevelTuning.winRatio);
+    if (this.end) {
+      // goal met: off to the street's end (once she's free); the set piece (or the finale) ends the level
+      if (goal && !this.end.open && free) this.reachGoal();
+      if (this.def.finale ? !!this.stampede?.done : this.end.arrived) this.win();
+    } else if (this.def.finale ? !!this.stampede?.done : goal) this.win();
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
@@ -443,6 +458,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The city has fallen (or the dev cheat says so): outro, then the results. */
+  /** The goal is met: the camera goes to the blocker, she drops in in front of it. */
+  private reachGoal() {
+    if (!this.end || this.end.open || this.won || this.monster.dead || this.runner.active || this.cutscene) return;
+    this.end.reach(() => {});
+  }
+
   private win() {
     if (this.won || this.monster.dead || this.runner.active || this.cutscene) return;
     this.won = true;
@@ -487,7 +508,7 @@ export class GameScene extends Phaser.Scene {
       const [g0, g1] = zone.gap ?? [10, 36];
       const cols = rnd.between(c0, c1);
       const floors = rnd.between(f0, f1);
-      if (x + cols * 8 > World.width - 120) break;
+      if (x + cols * 8 > (this.def.blocker ? this.def.blocker.x - 80 : World.width - 120)) break;
       plan.push({ x, cols, floors, style });
       x += cols * 8 + rnd.between(g0, g1);
     }
