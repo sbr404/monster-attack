@@ -459,7 +459,7 @@ export const StomachTuning = {
   /** A round (s): digest `goal` fans before it's out; `escapeMax` getting away loses it (a live one high and dry above the
    * acid for `escapeAfter` s climbs back up the gullet). */
   time: 90,
-  goal: 120,
+  goal: 400,
   escapeAfter: 5,
   escapeMax: 25,
   /** Swallowed handfuls drop in `dropRate` a second. */

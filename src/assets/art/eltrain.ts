@@ -64,17 +64,20 @@ export const EL_POV = {
 /** The riders: `public/sprites/eltrain/riders.png`, a strip of 128x128 people (feet on the bottom edge), shrunk at load by each of these factors into `elRiders<n>`. */
 export const EL_RIDER_CELL = 128;
 export const EL_RIDER_COUNT = 8;
-export const EL_RIDER_SIZES = [1, 2, 3, 4] as const;
+/** The finale's back rows: 95% (mid) and 90% (far) of the near riders' size. */
+export const EL_RIDER_MID = 1.05;
+export const EL_RIDER_FAR = 1.11;
+export const EL_RIDER_SIZES = [1, EL_RIDER_MID, EL_RIDER_FAR, 2, 3, 4] as const;
 
 export type ElGripLayer = 'near' | 'mid' | 'far';
 /** Where riders hang on in the POV (view px, their feet), which layer, and the rider art's shrink factor there (`elRiders<n>`). */
-export const EL_POV_GRIPS: { x: number; y: number; n: 1 | 2 | 3; layer: ElGripLayer }[] = [
-  ...[128, 150, 236, 258].map((x) => ({ x, y: 190, n: 3 as const, layer: 'far' as const })),
-  ...[96, 132, 252, 288].map((x) => ({ x, y: 202, n: 2 as const, layer: 'mid' as const })),
+export const EL_POV_GRIPS: { x: number; y: number; n: number; layer: ElGripLayer }[] = [
+  ...[128, 150, 236, 258].map((x) => ({ x, y: 190, n: EL_RIDER_FAR, layer: 'far' as const })),
+  ...[96, 132, 252, 288].map((x) => ({ x, y: 202, n: EL_RIDER_MID, layer: 'mid' as const })),
   ...[22, 66, 110, 274, 318, 362].map((x) => ({ x, y: 214, n: 1 as const, layer: 'near' as const })),
   // a second row of each, a little further back
-  ...[118, 139, 247, 268].map((x) => ({ x, y: 186, n: 3 as const, layer: 'far' as const })),
-  ...[110, 150, 234, 274].map((x) => ({ x, y: 196, n: 2 as const, layer: 'mid' as const })),
+  ...[118, 139, 247, 268].map((x) => ({ x, y: 186, n: EL_RIDER_FAR, layer: 'far' as const })),
+  ...[110, 150, 234, 274].map((x) => ({ x, y: 196, n: EL_RIDER_MID, layer: 'mid' as const })),
   ...[44, 88, 296, 340].map((x) => ({ x, y: 208, n: 1 as const, layer: 'near' as const })),
 ].sort((a, b) => a.y - b.y); // back to front: the draw order
 

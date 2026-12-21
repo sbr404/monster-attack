@@ -25,9 +25,13 @@ function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let r = 0, g = 0, b = 0, a = 0;
-      for (let j = 0; j < n; j++) {
-        for (let i = 0; i < n; i++) {
-          const k = ((y * n + j) * img.width + (x * n + i)) * 4;
+      // the source box under this pixel (n may be fractional)
+      const j0 = Math.floor(y * n), j1 = Math.max(j0 + 1, Math.min(img.height, Math.floor((y + 1) * n)));
+      const i0 = Math.floor(x * n), i1 = Math.max(i0 + 1, Math.min(img.width, Math.floor((x + 1) * n)));
+      const cnt = (j1 - j0) * (i1 - i0);
+      for (let j = j0; j < j1; j++) {
+        for (let i = i0; i < i1; i++) {
+          const k = (j * img.width + i) * 4;
           const al = data[k + 3];
           r += data[k] * al;
           g += data[k + 1] * al;
@@ -36,7 +40,7 @@ function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
         }
       }
       const o = (y * w + x) * 4;
-      if (a / (n * n) < 110) continue;
+      if (a / cnt < 110) continue;
       out.data[o] = r / a;
       out.data[o + 1] = g / a;
       out.data[o + 2] = b / a;
@@ -176,7 +180,7 @@ export const Assets = {
         if (scene.textures.exists(key)) continue;
         shrink(scene, 'elRidersSrc', key, n);
         // the shrink averages the art's outline away: draw a fresh one
-        if (n > 1) outlineCanvas(scene.textures.get(key) as Phaser.Textures.CanvasTexture, Palette.ink);
+        if (n >= 1.5) outlineCanvas(scene.textures.get(key) as Phaser.Textures.CanvasTexture, Palette.ink);
         const tex = scene.textures.get(key);
         const fw = Math.floor(EL_RIDER_CELL / n);
         for (let i = 0; i < EL_RIDER_COUNT; i++) tex.add(i, 0, Math.min(tex.source[0].width - fw, Math.round((i * EL_RIDER_CELL) / n)), 0, fw, fw);
