@@ -185,9 +185,15 @@ export class Popups {
     const frame = Assets.frame('burst', BURST_FRAMES[(Math.random() * BURST_FRAMES.length) | 0]);
     // the body sits where it's called, the tail hangs down towards the screamer
     const bg = this.scene.add.image(0, 0, 'burst', frame).setOrigin(BURST_BODY.x, BURST_BODY.y).setScale(BURST_SCALE);
-    const t = this.scene.add.bitmapText(0, 0, 'font', msg).setOrigin(0.5).setTint(P.yellow).setLetterSpacing(-1);
-    // as big as fits the body (BURST_FIT game px across), on half pixels
-    t.setScale(Math.max(0.5, Math.min(2, Math.floor((BURST_FIT / t.width) * 2) / 2)));
+    const t = this.scene.add.bitmapText(0, 0, 'font', msg).setOrigin(0.5).setTint(P.yellow).setLetterSpacing(-1).setCenterAlign();
+    // big, running a little over the bubble (up to BURST_FIT px across); too long: two lines, broken at the space
+    // nearest the middle, and only then a size smaller
+    const wide = () => t.width * 2 > BURST_FIT;
+    const mid = msg.length / 2;
+    const at = [...msg].reduce((best, ch, i) => (ch === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid)) ? i : best), -1);
+    t.setScale(2);
+    if (wide() && at > 0) t.setText(`${msg.slice(0, at)}\n${msg.slice(at + 1)}`);
+    if (wide()) t.setScale(1.5);
     const box = this.scene.add
       .container(Math.round(x), Math.round(y), [bg, t])
       .setDepth(Depth.popups)

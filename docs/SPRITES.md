@@ -112,7 +112,7 @@ fountain). `flat` is unused (squished people become the `flatPerson` particle). 
 
 ### `effects/scream.png`: one 56x59 frame (El Train scream bubble)
 The red spiky bubble behind the comic screams (`burst` sheet), its tail pointing down at the screamer. Drawn 1.5x;
-the word sits on the body at (27, 20) (`BURST_BODY` in `src/assets/art/burst.ts`), scaled to fit `BURST_FIT`.
+the word sits on the body at (27, 20) (`BURST_BODY` in `src/assets/art/burst.ts`), big, running over the edges a little (up to `BURST_FIT` px); longer ones break into two lines.
 More looks: append 56x59 frames and add `burst1`, … to `BURST_FRAMES` (one is picked at random).
 
 ### `particles.png`: 8x8 cells, 16 columns (2 rows)
