@@ -109,6 +109,11 @@ fountain). `flat` is unused (squished people become the `flatPerson` particle). 
 
 ## Effects: `public/sprites/effects/`
 
+### `effects/scream.png`: one 56x59 frame (El Train scream bubble)
+The red spiky bubble behind the comic screams (`burst` sheet), its tail pointing down at the screamer. Drawn 1.5x;
+the word sits on the body at (27, 20) (`BURST_BODY` in `src/assets/art/burst.ts`), scaled to fit `BURST_FIT`.
+More looks: append 56x59 frames and add `burst1`, … to `BURST_FRAMES` (one is picked at random).
+
 ### `particles.png`: 8x8 cells, 16 columns (2 rows)
 Every particle; a particle's position is its cell's centre (about 4,4). Frames 0-13 are **tinted at runtime, so draw
 them white**: `px1 px2 chunk3 chunk4 shard dust3 dust5 dust7 dust9 splatS splatM splatL drop spark`. The rest keep

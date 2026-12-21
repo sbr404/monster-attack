@@ -132,7 +132,7 @@ src/
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool); gibs and bones just fall out of the picture (no floor; a floor below the street kills them), and
   `stainScreen` sticks blood to its walls. Her framed face stands in the HUD's lower left (registry `portrait`, switching on
-  streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet, words in
+  streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet `public/sprites/effects/scream.png`, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
   very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art) and collects scraps of clothes;
   pulling it back sets the riders running back and forth; easter egg: E licks the finger clean (Lunch Break's wiggling tongue `tongue0/1` slides along it, `[id.lick]` line); between the first two cars the hand pulls out of the picture, she licks it clean off-screen (slurp, `[id.lick]` line from her corner) and it slides back in clean.

@@ -1,5 +1,5 @@
 import SCREAMS_RAW from '../content/screams.txt?raw';
-import { BURST_FRAMES } from '../assets/art/burst';
+import { BURST_BODY, BURST_FIT, BURST_FRAMES, BURST_SCALE } from '../assets/art/burst';
 import { Assets } from '../assets/AssetLoader';
 import * as Phaser from 'phaser';
 import { FONT_CELL_H } from '../assets/art/font';
@@ -183,8 +183,11 @@ export class Popups {
     const z = this.scene.cameras.main.zoom / RES;
     const s = Math.max(1 / RES, Math.round((1 / z) * RES) / RES);
     const frame = Assets.frame('burst', BURST_FRAMES[(Math.random() * BURST_FRAMES.length) | 0]);
-    const bg = this.scene.add.image(0, 0, 'burst', frame).setFlipX(Math.random() < 0.5);
-    const t = this.scene.add.bitmapText(0, -1, 'font', msg).setOrigin(0.5).setTint(P.yellow).setLetterSpacing(-1).setScale(msg.length > 5 ? 2.5 : 3);
+    // the body sits where it's called, the tail hangs down towards the screamer
+    const bg = this.scene.add.image(0, 0, 'burst', frame).setOrigin(BURST_BODY.x, BURST_BODY.y).setScale(BURST_SCALE);
+    const t = this.scene.add.bitmapText(0, 0, 'font', msg).setOrigin(0.5).setTint(P.yellow).setLetterSpacing(-1);
+    // as big as fits the body (BURST_FIT game px across), on half pixels
+    t.setScale(Math.max(0.5, Math.min(2, Math.floor((BURST_FIT / t.width) * 2) / 2)));
     const box = this.scene.add
       .container(Math.round(x), Math.round(y), [bg, t])
       .setDepth(Depth.popups)

@@ -1,10 +1,19 @@
 import { Palette as P } from '../../config/palette';
 import { seeded, type Pen } from '../Pen';
 
-/** Comic scream bursts (El Train squishes): jagged red stars with an ink outline; the HUD-style word goes on top. */
-export const BURST_FRAMES = ['burst0', 'burst1', 'burst2'] as const;
-export const BURST_W = 88;
-export const BURST_H = 64;
+/**
+ * Comic scream bursts (El Train squishes): the user's `effects/scream.png` (a red spiky bubble, its tail pointing down);
+ * this painter is only the fallback. The word goes on top of the body at `BURST_BODY`.
+ */
+export const BURST_FRAMES = ['burst0'] as const;
+export const BURST_W = 56;
+export const BURST_H = 59;
+/** The middle of the bubble's body (above the tail), as a fraction of the frame. */
+export const BURST_BODY = { x: 27 / 56, y: 20 / 59 };
+/** Drawn this many game pixels per art pixel (3 canvas pixels: still crisp). */
+export const BURST_SCALE = 1.5;
+/** How wide (game px) the word may be on the body. */
+export const BURST_FIT = 56;
 
 export function drawBurst(pen: Pen, frame: string, index: number) {
   const r = seeded(11 + index * 7);
