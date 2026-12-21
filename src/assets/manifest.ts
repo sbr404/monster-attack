@@ -117,6 +117,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'monika_walk', url: 'sprites/monika/walk.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
   { key: 'monika_pickup', url: 'sprites/monika/pickup.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
   { key: 'monika_eat', url: 'sprites/monika/eat.png', frameWidth: 96, frameHeight: 152, frames: frames(11), draw: silhouette },
+  // her super: two full turns (wider frames, body centred)
+  { key: 'monika_spinseq', url: 'sprites/monika/spin.png', frameWidth: 128, frameHeight: 152, frames: frames(16), draw: silhouette },
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
@@ -392,6 +394,7 @@ export const ANIMS: AnimAsset[] = [
   { key: 'monika_stomp', sheet: 'monika_kick', frames: ['f2', 'f3', 'f4', 'f4', 'f6', 'f7', 'f0'], frameRate: 18, repeat: 0 },
   // holding something while standing still: her idle
   { key: 'monika_hold', sheet: 'monika_idle', frames: pingPong(8), frameRate: 8, repeat: -1 },
+  { key: 'monika_spin', sheet: 'monika_spinseq', frames: frames(16), frameRate: 12.5, repeat: -1 },
   ...['reach', 'hurt', 'victory', 'climb'].map(
     (a): AnimAsset => ({ key: `monika_${a}`, sheet: 'monika_idle', frames: ['f0'], frameRate: 1, repeat: a === 'idle' || a === 'walk' || a === 'climb' ? -1 : 0 }),
   ),

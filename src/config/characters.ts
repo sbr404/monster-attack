@@ -118,9 +118,10 @@ export interface SuperAttack {
    * direction, levelling everything in the way. blast: wind up, then a shock wave from
    * the body flattens everything on screen. inhale: a huge breath sucks every person on
    * screen (and some out of the windows) into her mouth, the wind wrecking buildings and
-   * flinging cars; she swallows them all for HP and kills.
+   * flinging cars; she swallows them all for HP and kills. spin: a twister drifting forward for as long as the dash,
+   * blowing apart and flinging every building it touches, whirling people and cars away.
    */
-  kind: 'stomp' | 'dash' | 'blast' | 'inhale';
+  kind: 'stomp' | 'dash' | 'blast' | 'inhale' | 'spin';
   /** Shouted in the speech bubble. */
   name: string;
   /** Kills needed to charge it (counted from the last use). */
@@ -530,7 +531,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     bio: bioFor('monika'),
     quirks: [],
     lines: linesFor('monika'),
-    superAttack: { kind: 'stomp', name: 'ALPINE AVALANCHE!', kills: 280, anim: 'jump', reach: 100 },
+    superAttack: { kind: 'spin', name: 'ALPINE TWISTER!', kills: 280, anim: 'spin', reach: 100 },
   },
 ];
 

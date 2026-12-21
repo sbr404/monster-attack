@@ -129,7 +129,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private climbTime = 0;
   /** Super attack in progress: dash (Maxine) or blast wind-up (Jasiri). */
   /** The dash super under way: direction, distance left, buildings it has already hit. */
-  private dash: { dir: number; left: number; hit: Set<object> } | null = null;
+  private dash: { dir: number; left: number; hit: Set<object>; spin?: boolean; t?: number } | null = null;
   private blastTimer = -1;
   /** Inhale super (Ruòqiáng): people in flight to her mouth, the tally, the gust clock. */
   private inhale: { flying: Map<Civilian, Phaser.Tweens.Tween>; count: number; gust: number; peel: number; emptied: boolean; chewing: boolean; bite: number; bites: number; swallowed: boolean } | null = null;
@@ -1755,7 +1755,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private updateAnimation(ax: number, ay: number) {
     this.anims.timeScale = (this.sprinting ? this.T.sprintMul * (this.dash ? 1.6 : 1) * (1 + this.boost * 0.5) : 1) * this.speedMul;
-    if (this.dash) return this.playAnim('walk');
+    if (this.dash) return this.playAnim(this.dash.spin ? 'spin' : 'walk');
     if (this.action !== 'none' && this.action !== 'reach') return; // one-shots already playing
     if (this.action === 'reach') return this.playAnim('reach');
     if (this.hurtTime > 0.3) return this.playAnim('hurt');
@@ -2060,6 +2060,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.dash = { dir: this.facing, left: this.T.dashDistance, hit: new Set() };
       this.d.hitStop.trigger(3);
     }
+    if (this.def.superAttack.kind === 'spin') {
+      // the twister: as long as the dash, at its own (slower) pace
+      this.sfx?.play('woosh', { x: this.x, rate: 0.5 });
+      this.dash = { dir: this.facing, left: (this.T.dashDistance / this.T.dashSpeed) * this.T.spinSpeed, hit: new Set(), spin: true };
+      this.d.hitStop.trigger(3);
+    }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
     if (this.def.superAttack.kind === 'stomp') {
       // the body slam: a huge leap first
@@ -2341,6 +2347,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Maxine's stampede: a screen-length sprint that flattens every building she runs through. */
   private updateDash(dt: number) {
     const dash = this.dash!;
+    if (dash.spin) return this.updateSpin(dt);
     const b = this.body;
     b.setVelocityX(dash.dir * this.T.dashSpeed);
     dash.left -= this.T.dashSpeed * dt;
@@ -2369,6 +2376,46 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       b.setVelocityX(0);
       this.squash(1.2, 0.85);
       this.d.cam.shake(0.6);
+      this.d.fx.dustWave(this.x, this.y, 60, 30);
+    }
+  }
+
+  /** Monika's twister: she spins forward; buildings she touches are blown apart and flung, people and cars whirled off. */
+  private updateSpin(dt: number) {
+    const dash = this.dash!;
+    const b = this.body;
+    const T = this.T;
+    b.setVelocityX(dash.dir * T.spinSpeed);
+    dash.left -= T.spinSpeed * dt;
+    const cx = b.center.x;
+    const x0 = cx - T.spinReach;
+    const x1 = cx + T.spinReach;
+    for (const bld of this.d.destruction.buildings) {
+      if (bld.floors.length && !bld.doomed && !dash.hit.has(bld) && bld.right > x0 && bld.x < x1) {
+        dash.hit.add(bld);
+        this.d.destruction.blowAway(bld, dash.dir);
+        this.d.popups.word('punch', bld.x + bld.width / 2, GROUND_Y - 50);
+      }
+    }
+    // whirled up and off: away from her middle, mostly the way she's going
+    const away = (x: number) => (x < cx - 4 ? -1 : x > cx + 4 ? 1 : dash.dir);
+    for (const c of this.d.crowd.inRect(x0, b.y - 20, x1 - x0, b.height + 22, true)) this.d.crowd.splat(c, away(c.x), 320);
+    for (const v of this.d.traffic.inRect(x0, b.y, x1 - x0, b.height + 2, ['drive', 'wreck'])) {
+      if (v.isBus) this.d.traffic.stomp(v);
+      else this.d.traffic.fling(v, away(v.x) * T.spinFling * (0.7 + Math.random() * 0.6), -T.spinLift * (0.7 + Math.random() * 0.6));
+    }
+    this.d.props.hitRange(x0, x1, cx);
+    dash.t = (dash.t ?? 0) + dt;
+    this.d.fx.swirl(cx, b.y, b.height, T.spinReach, T.spinSwirl, dash.t);
+    if (Math.random() < 0.4) this.d.fx.dust(cx + (Math.random() - 0.5) * 30, this.y, 2, 10, 14);
+    this.d.cam.shake(0.2);
+    const blocked = (dash.dir < 0 && b.blocked.left) || (dash.dir > 0 && b.blocked.right);
+    if (dash.left <= 0 || blocked) {
+      this.dash = null;
+      this.action = 'none';
+      b.setVelocityX(0);
+      this.squash(1.2, 0.85);
+      this.d.cam.shake(0.5);
       this.d.fx.dustWave(this.x, this.y, 60, 30);
     }
   }

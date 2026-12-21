@@ -65,7 +65,7 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
 Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; pained.png unused; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).
 - [ ] death animation (`death.png`, then a `monika_death` anim)
 - [ ] the final jump, kick and punch; the rest (hurt, victory, climb; they show the idle now); fist (borrows Maxine's),
-  a quirk, a super of her own (now "ALPINE AVALANCHE!", a stomp)
+  a quirk
 
 #### More secret giants
 - [ ] Project FUTA
@@ -138,8 +138,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): army
   (`vehicles/tank.png`, `vehicles/apc.png`, `props/fort.png`, `effects/ammo.png`), the hospital (`props/hospital.png`),
   the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
-- [ ] **Monika's super attack** (proposal: ALPINE AVALANCHE!, a leap and a stomp that sends a rolling wave of rubble
-  down the street, burying people, sweeping cars along, knocking buildings over; waiting on a go-ahead)
+- [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
 - [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
 - [ ] **Future level idea: the festival parade** (not planned yet)
   - The street is a parade: marching bands, majorettes, decorated floats, confetti, and giant balloon animals /

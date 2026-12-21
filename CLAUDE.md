@@ -161,6 +161,9 @@ src/
   Kabira borrows Jasiri's; without one, the procedural `fist_<skin>` sheet). `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue; after each bite her El Train mouth strip chews over the face there, its mouth on `faceMouth`). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)` / `minigameSlam` (Subway Rush's winning leap and slam, `SubwayTuning.slam*`).
+- Super attacks (Q, `CharacterDef.superAttack.kind`): stomp, dash (Maxine's stampede), blast, inhale, spin (Monika's
+  ALPINE TWISTER!: `spin.png`, `Monster.updateSpin`, drifting forward for the dash's time; buildings she touches are
+  blown apart and flung via `DestructionSystem.blowAway`; white flakes orbit her via `fx.swirl`; tuning `spin*` next to `dash*`).
 - Throwing (R) with S held throws `ThrowTuning.downAngle` (45°) down into the street, same speed; it flies past buildings (`spiked`) and only hits the street, people and cars.
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:

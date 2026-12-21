@@ -563,6 +563,33 @@ export class Effects {
     });
   }
 
+  /**
+   * A twister around a body (Monika's super): `n` white wind / snow flakes racing round it, seen side-on (a flat
+   * ellipse, wider towards the top). Call every frame with the twister's age `t` (s): each flake is re-emitted along
+   * its orbit as a short-lived speck, so it leaves a little trail.
+   */
+  swirl(cx: number, top: number, height: number, radius: number, n: number, t: number) {
+    for (let k = 0; k < n; k++) {
+      // a fixed flake per k (golden-ratio spread): its height, speed, phase and look
+      const u = (k * 0.618034) % 1;
+      const v = (k * 0.754877) % 1;
+      const h = u;
+      const r = radius * (0.75 + h * 0.85) * (0.85 + v * 0.3);
+      const a = v * Math.PI * 2 + t * (7 + u * 6);
+      const front = Math.sin(a) > 0;
+      this.fx.emit({
+        frame: k % 3 === 0 ? 'px1' : 'px2',
+        x: cx + Math.cos(a) * r,
+        y: top + (height + 16) * (1 - h) - 14 + Math.sin(a) * (3 + h * 4),
+        vx: -Math.sin(a) * r * 3,
+        vy: 0,
+        tint: k % 4 === 0 ? P.silver : P.white,
+        alpha: front ? 0.95 : 0.45,
+        life: 0.1,
+      });
+    }
+  }
+
   /** Wind streaks across the view, all rushing into (tx, ty). */
   wind(tx: number, ty: number, view: { x: number; y: number; w: number; h: number }, n: number, speed: number) {
     for (let i = 0; i < n; i++) {

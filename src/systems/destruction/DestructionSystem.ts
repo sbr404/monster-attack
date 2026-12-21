@@ -218,6 +218,26 @@ export class DestructionSystem {
     return false;
   }
 
+  /**
+   * A twister hits it (Monika's super): blown apart and flung away `dir`: every storey bursts at once, debris and glass
+   * thrown hard that way and up, a few big chunks flung after them. Mini-game buildings are only battered.
+   */
+  blowAway(b: Building, dir: number) {
+    if (b.minigame && !b.minigame.spent) return this.batter(b, dir);
+    const colors = STYLE_DEBRIS[b.style];
+    for (const floor of b.floors) {
+      const y = floor.y + FLOOR_HEIGHT / 2;
+      for (let k = 0; k < Math.max(1, Math.round(b.cols / 4)); k++) {
+        const x = b.x + Math.random() * b.width;
+        this.fx.debris(x, y, colors, 10, 300, dir);
+        this.fx.glass(x, y, 3, dir);
+      }
+      for (let i = 0; i < 2; i++) this.spawnChunk(b.x + Math.random() * b.width, y, b.style, dir);
+    }
+    b.doomed = true;
+    this.levelBuilding(b, 30);
+  }
+
   /** Knock out / crack about half the facade, without letting any storey reach its collapse point. */
   private batter(b: Building, dir: number) {
     const colors = STYLE_DEBRIS[b.style];
@@ -414,7 +434,8 @@ export class DestructionSystem {
 
   // ---------------------------------------------------------------- matter chunks
 
-  spawnChunk(x: number, y: number, style: BuildingStyle) {
+  /** `fling`: thrown hard that way (a twister), else a little tumble. */
+  spawnChunk(x: number, y: number, style: BuildingStyle, fling = 0) {
     if (this.chunks.length >= MAX_CHUNKS) {
       const old = this.chunks.shift();
       old?.img.destroy();
@@ -427,7 +448,8 @@ export class DestructionSystem {
       chamfer: { radius: 3 },
     });
     img.setDepth(Depth.debris);
-    img.setVelocity((Math.random() - 0.5) * 4, -1 - Math.random() * 2.5);
+    if (fling) img.setVelocity(fling * (5 + Math.random() * 5), -4 - Math.random() * 4);
+    else img.setVelocity((Math.random() - 0.5) * 4, -1 - Math.random() * 2.5);
     img.setAngularVelocity((Math.random() - 0.5) * 0.3);
     this.chunks.push({ img, born: this.scene.time.now });
   }

@@ -240,6 +240,16 @@ export const MonsterTuning = {
   /** Super attacks. dash: speed (px/s) and distance (px). blast: ring speed (px/s), wind-up (s). */
   dashSpeed: 300,
   dashDistance: 384,
+  /**
+   * spin (Monika's twister): she drifts forward at `spinSpeed` px/s for as long as the dash lasts; everything within
+   * `spinReach` px of her middle is caught: buildings blown apart and flung, people whirled off, cars flung
+   * (`spinFling` px/s, up `spinLift`); `spinSwirl` wind / snow flakes circle her.
+   */
+  spinSpeed: 150,
+  spinReach: 34,
+  spinFling: 260,
+  spinLift: 220,
+  spinSwirl: 110,
   blastSpeed: 420,
   blastWindup: 1.1,
   /** Growth: from this level, walking through buildings damages them; from `growLevelLevel`, levels them. */
