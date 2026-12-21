@@ -1,7 +1,8 @@
 import type * as Phaser from 'phaser';
 import type { ParticleFrame } from '../../assets/art/particles';
 import { civColors } from '../../assets/art/civilian';
-import { GROUND_Y } from '../../config/game';
+import { SIREN_GLOW, makeSirenGlow } from '../../assets/art/police';
+import { Depth, GROUND_Y } from '../../config/game';
 import { Palette as P } from '../../config/palette';
 import type { Sfx } from '../audio/Sfx';
 import { Anim, GroundMode, type ParticleSystem } from './ParticleSystem';
@@ -167,6 +168,83 @@ export class Effects {
     }
     this.sparks(x, y, Math.round(14 * power));
     this.debris(x, y, [P.ink, P.slate, P.orange, P.concreteDark], Math.round(8 * power), 160 * power);
+  }
+
+  /** A tank or APC going up: the blast plus a flash of light, a rolling fireball, flaming junk, embers and a smoke column. */
+  fireball(x: number, y: number, power = 1) {
+    this.explosion(x, y, power);
+    // the flash: the soft glow texture, hot orange, swelling and gone
+    const glow = this.scene.add
+      .image(x, y - 10, makeSirenGlow(this.scene))
+      .setTint(P.orange)
+      .setBlendMode('ADD')
+      .setDepth(Depth.particles - 2)
+      .setScale((0.6 * power) / SIREN_GLOW.res);
+    this.scene.tweens.add({ targets: glow, scale: (1.6 * power) / SIREN_GLOW.res, alpha: 0, duration: 520, ease: 'Quad.Out', onComplete: () => glow.destroy() });
+    // the fire itself: hot soft blobs swelling and rolling upward, over the spray
+    const blobs = Math.round(9 * power);
+    for (let i = 0; i < blobs; i++) {
+      const hot = i < blobs / 3;
+      const b = this.scene.add
+        .image(x + rand(-14, 14) * power, y - rand(2, 16) * power, makeSirenGlow(this.scene))
+        .setTint(hot ? P.yellow : pick([P.orange, P.orange, P.blood]))
+        .setBlendMode('ADD')
+        .setDepth(Depth.particles + 1)
+        .setScale((rand(0.18, 0.32) * power) / SIREN_GLOW.res);
+      this.scene.tweens.add({
+        targets: b,
+        y: b.y - rand(18, 44) * power,
+        x: b.x + rand(-10, 10),
+        scale: (rand(0.4, 0.7) * power) / SIREN_GLOW.res,
+        alpha: 0,
+        delay: i * 25,
+        duration: rand(450, 850),
+        ease: 'Quad.Out',
+        onComplete: () => b.destroy(),
+      });
+    }
+    // the fireball: big puffs, yellow at the heart, rolling up and out
+    const n = Math.round(46 * power);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + rand(-1.4, 1.4);
+      const s = rand(15, 75) * power;
+      const k = Math.random();
+      this.fx.emit({
+        frame: k < 0.5 ? 'dust9' : 'dust7',
+        x: x + rand(-8, 8) * power,
+        y: y - rand(0, 10),
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        drag: 3,
+        gravity: -70,
+        tint: k < 0.3 ? P.yellow : k < 0.55 ? P.white : k < 0.85 ? P.orange : P.blood,
+        life: rand(0.35, 0.75),
+        anim: Anim.DustGrow,
+      });
+    }
+    // black smoke rising after it
+    for (let i = 0; i < Math.round(26 * power); i++) {
+      this.fx.emit({
+        frame: 'dust9',
+        x: x + rand(-10, 10) * power,
+        y: y - rand(4, 18),
+        vx: rand(-10, 10),
+        vy: -rand(25, 60) * power,
+        drag: 1,
+        gravity: -10,
+        tint: pick([P.ink, P.slate, P.steel, P.night]),
+        life: rand(1.2, 2.4),
+        alpha: 0.75,
+        anim: Anim.DustGrow,
+      });
+    }
+    // burning junk and embers
+    for (let i = 0; i < Math.round(12 * power); i++) {
+      this.fx.emit({ frame: pick(['chunk3', 'chunk4']), x, y: y - 6, vx: rand(-160, 160) * power, vy: -rand(120, 260) * power, gravity: 420, tint: pick([P.orange, P.yellow, P.ink]), life: rand(0.8, 1.4), anim: Anim.Tumble });
+    }
+    for (let i = 0; i < Math.round(24 * power); i++) {
+      this.fx.emit({ frame: 'px1', x: x + rand(-10, 10), y: y - rand(0, 14), vx: rand(-60, 60), vy: -rand(40, 140), drag: 1, gravity: -20, tint: pick([P.yellow, P.orange, P.white]), life: rand(0.6, 1.5), anim: Anim.Flicker });
+    }
   }
 
   /** A gunshot from (x0, y0) at (x1, y1): a muzzle flash and a quick tracer. */

@@ -31,7 +31,7 @@ import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { GooFlood } from '../systems/GooFlood';
 import { Stampede } from '../systems/Stampede';
 import { PoliceSystem } from '../systems/PoliceSystem';
-import { ArmySystem } from '../systems/ArmySystem';
+import { ArmySystem, lineSpan } from '../systems/ArmySystem';
 import { Projectiles } from '../systems/Projectiles';
 import { DevHud } from '../systems/DevHud';
 import { PropSystem } from '../systems/PropSystem';
@@ -592,6 +592,14 @@ export class GameScene extends Phaser.Scene {
       const t = { x: tx, cols, floors, style: 'office' as BuildingStyle };
       plan.push(t);
       towers.add(t);
+    }
+    // the army's defense lines stand in the open: nothing built around them
+    for (const d of this.def.armyLines ?? []) {
+      const { from, to } = lineSpan(d);
+      for (let i = plan.length - 1; i >= 0; i--) {
+        const p = plan[i];
+        if (!towers.has(p) && p.x < to + ArmyTuning.clearing && p.x + p.cols * 8 > from - ArmyTuning.clearing) plan.splice(i, 1);
+      }
     }
     // one of them (somewhere along the street, picked fresh each game) is the science lab
     const labAt = this.def.labAt ?? LabTuning.minX + Math.random() * (World.width - LabTuning.minX - 300);

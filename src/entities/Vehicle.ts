@@ -124,7 +124,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.speed = isBus ? 32 : isCart || isStatue ? 0 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setDepth(isRiot || isTank || isApc ? Depth.vans : Depth.vehicles);
+    // tanks a hair behind the vans, each its own slot, so a barrel (just above its hull) never pokes through another vehicle
+    this.setOrigin(0.5, 1).setDepth(isTank ? Depth.vans - 0.02 - (Vehicle.tankSerial++ % 100) * 0.0001 : isRiot || isApc ? Depth.vans : Depth.vehicles);
     const fh = isStatue ? 64 : isBus || isCart || isRiot || isTank || isApc ? 24 : 16;
     const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : isTank || isApc ? 40 : isStatue ? 16 : model === 'compact' ? 20 : 24;
     const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : isTank ? 13 : isApc ? 12 : isStatue ? 30 : 9;
@@ -144,9 +145,21 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   override preUpdate(time: number, delta: number) {
     super.preUpdate(time, delta);
     if (!this.gun) return;
-    const on = this.mode === 'drive';
+    // on while it's a whole tank: driving, carried or flying (not flattened or crumpled)
+    const on = this.active && (this.frameState.startsWith('drive') || this.frameState.startsWith('fire')) && !this.wrung && !this.bent;
     this.gun.setVisible(on && this.visible);
-    if (on) this.gun.setPosition(this.x + (this.flipX ? -TANK_GUN_SHIFT : TANK_GUN_SHIFT), this.y).setFlipX(this.flipX).setDepth(this.depth + 0.01).setAlpha(this.alpha).setFrame(Assets.frame('tank', `gun${this.gunFrame}`));
+    if (!on) return;
+    // the barrel's cell sits TANK_GUN_SHIFT along the hull from its origin, turning with it
+    const dx = (this.flipX ? -TANK_GUN_SHIFT : TANK_GUN_SHIFT) * this.scaleX;
+    const r = this.rotation;
+    this.gun
+      .setPosition(this.x + Math.cos(r) * dx, this.y + Math.sin(r) * dx)
+      .setRotation(r)
+      .setScale(this.scaleX, this.scaleY)
+      .setFlipX(this.flipX)
+      .setDepth(this.depth + 0.00005)
+      .setAlpha(this.alpha)
+      .setFrame(Assets.frame('tank', `gun${this.gunFrame}`));
   }
 
   /** Tank: the world position of the gun's muzzle. */
@@ -161,6 +174,9 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const dx = APC_GUN.x - 24;
     return { x: this.x + (this.flipX ? -dx : dx), y: this.y - 24 + APC_GUN.y };
   }
+
+  /** Tanks made so far (their depth slots). */
+  private static tankSerial = 0;
 
   /** Tank: the gun's elevation (degrees) per frame. */
   static readonly gunAngles = TANK_GUN.angles;

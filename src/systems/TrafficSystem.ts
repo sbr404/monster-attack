@@ -336,8 +336,8 @@ export class TrafficSystem {
   private tankDown(v: Vehicle, y: number, thrown = false) {
     if (v.blown) return;
     v.blown = true;
-    this.fx.explosion(v.x, y, thrown ? 1.4 : 1.1);
-    this.cam.shake(thrown ? 0.9 : 0.7);
+    this.fx.fireball(v.x, y - 4, thrown ? 1.5 : 1.25);
+    this.cam.shake(thrown ? 1 : 0.85);
     this.hitStop.trigger(5);
     this.popups.word('boom', v.x, y - 30);
     const r = ArmyTuning.blast * 1.6;

@@ -55,6 +55,11 @@ interface Soldier {
  * that flank her, and fire the auto-cannon while the gunner's aboard; ALL OUT (4) also rolls tanks in from the screen's
  * edges, which park in range and shell her, and drive after her when she gets away.
  */
+/** Where a defense line stands along the street: its bunker's left edge to its last tank's right. */
+export function lineSpan(d: ArmyLine): { from: number; to: number } {
+  return { from: d.x + T.bunkerAt - 76, to: d.x + T.tankAt + Math.max(0, d.tanks - 1) * T.tankGap + 24 };
+}
+
 export class ArmySystem {
   readonly lines: Line[] = [];
   private soldiers = new Map<Civilian, Soldier>();
@@ -109,7 +114,7 @@ export class ArmySystem {
   }
 
   private build(d: ArmyLine): Line {
-    const line: Line = { def: d, from: d.x + T.bunkerAt - 76, to: d.x + T.tankAt + Math.max(0, d.tanks - 1) * T.tankGap + 24, tanks: [], soldiers: new Set(), forts: [], engaged: false, broken: false };
+    const line: Line = { def: d, ...lineSpan(d), tanks: [], soldiers: new Set(), forts: [], engaged: false, broken: false };
     // the bunker she has to get through (soldiers in front of it, tanks behind)
     line.forts.push(this.props.addFort('bunker', d.x + T.bunkerAt));
     const roles: Soldier['role'][] = [...Array(d.rifles).fill('rifle'), ...Array(d.rockets).fill('rocket')];

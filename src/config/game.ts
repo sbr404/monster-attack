@@ -69,8 +69,10 @@ export const ArmyTuning = {
   soldiersAt: [8, 60] as [number, number],
   tankAt: 124,
   tankGap: 60,
+  /** No buildings this close (px) to either end of a line: it stands in the open. */
+  clearing: 60,
   /** Soldiers: this many kills near them before they break (braver than SWAT). */
-  panicKills: 30,
+  panicKills: 60,
   /** Riflemen: bursts like SWAT's. */
   burstEvery: [1.0, 1.8] as [number, number],
   burst: 3,
