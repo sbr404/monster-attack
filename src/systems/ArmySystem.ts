@@ -109,10 +109,9 @@ export class ArmySystem {
   }
 
   private build(d: ArmyLine): Line {
-    const line: Line = { def: d, from: d.x + T.gabionAt - 8, to: d.x + T.tankAt + Math.max(0, d.tanks - 1) * T.tankGap + 24, tanks: [], soldiers: new Set(), forts: [], engaged: false, broken: false };
-    // the wall she has to get through, then the sandbags
-    line.forts.push(this.props.addFort('gabion', d.x + T.gabionAt), this.props.addFort('gabion', d.x + T.gabionAt + 12));
-    for (let k = 0; k < T.sandbags; k++) line.forts.push(this.props.addFort('sandbags', d.x + T.sandbagsAt + k * 16));
+    const line: Line = { def: d, from: d.x + T.bunkerAt - 76, to: d.x + T.tankAt + Math.max(0, d.tanks - 1) * T.tankGap + 24, tanks: [], soldiers: new Set(), forts: [], engaged: false, broken: false };
+    // the bunker she has to get through (soldiers in front of it, tanks behind)
+    line.forts.push(this.props.addFort('bunker', d.x + T.bunkerAt));
     const roles: Soldier['role'][] = [...Array(d.rifles).fill('rifle'), ...Array(d.rockets).fill('rocket')];
     roles.forEach((role, i) => {
       const x = d.x + T.soldiersAt[0] + ((i + 0.5) / roles.length) * (T.soldiersAt[1] - T.soldiersAt[0]) + rand(-3, 3);

@@ -55,6 +55,8 @@ export class SnackStands {
   private handKey: string;
   /** The drawn grab hand's first frame for her skin (`GRAB_HAND`), -1 without it. */
   private grab: number;
+  /** The hand's grip point (origin y, frame px); the open hand sits `openLift` px higher. */
+  private gripY = 0;
   /** The hand's target on the crowd (its shadow), view px. */
   private tx = 0;
   private ty = 0;
@@ -138,12 +140,16 @@ export class SnackStands {
         ? scene.add.image(0, 0, GRAB_HAND.key, this.grab).setOrigin(GRAB_HAND.grip.x, GRAB_HAND.grip.y).setDepth(D.hand)
         : scene.add.image(0, 0, this.handKey, Assets.frame(this.handKey, 'open')).setOrigin(TIP.x / 32, TIP.y / 48).setDepth(D.hand),
     );
+    this.gripY = this.hand.displayOriginY;
+    this.setHand(false);
   }
 
   /** Open hand or fist. */
   private setHand(fist: boolean) {
     if (this.grab >= 0) this.hand.setFrame(this.grab + (fist ? 1 : 0));
     else this.hand.setFrame(Assets.frame(this.handKey, fist ? 'fist' : 'open'));
+    // the open hand hovers a little higher than the fist grabs
+    this.hand.setDisplayOrigin(this.hand.displayOriginX, this.gripY + (fist ? 0 : T.openLift));
   }
 
   private add<O extends Phaser.GameObjects.GameObject>(o: O): O {

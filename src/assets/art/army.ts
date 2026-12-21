@@ -101,8 +101,30 @@ export function drawApc(pen: Pen, frame: string) {
 
 /** Fortifications (`fort` sheet, 16x16 cells, standing on the bottom edge, centred): intact, battered, broken. */
 export const FORT_FRAMES = ['sandbags_0', 'sandbags_1', 'sandbags_2', 'gabion_0', 'gabion_1', 'gabion_2'] as const;
-export type FortKind = 'sandbags' | 'gabion';
-export const FORT_KINDS: readonly FortKind[] = ['sandbags', 'gabion'];
+export type FortKind = 'sandbags' | 'gabion' | 'bunker';
+export const FORT_KINDS: readonly FortKind[] = ['sandbags', 'gabion', 'bunker'];
+
+/**
+ * A defense line's fortification (`bunker` sheet, `public/sprites/props/bunker.png`, 144x32 cells): concrete barriers,
+ * sandbags, wire and a tank trap in one; `bunker_0` whole, `bunker_1` battered (from half its hits). Soldiers stand in
+ * front of it. This painter is only the fallback.
+ */
+export const BUNKER_FRAMES = ['bunker_0', 'bunker_1'] as const;
+export const BUNKER_W = 144;
+export const BUNKER_H = 32;
+
+export function drawBunker(pen: Pen, frame: string) {
+  const hurt = frame.endsWith('1');
+  // the concrete barriers, sandbags heaped at their feet
+  for (let k = 0; k < 3; k++) {
+    const x = 28 + k * 34;
+    const top = hurt && k === 1 ? 18 : 12;
+    pen.rect(x, top, 30, 30 - top, P.concrete).hline(x, top, 30, P.white).hline(x, 24, 30, P.monster);
+  }
+  for (let x = 4; x < 138; x += 7) pen.ellipse(x, 28, 3.5, 2.2, P.sand).px(x - 1, 27, P.white);
+  if (!hurt) for (let x = 30; x < 128; x += 4) pen.px(x, 10, P.silver).px(x + 1, 9, P.silver);
+  pen.outline(P.ink);
+}
 
 export function drawFort(pen: Pen, frame: string) {
   const [kind, s] = frame.split('_');

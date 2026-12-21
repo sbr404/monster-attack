@@ -5,7 +5,7 @@ import type { AnimAsset, SheetAsset } from './types';
 import { MONSTER_FRAMES, drawMonster } from './art/monster';
 import { ARMY, ARMY_FRAMES, ARMY_VARIANT, CIVILIAN_FRAMES, CIVILIAN_VARIANTS, COP, COP_VARIANT, SWAT, SWAT_VARIANT, drawCivilian } from './art/civilian';
 import { BLOCKER_FRAMES, BLOCKER_H, BLOCKER_W, drawBlocker } from './art/blocker';
-import { AMMO_FRAMES, APC_FRAMES, FORT_FRAMES, TANK_FRAMES, TANK_H, TANK_W, drawAmmo, drawApc, drawFort, drawTank } from './art/army';
+import { AMMO_FRAMES, APC_FRAMES, BUNKER_FRAMES, BUNKER_H, BUNKER_W, FORT_FRAMES, TANK_FRAMES, TANK_H, TANK_W, drawAmmo, drawApc, drawBunker, drawFort, drawTank } from './art/army';
 import { POLICE_FRAMES, RIOT_FRAMES, WANTED_FRAMES, drawPoliceCar, drawRiotVan, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
@@ -83,6 +83,7 @@ export const SHEETS: SheetAsset[] = [
   // the army (placeholders): soldiers (a sheet of their own: the civilian frames plus the rocket launcher), tanks, fortifications, ammo
   { key: `civ${ARMY_VARIANT}`, frameWidth: 8, frameHeight: 12, frames: ARMY_FRAMES, draw: (pen, f) => drawCivilian(pen, f, ARMY) },
   { key: 'tank', url: 'sprites/vehicles/tank.png', frameWidth: TANK_W, frameHeight: TANK_H, frames: [...TANK_FRAMES], draw: (pen, f) => drawTank(pen, f) },
+  { key: 'bunker', url: 'sprites/props/bunker.png', frameWidth: BUNKER_W, frameHeight: BUNKER_H, frames: [...BUNKER_FRAMES], draw: (pen, f) => drawBunker(pen, f) },
   { key: 'fort', url: 'sprites/props/fort.png', frameWidth: 16, frameHeight: 16, frames: [...FORT_FRAMES], draw: (pen, f) => drawFort(pen, f) },
   { key: 'ammo', url: 'sprites/effects/ammo.png', frameWidth: 8, frameHeight: 8, frames: [...AMMO_FRAMES], draw: (pen, f) => drawAmmo(pen, f) },
   { key: 'riot', url: 'sprites/vehicles/riot.png', frameWidth: 40, frameHeight: 24, frames: [...RIOT_FRAMES], draw: (pen, f) => drawRiotVan(pen, f) },
@@ -221,7 +222,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'burst', url: 'sprites/effects/scream.png', frameWidth: BURST_W, frameHeight: BURST_H, frames: [...BURST_FRAMES], draw: (pen, f, i) => drawBurst(pen, f, i) },
   // tutorial keycaps (the HUD writes the letter on top)
   { key: 'keys', frameWidth: 32, frameHeight: 14, frames: [...KEY_FRAMES], draw: (pen, f) => drawKey(pen, f) },
-  { key: 'streetDamage', frameWidth: 48, frameHeight: 20, frames: [...STREET_DAMAGE_FRAMES], draw: (pen, f) => drawStreetDamage(pen, f) },
+  { key: 'streetDamage', url: 'sprites/effects/streetdamage.png', frameWidth: 48, frameHeight: 20, frames: [...STREET_DAMAGE_FRAMES], draw: (pen, f) => drawStreetDamage(pen, f) },
   {
     key: 'ui',
     frameWidth: 72,

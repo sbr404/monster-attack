@@ -103,7 +103,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
-- [ ] **street damage** `streetDamage` 48x20: `crack0 crack1 print crater craterBig` (drawn on the street, origin top centre)
+- [ ] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig` (exported, editable; drawn on the street, origin top centre)
 - [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] building style: civic
@@ -256,7 +256,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
 - [ ] army: tune level 4 in play (lines, waves, damage); APC / tank sprites
 - [ ] army: playtest and tune `ArmyTuning`; real art (tank, fortifications, shells / rockets, soldier row `civ7`)
-- [ ] barricades (gabions, sandbags): bigger, more visible and recognizable, with their damage stages readable (user will
+- [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)
+- [ ] barricades (gabions, sandbags; unused now): bigger, more visible and recognizable, with their damage stages readable (user will
   make the sprites; then resize `SIZE` in `PropSystem` / the `fort` sheet cells to match)
 - [ ] reuse the fortifications (gabions, sandbags) as progression blockers
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the

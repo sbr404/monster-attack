@@ -31,11 +31,16 @@ const SIZE: Record<PropKind, { w: number; h: number }> = {
   bench: { w: 12, h: 6 },
   sandbags: { w: 16, h: 8 },
   gabion: { w: 12, h: 16 },
+  bunker: { w: 136, h: 26 },
 };
 
 /** Fortifications (the army's lines): hits per damage stage; a gabion blocks her way while it stands. */
 const isFort = (k: PropKind): k is FortKind => (FORT_KINDS as readonly string[]).includes(k);
-const FORT_DEBRIS: Record<FortKind, number[]> = { sandbags: [P.sand, P.concrete, P.white], gabion: [P.gray, P.concrete, P.concreteDark, P.silver] };
+const FORT_DEBRIS: Record<FortKind, number[]> = {
+  sandbags: [P.sand, P.concrete, P.white],
+  gabion: [P.gray, P.concrete, P.concreteDark, P.silver],
+  bunker: [P.concrete, P.concreteDark, P.sand, P.white, P.silver],
+};
 
 /** Street clutter, or a level's centerpiece (a statue on the square, …). */
 export type PropKind = ClutterKind | CenterpieceKind | FortKind;
@@ -58,7 +63,7 @@ export interface Prop {
   cool: number;
 }
 
-const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : isFort(kind) ? 'fort' : 'clutter');
+const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : kind === 'bunker' ? 'bunker' : isFort(kind) ? 'fort' : 'clutter');
 const stagesOf = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].stages : isFort(kind) ? 2 : 1);
 const frameAt = (kind: PropKind, stage: number) => Assets.frame(sheet(kind), `${kind}_${stage}`);
 const frame = (kind: PropKind, broken: boolean) => frameAt(kind, broken ? stagesOf(kind) : 0);
@@ -175,10 +180,10 @@ export class PropSystem {
     return this.add(kind, x);
   }
 
-  /** A standing gabion in her way across [x0, x1] (her feet below its top), else null. Mega and Giga go straight through. */
+  /** A standing gabion (or bunker) in her way across [x0, x1] (her feet below its top), else null. Mega and Giga go straight through. */
   wall(x0: number, x1: number, feet: number): Prop | null {
     for (const p of this.props) {
-      if (p.broken || p.kind !== 'gabion') continue;
+      if (p.broken || (p.kind !== 'gabion' && p.kind !== 'bunker')) continue;
       const s = SIZE[p.kind];
       if (p.x + s.w / 2 <= x0 || p.x - s.w / 2 >= x1 || feet < GROUND_Y - s.h + 3) continue;
       return p;
@@ -231,7 +236,7 @@ export class PropSystem {
     if (fort) {
       this.fx.debris(p.x, GROUND_Y - s.h / 2, FORT_DEBRIS[p.kind as FortKind], 12, 120, dir * 0.4);
       this.cam.shake(0.15);
-      this.popups.word(p.kind === 'gabion' ? 'clang' : 'snap', p.x, GROUND_Y - s.h - 8);
+      this.popups.word(p.kind === 'sandbags' ? 'snap' : 'clang', p.x, GROUND_Y - s.h - 8);
       return false;
     }
     this.events.emitT('score', Score.prop * 10, p.x, GROUND_Y - s.h - 6);
@@ -325,7 +330,9 @@ export class PropSystem {
   private knock(p: Prop, dir: number) {
     p.broken = true;
     p.age = 0;
-    p.sprite.setFrame(frame(p.kind, true));
+    // (a bunker has no broken frame: it bursts and is gone)
+    if (p.kind === 'bunker') this.scene.tweens.add({ targets: p.sprite, alpha: 0, duration: 300, onComplete: () => p.sprite.setVisible(false) });
+    else p.sprite.setFrame(frame(p.kind, true));
     const s = SIZE[p.kind];
     const midY = GROUND_Y - s.h / 2;
     if (p.kind === 'chemplant') {
@@ -362,6 +369,11 @@ export class PropSystem {
       this.events.emitT('score', Score.stadium, p.x, GROUND_Y - s.h - 6);
       this.events.emitT('stampede', p.x);
       return;
+    }
+    if (p.kind === 'bunker') {
+      // the whole line's cover blown open: concrete, sand and wire everywhere
+      for (let k = -2; k <= 2; k++) this.fx.debris(p.x + k * 26, midY, FORT_DEBRIS.bunker, 14, 170, dir * 0.6);
+      this.fx.dust(p.x, GROUND_Y - 4, 24, 60, 20);
     }
     if (isFort(p.kind)) {
       // down: a heap of sand or stones and torn wire

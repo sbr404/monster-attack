@@ -63,13 +63,11 @@ export const Depth = {
 export const ArmyTuning = {
   /** A line opens fire once she's within this many px of it (either side). */
   lineRange: 150,
-  /** A line's layout, from its x (px; she comes from the left): the gabion wall (blocks her), the sandbags, the soldiers
-   * behind them, then the tanks. */
-  gabionAt: -30,
-  sandbagsAt: -6,
-  sandbags: 3,
+  /** A line's layout, from its x (px; she comes from the left): the bunker's middle (barriers, sandbags, wire in one;
+   * it blocks her until it's down), the soldiers in front of it, then the tanks behind. */
+  bunkerAt: 36,
   soldiersAt: [8, 60] as [number, number],
-  tankAt: 84,
+  tankAt: 124,
   tankGap: 60,
   /** Soldiers: this many kills near them before they break (braver than SWAT). */
   panicKills: 30,
@@ -102,8 +100,8 @@ export const ArmyTuning = {
   throwSpeed: 0.45,
   throwDamageMul: 4,
   throwRadiusMul: 2,
-  /** Fortifications: hits per damage stage (two stages, then it's down). Walking into them doesn't count. */
-  fortHits: { sandbags: 2, gabion: 3 } as Record<'sandbags' | 'gabion', number>,
+  /** Fortifications: hits per damage stage (two stages: whole, battered at half, then it's down). Walking into them doesn't count. */
+  fortHits: { sandbags: 2, gabion: 3, bunker: 5 } as Record<'sandbags' | 'gabion' | 'bunker', number>,
 } as const;
 
 /** The street's end (`systems/LevelEnd`): the blocker and the drop-in once the goal is met. */

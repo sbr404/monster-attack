@@ -235,7 +235,7 @@ src/
   of them (by her power) flatten it; E while holding it (action 'shake') drops the crew still aboard into her mouth; thrown, it
   hits harder (`throwDamageMul`).
   Army (pass 1, `systems/ArmySystem` + `systems/Projectiles`, `ArmyTuning`): `LevelDef.armyLines` place fixed defense lines
-  (gabion walls that block her until broken (`PropSystem.wall`; Mega / Giga smash through), sandbags, riflemen and rocket
+  (a bunker (`props/bunker.png`, 144x32: whole / damaged at half its hits) that blocks her until broken (`PropSystem.wall`; stomps and low punches, Mega / Giga smash through), riflemen and rocket
   troops (`ARMY_VARIANT`, civ7), tanks (`Vehicle` model 'tank', `isTank`, `armored`; turret `gun0..4` aims a ballistic lob)).
   A line engages when she's within `lineRange` and breaks (LINE BROKEN!, event `lineBroken`) when no tank or armed soldier is
   left. Shells and rockets (`Projectiles.fire`) explode on her, the street, or a building past her (`fx.explosion`). Tanks:

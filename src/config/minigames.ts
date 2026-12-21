@@ -552,6 +552,8 @@ export const StomachTuning = {
   handSpeed: 120,
   hover: 22,
   grabR: 16,
+  /** The open hand is drawn this many px higher than the fist (it hovers over the crowd). */
+  openLift: 5,
   grabMax: 40,
   /** The grab's beats (s): down, up to her mouth, back; then a short cooldown. */
   dipTime: 0.12,

@@ -98,6 +98,14 @@ broken), `apc` (48x24: `drive0`, `drive1`, `fire0`, `fire1` (the auto-cannon's f
 `art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
 See `docs/sprite-guides/tank.png`, `apc.png`, `fort.png`, `ammo.png`.
 
+The defense line's bunker is `props/bunker.png` (user art): 2 frames of 144x32, `bunker_0` whole, `bunker_1` damaged
+(shown from half its hits, `ArmyTuning.fortHits.bunker` per stage); soldiers stand in front of it. When it breaks it
+crumbles into debris and fades (no broken frame). Guide `docs/sprite-guides/bunker.png`.
+
+### Street damage: `effects/streetdamage.png`
+48x20 frames `crack0 crack1 print crater craterBig` (exported from `drawStreetDamage` in `art/environment.ts`, now a fallback), drawn on
+the street with the origin at the top centre. Guide `docs/sprite-guides/streetdamage.png`.
+
 ## People: `public/sprites/people/`
 
 ### `civs.png`: 8x12 cells, 13 columns, 7 rows
