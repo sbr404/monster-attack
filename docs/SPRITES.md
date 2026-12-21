@@ -95,9 +95,10 @@ One row each (exported from the code painters in `src/assets/art/army.ts`, now o
 `crumpled`, then the barrel `gun0` (level) and `gun1` (20° up), each with its back end (the pivot) at the cell's right edge,
 x 47, y 8-9; the game puts that end on the turret's front at x 12-13, y 8-9 of the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
 broken), `apc` (48x24, user art painted facing LEFT, mirrored at load: `drive0`, `fire0` (the auto-cannon's flash),
-`flat`, `crumpled`; the cannon's tip at x 2, y 4 as painted, `APC_GUN` (45,4) once mirrored) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
-`art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
-See `docs/sprite-guides/tank.png`, `apc.png`, `fort.png`, `ammo.png`.
+`flat`, `crumpled`; the cannon's tip at x 2, y 4 as painted, `APC_GUN` (45,4) once mirrored) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`): `people/soldiers.png`,
+8x12 cells in one row (exported from `art/civilian.ts`, now a fallback): the usual civilian frames in `civs.png`'s order plus
+`rocket0` / `rocket1` (kneeling with a launcher, then the back blast); facing right, feet on the bottom edge.
+See `docs/sprite-guides/tank.png`, `apc.png`, `fort.png`, `ammo.png`, `soldiers.png`.
 
 The defense line's bunker is `props/bunker.png` (user art): 2 frames of 144x32, `bunker_0` whole, `bunker_1` damaged
 (shown from half its hits, `ArmyTuning.fortHits.bunker` per stage); soldiers stand in front of it. When it breaks it
