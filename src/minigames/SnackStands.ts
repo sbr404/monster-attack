@@ -65,19 +65,25 @@ export class SnackStands {
   /** Fans grabbed so far. */
   grabbed = 0;
 
-  /** `x0`: the panel's left edge in the world. */
+  /** The crowd's area, x relative to the panel, y in the world. */
+  private area: { x0: number; y0: number; x1: number; y1: number };
+
+  /** `x0`, `y0`: the panel's top-left in the world. */
   constructor(
     private h: MiniGameHost,
     private x0: number,
+    private y0: number,
     private swallow: (n: number) => void,
   ) {
+    const S0 = STANDS.area;
+    this.area = { x0: S0.x0, x1: S0.x1, y0: S0.y0 + y0, y1: S0.y1 + y0 };
     const { scene, monster } = h;
     const def = monster.def;
-    const A = STANDS.area;
-    this.add(scene.add.image(x0, 0, 'stands', Assets.frame('stands', 'back')).setOrigin(0).setDepth(D.back));
+    const A = this.area;
+    this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'back')).setOrigin(0).setDepth(D.back));
     // her face over the far rim, mouth just above it
     const faceKey = `face_${def.id}`;
-    const mouthY = STANDS.rim - 18;
+    const mouthY = y0 + STANDS.rim - 18;
     if (scene.textures.exists(faceKey)) {
       const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
       const m = def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
@@ -86,18 +92,18 @@ export class SnackStands {
       this.face = this.add(scene.add.image(fx, fy, faceKey).setOrigin(0).setScale(2).setDepth(D.face));
       this.mouth = { x: fx + m.x * 2, y: mouthY };
     } else this.mouth = { x: x0 + STANDS.w / 2, y: mouthY };
-    this.add(scene.add.image(x0, 0, 'stands', Assets.frame('stands', 'front')).setOrigin(0).setDepth(D.front));
+    this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'front')).setOrigin(0).setDepth(D.front));
     this.stainTex = (scene.textures.exists(STAIN_KEY) ? scene.textures.get(STAIN_KEY) : scene.textures.createCanvas(STAIN_KEY, STANDS.w, STANDS.h)) as Phaser.Textures.CanvasTexture;
     this.stainTex.getContext().clearRect(0, 0, STANDS.w, STANDS.h);
     this.stainTex.refresh();
-    this.add(scene.add.image(x0, 0, STAIN_KEY).setOrigin(0).setDepth(D.stain));
+    this.add(scene.add.image(x0, y0, STAIN_KEY).setOrigin(0).setDepth(D.stain));
 
     // the crowd: patches of fans, the rest loose
     for (let i = 0; i < T.blobs; i++) {
       const r = T.blobR[0] + Math.random() * (T.blobR[1] - T.blobR[0]);
       this.blobs.push({ x: A.x0 + r + Math.random() * (A.x1 - A.x0 - 2 * r), y: A.y0 + r * 0.6 + Math.random() * (A.y1 - A.y0 - 1.2 * r), vx: 0, vy: 0, r });
     }
-    this.blitter = this.add(scene.add.blitter(x0, 0, 'particles').setDepth(D.fans));
+    this.blitter = this.add(scene.add.blitter(x0, y0, 'particles').setDepth(D.fans));
     const weight = this.blobs.reduce((s, b) => s + b.r * b.r, 0);
     for (let i = 0; i < T.fans; i++) {
       let blob = -1;
@@ -137,7 +143,7 @@ export class SnackStands {
 
   /** A fan's spot: somewhere in its patch, or (loose) anywhere in the stands. */
   private place(f: Fan) {
-    const A = STANDS.area;
+    const A = this.area;
     if (f.blob >= 0) {
       const b = this.blobs[f.blob];
       const a = Math.random() * Math.PI * 2;
@@ -164,7 +170,7 @@ export class SnackStands {
   // ------------------------------------------------------------------ the hand
 
   private moveHand(dt: number, ax: number, ay: number, grab: boolean) {
-    const A = STANDS.area;
+    const A = this.area;
     const x0 = this.x0;
     this.t += dt;
     if (this.state === 'hover') {
@@ -304,7 +310,7 @@ export class SnackStands {
   // ------------------------------------------------------------------ the crowd
 
   private moveCrowd(dt: number) {
-    const A = STANDS.area;
+    const A = this.area;
     const x0 = this.x0;
     const hand = this.state === 'hover' || this.state === 'dip';
     for (const b of this.blobs) {
@@ -368,7 +374,7 @@ export class SnackStands {
       f.y = Math.max(A.y0, Math.min(A.y1, f.y + vy * dt));
       // cheering (and, near the hand, panicking) fans hop
       const up = (hop * (f.panic > 0 ? 3 : 1) + f.ph) % 1 < 0.5 ? 0 : 1;
-      f.bob.setPosition(Math.round(f.x - x0) - 4, Math.round(f.y) - 6 - up);
+      f.bob.setPosition(Math.round(f.x - x0) - 4, Math.round(f.y - this.y0) - 6 - up);
     }
   }
 
@@ -389,14 +395,15 @@ export class SnackStands {
 
   /** Where a drop falling at (x, y) lands on the stands (view px). */
   floorAt(y: number): number {
-    return Math.max(STANDS.rim + 8, Math.min(STANDS.area.y1 + 4, y + 16 + Math.random() * 70));
+    const top = this.y0 + STANDS.rim + 8;
+    return Math.max(top, Math.min(this.area.y1 + 4, y + 16 + Math.random() * 70));
   }
 
   /** A drop lands: a pixel of blood stays on the seats. */
   stain(x: number, y: number, tint: number) {
     const ctx = this.stainTex.getContext();
     ctx.fillStyle = `#${tint.toString(16).padStart(6, '0')}`;
-    ctx.fillRect(Math.round(x - this.x0), Math.round(y), Math.random() < 0.3 ? 2 : 1, 1);
+    ctx.fillRect(Math.round(x - this.x0), Math.round(y - this.y0), Math.random() < 0.3 ? 2 : 1, 1);
     this.stainDirty = true;
   }
 

@@ -496,10 +496,12 @@ export const StomachTuning = {
   boneLife: 14,
   boneMax: 140,
   /** Gore down the gullet: a blood jet with every `goreEvery` tinies (drops, speed px/s), and gibs (sinking bits) now and then. */
-  goreEvery: 2,
-  goreDrops: 14,
-  gorePower: 110,
-  gibChance: 0.15,
+  goreEvery: 1,
+  goreDrops: 26,
+  gorePower: 130,
+  gibChance: 0.35,
+  /** The set is shot this far above the street (px), clear of the street's particles. */
+  setLift: 600,
   /** Buoyancy: live ones float (lift per px under the surface, capped), dead ones sink at `sink` of gravity; `drag` in the acid (per s). */
   lift: 60,
   liftMax: 2.2,

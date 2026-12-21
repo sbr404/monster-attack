@@ -15,7 +15,9 @@ const N = STOMACH.size;
 const ACID_KEY = 'stomachAcid';
 /** Top-left of the stomach in the view: the right half (the stadium is on the left). */
 const SX = GAME_WIDTH / 2;
-const SY = Math.round(GAME_HEIGHT / 2 - 48.5 * S);
+/** The whole set is shot `T.setLift` px above the street, away from what's lying or spraying there. */
+const LIFT = T.setLift;
+const SY = Math.round(GAME_HEIGHT / 2 - 48.5 * S) - LIFT;
 const D = { bg: Depth.monster + 3, stomach: Depth.monster + 4, tiny: Depth.monster + 5, acid: Depth.monster + 6, bone: Depth.monster + 7 };
 /** The area-by-height table's step (px). */
 const STEP = 0.25;
@@ -96,7 +98,7 @@ export class StadiumSnack extends MiniGame {
   constructor(x: number) {
     super();
     this.vx = Math.round(x - GAME_WIDTH / 2);
-    this.focus = { x, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.2 };
+    this.focus = { x, y: GAME_HEIGHT / 2 - LIFT, zoom: 1, tilt: 0, lens: 0.2 };
   }
 
   // ------------------------------------------------------------------ set-up
@@ -104,7 +106,9 @@ export class StadiumSnack extends MiniGame {
   protected start() {
     const { scene, monster } = this.h;
     monster.setVisible(false);
-    this.add(scene.add.rectangle(this.vx - 40, -40, GAME_WIDTH + 80, GAME_HEIGHT + 80, P.ink).setOrigin(0).setDepth(D.bg));
+    // a cut up to the set, above the street
+    this.h.cam.snap();
+    this.add(scene.add.rectangle(this.vx - 40, -40 - LIFT, GAME_WIDTH + 80, GAME_HEIGHT + 80, P.ink).setOrigin(0).setDepth(D.bg));
     this.stomach = this.add(scene.add.image(0, 0, 'stomach').setOrigin(0).setScale(S).setDepth(D.stomach));
     this.acidTex = (scene.textures.exists(ACID_KEY) ? scene.textures.get(ACID_KEY) : scene.textures.createCanvas(ACID_KEY, N, N)) as Phaser.Textures.CanvasTexture;
     this.img = this.acidTex.getContext().createImageData(N, N);
@@ -115,8 +119,8 @@ export class StadiumSnack extends MiniGame {
     this.volMax = this.areaAt(T.acidTop);
     this.volume = Math.min(this.volMax, this.volMin + T.acidStart);
     this.level = this.levelOf(this.volume);
-    this.stands = new SnackStands(this.h, this.vx, (n) => this.swallow(n));
-    this.add(scene.add.rectangle(this.vx + GAME_WIDTH / 2 - 1, 0, 2, GAME_HEIGHT, P.ink).setOrigin(0).setDepth(Depth.monster + 10));
+    this.stands = new SnackStands(this.h, this.vx, -LIFT, (n) => this.swallow(n));
+    this.add(scene.add.rectangle(this.vx + GAME_WIDTH / 2 - 1, -LIFT, 2, GAME_HEIGHT, P.ink).setOrigin(0).setDepth(Depth.monster + 10));
     this.showHint('WASD: HAND   E: GRAB   SPACE: ACID');
     this.hookParticles();
     this.place();
@@ -282,7 +286,9 @@ export class StadiumSnack extends MiniGame {
     const e = STOMACH.entry;
     const x = this.vx + SX + Math.round(this.ox) + e.x * S;
     const y = SY + Math.round(this.oy) + e.y * S;
-    this.h.fx.bloodJet(x, y, T.goreDrops, T.gorePower, Math.atan2(e.dx, -e.dy), 0.35);
+    const a = Math.atan2(e.dx, -e.dy);
+    this.h.fx.bloodJet(x, y, T.goreDrops, T.gorePower, a, 0.45);
+    this.h.fx.bloodJet(x, y, T.goreDrops >> 1, T.gorePower * 0.6, a, 0.8);
     if (Math.random() < T.gibChance) {
       const g = GIBS[(Math.random() * GIBS.length) | 0];
       this.drop(this.h.scene.add.image(0, 0, 'particles', Assets.frame('particles', g)).setAngle(((Math.random() * 4) | 0) * 90), T.boneRadius, true, 1.3);
