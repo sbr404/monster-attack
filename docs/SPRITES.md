@@ -104,7 +104,8 @@ The defense line's bunker is `props/bunker.png` (user art): 2 frames of 144x32, 
 crumbles into debris and fades (no broken frame). Guide `docs/sprite-guides/bunker.png`.
 
 ### Street damage: `effects/streetdamage.png`
-48x20 frames `crack0 crack1 print crater craterBig` (exported from `drawStreetDamage` in `art/environment.ts`, now a fallback), drawn on
+48x20 frames `crack0 crack1 print crater craterBig patch` (`patch`: a full-cell worn stretch whose left and right edges
+tile, laid on a 48 px grid where the street has taken a beating, under the other marks; the rest exported from `drawStreetDamage` in `art/environment.ts`, now a fallback), drawn on
 the street with the origin at the top centre. Guide `docs/sprite-guides/streetdamage.png`.
 
 ## People: `public/sprites/people/`

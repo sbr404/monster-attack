@@ -103,7 +103,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
-- [ ] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig` (exported, editable; drawn on the street, origin top centre)
+- [ ] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig patch` (user art; drawn on the street, origin top centre)
 - [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] building style: civic

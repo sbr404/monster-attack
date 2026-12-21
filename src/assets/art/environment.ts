@@ -90,7 +90,8 @@ export function drawStreet(pen: Pen) {
  * Damage left on the street (48x20 cells, drawn over the street tile from its top: rows 0-3 the sidewalk, 4 the
  * curb, 5-19 the road). Centred on x 24.
  */
-export const STREET_DAMAGE_FRAMES = ['crack0', 'crack1', 'print', 'crater', 'craterBig'] as const;
+/** `patch`: a full-width worn stretch of street (left / right edges tile), laid on a 48 px grid under the marks. */
+export const STREET_DAMAGE_FRAMES = ['crack0', 'crack1', 'print', 'crater', 'craterBig', 'patch'] as const;
 export type StreetDamage = (typeof STREET_DAMAGE_FRAMES)[number];
 
 export function drawStreetDamage(pen: Pen, frame: string) {
@@ -120,6 +121,10 @@ export function drawStreetDamage(pen: Pen, frame: string) {
   } else if (frame === 'crater') {
     hole(8, 4, 6);
     for (let i = 0; i < 6; i++) crack(24 + (i % 2 ? 9 : -9), 4 + ((r() * 8) | 0), 7, P.ink);
+  } else if (frame === 'patch') {
+    pen.rect(0, 0, 48, 12, P.concreteDark);
+    for (let i = 0; i < 14; i++) pen.px((r() * 48) | 0, (r() * 12) | 0, P.slate);
+    for (let i = 0; i < 8; i++) crack((r() * 48) | 0, (r() * 10) | 0, 10, P.ink);
   } else {
     hole(15, 7, 9);
     for (let i = 0; i < 10; i++) crack(24 + (i % 2 ? 16 : -16), 2 + ((r() * 14) | 0), 9, P.ink);

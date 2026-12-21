@@ -176,6 +176,11 @@ export const StreetTuning = {
   /** From this growth level her plain walk leaves cracked footprints too. */
   printGrowth: 6,
   spacing: { crack0: 10, crack1: 10, print: 12, crater: 20, craterBig: 28 } as Record<'crack0' | 'crack1' | 'print' | 'crater' | 'craterBig', number>,
+  /** Worn patches: the street is cut into `patchW` px slots; each mark adds its `wear` to its slot, and a slot past
+   * `patchAt` gets a `patch` laid under the marks (neighbouring patches meet edge to edge). */
+  patchW: 48,
+  patchAt: 6,
+  wear: { crack0: 1, crack1: 1, print: 1, crater: 2, craterBig: 3 } as Record<'crack0' | 'crack1' | 'print' | 'crater' | 'craterBig', number>,
 };
 
 /** Keep running (Shift) and she builds up to a sprint. */
