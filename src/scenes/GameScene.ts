@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { ArmyTuning, CameraTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
+import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -59,6 +59,8 @@ export class GameScene extends Phaser.Scene {
   army!: ArmySystem;
   /** The street's end: the blocker, the drop-in once the goal is met, the walk to the set piece. */
   end: LevelEnd | null = null;
+  /** A `finale` level's centerpiece is through (the stampede's over, or the flood's had its moment). */
+  private finaleDone = false;
   projectiles!: Projectiles;
   private dev!: DevHud;
   private destruction!: DestructionSystem;
@@ -116,6 +118,7 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.frozen = false;
     this.won = false;
+    this.finaleDone = false;
     this.floods = [];
     this.def = getLevel(data?.level ?? 1);
     this.level = this.def.id;
@@ -278,6 +281,7 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));
     });
     events.onT('flood', (x) => {
+      if (this.def.finale) this.time.delayedCall(CenterpieceTuning.floodWin * 1000, () => (this.finaleDone = true));
       this.floods.push(new GooFlood(this, x, fx, popups, events, this.crowd, this.monster, this.destruction.buildings.map((b) => b.doorX)));
       News.breaking(this.registry, 'chemplant');
       popups.comment('TOXIC!', x, GROUND_Y - 120);
@@ -416,8 +420,8 @@ export class GameScene extends Phaser.Scene {
     if (this.end) {
       // goal met: off to the street's end (once she's free); the set piece (or the finale) ends the level
       if (goal && !this.end.open && free) this.reachGoal();
-      if (this.def.finale ? !!this.stampede?.done : this.end.arrived) this.win();
-    } else if (this.def.finale ? !!this.stampede?.done : goal) this.win();
+      if (this.def.finale ? this.finaleDone || !!this.stampede?.done : this.end.arrived) this.win();
+    } else if (this.def.finale ? this.finaleDone || !!this.stampede?.done : goal) this.win();
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;

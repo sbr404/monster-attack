@@ -137,7 +137,8 @@ export interface LevelDef {
   /** How busy the street is: multiplies the number of people / cars. */
   crowd: number;
   traffic: number;
-  /** The level's centerpiece is its finale (the stadium): it's won when the stampede is over, not by % wrecked. */
+  /** The level's centerpiece (behind the blocker) is its finale: won when the stadium's stampede is over, or a few seconds
+   * into the chemical plant's flood (`CenterpieceTuning.floodWin`), not at a `setPiece`. */
   finale?: boolean;
   /** Share of all storeys that must fall to win (default `LevelTuning.winRatio`). */
   winRatio?: number;
@@ -381,28 +382,30 @@ const PORT_ORLEANDER: LevelLayout = {
     // mid-rises
     { x: 2615, cols: 9, floors: 5, style: 'brick' },
     { x: 2700, cols: 8, floors: 6, style: 'concrete' },
-    // the factory block around the chemical plant
-    { x: 2780, cols: 9, floors: 5, style: 'factoryBrick' },
-    { x: 2865, cols: 10, floors: 4, style: 'factoryTin' },
-    // (the chemical plant stands at 3060)
+    // office towers, Lunch Break 2 among them
+    { x: 2780, cols: 8, floors: 10, style: 'office' },
+    { x: 2854, cols: 10, floors: 9, style: 'office' },
+    { x: 2944, cols: 9, floors: 8, style: 'office' },
+    { x: 3026, cols: 8, floors: 10, style: 'office' },
+    { x: 3100, cols: 10, floors: 9, style: 'office' },
+    { x: 3190, cols: 9, floors: 8, style: 'office' },
+    { x: 3272, cols: 8, floors: 10, style: 'office' },
+    { x: 3346, cols: 10, floors: 9, style: 'office' },
+    { x: 3436, cols: 9, floors: 10, style: 'office' },
+    { x: 3518, cols: 8, floors: 8, style: 'office' },
+    { x: 3592, cols: 10, floors: 9, style: 'office' },
+    { x: 3682, cols: 9, floors: 7, style: 'office' },
     // parking garage 2
-    { x: 3140, cols: 9, floors: 5, style: 'concrete' },
-    { x: 3225, cols: 12, floors: 5, style: 'concrete' },
-    // a mid-rise, the lab, then office towers to the end, Lunch Break 2 near it
-    { x: 3340, cols: 8, floors: 6, style: 'factoryConcrete' },
-    { x: 3420, cols: 9, floors: 5, style: 'brick' }, // the lab
-    { x: 3502, cols: 8, floors: 10, style: 'office' },
-    { x: 3576, cols: 10, floors: 9, style: 'office' },
-    { x: 3666, cols: 9, floors: 8, style: 'office' },
-    { x: 3748, cols: 8, floors: 10, style: 'office' },
-    { x: 3822, cols: 10, floors: 9, style: 'office' },
-    { x: 3912, cols: 9, floors: 8, style: 'office' },
-    { x: 3994, cols: 8, floors: 10, style: 'office' },
-    { x: 4068, cols: 10, floors: 9, style: 'office' },
-    { x: 4158, cols: 9, floors: 10, style: 'office' },
-    { x: 4240, cols: 8, floors: 8, style: 'office' },
-    { x: 4314, cols: 10, floors: 9, style: 'office' },
-    { x: 4404, cols: 9, floors: 7, style: 'office' },
+    { x: 3770, cols: 9, floors: 5, style: 'concrete' },
+    { x: 3855, cols: 12, floors: 5, style: 'concrete' },
+    // the factory district: the lab, then the factories up to the army's roadblock
+    { x: 3970, cols: 8, floors: 6, style: 'factoryConcrete' },
+    { x: 4050, cols: 9, floors: 5, style: 'brick' }, // the lab
+    { x: 4140, cols: 9, floors: 5, style: 'factoryBrick' },
+    { x: 4225, cols: 10, floors: 4, style: 'factoryTin' },
+    // (the blockade at 4390) the plant's yard: a factory either side of the chemical plant (4660)
+    { x: 4500, cols: 8, floors: 4, style: 'factoryBrick' },
+    { x: 4750, cols: 9, floors: 5, style: 'factoryTin' },
   ],
   props: [
     { kind: 'lamp', x: 230 },
@@ -427,13 +430,15 @@ const PORT_ORLEANDER: LevelLayout = {
     { kind: 'lamp', x: 2430 },
     { kind: 'hydrant', x: 2610 },
     { kind: 'trash', x: 2775 },
-    { kind: 'lamp', x: 2955 },
-    { kind: 'lamp', x: 3135 },
-    { kind: 'hydrant', x: 3335 },
-    { kind: 'lamp', x: 3570 },
-    { kind: 'trash', x: 3818 },
-    { kind: 'lamp', x: 4064 },
-    { kind: 'mailbox', x: 4310 },
+    { kind: 'lamp', x: 2848 },
+    { kind: 'trash', x: 3096 },
+    { kind: 'lamp', x: 3342 },
+    { kind: 'mailbox', x: 3588 },
+    { kind: 'lamp', x: 3765 },
+    { kind: 'hydrant', x: 3965 },
+    { kind: 'lamp', x: 4135 },
+    { kind: 'trash', x: 4320 },
+    { kind: 'lamp', x: 4580 },
   ],
   crowds: [
     { x: 400, n: 6 },
@@ -441,12 +446,13 @@ const PORT_ORLEANDER: LevelLayout = {
     { x: 1400, n: 8, spread: 40 },
     { x: 2250, n: 18, spread: 140 },
     { x: 2750, n: 6 },
-    { x: 3060, n: 12, spread: 70 },
-    { x: 3700, n: 8, spread: 40 },
-    { x: 4200, n: 8, spread: 40 },
+    { x: 2980, n: 8, spread: 40 },
+    { x: 3480, n: 8, spread: 40 },
+    { x: 4100, n: 8, spread: 50 },
+    { x: 4660, n: 12, spread: 70 },
   ],
   icecream: [],
-  centerpieces: [{ kind: 'chemplant', x: 3060 }],
+  centerpieces: [{ kind: 'chemplant', x: 4660 }],
 };
 
 /** Level 4: old downtown and the subway, El Train 1, the government quarter, the bar, towers and Lunch Break, the lab,
@@ -654,17 +660,18 @@ export const LEVELS: LevelDef[] = [
     backdrop: 'city',
     tagline: 'THAT CHEMICAL PLANT WAS ALWAYS AN EYESORE',
     blurb: 'THE OUTSKIRTS OF PORT ORLEANDER: OFFICE TOWERS, A SUBWAY, A SCIENCE LAB AND A CHEMICAL PLANT FULL OF GREEN GOO. THE POLICE ARE READY THIS TIME.',
-    width: 4850,
-    blocker: { kind: 'army', x: 4560 },
-    setPiece: 4740,
+    width: 4950,
+    blocker: { kind: 'army', x: 4390 },
+    // the chemical plant behind the blockade is the set piece: won a few seconds into its flood
+    finale: true,
     seed: 'port-orleander',
     zones: [CITY],
     lab: true,
-    labAt: 3420,
+    labAt: 4050,
     subway: [2250],
     bars: [700],
-    towers: [1470, 4200],
-    garages: [1748, 3273],
+    towers: [1470, 3478],
+    garages: [1748, 3903],
     apartments: [],
     eltrain: [],
     clutter: CITY_CLUTTER,

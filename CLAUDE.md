@@ -244,8 +244,9 @@ src/
   `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
   people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met
   (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down,
-  the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece) wins. Level 4
-  has no `setPiece`: the stadium behind the blocker is its finale (won by the stampede).
+  the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece, levels 1-2) wins.
+  `finale` levels have their centerpiece behind the blocker instead: level 3's chemical plant (won `CenterpieceTuning.floodWin` s
+  after it bursts) and level 4's stadium (won when the stampede is over).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,

@@ -481,6 +481,8 @@ export const Score = {
 
 /** The big staged centerpieces (the chemical plant) and its goo flood (`systems/GooFlood`). */
 export const CenterpieceTuning = {
+  /** A `finale` level with the chemical plant is won this many seconds after it bursts (time to watch the flood). */
+  floodWin: 3,
   /** Hits to break each stage (punches, stomps, landings, sprints, thrown cars, supers; walking into it doesn't count). */
   hitsPerStage: 5,
   /** A hit counts at most this often (s). */

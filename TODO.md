@@ -173,7 +173,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
   (`factoryBrick`, `factoryTin`, `factoryConcrete`) around level 3's chemical plant (placeholder tiles, user-editable)
 - [x] level progression: a blocker at each street's end (cars / police / army, `systems/LevelEnd`), her line and turn
   back before the goal; goal met: camera pan, drop-in, burst through, walk to the set piece (level 4: the stadium)
-- [ ] level end set pieces for levels 1-3 (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
+- [x] level 3's set piece: the chemical plant behind the blockade (factory district moved to the street's end; won 3 s into the flood)
+- [ ] level end set pieces for levels 1-2 (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
 - [ ] blocker sprites (`public/sprites/props/blocker.png`, layout in docs/SPRITES.md); maybe damage stages
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
