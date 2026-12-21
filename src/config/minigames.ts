@@ -450,3 +450,58 @@ export const ElTrainTuning = {
   /** Easter egg: E with a bloody finger and she licks it clean (seconds for the lick, there and back). */
   lickTime: 1.8,
 };
+
+/**
+ * Stadium Snack (prototype, step 1: the stomach alone; started at `LevelDef.snack` in the test level).
+ * Lengths in the stomach PNG's pixels (drawn 2x), times in seconds.
+ */
+export const StomachTuning = {
+  /** How long a round lasts (s) before it ends (win / loss come later). */
+  time: 60,
+  /** A press of A queues this many tinies; they drop in `dropRate` a second. */
+  gulp: 30,
+  dropRate: 18,
+  /** Most tinies in the stomach at once (alive, dead and queued). */
+  max: 200,
+  /** Their entry speed (px/s) along the gullet line. */
+  entrySpeed: 40,
+  /** Body radius (px) and gravity (px/s²). */
+  radius: 2.2,
+  gravity: 120,
+  /** Acid: one press of F adds this much area (px²); the level never drops below `STOMACH.acidMin`, nor rises above `acidTop` (y). */
+  acidPerMash: 70,
+  acidTop: 30,
+  acidStart: 400,
+  /** Drain (px²/s): a little always, plus this much per undigested (live) tiny in the stomach. */
+  drainBase: 6,
+  drainPer: 1.6,
+  /** Seconds in the acid until a tiny is digested (dead); dissolving only counts while touching the acid. */
+  dissolve: 4,
+  /** Dead ones lie on the pile this long, then pop into skull and bones that bob up and fade (s). */
+  boneTime: 3,
+  boneRise: 1.1,
+  /** Buoyancy: live ones float (lift per px under the surface, capped), dead ones sink at `sink` of gravity; `drag` in the acid (per s). */
+  lift: 60,
+  liftMax: 2.2,
+  sink: 0.35,
+  drag: 3.5,
+  /** Live ones wriggle (px/s², random each step): the heap slumps instead of standing. */
+  wriggle: 140,
+  /** Each body in the acid raises it by this share of its own area (displacement). */
+  displace: 0.7,
+  /** Solver passes a frame and the speed cap (px/s). */
+  passes: 3,
+  maxSpeed: 90,
+  /** The stomach's sway from her movement: amplitude (2x view px) and period (s), the bob is twice as fast. */
+  swayX: 3,
+  swayY: 2,
+  swayPeriod: 1.6,
+  /** How hard the sway's acceleration pushes the acid and the bodies (1 = physical). */
+  inertia: 0.7,
+  /** The acid surface: tilt spring (stiffness, damping), ripples (wave speed, damping) and a splash's dip (px). */
+  tiltK: 30,
+  tiltDamp: 2.2,
+  waveK: 900,
+  waveDamp: 2.5,
+  splash: 1.2,
+};

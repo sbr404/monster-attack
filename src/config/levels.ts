@@ -108,6 +108,8 @@ export interface LevelDef {
   garages: number[];
   /** Apartment Squish (a finger hunt inside a flat) on the building nearest each x. */
   apartments: number[];
+  /** Stadium Snack prototype: a temporary marker at these x (F starts it; the test level only for now). */
+  snack?: number[];
   /** El Train stations (an elevated train stopped over the street) at each x: the finger squisher. */
   eltrain: number[];
   /** Breakable props on the sidewalk. */
@@ -731,6 +733,7 @@ export const TEST_LEVEL: LevelDef = {
   garages: [880],
   apartments: [1420],
   eltrain: [1700],
+  snack: [150],
   clutter: CITY_CLUTTER,
   hotdogs: 1,
   icecream: 1,

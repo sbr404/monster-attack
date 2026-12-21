@@ -37,6 +37,7 @@ import { RooftopBar } from '../entities/RooftopBar';
 import { Garage } from '../entities/Garage';
 import { ElStation } from '../entities/ElStation';
 import { Flat } from '../entities/Flat';
+import { SnackSpot } from '../entities/SnackSpot';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
@@ -206,7 +207,8 @@ export class GameScene extends Phaser.Scene {
     const stations = this.def.eltrain.map((x) => new ElStation(this, x));
     // mini-game buildings stand up to supers (until they've been played)
     for (const m of [...this.bars, ...this.towers, ...this.garages, ...this.flats]) m.building.minigame = m;
-    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats, ...stations];
+    const snacks = (this.def.snack ?? []).map((x) => new SnackSpot(this, x));
+    this.interactables = [...this.entrances, ...this.bars, ...this.towers, ...this.garages, ...this.flats, ...stations, ...snacks];
     this.fx = fx;
     this.runner = new MiniGameRunner({
       scene: this,

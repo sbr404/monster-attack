@@ -1,0 +1,493 @@
+import type * as Phaser from 'phaser';
+import { CIVILIAN_VARIANTS, COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
+import { STOMACH, inStomach } from '../assets/art/stomach';
+import { Depth, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { StomachTuning as T } from '../config/minigames';
+import { Palette as P } from '../config/palette';
+import type { CamFocus } from '../systems/CameraFx';
+import { MiniGame } from './MiniGame';
+
+const S = 2;
+const N = STOMACH.size;
+const ACID_KEY = 'stomachAcid';
+/** Top-left of the stomach in the view (its inside centred on the screen). */
+const SX = Math.round(GAME_WIDTH / 2 - 56.5 * S);
+const SY = Math.round(GAME_HEIGHT / 2 - 48.5 * S);
+const D = { bg: Depth.monster + 3, stomach: Depth.monster + 4, tiny: Depth.monster + 5, acid: Depth.monster + 6, bone: Depth.monster + 7 };
+/** The area-by-height table's step (px). */
+const STEP = 0.25;
+const LOOKS = [...CIVILIAN_VARIANTS.map((_, i) => i), COP_VARIANT, SWAT_VARIANT];
+
+interface Body {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  sprite: Phaser.GameObjects.Sprite;
+  sheet: string;
+  /** 0..1 digested; dead at 1. */
+  digest: number;
+  dead: boolean;
+  /** Seconds dead (pops into bones at `T.boneTime`). */
+  deadT: number;
+  wet: boolean;
+  phase: number;
+}
+
+interface Bone {
+  img: Phaser.GameObjects.Image;
+  x: number;
+  y: number;
+  t: number;
+  vx: number;
+}
+
+/**
+ * Stadium Snack, step 1 (prototype): a side view of her stomach. Mash A to feed gulps of tinies down
+ * the gullet, mash F to raise the acid; the more undigested tinies inside, the faster it drains.
+ * The acid sloshes with her movement (a tilting surface plus ripples), live tinies float and
+ * dissolve, the dead sink, pile up and pop into skulls and bones. Physics: a small verlet solver
+ * against the wall polygon (`STOMACH.wall`), no physics engine.
+ */
+export class StadiumSnack extends MiniGame {
+  readonly title = 'STADIUM SNACK!';
+  readonly focus: CamFocus;
+  private vx: number;
+  private objs: Phaser.GameObjects.GameObject[] = [];
+  private stomach!: Phaser.GameObjects.Image;
+  private acidImg!: Phaser.GameObjects.Image;
+  private acidTex!: Phaser.Textures.CanvasTexture;
+  private img!: ImageData;
+  /** Inside the wall, per PNG pixel. */
+  private mask = new Uint8Array(N * N);
+  /** Area (px²) of the inside below y, per `STEP`. */
+  private areaBelow: number[] = [];
+  private volume = 0;
+  private level = 0;
+  private volMin = 0;
+  private volMax = 0;
+  /** Surface slope (dy/dx) and its speed; ripples per column. */
+  private slope = 0;
+  private slopeV = 0;
+  private wave = new Float32Array(N);
+  private waveV = new Float32Array(N);
+  private bodies: Body[] = [];
+  private bones: Bone[] = [];
+  private queued = 0;
+  private dropIn = 0;
+  private digested = 0;
+  private left = T.time;
+  private ending = -1;
+  /** The stomach's offset now (view px, unrounded) and the inertial push on its contents (px/s²). */
+  private ox = 0;
+  private oy = 0;
+  private ax = 0;
+  private ay = 0;
+  private splashSfx = 0;
+
+  constructor(x: number) {
+    super();
+    this.vx = Math.round(x - GAME_WIDTH / 2);
+    this.focus = { x, y: GAME_HEIGHT / 2, zoom: 1, tilt: 0, lens: 0.2 };
+  }
+
+  // ------------------------------------------------------------------ set-up
+
+  protected start() {
+    const { scene, monster } = this.h;
+    monster.setVisible(false);
+    this.add(scene.add.rectangle(this.vx - 40, -40, GAME_WIDTH + 80, GAME_HEIGHT + 80, P.ink).setOrigin(0).setDepth(D.bg));
+    this.stomach = this.add(scene.add.image(0, 0, 'stomach').setOrigin(0).setScale(S).setDepth(D.stomach));
+    this.acidTex = (scene.textures.exists(ACID_KEY) ? scene.textures.get(ACID_KEY) : scene.textures.createCanvas(ACID_KEY, N, N)) as Phaser.Textures.CanvasTexture;
+    this.img = this.acidTex.getContext().createImageData(N, N);
+    this.acidImg = this.add(scene.add.image(0, 0, ACID_KEY).setOrigin(0).setScale(S).setDepth(D.acid));
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) this.mask[y * N + x] = inStomach(x + 0.5, y + 0.5) ? 1 : 0;
+    this.buildAreaTable();
+    this.volMin = this.areaAt(STOMACH.acidMin);
+    this.volMax = this.areaAt(T.acidTop);
+    this.volume = Math.min(this.volMax, this.volMin + T.acidStart);
+    this.level = this.levelOf(this.volume);
+    this.showHint('MASH A: FEED   MASH F: ACID');
+    this.place();
+    this.drawAcid();
+  }
+
+  private add<O extends Phaser.GameObjects.GameObject>(o: O): O {
+    this.objs.push(o);
+    return o;
+  }
+
+  /** Width of the inside at height y (sum of the wall's spans). */
+  private widthAt(y: number): number {
+    const w = STOMACH.wall;
+    const xs: number[] = [];
+    for (let i = 0, j = w.length - 2; i < w.length; j = i, i += 2) {
+      const yi = w[i + 1];
+      const yj = w[j + 1];
+      if (yi > y !== yj > y) xs.push(((w[j] - w[i]) * (y - yi)) / (yj - yi) + w[i]);
+    }
+    xs.sort((a, b) => a - b);
+    let s = 0;
+    for (let k = 0; k + 1 < xs.length; k += 2) s += xs[k + 1] - xs[k];
+    return s;
+  }
+
+  private buildAreaTable() {
+    const rows = Math.ceil(N / STEP);
+    const a = new Array<number>(rows + 1).fill(0);
+    for (let k = rows - 1; k >= 0; k--) a[k] = a[k + 1] + this.widthAt((k + 0.5) * STEP) * STEP;
+    this.areaBelow = a;
+  }
+
+  private areaAt(y: number) {
+    return this.areaBelow[Math.max(0, Math.min(this.areaBelow.length - 1, Math.round(y / STEP)))];
+  }
+
+  /** The acid's (mean) surface height for a volume. */
+  private levelOf(v: number): number {
+    const a = this.areaBelow;
+    let lo = 0;
+    let hi = a.length - 1;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (a[m] > v) lo = m;
+      else hi = m;
+    }
+    return hi * STEP;
+  }
+
+  /** The surface's y at column x (PNG px). */
+  private surface(x: number) {
+    const c = Math.max(0, Math.min(N - 1, x | 0));
+    return this.level + this.slope * (x - 56) + this.wave[c];
+  }
+
+  // ------------------------------------------------------------------ the loop
+
+  protected update(dt: number) {
+    const { input, sfx } = this.h;
+    dt = Math.min(dt, 1 / 30);
+    if (this.ending < 0) {
+      if (input.pressed('left')) {
+        const room = T.max - this.bodies.length - this.queued;
+        if (room > 0) {
+          this.queued += Math.min(T.gulp, room);
+          sfx.play('gulp', { vol: 0.7 });
+        } else this.h.popups.text('FULL!', this.vx + GAME_WIDTH / 2, 40, P.yellow, 1, 8);
+      }
+      if (input.pressed('mini')) {
+        this.volume = Math.min(this.volMax, this.volume + T.acidPerMash);
+        sfx.play('glug', { vol: 0.5 });
+        this.slopeV += (Math.random() - 0.5) * 0.4;
+      }
+      this.left -= dt;
+      if (this.left <= 0) this.end();
+    } else {
+      this.ending -= dt;
+      if (this.ending <= 0) this.done = true;
+    }
+    this.feed(dt);
+    this.sway(dt);
+    const alive = this.bodies.filter((b) => !b.dead).length;
+    this.volume = Math.max(this.volMin, this.volume - (T.drainBase + T.drainPer * alive) * dt);
+    const wet = this.bodies.reduce((n, b) => n + (b.wet ? 1 : 0), 0);
+    this.level = this.levelOf(this.volume + wet * Math.PI * T.radius * T.radius * T.displace);
+    this.slosh(dt);
+    const steps = Math.max(1, Math.ceil(dt * 120));
+    for (let s = 0; s < steps; s++) this.step(dt / steps);
+    this.digestAll(dt);
+    this.updateBones(dt);
+    this.splashSfx = Math.max(0, this.splashSfx - dt);
+    this.place();
+    this.drawAcid();
+    this.showClock(this.ending < 0 ? `DIGESTED ${this.digested}   ${Math.ceil(this.left)}` : `DIGESTED ${this.digested}`, this.ending < 0 && this.left < 10);
+  }
+
+  private end() {
+    this.ending = 1.6;
+    this.showHint(null);
+    this.banner('BUUURP!', 0.7, true);
+    this.h.sfx.play('burp', { vol: 1 });
+    this.h.cam.shake(0.4);
+  }
+
+  /** Queued tinies come down the gullet a few at a time. */
+  private feed(dt: number) {
+    if (this.queued <= 0) return;
+    this.dropIn -= dt;
+    if (this.dropIn > 0) return;
+    this.dropIn = 1 / T.dropRate;
+    this.queued--;
+    const e = STOMACH.entry;
+    const l = Math.hypot(e.dx, e.dy);
+    const sp = T.entrySpeed * (0.85 + Math.random() * 0.3);
+    const vx = (e.dx / l) * sp;
+    const vy = (e.dy / l) * sp;
+    const sheet = `civ${LOOKS[(Math.random() * LOOKS.length) | 0]}`;
+    const sprite = this.add(this.h.scene.add.sprite(0, 0, sheet, 'fall').setDepth(D.tiny).setFlipX(Math.random() < 0.5));
+    const step = 1 / 120;
+    this.bodies.push({ x: e.x, y: e.y, px: e.x - vx * step, py: e.y - vy * step, sprite, sheet, digest: 0, dead: false, deadT: 0, wet: false, phase: Math.random() });
+  }
+
+  /** Her movement rocks the stomach: a whole-pixel offset for the picture, the acceleration for the physics. */
+  private sway(_dt: number) {
+    const w = (Math.PI * 2) / T.swayPeriod;
+    const t = this.time;
+    // semi-rhythmic: the stride wanders a little
+    const ph = w * t + 0.6 * Math.sin(t * 0.7);
+    this.ox = T.swayX * Math.sin(ph);
+    this.oy = T.swayY * Math.sin(2 * ph + 0.5);
+    // the push on the contents is opposite to the stomach's acceleration (PNG px: view px / S)
+    this.ax = ((T.swayX * w * w) / S) * Math.sin(ph) * T.inertia;
+    this.ay = ((T.swayY * 4 * w * w) / S) * Math.sin(2 * ph + 0.5) * T.inertia;
+  }
+
+  /** The surface: tilts toward where the push piles it (overshooting: sloshing), plus ripples. */
+  private slosh(dt: number) {
+    const target = -this.ax / Math.max(20, T.gravity + this.ay);
+    this.slopeV += (T.tiltK * (target - this.slope) - T.tiltDamp * this.slopeV) * dt;
+    this.slope += this.slopeV * dt;
+    this.slope = Math.max(-0.8, Math.min(0.8, this.slope));
+    const h = this.wave;
+    const v = this.waveV;
+    const sub = 3;
+    const d = dt / sub;
+    for (let s = 0; s < sub; s++) {
+      for (let i = 1; i < N - 1; i++) v[i] += (T.waveK * (h[i - 1] + h[i + 1] - 2 * h[i]) - T.waveDamp * v[i] - 8 * h[i]) * d;
+      let mean = 0;
+      for (let i = 1; i < N - 1; i++) {
+        h[i] += v[i] * d;
+        mean += h[i];
+      }
+      mean /= N - 2;
+      for (let i = 1; i < N - 1; i++) h[i] -= mean;
+    }
+  }
+
+  // ------------------------------------------------------------------ physics
+
+  private step(dt: number) {
+    const r = T.radius;
+    const g = T.gravity;
+    for (const b of this.bodies) {
+      const ys = this.surface(b.x);
+      const depth = b.y - ys;
+      const wet = depth > -r;
+      if (wet && !b.wet && b.y - b.py > 0.15) this.splash(b.x, b.y - b.py);
+      b.wet = wet;
+      let ax = this.ax;
+      let ay = g + this.ay;
+      if (!b.dead) {
+        ax += (Math.random() - 0.5) * T.wriggle;
+        ay += (Math.random() - 0.5) * T.wriggle;
+      }
+      let vx = b.x - b.px;
+      let vy = b.y - b.py;
+      if (wet) {
+        if (b.dead) ay *= T.sink;
+        else ay -= Math.min(T.lift * (depth + r * 0.3), T.liftMax * g);
+        const k = Math.max(0, 1 - T.drag * dt);
+        vx *= k;
+        vy *= k;
+        ax *= 0.6;
+      }
+      const cap = T.maxSpeed * dt;
+      const sp = Math.hypot(vx, vy);
+      if (sp > cap) {
+        vx *= cap / sp;
+        vy *= cap / sp;
+      }
+      b.px = b.x;
+      b.py = b.y;
+      b.x += vx + ax * dt * dt;
+      b.y += vy + ay * dt * dt;
+    }
+    for (let p = 0; p < T.passes; p++) {
+      this.collide(r);
+      for (const b of this.bodies) this.wall(b, r);
+    }
+  }
+
+  private collide(r: number) {
+    const bs = this.bodies;
+    const d2 = 4 * r * r;
+    for (let i = 0; i < bs.length; i++) {
+      const a = bs[i];
+      for (let j = i + 1; j < bs.length; j++) {
+        const b = bs[j];
+        const dx = b.x - a.x;
+        if (dx > 2 * r || dx < -2 * r) continue;
+        const dy = b.y - a.y;
+        const l2 = dx * dx + dy * dy;
+        if (l2 >= d2) continue;
+        const l = Math.sqrt(l2) || 0.01;
+        // the dead are heavier: the living get pushed up on top of the pile
+        const wa = a.dead === b.dead ? 0.5 : a.dead ? 0.2 : 0.8;
+        const push = (2 * r - l) / l;
+        const nx = l2 ? dx : 0.01;
+        const ny = l2 ? dy : 0;
+        a.x -= nx * push * wa;
+        a.y -= ny * push * wa;
+        b.x += nx * push * (1 - wa);
+        b.y += ny * push * (1 - wa);
+      }
+    }
+  }
+
+  /** Keep a body inside the wall, `r` off it. */
+  private wall(b: Body, r: number) {
+    const w = STOMACH.wall;
+    let best = Infinity;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0, j = w.length - 2; i < w.length; j = i, i += 2) {
+      const x0 = w[j];
+      const y0 = w[j + 1];
+      const ex = w[i] - x0;
+      const ey = w[i + 1] - y0;
+      const t = Math.max(0, Math.min(1, ((b.x - x0) * ex + (b.y - y0) * ey) / (ex * ex + ey * ey)));
+      const qx = x0 + ex * t;
+      const qy = y0 + ey * t;
+      const d = (b.x - qx) ** 2 + (b.y - qy) ** 2;
+      if (d < best) {
+        best = d;
+        cx = qx;
+        cy = qy;
+      }
+    }
+    const inside = inStomach(b.x, b.y);
+    const dist = Math.sqrt(best);
+    if (inside && dist >= r) return;
+    let nx = b.x - cx;
+    let ny = b.y - cy;
+    const l = Math.hypot(nx, ny) || 1;
+    nx /= l;
+    ny /= l;
+    if (!inside) {
+      nx = -nx;
+      ny = -ny;
+    }
+    b.x = cx + nx * r;
+    b.y = cy + ny * r;
+  }
+
+  /** Something lands in the acid: a dip and a ring of ripples. */
+  private splash(x: number, vy: number) {
+    const c = Math.max(1, Math.min(N - 2, x | 0));
+    this.waveV[c] += T.splash * 40 * Math.min(1, vy * 2);
+    if (this.splashSfx <= 0) {
+      this.h.sfx.play('splat', { vol: 0.25 });
+      this.splashSfx = 0.12;
+    }
+  }
+
+  // ------------------------------------------------------------------ digestion
+
+  private digestAll(dt: number) {
+    for (let i = this.bodies.length - 1; i >= 0; i--) {
+      const b = this.bodies[i];
+      if (!b.dead) {
+        if (b.wet) b.digest += dt / T.dissolve;
+        if (b.digest >= 1) {
+          b.dead = true;
+          b.sprite.setFrame('flat').setTint(P.monster);
+          this.digested++;
+        } else if (b.digest > 0.5) b.sprite.setTint(P.monsterLight);
+      } else {
+        b.deadT += dt;
+        if (b.deadT >= T.boneTime) {
+          this.popBones(b);
+          b.sprite.destroy();
+          this.bodies.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  /** Very cartoonish: the body goes POP and a skull and a bone bob up through the acid. */
+  private popBones(b: Body) {
+    const { scene } = this.h;
+    const parts = Math.random() < 0.6 ? ['skull'] : ['skull', 'bone'];
+    parts.forEach((f, k) => {
+      const img = scene.add.image(0, 0, 'elScraps', f).setDepth(D.bone).setAngle(Math.random() * 360);
+      this.objs.push(img);
+      this.bones.push({ img, x: b.x + k * 2, y: b.y, t: -k * 0.1, vx: (Math.random() - 0.5) * 6 });
+    });
+    if (Math.random() < 0.4) this.h.sfx.play('puff', { vol: 0.3 });
+  }
+
+  private updateBones(dt: number) {
+    for (let i = this.bones.length - 1; i >= 0; i--) {
+      const o = this.bones[i];
+      o.t += dt;
+      if (o.t < 0) continue;
+      const top = this.surface(o.x);
+      o.y = Math.max(top, o.y - 18 * dt);
+      const nx = o.x + o.vx * dt;
+      if (inStomach(nx, o.y)) o.x = nx;
+      else o.vx = 0;
+      o.img.setAngle(o.img.angle + 60 * dt);
+      const fade = Math.min(1, Math.max(0, (T.boneRise - o.t) / 0.7));
+      o.img.setAlpha(fade);
+      if (o.t >= T.boneRise) {
+        o.img.destroy();
+        this.bones.splice(i, 1);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  /** Everything to whole view pixels, the stomach rocking under it. */
+  private place() {
+    const bx = this.vx + SX + Math.round(this.ox);
+    const by = SY + Math.round(this.oy);
+    this.stomach.setPosition(bx, by);
+    this.acidImg.setPosition(bx, by);
+    const flick = Math.floor(this.time * 7);
+    for (const b of this.bodies) {
+      if (!b.dead) {
+        const f = b.wet ? (flick + (b.phase * 4) | 0) % 2 ? 'panic0' : 'panic1' : (flick + (b.phase * 4) | 0) % 2 ? 'held0' : 'fall';
+        b.sprite.setFrame(f);
+      }
+      b.sprite.setPosition(bx + Math.round(b.x * S), by + Math.round(b.y * S) - (b.dead ? 2 : 0));
+    }
+    for (const o of this.bones) o.img.setPosition(bx + Math.round(o.x * S), by + Math.round(o.y * S));
+  }
+
+  private drawAcid() {
+    const d = this.img.data;
+    d.fill(0);
+    const body = P.monster;
+    const lite = P.monsterLight;
+    const bubble = Math.floor(this.time * 6);
+    for (let x = 0; x < N; x++) {
+      const top = this.surface(x + 0.5);
+      for (let y = Math.max(0, Math.floor(top)); y < N; y++) {
+        if (!this.mask[y * N + x]) continue;
+        const k = (y * N + x) * 4;
+        const edge = y + 0.5 - top < 1;
+        const fizz = !edge && ((x * 7 + y * 13 + bubble) % 53 === 0);
+        const c = edge || fizz ? lite : body;
+        d[k] = (c >> 16) & 255;
+        d[k + 1] = (c >> 8) & 255;
+        d[k + 2] = c & 255;
+        d[k + 3] = edge ? 255 : 170;
+      }
+    }
+    this.acidTex.getContext().putImageData(this.img, 0, 0);
+    this.acidTex.refresh();
+  }
+
+  cheatWin() {
+    if (this.ending < 0) this.end();
+  }
+
+  finish() {
+    for (const o of this.objs) o.destroy();
+    this.objs = [];
+    this.bodies = [];
+    this.bones = [];
+    this.h.monster.setVisible(true);
+  }
+}

@@ -182,7 +182,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   acid surface / bubbles, stuffing fist (or the close-up fist + civ sprites)
   - Flow (decided): in level 4 it starts in the middle of the stampede (after she has stomped a few) and ends the level
     when it's done.
-  - **Step 1, the stomach alone (planned, waiting for the user's go; user is adding sprites / anims first):**
+  - [x] **Step 1, the stomach alone: prototype in** (`minigames/StadiumSnack.ts`, the SNACK marker in the test level, `StomachTuning`); playtest and tune. Not done yet: splash droplets, sleeping bodies, contraction frames. The plan was:
     - `minigames/StadiumSnack.ts`, started in the test level with F at a temporary marker; the stomach set full-screen
       for now (the right half later). Art: `public/sprites/stomach/stomach.png` (96x96, drawn 2x on a dark backdrop).
       Boundaries: `docs/sprite-guides/stomach-boundaries.svg` (viewBox = the PNG's pixels): black path = inner wall

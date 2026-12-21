@@ -244,3 +244,10 @@ y 31 (`BannerArt` in `UIScene.ts`).
 ## Game frame (`public/ui/frame.png`)
 48x48, a 9-slice: 16x16 corners, the 16 px edges between them repeat (CSS `border-image ... 16 round` in `index.html`),
 the middle 16x16 is not drawn. One frame pixel = one game pixel; `main.ts` (`FRAME`) scales it with the display zoom.
+
+## Stadium Snack (`public/sprites/stomach/`)
+
+### `stomach.png`: one 96x96 frame, drawn 2x
+Side view of her stomach (the prototype's whole set). The physics reads its wall from `STOMACH` in
+`src/assets/art/stomach.ts`, taken from `docs/sprite-guides/stomach-boundaries.svg` (black: inner wall, red: where the
+tinies drop in, green: the lowest acid level). If the drawing changes shape, redraw the SVG over it and tell Claude.
