@@ -225,7 +225,7 @@ export class Effects {
   }
 
   /** A narrow jet of blood: `angle` from straight up (radians, + leans right), `spread` the cone's half width. */
-  bloodJet(x: number, y: number, count: number, power = 170, angle = 0, spread = 0.12) {
+  bloodJet(x: number, y: number, count: number, power = 170, angle = 0, spread = 0.12, colors: readonly number[] = BLOOD) {
     for (let i = 0; i < count; i++) {
       const a = angle + rand(-spread, spread);
       const v = power * rand(0.75, 1.15);
@@ -236,7 +236,7 @@ export class Effects {
         vx: Math.sin(a) * v,
         vy: -Math.cos(a) * v,
         gravity: 400,
-        tint: pick(BLOOD),
+        tint: pick(colors),
         life: 4,
         ground: GroundMode.Splat,
         fade: false,

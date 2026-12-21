@@ -24,6 +24,8 @@ const STEP = 0.25;
 const LOOKS = [...CIVILIAN_VARIANTS.map((_, i) => i), COP_VARIANT, SWAT_VARIANT];
 const BITS = ['skull', 'bone', 'bone', 'eyeball', 'gibArm', 'gibLeg'] as const;
 const GIBS = ['gibHead', 'gibArm', 'gibLeg', 'gibTorso'] as const;
+/** The gullet's blood, darker than usual so it reads against the stomach's pinks. */
+const GORE = [P.bloodDark, P.bloodDark, P.brickDark, P.blood];
 
 interface Body {
   x: number;
@@ -85,6 +87,9 @@ export class StadiumSnack extends MiniGame {
   private dropIn = 0;
   private digested = 0;
   private escaped = 0;
+  /** The reflux meter (0..1): each acid press fills it; full, the acid is locked for `T.refluxLock` s, then it's empty again. */
+  private reflux = 0;
+  private refluxLock = 0;
   private stands!: SnackStands;
   private left = T.time;
   private ending = -1;
@@ -180,15 +185,11 @@ export class StadiumSnack extends MiniGame {
   // ------------------------------------------------------------------ the loop
 
   protected update(dt: number) {
-    const { input, sfx } = this.h;
+    const { input } = this.h;
     dt = Math.min(dt, 1 / 30);
     if (this.ending < 0) {
       this.stands.update(dt, input.axisX(), input.axisY(), input.pressed('eat'));
-      if (input.pressed('jump') || input.pressed('mini')) {
-        this.volume = Math.min(this.volMax, this.volume + T.acidPerMash);
-        sfx.play('glug', { vol: 0.5 });
-        this.slopeV += (Math.random() - 0.5) * 0.4;
-      }
+      this.updateReflux(dt, input.pressed('jump') || input.pressed('mini'));
       this.left -= dt;
       if (this.digested >= T.goal) this.end(true);
       else if (this.escaped >= T.escapeMax || this.left <= 0) this.end(false);
@@ -225,6 +226,31 @@ export class StadiumSnack extends MiniGame {
       this.banner(this.escaped >= T.escapeMax ? 'THEY GOT AWAY!' : 'TOO SLOW!', 0.7, true);
       this.ending = Math.max(1.6, this.defeat());
     }
+  }
+
+  /** Acid on demand, rationed by the reflux meter. */
+  private updateReflux(dt: number, press: boolean) {
+    const { sfx, popups } = this.h;
+    if (this.refluxLock > 0) {
+      this.refluxLock -= dt;
+      if (this.refluxLock <= 0) this.reflux = 0;
+      else if (press) sfx.play('miss', { vol: 0.4 });
+    } else {
+      this.reflux = Math.max(0, this.reflux - T.refluxDecay * dt);
+      if (press) {
+        this.volume = Math.min(this.volMax, this.volume + T.acidPerMash);
+        sfx.play('glug', { vol: 0.5 });
+        this.slopeV += (Math.random() - 0.5) * 0.4;
+        this.reflux = Math.min(1, this.reflux + T.refluxPerMash);
+        if (this.reflux >= 1) {
+          this.refluxLock = T.refluxLock;
+          sfx.play('burp', { vol: 0.6 });
+          this.h.cam.shake(0.2);
+          popups.text('REFLUX!', this.vx + GAME_WIDTH * 0.75, 30 - LIFT, P.bloodLight, 1, 10);
+        }
+      }
+    }
+    this.h.scene.registry.set('miniMeter', { label: 'REFLUX', value: this.reflux, locked: this.refluxLock > 0 });
   }
 
   /** A bitten handful goes down the gullet. */
@@ -287,8 +313,8 @@ export class StadiumSnack extends MiniGame {
     const x = this.vx + SX + Math.round(this.ox) + e.x * S;
     const y = SY + Math.round(this.oy) + e.y * S;
     const a = Math.atan2(e.dx, -e.dy);
-    this.h.fx.bloodJet(x, y, T.goreDrops, T.gorePower, a, 0.45);
-    this.h.fx.bloodJet(x, y, T.goreDrops >> 1, T.gorePower * 0.6, a, 0.8);
+    this.h.fx.bloodJet(x, y, T.goreDrops, T.gorePower, a, 0.45, GORE);
+    this.h.fx.bloodJet(x, y, T.goreDrops >> 1, T.gorePower * 0.6, a, 0.8, GORE);
     if (Math.random() < T.gibChance) {
       const g = GIBS[(Math.random() * GIBS.length) | 0];
       this.drop(this.h.scene.add.image(0, 0, 'particles', Assets.frame('particles', g)).setAngle(((Math.random() * 4) | 0) * 90), T.boneRadius, true, 1.3);
@@ -584,6 +610,7 @@ export class StadiumSnack extends MiniGame {
     this.objs = [];
     this.bodies = [];
     this.stands.destroy();
+    this.h.scene.registry.set('miniMeter', null);
     this.unhookParticles();
     this.h.monster.setVisible(true);
   }

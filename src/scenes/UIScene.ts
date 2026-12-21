@@ -35,6 +35,8 @@ const TICKER_SPEED = 42;
 /** Seconds the letterbox bars take to slide in or out; their height in mini-games and in cutscenes (px). */
 const CINE_SLIDE = 0.3;
 const CINE_BAR = 18;
+/** The mini-game meter at the right edge (view px). */
+const METER = { x: GAME_WIDTH - 10, y: CINE_BAR + 12, w: 6, h: 120 };
 const CUT_BAR = 30;
 /** Mini-game beat pads: distance from the centre, height (px). */
 const PAD_DX = 44;
@@ -76,6 +78,8 @@ export class UIScene extends Phaser.Scene {
   /** Mini-game instructions (registry `miniHint`, `miniClock`, `miniPads`): on the HUD, out of the camera's tilt and lens. */
   private miniHint!: Phaser.GameObjects.BitmapText;
   private miniClock!: Phaser.GameObjects.BitmapText;
+  /** A vertical meter at the right edge (registry `miniMeter`: label, value 0..1, locked; Stadium Snack's reflux). */
+  private meter!: { frame: Phaser.GameObjects.Rectangle; back: Phaser.GameObjects.Rectangle; fill: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.BitmapText };
   private pads: Phaser.GameObjects.Image[] = [];
   private padRing!: Phaser.GameObjects.Image;
   /** PERFECT! / GOOD! on beat games, between the pads (registry `miniJudge`). */
@@ -120,6 +124,12 @@ export class UIScene extends Phaser.Scene {
     }
     this.miniHint = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - CINE_BAR + 1, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow).setDepth(BAR_DEPTH + 1);
     this.miniClock = this.add.bitmapText(GAME_WIDTH / 2, 5, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setDepth(BAR_DEPTH + 1);
+    this.meter = {
+      frame: this.add.rectangle(METER.x - 1, METER.y - 1, METER.w + 2, METER.h + 2, P.ink).setOrigin(0).setDepth(BAR_DEPTH + 1),
+      back: this.add.rectangle(METER.x, METER.y, METER.w, METER.h, P.night).setOrigin(0).setDepth(BAR_DEPTH + 1),
+      fill: this.add.rectangle(METER.x, METER.y + METER.h, METER.w, 0, P.monsterLight).setOrigin(0, 1).setDepth(BAR_DEPTH + 1),
+      label: this.add.bitmapText(GAME_WIDTH - 2, METER.y + METER.h + 3, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setDepth(BAR_DEPTH + 1),
+    };
     for (const [i, f] of (['padA', 'padD'] as const).entries()) {
       this.pads.push(this.add.image(GAME_WIDTH / 2 + (i ? 1 : -1) * PAD_DX, PAD_Y, 'garage', Assets.frame('garage', f)).setVisible(false).setDepth(BAR_DEPTH + 1));
     }
@@ -252,6 +262,13 @@ export class UIScene extends Phaser.Scene {
     this.miniHint.setText(hint ?? '').setVisible(!!hint);
     const clock: { text: string; urgent: boolean } | null = this.registry.get('miniClock') ?? null;
     this.miniClock.setText(clock?.text ?? '').setTint(clock?.urgent ? P.bloodLight : P.white).setVisible(!!clock);
+    const meter: { label: string; value: number; locked: boolean } | null = this.registry.get('miniMeter') ?? null;
+    for (const o of Object.values(this.meter)) o.setVisible(!!meter);
+    if (meter) {
+      const blink = meter.locked && Math.floor(this.time.now / 150) % 2 === 1;
+      this.meter.fill.setSize(METER.w, Math.round(METER.h * meter.value)).setFillStyle(meter.locked ? (blink ? P.yellow : P.bloodLight) : meter.value > 0.7 ? P.orange : P.monsterLight);
+      this.meter.label.setText(meter.label).setTint(meter.locked ? P.bloodLight : P.white);
+    }
     const pads: MiniPads | null = this.registry.get('miniPads') ?? null;
     this.pads.forEach((p, i) => {
       p.setVisible(!!pads);

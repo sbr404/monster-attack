@@ -481,11 +481,16 @@ export const StomachTuning = {
   gravity: 120,
   /** Acid: one press of F adds this much area (px²); the level never drops below `STOMACH.acidMin`, nor rises above `acidTop` (y). */
   acidPerMash: 70,
+  /** The reflux meter: each acid press adds `refluxPerMash` (full at 1), it ebbs `refluxDecay` a second; full, no acid
+   * for `refluxLock` s, then it's empty again. */
+  refluxPerMash: 0.1,
+  refluxDecay: 0.12,
+  refluxLock: 3,
   acidTop: 30,
   acidStart: 400,
   /** Drain (px²/s): a little always, plus this much per undigested (live) tiny in the stomach. */
   drainBase: 6,
-  drainPer: 1.6,
+  drainPer: 2.4,
   /** Seconds in the acid until a tiny is digested (dead); dissolving only counts while touching the acid. */
   dissolve: 4,
   /** Dead ones lie on the pile this long, then pop into a skull, bones and bits that sink to the bottom and pile up

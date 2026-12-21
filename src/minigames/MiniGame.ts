@@ -28,6 +28,7 @@ export function clearMiniHud(registry: Phaser.Data.DataManager) {
   registry.set('miniClock', null);
   registry.set('miniPads', null);
   registry.set('miniJudge', null);
+  registry.set('miniMeter', null);
 }
 
 /** Everything a mini-game may touch. */
