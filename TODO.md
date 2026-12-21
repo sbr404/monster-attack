@@ -254,7 +254,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   `systems/Projectiles`; misses blow up the street, buildings and tinies). Tanks: stomps by power, heavy to carry and throw,
   E shakes the crew out; a tank going up explodes. Clearing a line: LINE BROKEN! (`ArmyTuning`)
 - [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
-- [ ] army: tune level 4 in play (lines, waves, damage); APC sprite (tank done)
+- [ ] army: tune level 4 in play (lines, waves, damage); (tank and APC sprites done)
 - [ ] army waves: playtest (APCs from wanted 3: squad, cannon, stomps / shake; tanks at ALL OUT); levels 1-4, El Train, Monika and her super are tested
 - [ ] army: playtest and tune `ArmyTuning`; real art (shells / rockets, soldier row `civ7`)
 - [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)

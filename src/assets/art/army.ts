@@ -66,10 +66,11 @@ export function drawTank(pen: Pen, frame: string) {
 
 /**
  * The APC (`apc` sheet, 48x24 cells, faces RIGHT, wheels on y 17-22): an eight-wheeled troop carrier with an
- * auto-cannon on top. `fire0` / `fire1` are `drive0` / `drive1` with the muzzle flash at `APC_GUN`.
+ * auto-cannon on top. `fire0` is `drive0` with the muzzle flash at `APC_GUN`. `vehicles/apc.png` is painted facing LEFT
+ * and mirrored at load (`facesLeft`), like the tank.
  */
-export const APC_FRAMES = ['drive0', 'drive1', 'fire0', 'fire1', 'flat', 'crumpled'] as const;
-export const APC_GUN = { x: 44, y: 5 } as const;
+export const APC_FRAMES = ['drive0', 'fire0', 'flat', 'crumpled'] as const;
+export const APC_GUN = { x: 45, y: 4 } as const;
 
 export function drawApc(pen: Pen, frame: string) {
   if (frame === 'flat') {

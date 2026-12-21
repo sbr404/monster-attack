@@ -94,8 +94,8 @@ civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and vi
 One row each (exported from the code painters in `src/assets/art/army.ts`, now only a fallback): `tank` (48x24, user art painted facing LEFT, mirrored at load (`facesLeft`): `drive0`, `flat`,
 `crumpled`, then the barrel `gun0` (level) and `gun1` (20° up), each with its back end (the pivot) at the cell's right edge,
 x 47, y 8-9; the game puts that end on the turret's front at x 12-13, y 8-9 of the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
-broken), `apc` (48x24: `drive0`, `drive1`, `fire0`, `fire1` (the auto-cannon's flash), `flat`, `crumpled`; muzzle at
-`APC_GUN` (44,5) facing right) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
+broken), `apc` (48x24, user art painted facing LEFT, mirrored at load: `drive0`, `fire0` (the auto-cannon's flash),
+`flat`, `crumpled`; the cannon's tip at x 2, y 4 as painted, `APC_GUN` (45,4) once mirrored) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
 `art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
 See `docs/sprite-guides/tank.png`, `apc.png`, `fort.png`, `ammo.png`.
 

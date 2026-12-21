@@ -241,7 +241,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       this.setFrame(Assets.frame('centerpiece', heap ? 'statue_1' : 'statueLoose'));
       if (state === 'crumpled' && !heap) this.setCrop(0, 0, 48, STATUE_LOOSE.waist + 2);
       else this.setCrop();
-    } else if (this.isApc) this.setFrame(Assets.frame('apc', state));
+    } else if (this.isApc) this.setFrame(Assets.frame('apc', state.replace(/1$/, '0')));
     else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') || state.startsWith('fire') ? 'drive0' : state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
