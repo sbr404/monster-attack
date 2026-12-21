@@ -192,8 +192,8 @@ src/
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
 - Stadium Snack (level 4's finale; TODO.md): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
-  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile); `finale` mode skips its own ending
-  (`StomachTuning.finaleCut`), then `Stampede.clear()` and the level's victory, won or lost. Also at a SNACK marker
+  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile); won, it ends as usual (BUUURP, jingle);
+  lost, `finale` mode skips its facepalm (`StomachTuning.finaleCut`); then `Stampede.clear()` and the level's outro either way. Also at a SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
   stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with
   `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist, light / dark, shrunk 2x at load to
@@ -245,7 +245,7 @@ src/
 - Street's end (`systems/LevelEnd`, `LevelEndTuning`): `LevelDef.blocker` (`cars` / `police` / `army`, sheet `blocker`,
   `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
   people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met
-  (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down,
+  (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down (defense lines still standing fade away: `ArmySystem.withdraw`),
   the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece, level 1) wins.
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;
   staged, the radiology vault glows at stage 2; down: event `hospital` (patients flee, an isotope flask, a lab `Barrel` with

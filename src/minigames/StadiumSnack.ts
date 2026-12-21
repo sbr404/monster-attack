@@ -100,7 +100,7 @@ export class StadiumSnack extends MiniGame {
   private ay = 0;
   private splashSfx = 0;
 
-  /** `finale`: level 4's ending; no ending of its own (banner, jingle, facepalm), the level's victory follows. */
+  /** `finale`: level 4's ending; won, its BUUURP and jingle, lost, no ending of its own; the level's outro follows. */
   constructor(
     x: number,
     readonly finale = false,
@@ -220,8 +220,8 @@ export class StadiumSnack extends MiniGame {
 
   private end(won: boolean) {
     this.showHint(null);
-    if (this.finale) {
-      // straight back to the street: the level's victory is the ending
+    if (this.finale && !won) {
+      // lost as the finale: no facepalm, straight back to the street for the level's outro
       this.ending = T.finaleCut;
       return;
     }

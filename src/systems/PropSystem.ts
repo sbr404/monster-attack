@@ -186,6 +186,14 @@ export class PropSystem {
     return null;
   }
 
+  /** Gone without a fight (the army pulling its lines out): it fades away, no debris, no points. */
+  vanish(p: Prop) {
+    const i = this.props.indexOf(p);
+    if (i >= 0) this.props.splice(i, 1);
+    const objs = [p.sprite, p.log, p.glow].filter((o): o is Phaser.GameObjects.Image => !!o);
+    this.scene.tweens.add({ targets: objs, alpha: 0, duration: 600, onComplete: () => objs.forEach((o) => o.destroy()) });
+  }
+
   /** Knock a prop down outright (Mega walking through a gabion). */
   smash(p: Prop, dir: number) {
     if (!p.broken) this.knock(p, dir);

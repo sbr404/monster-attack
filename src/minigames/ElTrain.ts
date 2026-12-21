@@ -1174,11 +1174,13 @@ export class ElTrain extends MiniGame {
     const faceKey = `face_${monster.def.id}`;
     if (mouth && scene.textures.exists(mouthKey)) {
       const half = mouth.size ?? 64;
-      const img = scene.add.image(Math.round(cx - half), FACE_TOP, mouthKey, 0).setOrigin(0).setScale(2);
+      // `lift`: view px higher in the hole (El Train's finale only)
+      const top = FACE_TOP - (mouth.lift ?? 0);
+      const img = scene.add.image(Math.round(cx - half), top, mouthKey, 0).setOrigin(0).setScale(2);
       face.add(img);
       this.faceImg = img;
       this.mouthX = cx - half + mouth.x * 2;
-      this.mouthY = FACE_TOP + mouth.y * 2;
+      this.mouthY = top + mouth.y * 2;
     } else {
       if (scene.textures.exists(faceKey)) {
         const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;

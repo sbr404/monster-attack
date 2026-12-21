@@ -237,7 +237,8 @@ export class TrafficSystem {
     v.setFlipX(v.dir < 0);
     v.body.setVelocityX(v.dir * v.speed);
     v.x += awayDir * 2;
-    if (this.honkCooldown <= 0) {
+    // (armour doesn't honk: riot vans, APCs, tanks)
+    if (this.honkCooldown <= 0 && !v.armored) {
       this.honkCooldown = 0.6;
       this.popups.squeal(Math.random() < 0.5 ? 'HONK!' : 'SCREECH!', v.x, v.y - 16);
       this.fx.sfx?.play('honk', { x: v.x });
@@ -374,6 +375,14 @@ export class TrafficSystem {
   private trimWrecks() {
     const wrecks = this.all.filter((v) => v.mode === 'flat' || v.mode === 'wreck');
     while (wrecks.length > T.maxWrecks) this.remove(wrecks.shift()!);
+  }
+
+  /** Faded out, no wreck (the army pulling its lines out). */
+  vanish(v: Vehicle) {
+    if (v.mode === 'dead') return;
+    v.mode = 'dead';
+    v.body.setEnable(false);
+    this.scene.tweens.add({ targets: v, alpha: 0, duration: 600, onComplete: () => this.remove(v) });
   }
 
   /** Gone without a trace (eaten whole). */

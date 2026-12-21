@@ -528,6 +528,7 @@ export class GameScene extends Phaser.Scene {
   /** The goal is met: the camera goes to the blocker, she drops in in front of it. */
   private reachGoal() {
     if (!this.end || this.end.open || this.won || this.monster.dead || this.runner.active || this.cutscene) return;
+    this.army.withdraw();
     this.end.reach(() => {});
   }
 

@@ -332,6 +332,23 @@ export class ArmySystem {
     if (c) this.popups.squeal(pick(SHOUTS), c.x, c.y - 16);
   }
 
+  /** City wrecked: every line still standing pulls out (fades away: forts, tanks, soldiers; nothing scores). */
+  withdraw() {
+    for (const line of this.lines) {
+      if (line.broken) continue;
+      line.broken = true;
+      for (const p of line.forts) if (!p.broken) this.props.vanish(p);
+      for (const v of line.tanks) if (v.mode !== 'dead') this.traffic.vanish(v);
+      for (const c of line.soldiers) {
+        this.soldiers.delete(c);
+        if (c.mode === 'dead' || c.mode === 'held') continue;
+        c.body.setEnable(false);
+        c.scene.tweens.add({ targets: c, alpha: 0, duration: 600, onComplete: () => c.mode !== 'dead' && this.crowd.kill(c) });
+      }
+      line.soldiers.clear();
+    }
+  }
+
   private breakLine(line: Line) {
     line.broken = true;
     const x = (line.from + line.to) / 2;
