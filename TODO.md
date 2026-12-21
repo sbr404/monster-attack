@@ -177,8 +177,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level 3's set piece: the chemical plant behind the blockade (factory district moved to the street's end; won 3 s into the flood)
 - [x] level 2's set piece: the hospital behind the police barricade; wrecked, it coughs up an isotope flask; chug it to win
 - [ ] level 1's set piece (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
-- [ ] hospital sprite (code-drawn placeholder)
-- [ ] blocker sprites (`public/sprites/props/blocker.png`, layout in docs/SPRITES.md); maybe damage stages
+- [ ] hospital art (`props/hospital.png`, exported placeholder: paint over it)
+- [ ] blocker art (`props/blocker.png`, exported placeholder: paint over it); maybe damage stages
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
   kneels / crouches and it starts. Split screen: left, her face (mouth strip) over the crowd, the player's fist stuffing

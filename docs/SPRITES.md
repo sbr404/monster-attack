@@ -90,12 +90,13 @@ The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (li
 uses them when the van drives left, so the lettering reads right). Wheels on y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
 civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
-### Army (procedural for now, no PNG yet)
-Painters in `src/assets/art/army.ts`: `tank` (48x24: `drive0`, `drive1`, `flat`, `crumpled`, then the turret gun `gun0`..`gun4`
+### Army: `vehicles/tank.png`, `vehicles/apc.png`, `props/fort.png`, `effects/ammo.png`
+One row each (exported from the code painters in `src/assets/art/army.ts`, now only a fallback): `tank` (48x24: `drive0`, `drive1`, `flat`, `crumpled`, then the turret gun `gun0`..`gun4`
 at 0/10/20/30/40° up, pivot (27,6), drawn over the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
 broken), `apc` (48x24: `drive0`, `drive1`, `fire0`, `fire1` (the auto-cannon's flash), `flat`, `crumpled`; muzzle at
 `APC_GUN` (44,5) facing right) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
 `art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
+See `docs/sprite-guides/tank.png`, `apc.png`, `fort.png`, `ammo.png`.
 
 ## People: `public/sprites/people/`
 
@@ -135,11 +136,11 @@ Sky High Bar's rooftop furniture, each whole then broken: `counter counterBroken
 then `door lights` (no broken versions), `chair chairBroken lounger loungerBroken plant plantBroken bucket bucketBroken
 post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sprite-guides/skybar.png`.
 
-### `blocker.png` (procedural for now): 96x48 cells, 3 columns
+### `blocker.png`: 96x48 cells, 3 columns
 The roadblock at each street's end (`systems/LevelEnd`), standing on the bottom edge, nobody manning it: `cars` (a pile
 of wrecks, level 1), `police` (sawhorses and two empty cruisers, level 2), `army` (jersey barriers, tank traps,
-sandbags, wire; levels 3-4). It bursts apart when she breaks through (no broken frame needed yet). Put it at
-`public/sprites/props/blocker.png` and Claude sets the `url`.
+sandbags, wire; levels 3-4). It bursts apart when she breaks through (no broken frame needed yet). See
+`docs/sprite-guides/blocker.png`.
 
 ### `centerpiece.png`: 48x64 cells, 3 columns (one row per centerpiece)
 Each level's centerpiece, whole then toppled: `statue_0 statue_1 statueLoose` (Bobby Slugger on the town square; `statueLoose`
@@ -158,10 +159,13 @@ Level 4's finale, one cell per damage stage: `stadium_0` whole, `stadium_1` crac
 left floodlight mast and part of the roof gone, `stadium_3` the gate burst open (the fans pour out of it, at the centre;
 this ruin stays). Bottom edge, centred; hit box about 200x100. See `docs/sprite-guides/stadium.png`.
 
-### Hospital (code-drawn, `art/hospital.ts`): 160x120 cells, 4 columns
+### `hospital.png`: 160x120 cells, 4 columns
 Level 2's finale: `hospital_0` whole, `hospital_1` cracked, `hospital_2` the radiology wing caved in (glowing flasks),
-`hospital_3` ruin. Bottom edge, centred; hit box about 146x100. A user PNG would go in `public/sprites/props/hospital.png`
-(set `url` on the `hospital` sheet). The isotope flask (`isotope0 isotope1 isotopeDent`) is appended to the lab sheet.
+`hospital_3` ruin. Bottom edge, centred; hit box about 146x100. See `docs/sprite-guides/hospital.png`.
+
+### `lab.png`: 32x16 cells, one row
+The science lab's props: `sign`, the goo barrel `barrel0 barrel1 barrelDent` (whole, sloshing, dented) and level 2's
+isotope flask `isotope0 isotope1 isotopeDent`. Bottom edge, centred. See `docs/sprite-guides/lab.png`.
 
 ### `office.png`: 24x16 cells, one row (Lunch Break)
 `room0-3`, `desk0-2`, `fat0 fat1 fatDuck` (see the comment at the top of `src/assets/art/office.ts`), `tongue0 tongue1`
@@ -280,8 +284,7 @@ tinies drop in, green: the lowest acid level). If the drawing changes shape, red
 ### `hands/grab.png`: Stadium Snack's grab hand, 126x102 cells, 4 columns, drawn 2x (shrunk to 63x51 at load)
 `open_light`, `fist_light`, `open_dark`, `fist_dark`. It grabs at the palm, 50% across and 60% down the cell (`GRAB_HAND.grip`).
 
-### `stands.png` (not made yet; procedural placeholder): two 192x216 frames, drawn 1:1
+### `stomach/stands.png`: two 192x216 frames, drawn 1:1
 The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the
 far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in front of her face). Fans walk over
-the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). Add `url: 'sprites/stomach/stands.png'` to the
-`stands` sheet once it exists.
+the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs/sprite-guides/stands.png`.
