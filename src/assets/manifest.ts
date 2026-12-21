@@ -105,7 +105,7 @@ export const SHEETS: SheetAsset[] = [
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
   { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
-  { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/mouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
+  { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/handmouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // ---- Kabira (75x126, facing right, feet at y=125): one idle frame + an 8-frame walk; every other action borrows them
   { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: frames(12), draw: silhouette },
   { key: 'monika_idle', url: 'sprites/monika/idle.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
