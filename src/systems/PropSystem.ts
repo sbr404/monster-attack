@@ -13,6 +13,8 @@ import type { GameEvents } from './GameEvents';
 import type { Effects } from './particles/Effects';
 import type { Popups } from './Popups';
 import type { TrafficSystem } from './TrafficSystem';
+import type { Vehicle } from '../entities/Vehicle';
+import { News } from './News';
 
 /** Hit box of each kind: width, and height above the street (px). */
 const SIZE: Record<PropKind, { w: number; h: number }> = {
@@ -132,6 +134,31 @@ export class PropSystem {
     return p;
   }
 
+  /** Set while `rip` knocks a statue over, so `knock` doesn't drop a second one. */
+  private ripping = false;
+
+  /** An intact statue whose plinth is within [x0, x1], else null. */
+  statueIn(x0: number, x1: number): Prop | null {
+    return this.props.find((p) => p.kind === 'statue' && !p.broken && p.x + SIZE.statue.w / 2 > x0 && p.x - SIZE.statue.w / 2 < x1) ?? null;
+  }
+
+  /** She rips the statue off its plinth (which crumbles): the loose statue, standing where it stood, for her to take. */
+  rip(p: Prop, dir: number): Vehicle {
+    this.ripping = true;
+    this.knock(p, dir);
+    this.ripping = false;
+    this.popups.word('crunch', p.x, GROUND_Y - 40);
+    return this.loose(p.x, dir);
+  }
+
+  /** The statue on its own (a `Vehicle` of model 'statue': held, squeezed, thrown like a car). */
+  private loose(x: number, dir: number): Vehicle {
+    const v = this.traffic.spawn('statue', x, dir);
+    v.y += 8; // its feet on the street, not on the road like a car's wheels
+    v.body.reset(v.x, v.y);
+    return v;
+  }
+
   /** A fortification (an army line's sandbags or gabion wall). */
   addFort(kind: FortKind, x: number): Prop {
     return this.add(kind, x);
@@ -223,6 +250,8 @@ export class PropSystem {
       if (p.broken) continue;
       const w = SIZE[p.kind].w / 2;
       if (p.x + w < x0 || p.x - w > x1) continue;
+      // walking into a centerpiece does nothing: it has to be attacked
+      if (soft && isCenter(p.kind)) continue;
       const dir = Math.sign(p.x - from) || 1;
       if (stagesOf(p.kind) > 1) {
         if (!soft && this.wear(p, dir)) this.knock(p, dir);
@@ -292,6 +321,17 @@ export class PropSystem {
       this.cam.shake(0.25);
       this.popups.word('crunch', p.x, GROUND_Y - s.h - 8);
       this.events.emitT('score', Score.prop * 5, p.x, GROUND_Y - s.h - 6);
+      return;
+    }
+    if (p.kind === 'statue') {
+      // knocked off its plinth: the plinth crumbles, the statue lands beside it, ready to be picked up
+      this.fx.debris(p.x, GROUND_Y - 10, CENTERPIECE_DEBRIS.statue, 24, 150, dir * 0.6);
+      this.fx.dust(p.x, GROUND_Y - 4, 14);
+      this.cam.shake(0.3);
+      this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.prop * 20, p.x, GROUND_Y - s.h - 6);
+      News.breaking(this.scene.registry, 'statue');
+      if (!this.ripping) this.loose(p.x + dir * 22, dir);
       return;
     }
     if (isCenter(p.kind)) {

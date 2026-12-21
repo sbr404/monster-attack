@@ -165,7 +165,7 @@ export const SHEETS: SheetAsset[] = [
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
-  { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 2, draw: (pen, f) => drawCenterpiece(pen, f) },
+  { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 3, draw: (pen, f) => drawCenterpiece(pen, f) },
   { key: 'chemplant', url: 'sprites/props/chemplant.png', frameWidth: CHEMPLANT_W, frameHeight: CHEMPLANT_H, frames: CHEMPLANT_FRAMES, columns: 4, draw: (pen, f) => drawChemplant(pen, f) },
   { key: 'stadium', url: 'sprites/props/stadium.png', frameWidth: STADIUM_W, frameHeight: STADIUM_H, frames: STADIUM_FRAMES, columns: 4, draw: (pen, f) => drawStadium(pen, f) },
   { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 36, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },

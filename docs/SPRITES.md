@@ -129,8 +129,10 @@ Sky High Bar's rooftop furniture, each whole then broken: `counter counterBroken
 then `door lights` (no broken versions), `chair chairBroken lounger loungerBroken plant plantBroken bucket bucketBroken
 post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sprite-guides/skybar.png`.
 
-### `centerpiece.png`: 48x64 cells, 2 columns (one row per centerpiece)
-Each level's centerpiece, whole then toppled: `statue_0 statue_1` (Fort Plaine's founder on the town square). It stands
+### `centerpiece.png`: 48x64 cells, 3 columns (one row per centerpiece)
+Each level's centerpiece, whole then toppled: `statue_0 statue_1 statueLoose` (Bobby Slugger on the town square; `statueLoose`
+is the statue alone, off its plinth, feet on y 56: picked up, squeezed (cut off at the waist, y 36) and thrown; `statue_1` is
+also its heap once smashed). It stands
 on the bottom edge of its cell, centred; its hit box is about 38x59 (`CENTERPIECE_SIZE` in `src/assets/art/centerpiece.ts`).
 New centerpieces get a new row (tell Claude the name). See `docs/sprite-guides/centerpiece.png`.
 

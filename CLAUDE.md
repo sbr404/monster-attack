@@ -175,7 +175,10 @@ src/
   one of its `done` acts, `stay` never times out (the goal). All four levels are hand-placed; a layout building
   with `shopFront` gets a store on its ground floor (`Tile.look` = 'shop'), `layout.centerpieces` place a level's
   centerpiece (a breakable prop from the `centerpiece` sheet, `art/centerpiece.ts`, e.g. Fort Plaine's statue; `CENTERPIECE_SPEC` gives
-  each its sheet and damage stages). Level 3's chemical plant (`chemplant` sheet, `art/chemplant.ts`) takes `CenterpieceTuning.hitsPerStage`
+  each its sheet and damage stages). Centerpieces ignore walking into them (soft hits); they must be attacked. The statue:
+  E rips it off its plinth (`PropSystem.statueIn` / `rip`, the plinth crumbles), knocking it down drops it beside the plinth;
+  either way it's a `Vehicle` of model 'statue' (`isStatue`, frame `statueLoose`), held / squeezed / thrown like a car (walking
+  doesn't flatten it), smashing into a heap; news `[statue]`. Level 3's chemical plant (`chemplant` sheet, `art/chemplant.ts`) takes `CenterpieceTuning.hitsPerStage`
   hits per stage (walking into it doesn't count), then bursts: event `flood` → `systems/GooFlood` (a glowing band along the street;
   `CenterpieceTuning.floodPeople` run out of the buildings and ruins around it; people caught in it go `stuck` and dissolve, the giant soaks up HP, it drains and leaves goo stains). Level 4's stadium (`stadium` sheet, `art/stadium.ts`) bursts the same way into
   event `stampede` → `systems/Stampede`: `StadiumTuning.fans` tinies pour out of the gate, each counted `countAs` times (kills and HUD `FANS LEFT`, registry `fansLeft`);

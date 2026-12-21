@@ -8,7 +8,10 @@ import type { Pen } from '../Pen';
 export const CENTERPIECE_KINDS = ['statue', 'chemplant', 'stadium'] as const;
 export type CenterpieceKind = (typeof CENTERPIECE_KINDS)[number];
 /** The `centerpiece` sheet's frames (the small ones; the chemical plant has its own `chemplant` sheet). */
-export const CENTERPIECE_FRAMES: string[] = ['statue_0', 'statue_1'];
+export const CENTERPIECE_FRAMES: string[] = ['statue_0', 'statue_1', 'statueLoose'];
+/** `statueLoose`: the statue alone, off its plinth (picked up, thrown, squeezed: a `Vehicle` of model 'statue'). Its feet
+ * are on y 56 of the cell, the waist (where her fist holds it) about y 34. */
+export const STATUE_LOOSE = { feet: 56, waist: 34, top: 13 };
 export const CENTERPIECE_W = 48;
 export const CENTERPIECE_H = 64;
 
@@ -28,6 +31,14 @@ export const CENTERPIECE_SPEC: Record<CenterpieceKind, { sheet: string; stages: 
 
 export function drawCenterpiece(pen: Pen, frame: string) {
   const broken = frame.endsWith('_1');
+  if (frame === 'statueLoose') {
+    // the figure alone, its feet on y 56
+    pen.at(0, 12, 48, 52);
+    drawFigure(pen);
+    pen.at(0, 0, 48, 64);
+    pen.outline(P.ink);
+    return;
+  }
   // the plinth
   pen.rect(12, 46, 24, 18, P.concrete).rect(10, 44, 28, 3, P.concrete).rect(10, 61, 28, 3, P.concreteDark);
   pen.hline(10, 44, 28, P.white).vline(35, 47, 14, P.concreteDark);
@@ -39,7 +50,12 @@ export function drawCenterpiece(pen: Pen, frame: string) {
     pen.outline(P.ink);
     return;
   }
-  // the town's founder in green bronze: boots, long coat, one arm up waving his hat
+  drawFigure(pen);
+  pen.outline(P.ink);
+}
+
+/** The town's founder in green bronze: boots, long coat, one arm up waving his hat (feet on y 44). */
+function drawFigure(pen: Pen) {
   pen.rect(18, 36, 4, 8, P.monsterDark).rect(26, 36, 4, 8, P.monsterDark);
   pen.rect(16, 18, 16, 20, P.monster).vline(16, 18, 20, P.monsterDark).vline(24, 26, 12, P.monsterDark);
   pen.rect(31, 20, 3, 10, P.monster).vline(33, 20, 10, P.monsterDark); // arm down
@@ -47,5 +63,4 @@ export function drawCenterpiece(pen: Pen, frame: string) {
   pen.rect(9, 3, 9, 3, P.monsterDark).rect(11, 1, 5, 2, P.monsterDark); // the hat
   pen.rect(20, 9, 8, 9, P.monster).hline(21, 9, 6, P.monsterLight).px(22, 12, P.monsterDark).px(26, 12, P.monsterDark); // head
   pen.rect(19, 16, 10, 2, P.monsterDark); // beard
-  pen.outline(P.ink);
 }

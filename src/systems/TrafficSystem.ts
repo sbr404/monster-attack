@@ -86,6 +86,8 @@ export class TrafficSystem {
   stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999, how: 'walk' | 'land' | 'stomp' = 'stomp', crush = false): void {
     // (`crush`: a mega giant's foot, which flattens even an armoured van outright)
     if (v.armored && !crush) return this.dent(v, how);
+    // a statue lying about isn't trodden flat: it waits to be picked up (a real stomp does smash it)
+    if (v.isStatue && how === 'walk') return;
     if (!v.isBus || v.wrung || crush) return this.flatten(v);
     let parts = v.busPartsIn(x0, x1);
     if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
@@ -139,11 +141,12 @@ export class TrafficSystem {
     v.setDepth(Depth.wrecks);
     v.age = 0;
     const y = GROUND_Y - 2;
-    this.fx.metal(v.x, y, colors, 20, 150, 2);
+    this.fx.metal(v.x, y, colors, 20, 150, v.isStatue ? 0 : 2);
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
     this.popups.word('crunch', v.x, y - 14);
     if (v.isTank) this.tankDown(v, y);
+    if (v.isStatue) this.fx.dust(v.x, y - 4, 10);
     if (v.treat === 'icecream') {
       this.fx.icecream(v.x, y - 4, 110, 190);
       this.popups.word('icecream', v.x, y - 30);
@@ -306,7 +309,13 @@ export class TrafficSystem {
     v.age = 0;
     v.body.setVelocity(0, 0);
     v.setDepth(Depth.wrecks);
-    this.fx.metal(v.x, v.y - 5, this.colors(v), 16, 150, v.crumpled ? 0 : 2);
+    this.fx.metal(v.x, v.y - 5, this.colors(v), 16, 150, v.crumpled || v.isStatue ? 0 : 2);
+    if (v.isStatue) {
+      // it doesn't bounce: it smashes into a heap
+      v.setFrameName('flat');
+      this.fx.dust(v.x, GROUND_Y - 4, 12);
+      this.popups.word('crunch', v.x, v.y - 20);
+    }
     this.fx.dustWave(v.x, GROUND_Y, 16, 10);
     this.cam.shake(0.3);
     this.hitStop.trigger(3);

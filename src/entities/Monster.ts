@@ -886,9 +886,12 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const car = this.d.traffic.nearestPickable(g.x, g.y, g.w, g.h, this.x);
     const person = this.d.crowd.inRect(g.x, g.y, g.w, g.h, false, false).sort((a, c) => Math.abs(a.x - this.x) - Math.abs(c.x - this.x))[0];
     const barrel = this.barrelIn(g);
-    const ground: Holdable | null = barrel ?? car ?? person ?? null;
+    // a statue on its plinth: rip it off (the plinth crumbles) and take it
+    const statue = !barrel && !car ? this.d.props.statueIn(g.x, g.x + g.w) : null;
+    const ripped = statue ? this.d.props.rip(statue, this.facing) : null;
+    const ground: Holdable | null = barrel ?? car ?? ripped ?? person ?? null;
     this.pendingBundle = [];
-    if (person && !barrel && !car && this.rollQuirk(true) === 'handful') {
+    if (person && !barrel && !car && !ripped && this.rollQuirk(true) === 'handful') {
       // not one person: everyone within reach
       const R = QuirkTuning.handfulReach;
       const wide = this.d.crowd
