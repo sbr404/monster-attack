@@ -153,6 +153,11 @@ Level 4's finale, one cell per damage stage: `stadium_0` whole, `stadium_1` crac
 left floodlight mast and part of the roof gone, `stadium_3` the gate burst open (the fans pour out of it, at the centre;
 this ruin stays). Bottom edge, centred; hit box about 200x100. See `docs/sprite-guides/stadium.png`.
 
+### Hospital (code-drawn, `art/hospital.ts`): 160x120 cells, 4 columns
+Level 2's finale: `hospital_0` whole, `hospital_1` cracked, `hospital_2` the radiology wing caved in (glowing flasks),
+`hospital_3` ruin. Bottom edge, centred; hit box about 146x100. A user PNG would go in `public/sprites/props/hospital.png`
+(set `url` on the `hospital` sheet). The isotope flask (`isotope0 isotope1 isotopeDent`) is appended to the lab sheet.
+
 ### `office.png`: 24x16 cells, one row (Lunch Break)
 `room0-3`, `desk0-2`, `fat0 fat1 fatDuck` (see the comment at the top of `src/assets/art/office.ts`), `tongue0 tongue1`
 (the aiming reticle, two frames), `tongueBody` (the tongue shooting out: the same in every column, so it can be stretched),

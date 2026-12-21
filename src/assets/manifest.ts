@@ -22,6 +22,7 @@ import { EL_BREAK_CELL, EL_BREAK_FRAMES, EL_BREAK_RECTS, EL_STATION_RECTS, EL_MA
 import { CORP_SIGN_FRAMES, OFFICE_FRAMES, drawCorpSign, drawOffice } from './art/office';
 import { PROMPT_FRAMES, SUBWAY_FRAMES, drawPrompt, drawSubway } from './art/props';
 import { BUS_FRAMES, CAR_FRAMES, drawBus, drawBusBent, drawCar } from './art/vehicles';
+import { HOSPITAL_FRAMES, HOSPITAL_H, HOSPITAL_W, drawHospital } from './art/hospital';
 import { STADIUM_FRAMES, STADIUM_H, STADIUM_W, drawStadium } from './art/stadium';
 import { CHEMPLANT_FRAMES, CHEMPLANT_H, CHEMPLANT_W, drawChemplant } from './art/chemplant';
 import { drawStands, drawStomach, STANDS, STANDS_FRAMES, STOMACH } from './art/stomach';
@@ -170,6 +171,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
   { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 3, draw: (pen, f) => drawCenterpiece(pen, f) },
   { key: 'chemplant', url: 'sprites/props/chemplant.png', frameWidth: CHEMPLANT_W, frameHeight: CHEMPLANT_H, frames: CHEMPLANT_FRAMES, columns: 4, draw: (pen, f) => drawChemplant(pen, f) },
+  { key: 'hospital', frameWidth: HOSPITAL_W, frameHeight: HOSPITAL_H, frames: HOSPITAL_FRAMES, columns: 4, draw: (pen, f) => drawHospital(pen, f) },
   { key: 'stadium', url: 'sprites/props/stadium.png', frameWidth: STADIUM_W, frameHeight: STADIUM_H, frames: STADIUM_FRAMES, columns: 4, draw: (pen, f) => drawStadium(pen, f) },
   { key: 'hotdog', url: 'sprites/vehicles/hotdog.png', frameWidth: 36, frameHeight: 24, frames: [...HOTDOG_FRAMES], draw: (pen, f) => drawHotdog(pen, f) },
   { key: 'icecream', url: 'sprites/vehicles/icecream.png', frameWidth: 44, frameHeight: 24, frames: [...ICECREAM_FRAMES], draw: (pen, f) => drawIcecream(pen, f) },

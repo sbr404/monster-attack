@@ -38,8 +38,10 @@ export class Barrel extends Phaser.GameObjects.Sprite {
     x: number,
     y: number,
     private d: BarrelDeps,
+    /** Level 2's isotope flask from the hospital (chugged: Mega, and the level's won), not a lab barrel. */
+    readonly isotope = false,
   ) {
-    super(scene, x, y, 'lab', Assets.frame('lab', 'barrel0'));
+    super(scene, x, y, 'lab', Assets.frame('lab', isotope ? 'isotope0' : 'barrel0'));
     this.setOrigin(0.5, 1).setDepth(Depth.vehicles);
     scene.add.existing(this);
   }
@@ -88,7 +90,7 @@ export class Barrel extends Phaser.GameObjects.Sprite {
     if (this.glowT <= 0) {
       this.glowT = 0.18 + Math.random() * 0.25;
       this.lit = !this.lit;
-      if (!this.dented) this.setFrame(Assets.frame('lab', this.lit ? 'barrel1' : 'barrel0'));
+      if (!this.dented) this.setFrame(Assets.frame('lab', `${this.isotope ? 'isotope' : 'barrel'}${this.lit ? 1 : 0}`));
     }
     this.dripT -= dt;
     if (this.dripT <= 0 && this.mode !== 'held') {
@@ -115,7 +117,7 @@ export class Barrel extends Phaser.GameObjects.Sprite {
       this.d.fx.dust(this.x, ground, 3, 4, 10);
       this.d.fx.goo(this.x, ground - 8, 6, 70);
       this.dented = true;
-      this.setFrame(Assets.frame('lab', 'barrelDent'));
+      this.setFrame(Assets.frame('lab', this.isotope ? 'isotopeDent' : 'barrelDent'));
       return;
     }
     this.mode = 'rest';

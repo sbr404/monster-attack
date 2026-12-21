@@ -38,6 +38,10 @@ export interface GameEventMap {
   flood: [x: number];
   /** The stadium's gate burst at x: the fans pour out (`systems/Stampede`). */
   stampede: [x: number];
+  /** Level 2's hospital caved in at x: the patients run, the isotope flask comes out. */
+  hospital: [x: number];
+  /** She drank the isotopes (level 2's set piece is done). */
+  isotopes: [x: number];
   /** A tank was wrecked at x (`systems/ArmySystem`). */
   tankDown: [x: number];
   /** An army defense line was broken at x. */

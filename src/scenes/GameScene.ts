@@ -12,7 +12,7 @@ import { Reactions } from '../systems/Reactions';
 import { Progress } from '../systems/Progress';
 import type { BuildingStyle } from '../assets/art/tiles';
 import { ApartmentTuning, ElTrainTuning, GarageTuning, LunchTuning, SkyBarTuning } from '../config/minigames';
-import { getCharacter } from '../config/characters';
+import { cutLines, getCharacter } from '../config/characters';
 import { Monster, quirkDebug } from '../entities/Monster';
 import { CameraFx } from '../systems/CameraFx';
 import { CrowdSystem } from '../systems/CrowdSystem';
@@ -42,7 +42,7 @@ import { ElStation } from '../entities/ElStation';
 import { Flat } from '../entities/Flat';
 import { SnackSpot } from '../entities/SnackSpot';
 import { OfficeTower } from '../entities/OfficeTower';
-import { Barrel } from '../entities/Barrel';
+import { Barrel, type BarrelDeps } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
 import type { Building } from '../entities/Building';
 
@@ -61,6 +61,11 @@ export class GameScene extends Phaser.Scene {
   end: LevelEnd | null = null;
   /** A `finale` level's centerpiece is through (the stampede's over, or the flood's had its moment). */
   private finaleDone = false;
+  private barrelDeps!: BarrelDeps;
+  /** Level 2: the hospital's isotope vault once it's down (the flask comes from here), and whether she drank it. */
+  private vaultAt: { x: number; y: number } | null = null;
+  private isotopesIn = false;
+  private flaskIn = 0;
   projectiles!: Projectiles;
   private dev!: DevHud;
   private destruction!: DestructionSystem;
@@ -119,6 +124,8 @@ export class GameScene extends Phaser.Scene {
     this.frozen = false;
     this.won = false;
     this.finaleDone = false;
+    this.vaultAt = null;
+    this.isotopesIn = false;
     this.floods = [];
     this.def = getLevel(data?.level ?? 1);
     this.level = this.def.id;
@@ -212,7 +219,8 @@ export class GameScene extends Phaser.Scene {
 
     // subway entrances: commuters come and go; stomp one for Subway Rush
     this.entrances = this.def.subway.map((x) => new SubwayEntrance(this, x));
-    if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, { fx, destruction: this.destruction, crowd: this.crowd, popups, events }, this.barrels);
+    this.barrelDeps = { fx, destruction: this.destruction, crowd: this.crowd, popups, events };
+    if (this.labBuilding) this.lab = new ScienceLab(this, this.labBuilding, this.barrelDeps, this.barrels);
     this.bars = this.placeBars();
     this.towers = this.placeTowers();
     this.garages = this.destruction.buildings.filter((b) => b.style === 'garage').map((b) => new Garage(this, b));
@@ -274,6 +282,24 @@ export class GameScene extends Phaser.Scene {
       this.monster.addCharge(n);
     });
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
+    events.onT('hospital', (x) => {
+      // the patients run for it (gowns flapping), the isotope flask tumbles out of the vault
+      this.vaultAt = this.props.vault({ x });
+      for (let i = 0; i < CenterpieceTuning.patients; i++) {
+        const c = this.crowd.spawn(x - 60 + Math.random() * 120);
+        c.panic(this.monster.x, 6 + Math.random() * 4);
+      }
+      this.tossFlask();
+      News.breaking(this.registry, 'hospital');
+      this.time.delayedCall(600, () => !this.monster.dead && this.monster.say('laugh'));
+    });
+    events.onT('isotopes', () => {
+      this.isotopesIn = true;
+      News.breaking(this.registry, 'isotope');
+      const pool = cutLines(this.monster.def, 'isotope');
+      if (pool.length) this.time.delayedCall(900, () => !this.monster.dead && this.monster.sayText(pool[(Math.random() * pool.length) | 0]));
+      if (this.def.finale) this.time.delayedCall(CenterpieceTuning.isotopeWin * 1000, () => (this.finaleDone = true));
+    });
     events.onT('stampede', (x) => {
       this.stampede = new Stampede(this.registry, x, this.crowd, fx, popups, events);
       News.breaking(this.registry, 'stadium');
@@ -462,6 +488,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The city has fallen (or the dev cheat says so): outro, then the results. */
+  /** Level 2: an isotope flask flies out of the hospital's vault, towards her. */
+  private tossFlask() {
+    if (!this.vaultAt) return;
+    this.flaskIn = 0;
+    const b = new Barrel(this, this.vaultAt.x, this.vaultAt.y, this.barrelDeps, true);
+    const [vx, vy] = CenterpieceTuning.flaskToss;
+    b.launch(vx * (this.monster.x < this.vaultAt.x ? 1 : -1), vy);
+    this.barrels.push(b);
+    this.barrelDeps.popups.comment('ISOTOPES!', this.vaultAt.x, this.vaultAt.y - 30);
+  }
+
   /** The goal is met: the camera goes to the blocker, she drops in in front of it. */
   private reachGoal() {
     if (!this.end || this.end.open || this.won || this.monster.dead || this.runner.active || this.cutscene) return;
@@ -657,6 +694,11 @@ export class GameScene extends Phaser.Scene {
       const b = this.barrels[i];
       if (!b.active) this.barrels.splice(i, 1);
       else b.update(dt);
+    }
+    // the isotope flask got thrown away: another one from the vault
+    if (this.vaultAt && !this.isotopesIn && !this.barrels.some((b) => b.isotope)) {
+      this.flaskIn += dt;
+      if (this.flaskIn >= CenterpieceTuning.flaskAgain) this.tossFlask();
     }
     for (const e of this.entrances) {
       if (e.spent || this.runner.active) continue;

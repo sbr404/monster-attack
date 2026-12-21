@@ -4,6 +4,7 @@ import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, CENTERPIECE_SPEC, type Centerpiec
 import { CLUTTER_DEBRIS, type ClutterKind } from '../assets/art/clutter';
 import { FORT_KINDS, type FortKind } from '../assets/art/army';
 import { SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
+import { HOSPITAL_H, HOSPITAL_VAULT, HOSPITAL_W } from '../assets/art/hospital';
 import { ArmyTuning, CenterpieceTuning as CT, Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
 import type { LevelDef } from '../config/levels';
 import { Palette as P } from '../config/palette';
@@ -190,6 +191,11 @@ export class PropSystem {
     if (!p.broken) this.knock(p, dir);
   }
 
+  /** The hospital's isotope vault (world px): the radiology wing, `HOSPITAL_VAULT` in the sheet's cell. */
+  vault(p: { x: number }): { x: number; y: number } {
+    return { x: p.x - HOSPITAL_W / 2 + HOSPITAL_VAULT.x, y: GROUND_Y + 1 - HOSPITAL_H + HOSPITAL_VAULT.y };
+  }
+
   /** Half-width of a prop's hit box. */
   halfWidth(p: Prop): number {
     return SIZE[p.kind].w / 2;
@@ -231,6 +237,18 @@ export class PropSystem {
       this.cam.shake(p.stage === 2 ? 0.45 : 0.25);
       this.popups.word(p.stage === 2 ? 'collapse' : 'clang', left, GROUND_Y - s.h - 8);
       this.popups.squeal('AAAAAAAH!', p.x, GROUND_Y - 60);
+    } else if (p.kind === 'hospital') {
+      // cracked (glass rains), then the radiology wing caves in: the isotope vault glows through
+      const v = this.vault(p);
+      const at = p.stage === 2 ? v.x : p.x - 20;
+      this.fx.debris(at, GROUND_Y - 60, CENTERPIECE_DEBRIS.hospital, p.stage === 2 ? 36 : 22, 160, dir * 0.4);
+      this.fx.dust(at, GROUND_Y - 8, p.stage === 2 ? 18 : 10);
+      this.cam.shake(p.stage === 2 ? 0.45 : 0.25);
+      this.popups.word(p.stage === 2 ? 'collapse' : 'crunch', at, GROUND_Y - s.h - 8);
+      this.popups.squeal(p.stage === 2 ? 'NOT RADIOLOGY!' : 'NURSE!', p.x - 20, GROUND_Y - 70);
+      if (p.stage === 2 && !p.glow) {
+        p.glow = this.scene.add.image(v.x, v.y, makeSirenGlow(this.scene)).setScale(CT.vaultGlow.scale / SIREN_GLOW.res).setTint(P.monsterLight).setAlpha(CT.vaultGlow.alpha).setDepth(Depth.props + 0.5);
+      }
     } else if (p.stage === 1) {
       // dented: the pipes spring leaks
       this.fx.debris(p.x, GROUND_Y - s.h / 2, CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 20, 140, dir * 0.4);
@@ -313,6 +331,18 @@ export class PropSystem {
       this.events.emitT('score', Score.chemplant, p.x, GROUND_Y - s.h - 6);
       this.events.emitT('quake', p.x, GROUND_Y - 20, 400);
       this.events.emitT('flood', p.x);
+      return;
+    }
+    if (p.kind === 'hospital') {
+      // down it comes: the patients run for it, the isotope flask tumbles out (GameScene)
+      if (p.glow) this.scene.tweens.add({ targets: p.glow, alpha: { from: 1, to: 0 }, duration: 1400, ease: 'Quad.easeIn' });
+      this.fx.debris(p.x, midY, CENTERPIECE_DEBRIS.hospital, 60, 220, dir * 0.3);
+      this.fx.dust(p.x, GROUND_Y - 4, 28);
+      this.cam.shake(0.7);
+      this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.chemplant, p.x, GROUND_Y - s.h - 6);
+      this.events.emitT('quake', p.x, GROUND_Y - 20, 400);
+      this.events.emitT('hospital', p.x);
       return;
     }
     if (p.kind === 'stadium') {
@@ -422,7 +452,7 @@ export class PropSystem {
     for (let i = this.props.length - 1; i >= 0; i--) {
       const p = this.props[i];
       p.cool = Math.max(0, p.cool - dt);
-      if (p.glow && !p.broken) {
+      if (p.glow && !p.broken && p.kind === 'chemplant') {
         this.glowT += dt;
         p.glow.setAlpha(CT.glow.alpha + Math.sin(this.glowT * Math.PI * 2 / CT.glow.pulse) * CT.glow.flicker + p.stage * 0.05);
       }

@@ -1008,7 +1008,7 @@ LEAVE? I'M STILL HUNGRY!
 [fernanda.blocked]
 NOT YET, I STILL HEAR SCREAMING!
 EXIT? I'VE BARELY HAD AN APPETIZER!
-MORE TINIES FIRST, CARIÑO.
+MORE TINIES FIRST, CARINO.
 
 [ruoqiang.blocked]
 UNFINISHED BUSINESS BACK THERE.
@@ -1022,3 +1022,27 @@ TURN BACK. PLENTY LEFT TO CRUSH.
 [monika.blocked]
 GEHEN? NOT WITH TINIES STILL LEFT!
 NOT DONE PLAYING YET!
+
+# [id.isotope]: she drinks the hospital's isotopes (level 2's set piece).
+
+[maxine.isotope]
+PRE-WORKOUT, RADIOACTIVE EDITION!
+I CAN FEEL MY MUSCLES GLOWING!
+
+[jasiri.isotope]
+SPICY! I LIKE IT!
+NOW I GLOW LIKE A HUNTING MOON.
+
+[fernanda.isotope]
+MMM, TASTES LIKE SHINY!
+QUE RICO! IT TINGLES!
+
+[ruoqiang.isotope]
+POWER. FINALLY.
+THEY KEPT THIS IN A BASEMENT? FOOLS.
+
+[kabira.isotope]
+WARM. GLOWING. MORE.
+
+[monika.isotope]
+PROST! TO GLOWING!

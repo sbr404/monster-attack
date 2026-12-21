@@ -6,7 +6,7 @@ import type { Pen } from '../Pen';
  * Science lab props, 32x16 cells: the rooftop sign and the radioactive barrel
  * (two glow frames, plus one dented after a fall). The barrel sits centred, base on the bottom row.
  */
-export const LAB_FRAMES = ['sign', 'barrel0', 'barrel1', 'barrelDent'] as const;
+export const LAB_FRAMES = ['sign', 'barrel0', 'barrel1', 'barrelDent', 'isotope0', 'isotope1', 'isotopeDent'] as const;
 
 /** Little radiation trefoil, 5x5, top-left at (x, y). */
 function trefoil(pen: Pen, x: number, y: number, c: number) {
@@ -14,6 +14,21 @@ function trefoil(pen: Pen, x: number, y: number, c: number) {
   pen.px(x, y, c).px(x + 1, y, c).px(x, y + 1, c); // upper left blade
   pen.px(x + 3, y, c).px(x + 4, y, c).px(x + 4, y + 1, c); // upper right blade
   pen.px(x + 1, y + 4, c).px(x + 2, y + 4, c).px(x + 3, y + 4, c); // lower blade
+}
+
+/** Level 2's prize: a lead isotope flask from the hospital (steel, a yellow hazard band, the core glowing through the lid). */
+function isotope(pen: Pen, glow: boolean, dent: boolean) {
+  const x = 11;
+  const y = 2;
+  pen.rect(x, y + 1, 10, 13, P.steel);
+  pen.vline(x, y + 1, 13, P.slate).vline(x + 9, y + 1, 13, P.slate).vline(x + 2, y + 1, 13, P.silver);
+  pen.rect(x, y + 5, 10, 6, P.yellow).hline(x, y + 5, 10, P.orange).hline(x, y + 10, 10, P.orange);
+  trefoil(pen, x + 3, y + 6, P.ink);
+  // the lid, the core's light leaking round it
+  pen.rect(x + 1, y - 1, 8, 2, P.gray).hline(x + 2, y - 2, 6, glow ? P.white : P.yellow);
+  pen.px(x + 3, y - 3, glow ? P.yellow : P.monsterLight).px(x + 6, y - 3, P.monsterLight);
+  if (dent) pen.px(x + 9, y + 3, P.ink).px(x + 8, y + 4, P.ink).px(x, y + 12, P.ink);
+  pen.outline(P.ink);
 }
 
 function barrel(pen: Pen, glow: boolean, dent: boolean) {
@@ -50,6 +65,11 @@ export function drawLab(pen: Pen, frame: string) {
       break;
     case 'barrelDent':
       barrel(pen, false, true);
+      break;
+    case 'isotope0':
+    case 'isotope1':
+    case 'isotopeDent':
+      isotope(pen, frame === 'isotope1', frame === 'isotopeDent');
       break;
   }
 }

@@ -343,7 +343,7 @@ const FORT_PLAINE: LevelLayout = {
     { x: 3500, n: 4 },
   ],
   icecream: [1215, 2600],
-  centerpieces: [{ kind: 'statue', x: 1306 }],
+  centerpieces: [{ kind: 'statue', x: 1306 }, { kind: 'hospital', x: 4100 }],
 };
 
 /** Level 3: mid-rises and a rooftop bar, office towers, a square over the subway, the chemical plant, garage 2, the lab, more towers. */
@@ -626,10 +626,11 @@ export const LEVELS: LevelDef[] = [
     name: 'FORT PLAINE',
     backdrop: 'suburb',
     tagline: 'THIS TOWN IS ABOUT TO GET INTERESTING',
-    blurb: 'FORT PLAINE WON "MOST UNINTERESTING TOWN" 5 TIMES IN A ROW.',
-    width: 4150,
+    blurb: 'FORT PLAINE WON "MOST UNINTERESTING TOWN" 5 TIMES IN A ROW. ITS HOSPITAL KEEPS SOMETHING VERY INTERESTING IN THE BASEMENT: RADIOACTIVE ISOTOPES.',
+    width: 4350,
     blocker: { kind: 'police', x: 3880 },
-    setPiece: 4060,
+    // behind the police roadblock: Fort Plaine General and its isotope vault (won a few seconds after she drinks them)
+    finale: true,
     seed: 'fort-plaine',
     zones: [CITY],
     lab: false,

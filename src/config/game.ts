@@ -483,6 +483,14 @@ export const Score = {
 export const CenterpieceTuning = {
   /** A `finale` level with the chemical plant is won this many seconds after it bursts (time to watch the flood). */
   floodWin: 3,
+  /** Level 2's hospital: the isotope vault's glow (from the second stage), patients running out when it falls, the
+   * flask's toss out of the ruin (px/s), and the win this many seconds after she drinks it. A lost flask (thrown) is
+   * replaced from the ruin after `flaskAgain` s. */
+  vaultGlow: { scale: 1, alpha: 0.6 },
+  patients: 36,
+  flaskToss: [-70, -220] as [number, number],
+  isotopeWin: 3,
+  flaskAgain: 2,
   /** The chemical plant's green glow: size (x the police lights' 176x128), centre (px right of the plant, px up), alpha,
    * pulse (s) and how much it swells; a little brighter per damage stage. */
   glow: { scale: 3, dx: 10, y: 105, alpha: 0.7, pulse: 2.4, flicker: 0.12 },

@@ -174,7 +174,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] level progression: a blocker at each street's end (cars / police / army, `systems/LevelEnd`), her line and turn
   back before the goal; goal met: camera pan, drop-in, burst through, walk to the set piece (level 4: the stadium)
 - [x] level 3's set piece: the chemical plant behind the blockade (factory district moved to the street's end; won 3 s into the flood)
-- [ ] level end set pieces for levels 1-2 (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
+- [x] level 2's set piece: the hospital behind the police barricade; wrecked, it coughs up an isotope flask; chug it to win
+- [ ] level 1's set piece (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
+- [ ] hospital sprite (code-drawn placeholder)
 - [ ] blocker sprites (`public/sprites/props/blocker.png`, layout in docs/SPRITES.md); maybe damage stages
 - [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
