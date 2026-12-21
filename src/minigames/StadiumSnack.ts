@@ -130,7 +130,7 @@ export class StadiumSnack extends MiniGame {
     this.level = this.levelOf(this.volume);
     this.stands = new SnackStands(this.h, this.vx, -LIFT, (n) => this.swallow(n));
     this.add(scene.add.rectangle(this.vx + GAME_WIDTH / 2 - 1, -LIFT, 2, GAME_HEIGHT, P.ink).setOrigin(0).setDepth(Depth.monster + 10));
-    this.showHint('WASD: HAND   E: GRAB   SPACE: ACID');
+    this.showHint(`WASD: HAND   E: GRAB   SPACE: ACID\nDEVOUR AND DIGEST ${T.goal} FANS TO WIN`);
     this.hookParticles();
     this.place();
     this.drawAcid();
