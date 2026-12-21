@@ -463,10 +463,18 @@ export const StomachTuning = {
   dropRate: 18,
   /** Most tinies in the stomach at once (alive, dead and queued). */
   max: 200,
-  /** Their entry speed (px/s) along the gullet line. */
+  /** Their entry speed (px/s) along the gullet line, scattered by `entryScatter` (share) and `entryAngle` (rad), from
+   * anywhere across the gullet's mouth (`entryWidth`, px); they come in clumps of up to `clump`. */
   entrySpeed: 40,
-  /** Body radius (px) and gravity (px/s²). */
-  radius: 2.2,
+  entryScatter: 0.5,
+  entryAngle: 0.7,
+  entryWidth: 4,
+  clump: 3,
+  /** Tumbling on the way down: turns a second (90° steps), until they hit the acid or the pile. */
+  tumble: 6,
+  /** Body radius (px) and gravity (px/s²); bodies may overlap by `overlap` of their size (a denser heap). */
+  radius: 1.5,
+  overlap: 0.25,
   gravity: 120,
   /** Acid: one press of F adds this much area (px²); the level never drops below `STOMACH.acidMin`, nor rises above `acidTop` (y). */
   acidPerMash: 70,
@@ -477,9 +485,18 @@ export const StomachTuning = {
   drainPer: 1.6,
   /** Seconds in the acid until a tiny is digested (dead); dissolving only counts while touching the acid. */
   dissolve: 4,
-  /** Dead ones lie on the pile this long, then pop into skull and bones that bob up and fade (s). */
+  /** Dead ones lie on the pile this long, then pop into a skull, bones and bits that sink to the bottom and pile up
+   * (radius `boneRadius`, sinking at `boneSink` of gravity), fading after `boneLife` s; at most `boneMax` at once. */
   boneTime: 3,
-  boneRise: 1.1,
+  boneRadius: 1,
+  boneSink: 0.8,
+  boneLife: 14,
+  boneMax: 140,
+  /** Gore down the gullet: a blood jet with every `goreEvery` tinies (drops, speed px/s), and gibs (sinking bits) now and then. */
+  goreEvery: 2,
+  goreDrops: 14,
+  gorePower: 110,
+  gibChance: 0.15,
   /** Buoyancy: live ones float (lift per px under the surface, capped), dead ones sink at `sink` of gravity; `drag` in the acid (per s). */
   lift: 60,
   liftMax: 2.2,
