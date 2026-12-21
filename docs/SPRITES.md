@@ -125,13 +125,13 @@ post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sp
 
 ### `centerpiece.png`: 48x64 cells, 2 columns (one row per centerpiece)
 Each level's centerpiece, whole then toppled: `statue_0 statue_1` (Fort Plaine's founder on the town square). It stands
-on the bottom edge of its cell, centred; its hit box is about 28x60 (`CENTERPIECE_SIZE` in `src/assets/art/centerpiece.ts`).
+on the bottom edge of its cell, centred; its hit box is about 38x59 (`CENTERPIECE_SIZE` in `src/assets/art/centerpiece.ts`).
 New centerpieces get a new row (tell Claude the name). See `docs/sprite-guides/centerpiece.png`.
 
-### `chemplant.png`: 128x112 cells, 4 columns
+### `chemplant.png`: 147x124 cells, 4 columns
 Level 3's chemical plant, one cell per damage stage: `chemplant_0` whole, `chemplant_1` dented and leaking,
 `chemplant_2` cracked (the smokestack snapped off), `chemplant_3` burst open (the goo is out; this ruin stays). It stands
-on the bottom edge, centred; hit box about 116x100. See `docs/sprite-guides/chemplant.png`.
+on the bottom edge, centred; hit box about 138x104. See `docs/sprite-guides/chemplant.png`.
 
 ### `stadium.png`: 224x120 cells, 4 columns
 Level 4's finale, one cell per damage stage: `stadium_0` whole, `stadium_1` cracked (a floodlight out), `stadium_2` the

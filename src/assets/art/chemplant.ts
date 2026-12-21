@@ -6,8 +6,8 @@ import type { Pen } from '../Pen';
  * `chemplant_0` whole, `_1` dented and leaking, `_2` cracked (the stack gone), `_3` burst open (the flood is out).
  * Placeholder until `public/sprites/props/chemplant.png` arrives.
  */
-export const CHEMPLANT_W = 128;
-export const CHEMPLANT_H = 112;
+export const CHEMPLANT_W = 147;
+export const CHEMPLANT_H = 124;
 export const CHEMPLANT_FRAMES = ['chemplant_0', 'chemplant_1', 'chemplant_2', 'chemplant_3'];
 
 const G = 111; // street line

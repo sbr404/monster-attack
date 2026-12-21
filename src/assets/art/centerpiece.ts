@@ -13,7 +13,7 @@ export const CENTERPIECE_W = 48;
 export const CENTERPIECE_H = 64;
 
 /** Hit box (width, height above the street) and the colours of the bits that fly off. */
-export const CENTERPIECE_SIZE: Record<CenterpieceKind, { w: number; h: number }> = { statue: { w: 28, h: 60 }, chemplant: { w: 116, h: 100 }, stadium: { w: 200, h: 100 } };
+export const CENTERPIECE_SIZE: Record<CenterpieceKind, { w: number; h: number }> = { statue: { w: 38, h: 59 }, chemplant: { w: 138, h: 104 }, stadium: { w: 200, h: 100 } };
 export const CENTERPIECE_DEBRIS: Record<CenterpieceKind, readonly number[]> = {
   statue: [P.monsterDark, P.monster, P.concrete, P.concreteDark],
   chemplant: [P.silver, P.gray, P.white, P.steel, P.concrete],
