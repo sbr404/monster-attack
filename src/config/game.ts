@@ -110,7 +110,7 @@ export const ArmyTuning = {
 export const LevelEndTuning = {
   /** Walking into the blocker too early: seconds between her lines; she turns after `turnAfter` s and steps back `stepBack` px. */
   nagEvery: 3,
-  turnAfter: 0.6,
+  turnAfter: 1.5,
   stepBack: 6,
   /** Goal met: the camera's pan (s), then she drops in `landAt` px before the blocker, from `dropFrom` px up at `dropSpeed`;
    * she's back in control `landHold` s later. */
@@ -489,7 +489,7 @@ export const CenterpieceTuning = {
   vaultGlow: { scale: 1, alpha: 0.6 },
   patients: 36,
   flaskToss: [-70, -220] as [number, number],
-  isotopeWin: 3,
+  isotopeWin: 1.6,
   flaskAgain: 2,
   /** The chemical plant's green glow: size (x the police lights' 176x128), centre (px right of the plant, px up), alpha,
    * pulse (s) and how much it swells; a little brighter per damage stage. */

@@ -349,9 +349,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (!(b instanceof Barrel)) return;
     this.holding = null;
     b.empty();
+    // the isotopes: no growing, straight to the outro
+    if (b.isotope) return this.d.events.emitT('isotopes', this.x);
     if (this.mega > 0) this.startGiga();
     else this.startMega();
-    if (b.isotope) this.d.events.emitT('isotopes', this.x);
   }
 
   /** Twice the size, faster, and nothing can hurt her: for a little while. */

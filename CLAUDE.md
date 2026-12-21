@@ -247,7 +247,7 @@ src/
   the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece, level 1) wins.
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;
   staged, the radiology vault glows at stage 2; down: event `hospital` (patients flee, an isotope flask, a lab `Barrel` with
-  `isotope`, tumbles out); chugging it: event `isotopes`, Mega, won `CenterpieceTuning.isotopeWin` s later), level 3's chemical plant (won `CenterpieceTuning.floodWin` s
+  `isotope`, tumbles out); chugging it: event `isotopes` (no Mega), won `CenterpieceTuning.isotopeWin` s later), level 3's chemical plant (won `CenterpieceTuning.floodWin` s
   after it bursts) and level 4's stadium (won when the stampede is over).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and

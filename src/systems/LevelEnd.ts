@@ -72,7 +72,8 @@ export class LevelEnd {
     m.scriptPose('idle', T.turnAfter + 0.3);
     const own = cutLines(m.def, 'blocked');
     const pool = own.length ? own : BLOCKED;
-    m.sayText(pool[(Math.random() * pool.length) | 0]);
+    // the bubble's gone before she turns (it follows her facing)
+    m.sayText(pool[(Math.random() * pool.length) | 0], (T.turnAfter - 0.1) * 1000);
     this.scene.time.delayedCall(T.turnAfter * 1000, () => {
       m.faceToward(this.x - 100);
       m.body.x -= T.stepBack;
