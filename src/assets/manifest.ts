@@ -4,7 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import type { AnimAsset, SheetAsset } from './types';
 import { MONSTER_FRAMES, drawMonster } from './art/monster';
 import { ARMY, ARMY_FRAMES, ARMY_VARIANT, CIVILIAN_FRAMES, CIVILIAN_VARIANTS, COP, COP_VARIANT, SWAT, SWAT_VARIANT, drawCivilian } from './art/civilian';
-import { AMMO_FRAMES, FORT_FRAMES, TANK_FRAMES, TANK_H, TANK_W, drawAmmo, drawFort, drawTank } from './art/army';
+import { AMMO_FRAMES, APC_FRAMES, FORT_FRAMES, TANK_FRAMES, TANK_H, TANK_W, drawAmmo, drawApc, drawFort, drawTank } from './art/army';
 import { POLICE_FRAMES, RIOT_FRAMES, WANTED_FRAMES, drawPoliceCar, drawRiotVan, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
@@ -150,6 +150,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'garage', frameWidth: 20, frameHeight: 20, frames: [...GARAGE_FRAMES], draw: (pen, f) => drawGarage(pen, f) },
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'stomach', url: 'sprites/stomach/stomach.png', frameWidth: STOMACH.size, frameHeight: STOMACH.size, frames: ['main'], draw: (pen) => drawStomach(pen) },
+  { key: 'apc', frameWidth: 48, frameHeight: 24, frames: [...APC_FRAMES], draw: (pen, f) => drawApc(pen, f) },
   { key: 'stands', frameWidth: STANDS.w, frameHeight: STANDS.h, frames: [...STANDS_FRAMES], draw: (pen, f) => drawStands(pen, f) },
   { key: 'aptRoom', url: 'sprites/apartment/room.png', frameWidth: ROOM.w, frameHeight: ROOM.h, frames: ['main'], draw: (pen) => drawRoomFrame(pen) },
   { key: 'elSide', url: 'sprites/eltrain/side.png', frameWidth: EL_SIDE.w, frameHeight: EL_SIDE.h, frames: [...EL_SIDE_FRAMES], rects: EL_SIDE_RECTS, draw: (pen, f) => drawElSide(pen, f) },

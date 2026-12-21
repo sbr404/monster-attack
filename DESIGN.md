@@ -188,7 +188,7 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   lights, cars swerving around each other.
 - [ ] **M3 — Resistance**: police (in: wanted stars, cruisers, officers who shoot and panic), SWAT (in: riot vans with a
   roof turret, armoured officers with rifles), the army (pass 1 in: fixed defense lines of gabions, sandbags, riflemen,
-  rocket troops and tanks lobbing shells; projectiles explode and hurt the city too), then APC waves and tanks rolling in.
+  rocket troops and tanks lobbing shells; projectiles explode and hurt the city too), then APC waves (wanted 3: auto-cannon, a squad out the back) and tanks rolling in at ALL OUT.
 - [ ] **M4 — Real art & audio**: Aseprite sprites replace placeholders, SFX for every
   hit/splat/scream, music.
 - [ ] **M5 — More city**: multiple streets/levels, building variety (gas station,

@@ -145,7 +145,7 @@ export class TrafficSystem {
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
     this.popups.word('crunch', v.x, y - 14);
-    if (v.isTank) this.tankDown(v, y);
+    if (v.isTank || v.isApc) this.tankDown(v, y);
     if (v.isStatue) this.fx.dust(v.x, y - 4, 10);
     if (v.treat === 'icecream') {
       this.fx.icecream(v.x, y - 4, 110, 190);
@@ -326,7 +326,7 @@ export class TrafficSystem {
       this.events.emitT('score', Score.carCrush, v.x, v.y - 20);
       this.events.emitT('wrecked', v.x);
     }
-    if (v.isTank) this.tankDown(v, v.y - 5, true);
+    if (v.isTank || v.isApc) this.tankDown(v, v.y - 5, true);
     this.killPassengers(v, v.x, v.y - 5, 'crash');
     this.trimWrecks();
   }
@@ -457,8 +457,8 @@ export class TrafficSystem {
     const hit = this.destruction.tileAt(v.x, v.y - b.height / 2);
     if (hit && !v.spiked && Math.abs(b.velocity.x) > 50) {
       // a riot van hits a lot harder than a car
-      const r = ThrowTuning.carRadius * (v.isTank ? ArmyTuning.throwRadiusMul : v.isRiot ? SwatTuning.throwRadiusMul : 1);
-      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isTank ? ArmyTuning.throwDamageMul : v.isRiot ? SwatTuning.throwDamageMul : 1), v.flightDir);
+      const r = ThrowTuning.carRadius * (v.isTank ? ArmyTuning.throwRadiusMul : v.isRiot || v.isApc ? SwatTuning.throwRadiusMul : 1);
+      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isTank ? ArmyTuning.throwDamageMul : v.isRiot || v.isApc ? SwatTuning.throwDamageMul : 1), v.flightDir);
       this.hitStop.trigger(4);
       if (v.passengers > 0) this.fx.wallSplat(v.x, v.y - 6, 16, 9);
       b.setVelocityX(-b.velocity.x * 0.25);

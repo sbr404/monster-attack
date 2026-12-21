@@ -203,13 +203,14 @@ export class DevHud {
 
   private armyLines(): string[] {
     const a = this.s.army;
-    if (!a.lines.length) return [];
+    if (!a.lines.length && !a.waves) return [];
     const n = a.counts;
     const next = a.lines.find((l) => !l.broken);
     return [
       '== ARMY',
       `LINES ${n.lines}/${a.lines.length} LEFT${next ? `  NEXT AT ${next.def.x} (${Math.round(next.def.x - this.s.monster.x)} PX)${next.engaged ? ' ENGAGED' : ''}` : ''}`,
       `SOLDIERS ${n.soldiers}  TANKS ${n.tanks}  ARMOUR ${next ? next.tanks.map((v) => `${v.hits}/${this.s.traffic.tankStomps}`).join(' ') : '-'}`,
+      ...(a.waves ? [`APCS ${a.apcs.size} (SENT ${a.apcSent})  SQUADS ${n.squads}  ROLLING TANKS ${a.rolling.size} (SENT ${a.tanksSent})  CANNON ${a.cannonShots}`] : []),
       `SHOTS ${a.shots}  SHELLS/ROCKETS ${this.s.projectiles.fired} HIT ${this.s.projectiles.hits} IN AIR ${this.s.projectiles.inFlight}  HP LOST ${f1(a.hpLost)}`,
     ];
   }

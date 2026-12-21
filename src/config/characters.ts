@@ -204,6 +204,8 @@ export interface CharacterDef {
    * mood (a random one each time); a missing mood shows `face`.
    */
   reactions?: Partial<Record<ReactionMood, string | string[]>>;
+  /** The select screen's portrait: a random one of these ('face' = `face`, a mood = her faces for it). Default: gloat and happy. */
+  selectFaces?: ('face' | ReactionMood)[];
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
   /** Apartment Squish: her own pointing hand + fingertip (else the shared `sprites/hands/` pair). */
@@ -487,6 +489,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       happy: 'sprites/monika/faces/laugh.png',
       angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png'],
     },
+    // laughing (face.png) or smiling (grin.png)
+    selectFaces: ['face', 'gloat'],
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },

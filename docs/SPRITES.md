@@ -93,7 +93,8 @@ civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and vi
 ### Army (procedural for now, no PNG yet)
 Painters in `src/assets/art/army.ts`: `tank` (48x24: `drive0`, `drive1`, `flat`, `crumpled`, then the turret gun `gun0`..`gun4`
 at 0/10/20/30/40° up, pivot (27,6), drawn over the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
-broken) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
+broken), `apc` (48x24: `drive0`, `drive1`, `fire0`, `fire1` (the auto-cannon's flash), `flat`, `crumpled`; muzzle at
+`APC_GUN` (44,5) facing right) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
 `art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
 
 ## People: `public/sprites/people/`

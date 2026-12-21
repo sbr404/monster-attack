@@ -104,6 +104,42 @@ export const ArmyTuning = {
   fortHits: { sandbags: 2, gabion: 3 } as Record<'sandbags' | 'gabion', number>,
 } as const;
 
+/** Army waves (levels with an `army` / `tank` force), by the wanted level: APCs from `apcFrom`, rolling tanks at ALL OUT. */
+export const ArmyWaveTuning = {
+  apcFrom: 3,
+  /** APCs per wave (-1 = endless) and at once, for wanted apcFrom.. 4. */
+  apcTotal: [2, -1],
+  apcAtOnce: [1, 2],
+  /** Seconds before a wave's first APC, and between APCs. */
+  apcDelay: 5,
+  apcEvery: 8,
+  apcSpeed: 80,
+  /** Soldiers out of an APC (the first `rockets` carry rockets), and aboard (driver and gunner: shaken out into her mouth). */
+  squad: 5,
+  rockets: 1,
+  apcStay: 2,
+  /** Parks this far from her (random in the range); drives after her once she's `regroup` px away (tanks too). */
+  apcStopAt: [140, 190] as [number, number],
+  regroup: 280,
+  /** The auto-cannon: like the riot turret, heavier. */
+  cannonRange: 240,
+  cannonEvery: [1.4, 2.4] as [number, number],
+  cannonBurst: 4,
+  cannonGap: 0.14,
+  cannonHitChance: 0.4,
+  cannonDamage: 1.6,
+  /** Squad soldiers keep this far from her, both sides, running at `runSpeed`. */
+  range: [60, 130] as [number, number],
+  runSpeed: 44,
+  /** ALL OUT: tanks rolling in (-1 = endless), at once, delays, speed and where they park. */
+  tankTotal: -1,
+  tankAtOnce: 2,
+  tankDelay: 6,
+  tankEvery: 12,
+  tankSpeed: 45,
+  tankStopAt: [110, 170] as [number, number],
+} as const;
+
 /** Damage left on the street (`systems/StreetDamage`): most marks kept, least distance (px) between two of a kind. */
 /** Tutorial popups (level 1): seconds before an ignored step goes away, the tick's stay, the slide. */
 export const TutorialTuning = {

@@ -7,7 +7,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import { facePanel } from '../systems/FacePanel';
 import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
-import { reactionFace } from '../systems/Reactions';
+import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
 
 /** The info panel on the right. */
@@ -108,7 +108,7 @@ export class SelectScene extends Phaser.Scene {
     keep(this.add.image(x + w / 2, y + 3, makeLabel(this, def.name, 22.2, def.nameColor, BAND_FONT)).setOrigin(0.5, 0));
 
     // her face, framed (a random one of her faces)
-    const key = reactionFace(this.textures, def, 'happy');
+    const key = selectFace(this.textures, def);
     if (key) {
       const { box, W } = facePanel(this, key, 'happy');
       box.setPosition(x + 6 + W / 2, y + 22 + W / 2);

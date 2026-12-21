@@ -1,8 +1,8 @@
 import type * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { ARMY_VARIANT } from '../assets/art/civilian';
-import { ArmyTuning as T, GROUND_Y, PoliceTuning, Score } from '../config/game';
-import type { ArmyLine } from '../config/levels';
+import { ArmyTuning as T, ArmyWaveTuning as W, GROUND_Y, PoliceTuning, Score, World } from '../config/game';
+import type { ArmyLine, ForceSpec } from '../config/levels';
 import type { Civilian } from '../entities/Civilian';
 import type { Monster } from '../entities/Monster';
 import { Vehicle } from '../entities/Vehicle';
@@ -21,6 +21,8 @@ const pick = <X>(a: readonly X[]): X => a[(Math.random() * a.length) | 0];
 
 const OPEN_FIRE = ['OPEN FIRE!', 'HOLD THE LINE!', 'FIRE AT WILL!', 'ENGAGE!'];
 const SHOUTS = ['INCOMING!', 'HOLD!', 'RELOADING!', 'AIM FOR THE KNEES!', 'SHE\'S HUGE!', 'STEADY!', 'FIRE!'];
+const DEPLOY = ['DISMOUNT!', 'GO GO GO!', 'FAN OUT!', 'CONTACT!', 'SQUAD, MOVE!'];
+const ROLL = ['ARMOUR INBOUND!', 'TANKS!', 'HEAVY ARMOUR!', 'ROLL OUT!'];
 const BREAKS = ['RETREAT!', 'FALL BACK!', 'MEDIC!', 'I WANT MY MOM!', 'NOT IN MY CONTRACT!', 'RUN!'];
 
 interface Line {
@@ -36,7 +38,8 @@ interface Line {
 }
 
 interface Soldier {
-  line: Line;
+  /** Their defense line; none for a squad out of an APC (they move, flanking her like SWAT). */
+  line: Line | null;
   role: 'rifle' | 'rocket';
 }
 
@@ -47,6 +50,10 @@ interface Soldier {
  * ground and opens fire once she's within `ArmyTuning.lineRange`; it's broken when its tanks are wrecked (or carried
  * off) and its soldiers are dead or have fled. Soldiers are civilians (mode 'cop'), so every way of killing tinies works
  * on them; enough kills near them and they break and run. Nobody fires outside free play.
+ * Waves (levels with an `army` / `tank` force, `ArmyWaveTuning`), by the police's wanted level (registry `wanted`): from
+ * wanted 3 APCs (`Vehicle` model 'apc', armoured like the riot van) drive up, unload a squad (rifles and a rocket or two)
+ * that flank her, and fire the auto-cannon while the gunner's aboard; ALL OUT (4) also rolls tanks in from the screen's
+ * edges, which park in range and shell her, and drive after her when she gets away.
  */
 export class ArmySystem {
   readonly lines: Line[] = [];
@@ -55,9 +62,22 @@ export class ArmySystem {
   /** (read by the dev HUD) */
   shots = 0;
   hpLost = 0;
+  /** Waves on this street; APCs and rolling tanks out, and sent at this wanted level. */
+  readonly waves: boolean;
+  readonly apcs = new Set<Vehicle>();
+  readonly rolling = new Set<Vehicle>();
+  apcSent = 0;
+  tanksSent = 0;
+  cannonShots = 0;
+  private wanted = 0;
+  private apcIn = 0;
+  private tankIn = 0;
+  private nextSide = 1;
 
   constructor(
     private registry: Phaser.Data.DataManager,
+    private camera: Phaser.Cameras.Scene2D.Camera,
+    forces: readonly ForceSpec[],
     defs: readonly ArmyLine[],
     private crowd: CrowdSystem,
     private traffic: TrafficSystem,
@@ -68,6 +88,7 @@ export class ArmySystem {
     private projectiles: Projectiles,
     private events: GameEvents,
   ) {
+    this.waves = forces.some((f) => f.kind === 'army' || f.kind === 'tank');
     for (const d of defs) this.lines.push(this.build(d));
     events.onT('kill', (n) => {
       for (const [c] of this.soldiers) if (c.armed && Math.abs(c.x - this.monster.x) < PoliceTuning.fearRadius + 40) c.fear += n;
@@ -75,15 +96,16 @@ export class ArmySystem {
   }
 
   /** Soldiers still armed, tanks still working (dev HUD). */
-  get counts(): { lines: number; soldiers: number; tanks: number } {
+  get counts(): { lines: number; soldiers: number; tanks: number; squads: number } {
     let soldiers = 0;
     let tanks = 0;
+    const squads = [...this.soldiers].filter(([c, s]) => !s.line && c.armed).length;
     for (const l of this.lines) {
       if (l.broken) continue;
       soldiers += [...l.soldiers].filter((c) => c.armed).length;
       tanks += l.tanks.filter((v) => v.mode === 'drive').length;
     }
-    return { lines: this.lines.filter((l) => !l.broken).length, soldiers, tanks };
+    return { lines: this.lines.filter((l) => !l.broken).length, soldiers, tanks, squads };
   }
 
   private build(d: ArmyLine): Line {
@@ -134,6 +156,170 @@ export class ArmySystem {
       const troopsLeft = [...line.soldiers].some((c) => c.armed);
       if (!tanksLeft && !troopsLeft) this.breakLine(line);
     }
+    if (this.waves) this.updateWaves(dt, active);
+  }
+
+  // ------------------------------------------------------------ waves
+
+  private updateWaves(dt: number, active: boolean) {
+    const wanted = (this.registry.get('wanted') as number | null) ?? 0;
+    if (wanted !== this.wanted) {
+      // a new wanted level: a fresh wave
+      if (wanted >= W.apcFrom && wanted > this.wanted) this.apcSent = 0, this.apcIn = W.apcDelay;
+      if (wanted >= 4 && this.wanted < 4) this.tanksSent = 0, this.tankIn = W.tankDelay;
+      this.wanted = wanted;
+    }
+    for (const v of this.apcs) if (v.mode !== 'drive' || !v.active) this.apcs.delete(v);
+    for (const v of this.rolling) if (v.mode !== 'drive' || !v.active) this.rolling.delete(v);
+    for (const v of this.apcs) this.apc(v, dt, active);
+    for (const v of this.rolling) this.roll(v, dt, active);
+    for (const [c, s] of this.soldiers) {
+      if (s.line) continue;
+      if (c.mode === 'dead' || !c.active) this.soldiers.delete(c);
+      else if (c.armed) this.squadDuty(c, dt, active);
+    }
+    if (!active) return;
+    const k = wanted - W.apcFrom;
+    if (k >= 0) {
+      this.apcIn -= dt;
+      const total = W.apcTotal[k];
+      if (this.apcIn <= 0 && (total < 0 || this.apcSent < total) && this.apcs.size < W.apcAtOnce[k]) {
+        this.apcIn = W.apcEvery;
+        if (this.send('apc')) this.apcSent++;
+      }
+    }
+    if (wanted >= 4) {
+      this.tankIn -= dt;
+      if (this.tankIn <= 0 && (W.tankTotal < 0 || this.tanksSent < W.tankTotal) && this.rolling.size < W.tankAtOnce) {
+        this.tankIn = W.tankEvery;
+        if (this.send('tank')) this.tanksSent++;
+      }
+    }
+  }
+
+  /** In from whichever edge of the screen is further along the street (like the police). */
+  private send(model: 'apc' | 'tank'): boolean {
+    const view = this.camera.worldView;
+    const mx = this.monster.x;
+    let left = Math.random() < 0.5;
+    if (view.x - 40 < World.trafficFrom + 20 || view.x < 60) left = false;
+    if (view.right + 40 > World.width - 60) left = true;
+    const x = left ? view.x - 40 : view.right + 40;
+    if (x < 20 || x > World.width - 20) return false;
+    const v = this.traffic.spawn(model, x, mx > x ? 1 : -1);
+    v.reacted = true;
+    v.setFlipX(v.dir < 0);
+    v.crewVariant = ARMY_VARIANT;
+    v.fireIn = rand(1, 2);
+    if (model === 'apc') {
+      v.speed = W.apcSpeed;
+      v.passengers = W.squad + W.apcStay;
+      this.apcs.add(v);
+    } else {
+      v.speed = W.tankSpeed;
+      v.passengers = T.tankCrew;
+      v.deployed = true;
+      this.rolling.add(v);
+      announce(this.registry, pick(ROLL), 0.8, true);
+    }
+    this.fx.sfx?.play('rumble', { x: Math.max(view.x, Math.min(view.right, x)) });
+    return true;
+  }
+
+  /** Drive after her; park within `stop` (random in the range); off again once she's `regroup` px away. */
+  private chase(v: Vehicle, speed: number, stop: readonly [number, number], active: boolean): boolean {
+    const dx = this.monster.x - v.x;
+    const d = Math.abs(dx);
+    if (v.speed > 0) {
+      if (Math.sign(dx) !== v.dir && d > 30) {
+        v.dir = Math.sign(dx) || 1;
+        v.setFlipX(v.dir < 0);
+      }
+      if (active && d < rand(stop[0], stop[1])) {
+        v.speed = 0;
+        v.body.setVelocityX(0);
+        return true;
+      }
+    } else if (active && d > W.regroup) {
+      v.speed = speed;
+      v.dir = Math.sign(dx) || 1;
+      v.setFlipX(v.dir < 0);
+    }
+    return false;
+  }
+
+  /** An APC: pull up, drop the ramp, the squad piles out; the auto-cannon fires while the gunner's aboard. */
+  private apc(v: Vehicle, dt: number, active: boolean) {
+    if (this.chase(v, W.apcSpeed, W.apcStopAt, active)) {
+      this.popups.squeal('SCREECH!', v.x, v.y - 18);
+      if (!v.deployed) this.unload(v);
+    }
+    const dx = this.monster.x - v.x;
+    if (v.speed > 0 || v.passengers <= 0 || !active || Math.abs(dx) > W.cannonRange) return;
+    v.fireIn -= dt;
+    if (v.fireIn > 0) return;
+    if (v.burst <= 0) v.burst = W.cannonBurst;
+    v.burst--;
+    v.fireIn = v.burst > 0 ? W.cannonGap : rand(W.cannonEvery[0], W.cannonEvery[1]);
+    v.setFlipX(dx < 0);
+    v.flash = 0.06;
+    const g = v.cannon();
+    const b = this.monster.body;
+    const tx = b.x + b.width * rand(0.25, 0.75);
+    const ty = b.y + b.height * rand(0.15, 0.7);
+    this.fx.gunshot(g.x, g.y, tx, ty, 'turret');
+    this.fx.sparks(g.x, g.y, 2);
+    this.cannonShots++;
+    this.shots++;
+    if (Math.random() < W.cannonHitChance) {
+      const before = this.monster.hp;
+      this.monster.sting(W.cannonDamage, tx, ty);
+      this.fx.sparks(tx, ty, 3);
+      this.hpLost += before - this.monster.hp;
+    }
+  }
+
+  private unload(v: Vehicle) {
+    v.deployed = true;
+    const n = Math.max(0, v.passengers - W.apcStay);
+    v.passengers -= n;
+    for (let i = 0; i < n; i++) {
+      const c = this.crowd.spawn(v.x + (i - (n - 1) / 2) * 6, GROUND_Y, ARMY_VARIANT);
+      c.mode = 'cop';
+      c.armed = true;
+      c.side = this.nextSide;
+      this.nextSide = -this.nextSide;
+      c.fireIn = 0.6 + i * 0.35;
+      c.post = rand(W.range[0], W.range[1]);
+      this.soldiers.set(c, { line: null, role: i < W.rockets ? 'rocket' : 'rifle' });
+    }
+    this.popups.squeal(pick(DEPLOY), v.x, v.y - 28);
+  }
+
+  /** A rolling tank: in, park in range, shell her. */
+  private roll(v: Vehicle, dt: number, active: boolean) {
+    this.chase(v, W.tankSpeed, W.tankStopAt, active);
+    this.gunner(v, dt, active && v.speed === 0);
+  }
+
+  /** A squad soldier: hold a spot on their side of her (like SWAT), fire standing. */
+  private squadDuty(c: Civilian, dt: number, active: boolean) {
+    c.fear = Math.max(0, c.fear - PoliceTuning.fearDecay * dt);
+    if (c.fear >= T.panicKills) return this.flee(c);
+    if (c.mode !== 'cop') return;
+    const m = this.monster;
+    if (m.x + c.side * c.post < 10 || m.x + c.side * c.post > World.width - 10) c.side = -c.side;
+    const spot = m.x + c.side * c.post;
+    let vx = 0;
+    if (active && Math.abs(spot - c.x) > 10) vx = Math.sign(spot - c.x) * W.runSpeed;
+    if ((c.x < 6 && vx < 0) || (c.x > World.width - 6 && vx > 0)) vx = 0;
+    if (vx && c.burst <= 0) {
+      c.body.setVelocityX(vx);
+      c.setAnim('walk');
+      c.setFlipX(vx < 0);
+      return;
+    }
+    this.duty(c, dt, active);
   }
 
   private engage(line: Line) {
@@ -158,8 +344,10 @@ export class ArmySystem {
   /** A soldier: holds their spot, faces her, fires (rifle bursts or a rocket); too many deaths nearby and they run. */
   private duty(c: Civilian, dt: number, firing: boolean) {
     const s = this.soldiers.get(c)!;
-    c.fear = Math.max(0, c.fear - PoliceTuning.fearDecay * dt);
-    if (c.fear >= T.panicKills) return this.flee(c);
+    if (s.line) {
+      c.fear = Math.max(0, c.fear - PoliceTuning.fearDecay * dt);
+      if (c.fear >= T.panicKills) return this.flee(c);
+    }
     if (c.mode !== 'cop') return; // held, thrown, falling: not now
     const m = this.monster;
     const face = Math.sign(m.x - c.x) || 1;

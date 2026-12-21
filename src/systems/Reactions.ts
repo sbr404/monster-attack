@@ -27,6 +27,14 @@ export function reactionFace(textures: Phaser.Textures.TextureManager, def: Char
   return textures.exists(`face_${def.id}`) ? `face_${def.id}` : null;
 }
 
+/** The select screen's portrait: a random one of `CharacterDef.selectFaces`, else as `reactionFace`. */
+export function selectFace(textures: Phaser.Textures.TextureManager, def: CharacterDef): string | null {
+  const keys = (def.selectFaces ?? []).flatMap((m) =>
+    m === 'face' ? [`face_${def.id}`] : [def.reactions?.[m] ?? []].flat().map((_, n) => `react_${def.id}_${m}_${n}`),
+  ).filter((k) => textures.exists(k));
+  return keys.length ? keys[(Math.random() * keys.length) | 0] : reactionFace(textures, def, 'happy');
+}
+
 /** A face that stays up (registry `portrait`, e.g. El Train's corner): framed like a reaction shot. */
 export interface PortraitShot {
   key: string;

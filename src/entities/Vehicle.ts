@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
 import { RIOT_FRAMES, SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
-import { TANK_GUN, tankMuzzle } from '../assets/art/army';
+import { APC_GUN, TANK_GUN, tankMuzzle } from '../assets/art/army';
 import { STATUE_LOOSE } from '../assets/art/centerpiece';
 import { SWAT_VARIANT } from '../assets/art/civilian';
 import { Depth } from '../config/game';
@@ -59,6 +59,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   readonly isRiot: boolean;
   /** An army tank (`systems/ArmySystem`): armoured like the van, heavier, a gun that aims at her. */
   readonly isTank: boolean;
+  /** An army APC (`systems/ArmySystem`, wanted 3+): armoured like the van, an auto-cannon, a squad of soldiers inside. */
+  readonly isApc: boolean;
   /** A level's statue, ripped off (or knocked off) its plinth: held, squeezed and thrown like a car; it ends up a heap. */
   readonly isStatue: boolean;
   /** Walking, punches and squeezes only CLANG; stomps dent it (riot vans, tanks). */
@@ -104,10 +106,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const isTank = model === 'tank';
     const isPolice = model === 'police' || isRiot;
     const isStatue = model === 'statue';
-    super(scene, x, y, isBus ? 'bus' : isRiot ? 'riot' : isTank ? 'tank' : isPolice ? 'police' : isStatue ? 'centerpiece' : treat ?? 'vehicles', 0);
+    const isApc = model === 'apc';
+    super(scene, x, y, isBus ? 'bus' : isRiot ? 'riot' : isTank ? 'tank' : isApc ? 'apc' : isPolice ? 'police' : isStatue ? 'centerpiece' : treat ?? 'vehicles', 0);
     this.isTank = isTank;
     this.isStatue = isStatue;
-    this.armored = isRiot || isTank;
+    this.isApc = isApc;
+    this.armored = isRiot || isTank || isApc;
     this.treat = treat;
     this.isPolice = isPolice;
     this.isRiot = isRiot;
@@ -115,16 +119,16 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.isBus = isBus;
     this.isCart = isCart;
     this.dir = dir;
-    this.passengers = isBus ? Phaser.Math.Between(100, 140) : isCart || isTank || isStatue ? 0 : Phaser.Math.Between(1, 4);
+    this.passengers = isBus ? Phaser.Math.Between(100, 140) : isCart || isTank || isStatue || isApc ? 0 : Phaser.Math.Between(1, 4);
     this.busTotal = isBus ? this.passengers : 0;
     this.speed = isBus ? 32 : isCart || isStatue ? 0 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setDepth(isRiot || isTank ? Depth.vans : Depth.vehicles);
-    const fh = isStatue ? 64 : isBus || isCart || isRiot || isTank ? 24 : 16;
-    const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : isTank ? 40 : isStatue ? 16 : model === 'compact' ? 20 : 24;
-    const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : isTank ? 13 : isStatue ? 30 : 9;
-    const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : isTank || isStatue ? 48 : model === 'hotdog' ? 36 : 32;
+    this.setOrigin(0.5, 1).setDepth(isRiot || isTank || isApc ? Depth.vans : Depth.vehicles);
+    const fh = isStatue ? 64 : isBus || isCart || isRiot || isTank || isApc ? 24 : 16;
+    const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : isTank || isApc ? 40 : isStatue ? 16 : model === 'compact' ? 20 : 24;
+    const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : isTank ? 13 : isApc ? 12 : isStatue ? 30 : 9;
+    const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : isTank || isStatue || isApc ? 48 : model === 'hotdog' ? 36 : 32;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
     this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
     this.body.setCollideWorldBounds(true);
@@ -150,6 +154,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const m = tankMuzzle(this.gunFrame);
     const dx = m.x - 24;
     return { x: this.x + (this.flipX ? -dx : dx), y: this.y - 24 + m.y };
+  }
+
+  /** APC: the auto-cannon's muzzle in world space. */
+  cannon(): { x: number; y: number } {
+    const dx = APC_GUN.x - 24;
+    return { x: this.x + (this.flipX ? -dx : dx), y: this.y - 24 + APC_GUN.y };
   }
 
   /** Tank: the gun's elevation (degrees) per frame. */
@@ -231,7 +241,8 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       this.setFrame(Assets.frame('centerpiece', heap ? 'statue_1' : 'statueLoose'));
       if (state === 'crumpled' && !heap) this.setCrop(0, 0, 48, STATUE_LOOSE.waist + 2);
       else this.setCrop();
-    } else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') ? state : state === 'fire0' || state === 'fire1' ? 'drive0' : state));
+    } else if (this.isApc) this.setFrame(Assets.frame('apc', state));
+    else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') ? state : state === 'fire0' || state === 'fire1' ? 'drive0' : state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');
@@ -252,6 +263,13 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       return;
     }
     if (this.isStatue) return;
+    if (this.isApc) {
+      // wheels turn while it moves; the cannon flashes when it fires
+      this.wheelTime += dt * Math.abs(this.body.velocity.x) * 0.15;
+      this.flash -= dt;
+      this.setFrameName(`${this.flash > 0 ? 'fire' : 'drive'}${Math.floor(this.wheelTime) % 2}`);
+      return;
+    }
     if (this.isTank) {
       // the tracks roll only while it moves
       this.wheelTime += dt * Math.abs(this.body.velocity.x) * 0.15;

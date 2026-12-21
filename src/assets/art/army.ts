@@ -57,6 +57,48 @@ export function drawTank(pen: Pen, frame: string) {
   pen.outline(P.ink);
 }
 
+/**
+ * The APC (`apc` sheet, 48x24 cells, faces RIGHT, wheels on y 17-22): an eight-wheeled troop carrier with an
+ * auto-cannon on top. `fire0` / `fire1` are `drive0` / `drive1` with the muzzle flash at `APC_GUN`.
+ */
+export const APC_FRAMES = ['drive0', 'drive1', 'fire0', 'fire1', 'flat', 'crumpled'] as const;
+export const APC_GUN = { x: 44, y: 5 } as const;
+
+export function drawApc(pen: Pen, frame: string) {
+  if (frame === 'flat') {
+    pen.rect(2, 18, 44, 3, P.monsterDark).hline(2, 21, 44, P.ink).rect(16, 16, 14, 2, P.monster);
+    for (let k = 0; k < 4; k++) pen.px(7 + k * 11, 20, P.gray);
+    pen.outline(P.ink);
+    pen.px(10, 22, P.blood).px(30, 22, P.bloodLight);
+    return;
+  }
+  if (frame === 'crumpled') {
+    pen.ellipse(24, 14, 13, 7, P.monsterDark).ellipse(21, 11, 7, 3, P.monster);
+    pen.line(27, 9, 37, 6, P.slate, 1);
+    pen.ellipse(15, 19, 2, 2, P.ink).ellipse(31, 19, 2, 2, P.ink).px(22, 13, P.steel);
+    pen.outline(P.ink);
+    return;
+  }
+  const odd = frame.endsWith('1');
+  // hull: a long slab, sloped nose (right) and a hatch at the back
+  pen.rect(3, 9, 40, 9, P.monsterDark).hline(4, 8, 36, P.monster).hline(4, 10, 36, P.monster);
+  pen.line(40, 8, 45, 13, P.monsterDark, 2).px(44, 14, P.monsterDark).vline(45, 13, 4, P.monsterDark);
+  pen.rect(6, 11, 4, 4, P.slate).px(7, 12, P.steel); // the troop hatch
+  for (let x = 14; x < 36; x += 6) pen.rect(x, 11, 3, 2, P.ink).px(x, 11, P.glass); // vision slits
+  pen.hline(4, 17, 40, P.ink);
+  // the auto-cannon turret
+  pen.rect(20, 4, 10, 4, P.monster).hline(21, 3, 8, P.monsterLight).hline(29, 5, 15, P.slate).px(44, 5, P.ink);
+  pen.vline(22, 0, 3, P.steel);
+  // eight wheels (four a side, the far ones darker)
+  for (let k = 0; k < 4; k++) {
+    const x = 8 + k * 10.5;
+    pen.ellipse(x, 19, 2.8, 2.8, P.ink).px(Math.round(x), 19, P.gray);
+    pen.px(Math.round(x) + (odd ? 1 : -1), odd ? 18 : 20, P.steel);
+  }
+  pen.outline(P.ink);
+  if (frame.startsWith('fire')) pen.rect(45, 4, 2, 3, P.yellow).px(47, 5, P.orange).px(46, 3, P.white);
+}
+
 /** Fortifications (`fort` sheet, 16x16 cells, standing on the bottom edge, centred): intact, battered, broken. */
 export const FORT_FRAMES = ['sandbags_0', 'sandbags_1', 'sandbags_2', 'gabion_0', 'gabion_1', 'gabion_2'] as const;
 export type FortKind = 'sandbags' | 'gabion';

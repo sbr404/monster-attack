@@ -236,7 +236,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
   broken: low punch or stomp), sandbags, riflemen and rocket troops (`civ7`) and tanks lobbing shells (`systems/ArmySystem`,
   `systems/Projectiles`; misses blow up the street, buildings and tinies). Tanks: stomps by power, heavy to carry and throw,
   E shakes the crew out; a tank going up explodes. Clearing a line: LINE BROKEN! (`ArmyTuning`)
-- [ ] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT; tune level 4
+- [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
+- [ ] army: tune level 4 in play (lines, waves, damage); APC / tank sprites
 - [ ] army: playtest and tune `ArmyTuning`; real art (tank, fortifications, shells / rockets, soldier row `civ7`)
 - [ ] barricades (gabions, sandbags): bigger, more visible and recognizable, with their damage stages readable (user will
   make the sprites; then resize `SIZE` in `PropSystem` / the `fort` sheet cells to match)

@@ -241,7 +241,7 @@ export class GameScene extends Phaser.Scene {
 
     this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () => this.cityDestroyed());
     this.projectiles = new Projectiles(this, fx, popups, this.camFx, events, this.monster, this.crowd, this.traffic, this.props, this.destruction, street);
-    this.army = new ArmySystem(this.registry, this.def.armyLines ?? [], this.crowd, this.traffic, this.props, this.monster, fx, popups, this.projectiles, events);
+    this.army = new ArmySystem(this.registry, this.cameras.main, this.def.forces, this.def.armyLines ?? [], this.crowd, this.traffic, this.props, this.monster, fx, popups, this.projectiles, events);
     this.dev = new DevHud({
       scene: this,
       def: this.def,

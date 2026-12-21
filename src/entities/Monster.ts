@@ -1948,8 +1948,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
     // the lowest storeys of the building next to her foot cave in...
     const reach = squishR * StompTuning.widthMul;
-    // (street props go over, and a set piece she's standing at takes a hit)
-    this.d.props.hitRange(f.x - reach, f.x + reach, f.x);
+    // (street props within the shock go over, barricades in front of her take a hit, and a set piece she's at too)
+    const propR = Math.max(reach, flingR);
+    this.d.props.hitRange(f.x - propR, f.x + propR, f.x);
     this.d.destruction.hitRect(f.x - reach, GROUND_Y - StompTuning.height * k, reach * 2, StompTuning.height * k, StompTuning.damage * this.def.tuning.stompMul, 0);
     // ...and a flimsy suburb house doesn't survive many of these
     for (const bld of this.d.destruction.buildings) {

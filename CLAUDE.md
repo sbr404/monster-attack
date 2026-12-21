@@ -60,7 +60,7 @@ src/
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
   `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
-  under the info panel). Title → Select (`SelectScene`: the line-up, her framed face with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1), stat stars and bio; the pick is
+  under the info panel). Title → Select (`SelectScene`: the line-up, her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
@@ -235,7 +235,11 @@ src/
   A line engages when she's within `lineRange` and breaks (LINE BROKEN!, event `lineBroken`) when no tank or armed soldier is
   left. Shells and rockets (`Projectiles.fire`) explode on her, the street, or a building past her (`fx.explosion`). Tanks:
   `tankStomps` by power, slow to carry and a short heavy throw, E shakes the crew out; going up they explode (`tankDown`).
-  Fortifications are staged props (`fortHits` per stage). APC waves and rolling tanks come in pass 2 (TODO).
+  Fortifications are staged props (`fortHits` per stage; stomps reach them within the shock radius).
+  Waves (pass 2, levels with an `army` / `tank` force, `ArmyWaveTuning`), by the wanted level: from 3, APCs (`Vehicle` model 'apc',
+  `isApc`, sheet `apc`, armoured like the riot van: `vanStomps`, E shakes out the crew) pull up, unload a squad (rifles, a rocket)
+  that flanks her like SWAT, and fire the auto-cannon while the gunner's aboard; at ALL OUT tanks roll in from the screen's
+  edges, park in range and shell her. Wrecked APCs explode like tanks.
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,
