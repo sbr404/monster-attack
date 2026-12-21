@@ -38,6 +38,10 @@ export interface GameEventMap {
   flood: [x: number];
   /** The stadium's gate burst at x: the fans pour out (`systems/Stampede`). */
   stampede: [x: number];
+  /** A tank was wrecked at x (`systems/ArmySystem`). */
+  tankDown: [x: number];
+  /** An army defense line was broken at x. */
+  lineBroken: [x: number];
   /** Monster HP changed. */
   hp: [hp: number, max: number];
 }

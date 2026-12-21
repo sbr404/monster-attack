@@ -2,6 +2,8 @@ import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
 import { RIOT_FRAMES, SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
+import { TANK_GUN, tankMuzzle } from '../assets/art/army';
+import { SWAT_VARIANT } from '../assets/art/civilian';
 import { Depth } from '../config/game';
 import { Palette as P } from '../config/palette';
 
@@ -54,6 +56,17 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   deployed = false;
   /** A SWAT riot van: armoured (stomps only), a roof turret. */
   readonly isRiot: boolean;
+  /** An army tank (`systems/ArmySystem`): armoured like the van, heavier, a gun that aims at her. */
+  readonly isTank: boolean;
+  /** Walking, punches and squeezes only CLANG; stomps dent it (riot vans, tanks). */
+  readonly armored: boolean;
+  /** The look of whoever is aboard (shaken out into her mouth). */
+  crewVariant = SWAT_VARIANT;
+  /** Tank: the gun's elevation frame (0..4), aimed at her by the army. */
+  gunFrame = 0;
+  /** Tank: its ammo has gone up (once). */
+  blown = false;
+  private gun: Phaser.GameObjects.Image | null = null;
   /** Riot van: stomps taken; the turret's next burst (s), shots left in it, muzzle flash (s). */
   hits = 0;
   fireIn = 0;
@@ -85,8 +98,11 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     const treat = model === 'hotdog' || model === 'icecream' ? model : null;
     const isCart = treat !== null;
     const isRiot = model === 'riot';
+    const isTank = model === 'tank';
     const isPolice = model === 'police' || isRiot;
-    super(scene, x, y, isBus ? 'bus' : isRiot ? 'riot' : isPolice ? 'police' : treat ?? 'vehicles', 0);
+    super(scene, x, y, isBus ? 'bus' : isRiot ? 'riot' : isTank ? 'tank' : isPolice ? 'police' : treat ?? 'vehicles', 0);
+    this.isTank = isTank;
+    this.armored = isRiot || isTank;
     this.treat = treat;
     this.isPolice = isPolice;
     this.isRiot = isRiot;
@@ -94,22 +110,45 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     this.isBus = isBus;
     this.isCart = isCart;
     this.dir = dir;
-    this.passengers = isBus ? Phaser.Math.Between(100, 140) : isCart ? 0 : Phaser.Math.Between(1, 4);
+    this.passengers = isBus ? Phaser.Math.Between(100, 140) : isCart || isTank ? 0 : Phaser.Math.Between(1, 4);
     this.busTotal = isBus ? this.passengers : 0;
     this.speed = isBus ? 32 : isCart ? 0 : Phaser.Math.Between(40, 70);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setOrigin(0.5, 1).setDepth(model === 'riot' ? Depth.vans : Depth.vehicles);
-    const fh = isBus || isCart || isRiot ? 24 : 16;
-    const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : model === 'compact' ? 20 : 24;
-    const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : 9;
-    const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : model === 'hotdog' ? 36 : 32;
+    this.setOrigin(0.5, 1).setDepth(isRiot || isTank ? Depth.vans : Depth.vehicles);
+    const fh = isBus || isCart || isRiot || isTank ? 24 : 16;
+    const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : isTank ? 40 : model === 'compact' ? 20 : 24;
+    const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : isTank ? 13 : 9;
+    const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : isTank ? 48 : model === 'hotdog' ? 36 : 32;
     // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
     this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
     this.body.setCollideWorldBounds(true);
     this.setFrameName('drive0');
     this.setFlipX(dir < 0);
+    if (isTank) {
+      this.gun = scene.add.image(x, y, 'tank', Assets.frame('tank', 'gun0')).setOrigin(0.5, 1);
+      this.once(Phaser.GameObjects.Events.DESTROY, () => this.gun?.destroy());
+    }
   }
+
+  /** Tank: the gun barrel rides on the hull (only while it's a working tank). */
+  override preUpdate(time: number, delta: number) {
+    super.preUpdate(time, delta);
+    if (!this.gun) return;
+    const on = this.mode === 'drive';
+    this.gun.setVisible(on && this.visible);
+    if (on) this.gun.setPosition(this.x, this.y).setFlipX(this.flipX).setDepth(this.depth + 0.01).setAlpha(this.alpha).setFrame(Assets.frame('tank', `gun${this.gunFrame}`));
+  }
+
+  /** Tank: the world position of the gun's muzzle. */
+  muzzle(): { x: number; y: number } {
+    const m = tankMuzzle(this.gunFrame);
+    const dx = m.x - 24;
+    return { x: this.x + (this.flipX ? -dx : dx), y: this.y - 24 + m.y };
+  }
+
+  /** Tank: the gun's elevation (degrees) per frame. */
+  static readonly gunAngles = TANK_GUN.angles;
 
   /** Police: the emergency lights' glow (red and blue, washed over the street around it). */
   private glow: Phaser.GameObjects.Image | null = null;
@@ -158,6 +197,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   get holdDrop(): number {
     if (this.wrung) return 13;
     if (this.bent) return 11;
+    if (this.isTank) return 8;
     return this.crumpled ? 6 : 8;
   }
 
@@ -179,6 +219,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     else if (this.treat) this.setFrame(Assets.frame(this.treat, state === 'drive1' ? 'drive0' : state));
     // facing left: its own painted frames (so the lettering reads), when riot.png has them
     else if (this.isRiot) this.setTexture(this.flipX && riotLeft(this.scene) ? RIOT_LEFT : 'riot', Assets.frame('riot', state));
+    else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') ? state : state === 'fire0' || state === 'fire1' ? 'drive0' : state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');
@@ -196,6 +237,12 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       this.flash -= dt;
       this.setFrameName(`${this.isRiot && this.flash > 0 ? 'fire' : 'drive'}${blue ? 1 : 0}`);
       this.flashLights(blue, Math.floor(this.wheelTime * 24) % 4 !== 3);
+      return;
+    }
+    if (this.isTank) {
+      // the tracks roll only while it moves
+      this.wheelTime += dt * Math.abs(this.body.velocity.x) * 0.15;
+      this.setFrameName(Math.floor(this.wheelTime) % 2 ? 'drive1' : 'drive0');
       return;
     }
     this.wheelTime += dt * Math.abs(this.body.velocity.x) * (this.treat ? 0.25 : 0.05);

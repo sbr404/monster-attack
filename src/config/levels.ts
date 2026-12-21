@@ -33,6 +33,14 @@ export interface ClutterSpec {
 
 /** Opposing forces (police so far: `systems/PoliceSystem`, in waves by wanted level; `max` is not used by the police). */
 export type ForceKind = 'police' | 'swat' | 'riot' | 'army' | 'tank';
+/** An army defense line: gabions and sandbags, soldiers dug in behind them, tanks at the back (layout in `ArmyTuning`). */
+export interface ArmyLine {
+  x: number;
+  tanks: number;
+  rifles: number;
+  rockets: number;
+}
+
 export interface ForceSpec {
   kind: ForceKind;
   /** Most of them on the street at once. */
@@ -108,6 +116,8 @@ export interface LevelDef {
   garages: number[];
   /** Apartment Squish (a finger hunt inside a flat) on the building nearest each x. */
   apartments: number[];
+  /** Army defense lines (`systems/ArmySystem`), always there: at x, with this many tanks, riflemen and rocket troops. */
+  armyLines?: ArmyLine[];
   /** Stadium Snack prototype: a temporary marker at these x (F starts it; the test level only for now). */
   snack?: number[];
   /** El Train stations (an elevated train stopped over the street) at each x: the finger squisher. */
@@ -681,6 +691,12 @@ export const LEVELS: LevelDef[] = [
     garages: [5188],
     apartments: [],
     eltrain: [2050, 4400],
+    // the army dug in: downtown, past the government quarter, the last stand before the stadium
+    armyLines: [
+      { x: 1500, tanks: 1, rifles: 4, rockets: 1 },
+      { x: 3300, tanks: 2, rifles: 5, rockets: 2 },
+      { x: 5420, tanks: 3, rifles: 6, rockets: 3 },
+    ],
     clutter: CITY_CLUTTER,
     hotdogs: 4,
     icecream: 0,
@@ -715,7 +731,7 @@ export const TEST_LEVEL: LevelDef = {
   tagline: 'EVERY MINI-GAME IN A ROW',
   blurb: '',
   backdrop: 'city',
-  width: 2000,
+  width: 2400,
   seed: 'test-street',
   zones: [
     // the Sky High Bar's low block, the Happy Food Corp. tower, the parking garage, the lab
@@ -734,6 +750,7 @@ export const TEST_LEVEL: LevelDef = {
   apartments: [1420],
   eltrain: [1700],
   snack: [150],
+  armyLines: [{ x: 2120, tanks: 2, rifles: 4, rockets: 2 }],
   clutter: CITY_CLUTTER,
   hotdogs: 1,
   icecream: 1,

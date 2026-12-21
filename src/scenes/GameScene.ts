@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { CameraTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
+import { ArmyTuning, CameraTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, SwatTuning, TutorialTuning, World } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -30,6 +30,8 @@ import { SubwayEntrance } from '../entities/SubwayEntrance';
 import { GooFlood } from '../systems/GooFlood';
 import { Stampede } from '../systems/Stampede';
 import { PoliceSystem } from '../systems/PoliceSystem';
+import { ArmySystem } from '../systems/ArmySystem';
+import { Projectiles } from '../systems/Projectiles';
 import { DevHud } from '../systems/DevHud';
 import { PropSystem } from '../systems/PropSystem';
 import { MiniGameRunner, type Interactable } from '../minigames/MiniGame';
@@ -53,6 +55,8 @@ export class GameScene extends Phaser.Scene {
   /** Level 4's finale: the fans pouring out of the stadium. */
   stampede: Stampede | null = null;
   police!: PoliceSystem;
+  army!: ArmySystem;
+  projectiles!: Projectiles;
   private dev!: DevHud;
   private destruction!: DestructionSystem;
   private fxLayer!: ParticleSystem;
@@ -167,7 +171,9 @@ export class GameScene extends Phaser.Scene {
     this.traffic = new TrafficSystem(this, fx, popups, this.camFx, this.hitStop, events, this.destruction, this.crowd);
     this.props = new PropSystem(this, fx, popups, this.camFx, events, this.crowd, this.traffic, this.destruction, this.def);
     // riot vans take more stomps the weaker she is
-    this.traffic.vanStomps = SwatTuning.vanStomps[getCharacter(this.registry.get('character')).stats.power - 1];
+    const power = getCharacter(this.registry.get('character')).stats.power - 1;
+    this.traffic.vanStomps = SwatTuning.vanStomps[power];
+    this.traffic.tankStomps = ArmyTuning.tankStomps[power];
 
     // the street takes a beating: craters under stomps, cracks where things come down
     const street = new StreetDamage(this);
@@ -234,6 +240,8 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.police = new PoliceSystem(this.registry, this.cameras.main, this.def.forces, this.crowd, this.traffic, this.monster, fx, popups, events, () => this.cityDestroyed());
+    this.projectiles = new Projectiles(this, fx, popups, this.camFx, events, this.monster, this.crowd, this.traffic, this.props, this.destruction, street);
+    this.army = new ArmySystem(this.registry, this.def.armyLines ?? [], this.crowd, this.traffic, this.props, this.monster, fx, popups, this.projectiles, events);
     this.dev = new DevHud({
       scene: this,
       def: this.def,
@@ -242,6 +250,8 @@ export class GameScene extends Phaser.Scene {
       crowd: this.crowd,
       traffic: this.traffic,
       police: this.police,
+      army: this.army,
+      projectiles: this.projectiles,
       props: this.props,
       combo: this.combo,
       street,
@@ -370,7 +380,10 @@ export class GameScene extends Phaser.Scene {
     this.updateEntrances(dt);
     this.crowd.update(dt, this.monster.x);
     this.traffic.update(dt, this.monster.x);
-    this.police.update(dt, !this.cutscene && !this.runner.active && !this.won && !this.monster.dead && !this.monster.locked);
+    const free = !this.cutscene && !this.runner.active && !this.won && !this.monster.dead && !this.monster.locked;
+    this.police.update(dt, free);
+    this.army.update(dt, free);
+    this.projectiles.update(dt);
     this.props.update(dt);
     for (const f of this.floods) f.update(dt);
     this.floods = this.floods.filter((f) => !f.done);

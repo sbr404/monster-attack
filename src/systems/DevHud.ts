@@ -17,6 +17,8 @@ import type { ComboSystem } from './ComboSystem';
 import type { CrowdSystem } from './CrowdSystem';
 import type { DestructionSystem } from './destruction/DestructionSystem';
 import type { ParticleSystem } from './particles/ParticleSystem';
+import type { ArmySystem } from './ArmySystem';
+import type { Projectiles } from './Projectiles';
 import type { PoliceSystem } from './PoliceSystem';
 import type { PropSystem } from './PropSystem';
 import type { StreetDamage } from './StreetDamage';
@@ -30,6 +32,8 @@ export interface DevHudSources {
   crowd: CrowdSystem;
   traffic: TrafficSystem;
   police: PoliceSystem;
+  army: ArmySystem;
+  projectiles: Projectiles;
   props: PropSystem;
   combo: ComboSystem;
   street: StreetDamage;
@@ -193,6 +197,20 @@ export class DevHud {
       `FEAR ${armed.map((c) => Math.round(c.fear)).join(' ') || '-'} /${PoliceTuning.panicKills}`,
       `SHOTS ${p.shotsFired} HIT ${p.shotsHit}  HP LOST ${f1(p.hpLost)}`,
       ...swatLines,
+      ...this.armyLines(),
+    ];
+  }
+
+  private armyLines(): string[] {
+    const a = this.s.army;
+    if (!a.lines.length) return [];
+    const n = a.counts;
+    const next = a.lines.find((l) => !l.broken);
+    return [
+      '== ARMY',
+      `LINES ${n.lines}/${a.lines.length} LEFT${next ? `  NEXT AT ${next.def.x} (${Math.round(next.def.x - this.s.monster.x)} PX)${next.engaged ? ' ENGAGED' : ''}` : ''}`,
+      `SOLDIERS ${n.soldiers}  TANKS ${n.tanks}  ARMOUR ${next ? next.tanks.map((v) => `${v.hits}/${this.s.traffic.tankStomps}`).join(' ') : '-'}`,
+      `SHOTS ${a.shots}  SHELLS/ROCKETS ${this.s.projectiles.fired} HIT ${this.s.projectiles.hits} IN AIR ${this.s.projectiles.inFlight}  HP LOST ${f1(a.hpLost)}`,
     ];
   }
 

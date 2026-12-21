@@ -217,7 +217,14 @@ src/
   only pushes them aside), the roof turret fires while anyone's aboard. Officers flank her on both sides (`side`) and fire bursts.
   The van is armoured: walking, landing, punches and squeezes only CLANG; F stomps (and slams) dent it, `traffic.vanStomps`
   of them (by her power) flatten it; E while holding it (action 'shake') drops the crew still aboard into her mouth; thrown, it
-  hits harder (`throwDamageMul`). The army will use the same wanted levels with other units (see TODO).
+  hits harder (`throwDamageMul`).
+  Army (pass 1, `systems/ArmySystem` + `systems/Projectiles`, `ArmyTuning`): `LevelDef.armyLines` place fixed defense lines
+  (gabion walls that block her until broken (`PropSystem.wall`; Mega / Giga smash through), sandbags, riflemen and rocket
+  troops (`ARMY_VARIANT`, civ7), tanks (`Vehicle` model 'tank', `isTank`, `armored`; turret `gun0..4` aims a ballistic lob)).
+  A line engages when she's within `lineRange` and breaks (LINE BROKEN!, event `lineBroken`) when no tank or armed soldier is
+  left. Shells and rockets (`Projectiles.fire`) explode on her, the street, or a building past her (`fx.explosion`). Tanks:
+  `tankStomps` by power, slow to carry and a short heavy throw, E shakes the crew out; going up they explode (`tankDown`).
+  Fortifications are staged props (`fortHits` per stage). APC waves and rolling tanks come in pass 2 (TODO).
 - Dev HUD (`systems/DevHud`, the period key cycles page 1 / page 2 / off, saved in localStorage; registry `devPage` / `devHud`,
   drawn green on dark panels by UIScene): page 1 the giant (position, size, HP, action, anim, flags), her attack values and
   stats, the building behind her (outlined in the world: tiles, HP, occupants, mini-game) and the police (heat, cruisers,

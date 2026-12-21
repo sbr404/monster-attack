@@ -16,9 +16,12 @@ export const COP_VARIANT = CIVILIAN_VARIANTS.length;
 /** SWAT officers (`civ${SWAT_VARIANT}`): black from helmet to boots, a visor, an assault rifle in the aim frames. */
 export const SWAT = { shirt: P.night, pants: P.ink, hair: P.slate, skin: P.skinMid, swat: true } as const;
 export const SWAT_VARIANT = COP_VARIANT + 1;
+/** Soldiers (`civ${ARMY_VARIANT}`, its own sheet with two more frames: `rocket0/1`, the launcher on the shoulder): olive, a helmet. */
+export const ARMY = { shirt: P.monsterDark, pants: P.monsterDark, hair: P.monster, skin: P.skinMid, army: true } as const;
+export const ARMY_VARIANT = SWAT_VARIANT + 1;
 /** Clothes colours of any variant (officers included). */
 export function civColors(variant: number): { shirt: number; pants: number; hair: number; skin: number } {
-  return variant === COP_VARIANT ? COP : variant === SWAT_VARIANT ? SWAT : CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
+  return variant === COP_VARIANT ? COP : variant === SWAT_VARIANT ? SWAT : variant === ARMY_VARIANT ? ARMY : CIVILIAN_VARIANTS[variant % CIVILIAN_VARIANTS.length];
 }
 
 export const CIVILIAN_FRAMES = [
@@ -35,8 +38,11 @@ export const CIVILIAN_FRAMES = [
   'headless',
 ] as const;
 
+/** The soldiers' sheet: every civilian frame, then the rocket launcher (`rocket0` aiming, `rocket1` firing). */
+export const ARMY_FRAMES = [...CIVILIAN_FRAMES, 'rocket0', 'rocket1'] as const;
+
 /** Frame is 8x12; figure faces RIGHT, feet on y=10. */
-export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants: number; hair: number; skin: number; cop?: boolean; swat?: boolean }) {
+export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants: number; hair: number; skin: number; cop?: boolean; swat?: boolean; army?: boolean }) {
   const { shirt, pants, hair, skin } = v;
   if (frame === 'flat') {
     // pancake: smear of clothes and a lot of red
@@ -51,6 +57,7 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
     pen.rect(3, y + 1, 3, 2, skin);
     pen.px(3, y + 1, hair);
     if (v.cop) pen.px(6, y, hair).px(4, y, P.yellow); // cap peak and badge
+    if (v.army) pen.hline(2, y, 5, hair).px(3, y, P.monsterLight); // a round helmet, a glint
     if (v.swat) {
       // a round helmet over the ears, a dark visor
       pen.hline(2, y, 5, hair).px(2, y + 1, hair).px(3, y, P.gray);
@@ -112,7 +119,7 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
       head(1);
       pen.rect(3, 4, 3, 3, shirt);
       pen.vline(3, 7, 3, pants).vline(5, 7, 3, pants);
-      if (v.swat) {
+      if (v.swat || v.army) {
         // assault rifle shouldered: stock at the chest, barrel out past the hands
         pen.hline(4, 4, 4, P.steel).px(5, 5, P.steel).px(6, 4, skin);
         if (frame === 'aim1') pen.px(7, 3, P.yellow).px(7, 5, P.orange);
@@ -120,6 +127,16 @@ export function drawCivilian(pen: Pen, frame: string, v: { shirt: number; pants:
         pen.hline(5, 4, 2, shirt).px(7, 4, skin).px(7, 3, P.steel);
         if (frame === 'aim1') pen.px(7, 2, P.yellow);
       }
+      break;
+    }
+    case 'rocket0':
+    case 'rocket1': {
+      // kneeling, the launcher tube on the shoulder (a back blast when it fires)
+      head(3);
+      pen.rect(3, 6, 3, 2, shirt);
+      pen.hline(2, 8, 4, pants).px(5, 9, pants).px(2, 9, pants);
+      pen.hline(0, 5, 8, P.monsterDark).hline(1, 4, 6, P.steel).px(7, 4, P.ink);
+      if (frame === 'rocket1') pen.px(0, 4, P.yellow).px(0, 6, P.orange).px(1, 3, P.silver);
       break;
     }
     case 'headless': {

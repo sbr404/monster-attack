@@ -54,6 +54,7 @@ export class Reactions {
     events.onT('minigame', (won) => this.show(won ? 'gloat' : 'angry', true));
     events.onT('leveled', () => this.show('gloat'));
     events.onT('busted', () => this.show('happy'));
+    events.onT('lineBroken', () => this.show('gloat', true));
     events.onT('combo', (tier, tiers) => tier >= T.comboFrom && this.show(tier >= tiers - 1 ? 'gloat' : 'happy'));
     events.onT('hurt', (n) => n >= T.hurt && this.show('angry'));
     events.onT('kill', (n, eaten) => {

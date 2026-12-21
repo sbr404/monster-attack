@@ -90,6 +90,12 @@ The SWAT riot van, black and armoured with a roof turret: `drive0`, `drive1` (li
 uses them when the van drives left, so the lettering reads right). Wheels on y=23. See `docs/sprite-guides/riot.png`. SWAT officers are the
 civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
+### Army (procedural for now, no PNG yet)
+Painters in `src/assets/art/army.ts`: `tank` (48x24: `drive0`, `drive1`, `flat`, `crumpled`, then the turret gun `gun0`..`gun4`
+at 0/10/20/30/40° up, pivot (27,6), drawn over the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
+broken) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
+`art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).
+
 ## People: `public/sprites/people/`
 
 ### `civs.png`: 8x12 cells, 13 columns, 7 rows

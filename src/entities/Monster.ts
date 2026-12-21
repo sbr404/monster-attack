@@ -2,8 +2,7 @@ import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
 import { quirkLines } from '../config/characters';
-import { Depth, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
-import { SWAT_VARIANT } from '../assets/art/civilian';
+import { ArmyTuning, Depth, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -316,7 +315,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   private get speedMul(): number {
-    return this.giga > 0 ? LabTuning.gigaSpeed : this.mega > 0 ? LabTuning.megaSpeed : 1;
+    const load = this.holding instanceof Vehicle && this.holding.isTank && this.mega <= 0 ? ArmyTuning.carrySpeed : 1;
+    return (this.giga > 0 ? LabTuning.gigaSpeed : this.mega > 0 ? LabTuning.megaSpeed : 1) * load;
   }
 
   // ----------------------------------------------------------------- mega mutation
@@ -579,6 +579,22 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
+    // ---- a gabion wall (an army defense line) stops her; she smashes it, or jumps over (Mega and Giga go straight through)
+    if (this.loco !== 'climb') {
+      const w = this.d.props.wall(b.x - 1, b.right + 1, b.bottom);
+      if (w) {
+        const side = Math.sign(w.x - this.x) || 1;
+        if (this.mega > 0 || this.giga > 0) this.d.props.smash(w, side);
+        else {
+          const half = this.d.props.halfWidth(w);
+          if (side > 0 && b.right > w.x - half) b.x = w.x - half - b.width;
+          if (side < 0 && b.x < w.x + half) b.x = w.x + half;
+          if (Math.sign(b.velocity.x) === side) b.setVelocityX(0);
+          if (Math.sign(this.leapVx) === side) this.leapVx = 0;
+        }
+      }
+    }
+
     // ---- actions
     if (this.locked || this.giga > 0) {
       // a mini-game drives the giant (Giga: she can only walk)
@@ -593,7 +609,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const v = this.holding instanceof Vehicle ? this.holding : null;
         if (this.holding instanceof Barrel) this.startAction('chug', 'drink');
         else if (v?.treat) (this.quirk = null), this.startAction('eat'), this.act('treat');
-        else if (v?.isRiot) {
+        else if (v?.armored) {
           // armoured: no squeezing it, but the crew can be shaken out of it into her mouth
           if (v.passengers > 0) (this.shakeAt = -SwatTuning.shakeEvery), this.startAction('shake', 'eat'), this.act('eat');
         } else if (v && v.isBus && v.passengers > 0) this.startDrink(), this.act('crushCar');
@@ -964,8 +980,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (!h) return;
     this.holding = null;
     this.punchCooldown = this.T.punchCooldownMs / 1000;
-    let vx = this.facing * (h instanceof Vehicle ? 270 : 260);
-    let vy = -150;
+    // a tank is heavy: a short, low heave
+    const heavy = h instanceof Vehicle && h.isTank && this.mega <= 0 ? ArmyTuning.throwSpeed : 1;
+    let vx = this.facing * (h instanceof Vehicle ? 270 : 260) * heavy;
+    let vy = -150 * (heavy < 1 ? 0.7 : 1);
     if (down) {
       const speed = Math.hypot(vx, vy);
       const a = (ThrowTuning.downAngle * Math.PI) / 180;
@@ -1235,8 +1253,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private shakeOut(v: Vehicle) {
     v.passengers--;
     const { x: mx, y: my } = this.world(this.def.hands.mouth);
-    const s = this.scene.add.sprite(v.x, v.y - 10, `civ${SWAT_VARIANT}`).setOrigin(0.5, 1).setDepth(Depth.held + 0.1);
-    s.play(`civ${SWAT_VARIANT}_held`);
+    const s = this.scene.add.sprite(v.x, v.y - 10, `civ${v.crewVariant}`).setOrigin(0.5, 1).setDepth(Depth.held + 0.1);
+    s.play(`civ${v.crewVariant}_held`);
     this.d.popups.word('held', v.x, v.y - 20);
     this.scene.tweens.add({
       targets: s,

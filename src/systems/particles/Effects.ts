@@ -129,6 +129,46 @@ export class Effects {
     }
   }
 
+  /** A shell, a rocket or a tank going up: a fireball, sparks, scorched bits and a column of smoke. `power` ~1. */
+  explosion(x: number, y: number, power = 1) {
+    this.sfx?.play('boom', { x, vol: Math.min(1, 0.6 + power * 0.3), rate: 1.2 - power * 0.2 });
+    const n = Math.round(16 * power);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = rand(20, 70) * power;
+      this.fx.emit({
+        frame: pick(['dust5', 'dust7']),
+        x: x + rand(-3, 3),
+        y: y + rand(-3, 3),
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s * 0.8 - 20,
+        drag: 4,
+        gravity: -20,
+        tint: pick([P.yellow, P.yellow, P.orange, P.white, P.bloodLight]),
+        life: rand(0.15, 0.35),
+        anim: Anim.DustGrow,
+        alpha: 1,
+      });
+    }
+    for (let i = 0; i < n / 2; i++) {
+      this.fx.emit({
+        frame: 'dust7',
+        x: x + rand(-6, 6) * power,
+        y: y + rand(-4, 2),
+        vx: rand(-15, 15),
+        vy: rand(-40, -12) * power,
+        drag: 1.5,
+        gravity: -8,
+        tint: pick([P.steel, P.gray, P.slate]),
+        life: rand(0.6, 1.2),
+        anim: Anim.DustGrow,
+        alpha: 0.8,
+      });
+    }
+    this.sparks(x, y, Math.round(14 * power));
+    this.debris(x, y, [P.ink, P.slate, P.orange, P.concreteDark], Math.round(8 * power), 160 * power);
+  }
+
   /** A gunshot from (x0, y0) at (x1, y1): a muzzle flash and a quick tracer. */
   gunshot(x0: number, y0: number, x1: number, y1: number, sound: 'shot' | 'rifle' | 'turret' = 'shot') {
     this.sfx?.play(sound, { x: x0, vol: 0.5 });

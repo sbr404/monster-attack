@@ -229,7 +229,13 @@ To replace one with a recording: load the file in Boot and play it under the sam
   flank her on both sides, fire bursts, braver (`SwatTuning`)
 - [ ] SWAT: playtest and tune `SwatTuning`; repaint the art (`vehicles/riot.png` van, SWAT officer row `civ6`)
 - [x] SWAT van: left-facing frames (6 more cells appended to `riot.png`, same order), so "SWAT" isn't mirrored when it drives left
-- [ ] army (level 4): tanks firing shells, soldiers with rockets
+- [x] army pass 1: defense lines (`LevelDef.armyLines`: test street one, level 4 three) of gabion walls (block her until
+  broken: low punch or stomp), sandbags, riflemen and rocket troops (`civ7`) and tanks lobbing shells (`systems/ArmySystem`,
+  `systems/Projectiles`; misses blow up the street, buildings and tinies). Tanks: stomps by power, heavy to carry and throw,
+  E shakes the crew out; a tank going up explodes. Clearing a line: LINE BROKEN! (`ArmyTuning`)
+- [ ] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT; tune level 4
+- [ ] army: playtest and tune `ArmyTuning`; real art (tank, fortifications, shells / rockets, soldier row `civ7`)
+- [ ] reuse the fortifications (gabions, sandbags) as progression blockers
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
   `lines.txt` section) and is pushed back. Once the threshold is cleared, the camera whips to the right end, the set

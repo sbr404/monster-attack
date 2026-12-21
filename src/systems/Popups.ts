@@ -31,6 +31,8 @@ const WORDS = {
   /** Street clutter. */
   timber: ['TIMBER!'],
   clang: ['CLANG!', 'KLONK!', 'BONK!', 'DONG!'],
+  /** Shells, rockets, a tank going up. */
+  boom: ['KABOOM!', 'BLAM!', 'KA-BLAM!', 'BOOM!'],
   snap: ['SNAP!', 'CRACK!', 'KRAK!'],
   gush: ['SPLOOSH!', 'GUSH!', 'FWOOSH!'],
   mustard: ['MUSTARD!', 'RELISH!', 'KETCHUP!', 'EXTRA ONIONS!'],

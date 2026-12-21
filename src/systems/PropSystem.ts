@@ -2,7 +2,8 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CENTERPIECE_DEBRIS, CENTERPIECE_SIZE, CENTERPIECE_SPEC, type CenterpieceKind } from '../assets/art/centerpiece';
 import { CLUTTER_DEBRIS, type ClutterKind } from '../assets/art/clutter';
-import { CenterpieceTuning as CT, Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
+import { FORT_KINDS, type FortKind } from '../assets/art/army';
+import { ArmyTuning, CenterpieceTuning as CT, Depth, GROUND_Y, PropTuning as T, Score, World } from '../config/game';
 import type { LevelDef } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
@@ -24,10 +25,16 @@ const SIZE: Record<PropKind, { w: number; h: number }> = {
   trash: { w: 8, h: 9 },
   hydrant: { w: 6, h: 8 },
   bench: { w: 12, h: 6 },
+  sandbags: { w: 16, h: 8 },
+  gabion: { w: 12, h: 16 },
 };
 
+/** Fortifications (the army's lines): hits per damage stage; a gabion blocks her way while it stands. */
+const isFort = (k: PropKind): k is FortKind => (FORT_KINDS as readonly string[]).includes(k);
+const FORT_DEBRIS: Record<FortKind, number[]> = { sandbags: [P.sand, P.concrete, P.white], gabion: [P.gray, P.concrete, P.concreteDark, P.silver] };
+
 /** Street clutter, or a level's centerpiece (a statue on the square, …). */
-export type PropKind = ClutterKind | CenterpieceKind;
+export type PropKind = ClutterKind | CenterpieceKind | FortKind;
 const isCenter = (k: PropKind): k is CenterpieceKind => k in CENTERPIECE_SIZE;
 
 export interface Prop {
@@ -45,8 +52,8 @@ export interface Prop {
   cool: number;
 }
 
-const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : 'clutter');
-const stagesOf = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].stages : 1);
+const sheet = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].sheet : isFort(kind) ? 'fort' : 'clutter');
+const stagesOf = (kind: PropKind) => (isCenter(kind) ? CENTERPIECE_SPEC[kind].stages : isFort(kind) ? 2 : 1);
 const frameAt = (kind: PropKind, stage: number) => Assets.frame(sheet(kind), `${kind}_${stage}`);
 const frame = (kind: PropKind, broken: boolean) => frameAt(kind, broken ? stagesOf(kind) : 0);
 
@@ -118,9 +125,37 @@ export class PropSystem {
     }
   }
 
-  private add(kind: PropKind, x: number) {
+  private add(kind: PropKind, x: number): Prop {
     const sprite = this.scene.add.image(x, GROUND_Y + 1, sheet(kind), frame(kind, false)).setOrigin(0.5, 1).setDepth(Depth.props);
-    this.props.push({ kind, x, sprite, broken: false, age: 0, stage: 0, hits: 0, cool: 0 });
+    const p: Prop = { kind, x, sprite, broken: false, age: 0, stage: 0, hits: 0, cool: 0 };
+    this.props.push(p);
+    return p;
+  }
+
+  /** A fortification (an army line's sandbags or gabion wall). */
+  addFort(kind: FortKind, x: number): Prop {
+    return this.add(kind, x);
+  }
+
+  /** A standing gabion in her way across [x0, x1] (her feet below its top), else null. Mega and Giga go straight through. */
+  wall(x0: number, x1: number, feet: number): Prop | null {
+    for (const p of this.props) {
+      if (p.broken || p.kind !== 'gabion') continue;
+      const s = SIZE[p.kind];
+      if (p.x + s.w / 2 <= x0 || p.x - s.w / 2 >= x1 || feet < GROUND_Y - s.h + 3) continue;
+      return p;
+    }
+    return null;
+  }
+
+  /** Knock a prop down outright (Mega walking through a gabion). */
+  smash(p: Prop, dir: number) {
+    if (!p.broken) this.knock(p, dir);
+  }
+
+  /** Half-width of a prop's hit box. */
+  halfWidth(p: Prop): number {
+    return SIZE[p.kind].w / 2;
   }
 
   /** A staged centerpiece takes one hit (at most every `CT.hitCooldown` s); true once it has given way. */
@@ -131,12 +166,23 @@ export class PropSystem {
     const s = SIZE[p.kind];
     p.sprite.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
     this.scene.time.delayedCall(60, () => p.sprite.clearTint());
-    this.fx.debris(p.x - dir * s.w * 0.3, GROUND_Y - s.h * 0.4, CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 5, 90, dir * 0.4);
-    if (p.hits < CT.hitsPerStage) return false;
+    const fort = isFort(p.kind);
+    this.fx.debris(p.x - dir * s.w * 0.3, GROUND_Y - s.h * 0.4, fort ? FORT_DEBRIS[p.kind as FortKind] : CENTERPIECE_DEBRIS[p.kind as CenterpieceKind], 5, 90, dir * 0.4);
+    if (fort) {
+      this.fx.dust(p.x, GROUND_Y - s.h / 2, 3, 4, 10);
+      this.popups.text(`${p.stage * ArmyTuning.fortHits[p.kind as FortKind] + p.hits}/${2 * ArmyTuning.fortHits[p.kind as FortKind]}`, p.x, GROUND_Y - s.h - 10, P.yellow, 1, 10);
+    }
+    if (p.hits < (fort ? ArmyTuning.fortHits[p.kind as FortKind] : CT.hitsPerStage)) return false;
     p.hits = 0;
     p.stage++;
     if (p.stage >= stagesOf(p.kind)) return true;
     p.sprite.setFrame(frameAt(p.kind, p.stage));
+    if (fort) {
+      this.fx.debris(p.x, GROUND_Y - s.h / 2, FORT_DEBRIS[p.kind as FortKind], 12, 120, dir * 0.4);
+      this.cam.shake(0.15);
+      this.popups.word(p.kind === 'gabion' ? 'clang' : 'snap', p.x, GROUND_Y - s.h - 8);
+      return false;
+    }
     this.events.emitT('score', Score.prop * 10, p.x, GROUND_Y - s.h - 6);
     this.events.emitT('quake', p.x, GROUND_Y - 20, 140);
     if (p.kind === 'stadium') {
@@ -237,6 +283,15 @@ export class PropSystem {
       this.popups.word('collapse', p.x, GROUND_Y - s.h - 8);
       this.events.emitT('score', Score.stadium, p.x, GROUND_Y - s.h - 6);
       this.events.emitT('stampede', p.x);
+      return;
+    }
+    if (isFort(p.kind)) {
+      // down: a heap of sand or stones and torn wire
+      this.fx.debris(p.x, midY, FORT_DEBRIS[p.kind], 22, 150, dir * 0.6);
+      this.fx.dust(p.x, GROUND_Y - 4, 10);
+      this.cam.shake(0.25);
+      this.popups.word('crunch', p.x, GROUND_Y - s.h - 8);
+      this.events.emitT('score', Score.prop * 5, p.x, GROUND_Y - s.h - 6);
       return;
     }
     if (isCenter(p.kind)) {

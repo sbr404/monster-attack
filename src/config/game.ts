@@ -53,6 +53,57 @@ export const Depth = {
   popups: 50,
 } as const;
 
+/**
+ * The army (`systems/ArmySystem`): defense lines placed by the level (`LevelDef.armyLines`), always there, dug in; tanks
+ * (`Vehicle` model 'tank') and soldiers (`ARMY_VARIANT`); shells and rockets (`systems/Projectiles`). Fortifications are props
+ * (`fort` sheet) with HP. Damage numbers are HP (she has about 100).
+ */
+export const ArmyTuning = {
+  /** A line opens fire once she's within this many px of it (either side). */
+  lineRange: 150,
+  /** A line's layout, from its x (px; she comes from the left): the gabion wall (blocks her), the sandbags, the soldiers
+   * behind them, then the tanks. */
+  gabionAt: -30,
+  sandbagsAt: -6,
+  sandbags: 3,
+  soldiersAt: [8, 60] as [number, number],
+  tankAt: 84,
+  tankGap: 60,
+  /** Soldiers: this many kills near them before they break (braver than SWAT). */
+  panicKills: 30,
+  /** Riflemen: bursts like SWAT's. */
+  burstEvery: [1.0, 1.8] as [number, number],
+  burst: 3,
+  burstGap: 0.1,
+  hitChance: 0.2,
+  damage: 1,
+  /** Rocket troops: one rocket every few seconds (random in the range), its speed (px/s), aim spread (px) and damage. */
+  rocketEvery: [3.5, 5.5] as [number, number],
+  rocketSpeed: 150,
+  rocketSpread: 12,
+  rocketDamage: 4,
+  /** Tanks: a shell every few seconds; its flight time (s, by distance), gravity, aim spread (px), damage to her and the blast. */
+  tankEvery: [3.8, 5.5] as [number, number],
+  shellTime: { per100: 0.35, min: 0.45, max: 1.2 },
+  shellGravity: 220,
+  shellSpread: 24,
+  shellDamage: 7,
+  /** A blast (shell or rocket): its radius (px) and the damage to buildings in it. */
+  blast: 16,
+  blastBuildings: 4,
+  /** Crew aboard a tank (shaken out into her mouth like a riot van's). */
+  tankCrew: 2,
+  /** Stomps to flatten a tank, by her power stars 1..5 (more than a riot van). */
+  tankStomps: [6, 5, 4, 4, 3],
+  /** Holding a tank: her walk slows to this; thrown, it flies this share of a car's speed and hits this much harder. */
+  carrySpeed: 0.6,
+  throwSpeed: 0.45,
+  throwDamageMul: 4,
+  throwRadiusMul: 2,
+  /** Fortifications: hits per damage stage (two stages, then it's down). Walking into them doesn't count. */
+  fortHits: { sandbags: 2, gabion: 3 } as Record<'sandbags' | 'gabion', number>,
+} as const;
+
 /** Damage left on the street (`systems/StreetDamage`): most marks kept, least distance (px) between two of a kind. */
 /** Tutorial popups (level 1): seconds before an ignored step goes away, the tick's stay, the slide. */
 export const TutorialTuning = {
@@ -368,6 +419,9 @@ export const Score = {
   dissolve: 60,
   /** The stadium's gate bursting. */
   stadium: 8000,
+  /** An army defense line broken; a tank wrecked. */
+  armyLine: 3000,
+  tank: 800,
 };
 
 /** The big staged centerpieces (the chemical plant) and its goo flood (`systems/GooFlood`). */

@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
 import { CAR_MODELS, VEHICLE_COLORS, type VehicleModel } from '../assets/art/vehicles';
 import { Vehicle } from '../entities/Vehicle';
-import { Depth, GROUND_Y, PropTuning, Score, SwatTuning, ThrowTuning, TrafficTuning as T, World } from '../config/game';
+import { ArmyTuning, Depth, GROUND_Y, PropTuning, Score, SwatTuning, ThrowTuning, TrafficTuning as T, World } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { CameraFx } from './CameraFx';
 import type { CrowdSystem } from './CrowdSystem';
@@ -22,6 +22,8 @@ export class TrafficSystem {
   private busCooldown = 0;
   /** Stomps it takes to flatten a riot van (set by GameScene from her power). */
   vanStomps = 2;
+  /** Stomps it takes to flatten a tank (by her power). */
+  tankStomps = 4;
 
   constructor(
     private scene: Phaser.Scene,
@@ -83,7 +85,7 @@ export class TrafficSystem {
    */
   stomp(v: Vehicle, x0 = v.x - 999, x1 = v.x + 999, how: 'walk' | 'land' | 'stomp' = 'stomp', crush = false): void {
     // (`crush`: a mega giant's foot, which flattens even an armoured van outright)
-    if (v.isRiot && !crush) return this.dent(v, how);
+    if (v.armored && !crush) return this.dent(v, how);
     if (!v.isBus || v.wrung || crush) return this.flatten(v);
     let parts = v.busPartsIn(x0, x1);
     if (!parts.length) parts = v.busPartsIn(v.x - 999, v.x + 999, 0).sort((a, b) => Math.abs(v.busPartX(a) - (x0 + x1) / 2) - Math.abs(v.busPartX(b) - (x0 + x1) / 2)).slice(0, 1);
@@ -101,14 +103,15 @@ export class TrafficSystem {
       return;
     }
     v.hits++;
-    if (v.hits >= this.vanStomps) return this.flatten(v);
+    const need = v.isTank ? this.tankStomps : this.vanStomps;
+    if (v.hits >= need) return this.flatten(v);
     const y = GROUND_Y - 6;
     this.fx.metal(v.x, y - 6, this.colors(v), 14, 120, 1);
     this.fx.sparks(v.x, y - 10, 10);
     this.cam.shake(0.35);
     this.hitStop.trigger(3);
     this.popups.word('clang', v.x, y - 22);
-    this.popups.text(`${v.hits}/${this.vanStomps}`, v.x, y - 34, P.yellow, 1, 12);
+    this.popups.text(`${v.hits}/${need}`, v.x, y - 34, P.yellow, 1, 12);
   }
 
   /** Bounced off the armour: sparks and a CLANG, nothing more. */
@@ -140,6 +143,7 @@ export class TrafficSystem {
     this.cam.shake(0.3);
     this.hitStop.trigger(3);
     this.popups.word('crunch', v.x, y - 14);
+    if (v.isTank) this.tankDown(v, y);
     if (v.treat === 'icecream') {
       this.fx.icecream(v.x, y - 4, 110, 190);
       this.popups.word('icecream', v.x, y - 30);
@@ -239,7 +243,7 @@ export class TrafficSystem {
 
   /** Squeezed in a fist: crumple into a ball, juice everywhere. Hand position given. (A riot van won't give.) */
   squeeze(v: Vehicle, hx: number, hy: number) {
-    if (v.isRiot) return this.clang(hx, hy);
+    if (v.armored) return this.clang(hx, hy);
     this.fx.metal(hx, hy, this.colors(v), 14, 90, 0);
     v.crumpled = true;
     v.setFrameName('crumpled');
@@ -252,7 +256,7 @@ export class TrafficSystem {
 
   /** Punched: cars go flying, the bus folds in half. */
   punch(v: Vehicle, dir: number, hitX = v.x) {
-    if (v.isRiot && v.mode === 'drive') return this.clang(hitX, v.y - 12);
+    if (v.armored && v.mode === 'drive') return this.clang(hitX, v.y - 12);
     if (v.isBus) {
       this.stomp(v, hitX - 6, hitX + 6);
       return;
@@ -313,8 +317,26 @@ export class TrafficSystem {
       this.events.emitT('score', Score.carCrush, v.x, v.y - 20);
       this.events.emitT('wrecked', v.x);
     }
+    if (v.isTank) this.tankDown(v, v.y - 5, true);
     this.killPassengers(v, v.x, v.y - 5, 'crash');
     this.trimWrecks();
+  }
+
+  /** A tank is done for (flattened, or thrown and landed): the ammo goes up, the street around it takes it. */
+  private tankDown(v: Vehicle, y: number, thrown = false) {
+    if (v.blown) return;
+    v.blown = true;
+    this.fx.explosion(v.x, y, thrown ? 1.4 : 1.1);
+    this.cam.shake(thrown ? 0.9 : 0.7);
+    this.hitStop.trigger(5);
+    this.popups.word('boom', v.x, y - 30);
+    const r = ArmyTuning.blast * 1.6;
+    for (const c of this.crowd.inRect(v.x - r, y - r, r * 2, r * 2, false)) this.crowd.splat(c, Math.sign(c.x - v.x), 180);
+    for (const o of this.inRect(v.x - r, y - r, r * 2, r * 2, ['drive', 'wreck'])) if (o !== v && !o.armored) this.crash(o);
+    if (thrown) this.destruction.hitRect(v.x - r, y - r * 2, r * 2, r * 2, ArmyTuning.blastBuildings * 2, v.flightDir);
+    this.events.emitT('score', Score.tank, v.x, y - 40);
+    this.events.emitT('quake', v.x, y, 420);
+    this.events.emitT('tankDown', v.x);
   }
 
   private killPassengers(v: Vehicle, x: number, y: number, how: 'stomp' | 'squeeze' | 'crash') {
@@ -426,8 +448,8 @@ export class TrafficSystem {
     const hit = this.destruction.tileAt(v.x, v.y - b.height / 2);
     if (hit && !v.spiked && Math.abs(b.velocity.x) > 50) {
       // a riot van hits a lot harder than a car
-      const r = ThrowTuning.carRadius * (v.isRiot ? SwatTuning.throwRadiusMul : 1);
-      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isRiot ? SwatTuning.throwDamageMul : 1), v.flightDir);
+      const r = ThrowTuning.carRadius * (v.isTank ? ArmyTuning.throwRadiusMul : v.isRiot ? SwatTuning.throwRadiusMul : 1);
+      this.destruction.hitRect(v.x - r, v.y - b.height - r, r * 2, b.height + r * 2, ThrowTuning.carDamage * (v.isTank ? ArmyTuning.throwDamageMul : v.isRiot ? SwatTuning.throwDamageMul : 1), v.flightDir);
       this.hitStop.trigger(4);
       if (v.passengers > 0) this.fx.wallSplat(v.x, v.y - 6, 16, 9);
       b.setVelocityX(-b.velocity.x * 0.25);
@@ -441,7 +463,8 @@ export class TrafficSystem {
     for (const other of this.inRect(b.x, b.y, b.width, b.height, ['drive'])) {
       if (other === v) continue;
       if (other.isBus) this.stomp(other, b.x, b.right);
-      else if (other.isRiot) this.clang(other.x, other.y - 12);
+      else if (other.armored && !v.isTank) this.clang(other.x, other.y - 12);
+      else if (other.armored) this.flatten(other);
       else this.crash(other);
     }
     if (b.blocked.down || b.blocked.left || b.blocked.right) this.crash(v);
