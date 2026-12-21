@@ -51,6 +51,30 @@ function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
   tex.refresh();
 }
 
+/** Replace a loaded grid sheet with a copy whose cells are each mirrored left-right (same frames, same order). */
+function mirrorCells(scene: Phaser.Scene, s: (typeof SHEETS)[number]) {
+  const src = scene.textures.get(s.key).getSourceImage() as HTMLImageElement;
+  const { frameWidth: W, frameHeight: H } = s;
+  const cols = Math.floor(src.width / W);
+  const rows = Math.floor(src.height / H);
+  scene.textures.remove(s.key);
+  const tex = scene.textures.createCanvas(s.key, cols * W, rows * H)!;
+  const ctx = tex.getContext();
+  ctx.imageSmoothingEnabled = false;
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++, i++) {
+      ctx.save();
+      ctx.translate((c + 1) * W, r * H);
+      ctx.scale(-1, 1);
+      ctx.drawImage(src, c * W, r * H, W, H, 0, 0, W, H);
+      ctx.restore();
+      tex.add(i, 0, c * W, r * H, W, H);
+    }
+  }
+  tex.refresh();
+}
+
 /** Give everything on a canvas texture a 1px `color` outline (transparent pixels touching an opaque one). */
 function outlineCanvas(tex: Phaser.Textures.CanvasTexture, color: number) {
   const { width: w, height: h } = tex;
@@ -155,6 +179,8 @@ export const Assets = {
         });
       }
     }
+    // sheets painted facing left: mirror each cell in place, so they face right like the rest
+    for (const s of SHEETS) if (s.facesLeft && s.url && scene.textures.exists(s.key)) mirrorCells(scene, s);
     if (!scene.textures.exists(BOUNCE_KEY)) raisedCopy(scene, 'vehicles', BOUNCE_KEY);
     // character fist art is drawn big; shrink it to close-up scale (box filter, crisp alpha)
     for (const c of Object.values(CHARACTERS)) {

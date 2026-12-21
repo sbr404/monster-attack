@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BUS_PARTS, BUS_PART_W, carFrame, type CarModel, type CarState, type VehicleModel } from '../assets/art/vehicles';
 import { Assets, BOUNCE_KEY } from '../assets/AssetLoader';
 import { RIOT_FRAMES, SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
-import { APC_GUN, TANK_GUN, tankMuzzle } from '../assets/art/army';
+import { APC_GUN, TANK_GUN, TANK_GUN_SHIFT, tankMuzzle } from '../assets/art/army';
 import { STATUE_LOOSE } from '../assets/art/centerpiece';
 import { SWAT_VARIANT } from '../assets/art/civilian';
 import { Depth } from '../config/game';
@@ -146,7 +146,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     if (!this.gun) return;
     const on = this.mode === 'drive';
     this.gun.setVisible(on && this.visible);
-    if (on) this.gun.setPosition(this.x, this.y).setFlipX(this.flipX).setDepth(this.depth + 0.01).setAlpha(this.alpha).setFrame(Assets.frame('tank', `gun${this.gunFrame}`));
+    if (on) this.gun.setPosition(this.x + (this.flipX ? -TANK_GUN_SHIFT : TANK_GUN_SHIFT), this.y).setFlipX(this.flipX).setDepth(this.depth + 0.01).setAlpha(this.alpha).setFrame(Assets.frame('tank', `gun${this.gunFrame}`));
   }
 
   /** Tank: the world position of the gun's muzzle. */
@@ -242,7 +242,7 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
       if (state === 'crumpled' && !heap) this.setCrop(0, 0, 48, STATUE_LOOSE.waist + 2);
       else this.setCrop();
     } else if (this.isApc) this.setFrame(Assets.frame('apc', state));
-    else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') ? state : state === 'fire0' || state === 'fire1' ? 'drive0' : state));
+    else if (this.isTank) this.setFrame(Assets.frame('tank', state.startsWith('drive') || state.startsWith('fire') ? 'drive0' : state));
     else if (this.isPolice) this.setFrame(Assets.frame('police', state));
     else {
       const drive = state.startsWith('drive');

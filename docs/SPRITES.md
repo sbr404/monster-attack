@@ -91,8 +91,9 @@ uses them when the van drives left, so the lettering reads right). Wheels on y=2
 civilian row `civ6` (the last row of `people/civs.png`: all black, helmet and visor; `aim0` / `aim1` hold an assault rifle).
 
 ### Army: `vehicles/tank.png`, `vehicles/apc.png`, `props/fort.png`, `effects/ammo.png`
-One row each (exported from the code painters in `src/assets/art/army.ts`, now only a fallback): `tank` (48x24: `drive0`, `drive1`, `flat`, `crumpled`, then the turret gun `gun0`..`gun4`
-at 0/10/20/30/40° up, pivot (27,6), drawn over the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
+One row each (exported from the code painters in `src/assets/art/army.ts`, now only a fallback): `tank` (48x24, user art painted facing LEFT, mirrored at load (`facesLeft`): `drive0`, `flat`,
+`crumpled`, then the barrel `gun0` (level) and `gun1` (20° up), each with its back end (the pivot) at the cell's right edge,
+x 47, y 8-9; the game puts that end on the turret's front at x 12-13, y 8-9 of the hull), `fort` (16x16: `sandbags_0..2`, `gabion_0..2`, intact / damaged /
 broken), `apc` (48x24: `drive0`, `drive1`, `fire0`, `fire1` (the auto-cannon's flash), `flat`, `crumpled`; muzzle at
 `APC_GUN` (44,5) facing right) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`, painted in
 `art/civilian.ts`): the usual civilian frames plus `rocket0` / `rocket1` (kneeling with a launcher, then the back blast).

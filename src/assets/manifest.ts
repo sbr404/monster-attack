@@ -82,7 +82,7 @@ export const SHEETS: SheetAsset[] = [
   { key: `civ${SWAT_VARIANT}`, url: 'sprites/people/civs.png', startFrame: SWAT_VARIANT * CIVILIAN_FRAMES.length, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, SWAT) },
   // the army (placeholders): soldiers (a sheet of their own: the civilian frames plus the rocket launcher), tanks, fortifications, ammo
   { key: `civ${ARMY_VARIANT}`, frameWidth: 8, frameHeight: 12, frames: ARMY_FRAMES, draw: (pen, f) => drawCivilian(pen, f, ARMY) },
-  { key: 'tank', url: 'sprites/vehicles/tank.png', frameWidth: TANK_W, frameHeight: TANK_H, frames: [...TANK_FRAMES], draw: (pen, f) => drawTank(pen, f) },
+  { key: 'tank', url: 'sprites/vehicles/tank.png', facesLeft: true, frameWidth: TANK_W, frameHeight: TANK_H, frames: [...TANK_FRAMES], draw: (pen, f) => drawTank(pen, f) },
   { key: 'bunker', url: 'sprites/props/bunker.png', frameWidth: BUNKER_W, frameHeight: BUNKER_H, frames: [...BUNKER_FRAMES], draw: (pen, f) => drawBunker(pen, f) },
   { key: 'fort', url: 'sprites/props/fort.png', frameWidth: 16, frameHeight: 16, frames: [...FORT_FRAMES], draw: (pen, f) => drawFort(pen, f) },
   { key: 'ammo', url: 'sprites/effects/ammo.png', frameWidth: 8, frameHeight: 8, frames: [...AMMO_FRAMES], draw: (pen, f) => drawAmmo(pen, f) },

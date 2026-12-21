@@ -3,14 +3,19 @@ import type { Pen } from '../Pen';
 
 /**
  * The army's placeholder art (user-editable PNGs later, layout in docs/SPRITES.md).
- * Tank (`tank` sheet, 48x24 cells, faces RIGHT, tracks on y 15-21 like the riot van's wheels): the hull frames, then the
- * gun barrel at five elevations (`gun0` level … `gun4` 40° up), each drawn in a full cell so it lies over the hull as is.
+ * Tank (`tank` sheet, 48x24 cells; `vehicles/tank.png` is painted facing LEFT and mirrored at load (`facesLeft`), so in
+ * the game, and in this fallback painter, it faces RIGHT): the hull frames, then the gun barrel at two elevations
+ * (`gun0` level, `gun1` 20° up). A barrel cell holds the barrel with its back end (the pivot) at `TANK_GUN.back`; the
+ * game shifts it by `pivot.x - back.x` so that end sits on the turret at `pivot`.
  */
 export const TANK_W = 48;
 export const TANK_H = 24;
-export const TANK_FRAMES = ['drive0', 'drive1', 'flat', 'crumpled', 'gun0', 'gun1', 'gun2', 'gun3', 'gun4'] as const;
-/** Gun elevations (degrees) of `gun0`…`gun4`, the pivot on the turret and the barrel's length (cell px, facing right). */
-export const TANK_GUN = { angles: [0, 10, 20, 30, 40], pivot: { x: 27, y: 6 }, length: 17 } as const;
+export const TANK_FRAMES = ['drive0', 'flat', 'crumpled', 'gun0', 'gun1'] as const;
+/** Gun elevations (degrees) of `gun0` / `gun1`, the pivot on the turret (hull cell px), the barrel's back end in its own
+ * cell, and its length (px, facing right). */
+export const TANK_GUN = { angles: [0, 20], pivot: { x: 35.5, y: 8.5 }, back: { x: 0.5, y: 8.5 }, length: 20 } as const;
+/** How far right of the hull's cell the barrel cell is drawn (facing right). */
+export const TANK_GUN_SHIFT = TANK_GUN.pivot.x - TANK_GUN.back.x;
 
 /** The muzzle of gun frame `i` (cell px, facing right). */
 export function tankMuzzle(i: number): { x: number; y: number } {
@@ -22,8 +27,10 @@ export function drawTank(pen: Pen, frame: string) {
   if (frame.startsWith('gun')) {
     const i = Number(frame.slice(3));
     const m = tankMuzzle(i);
-    pen.line(TANK_GUN.pivot.x, TANK_GUN.pivot.y, Math.round(m.x), Math.round(m.y), P.monsterDark, 2);
-    pen.px(Math.round(m.x), Math.round(m.y), P.ink);
+    const bx = Math.round(TANK_GUN.back.x), by = Math.round(TANK_GUN.back.y);
+    const mx = Math.round(m.x - TANK_GUN_SHIFT), my = Math.round(m.y);
+    pen.line(bx, by, mx, my, P.monsterDark, 2);
+    pen.px(mx, my, P.ink);
     pen.outline(P.ink);
     return;
   }
@@ -44,7 +51,7 @@ export function drawTank(pen: Pen, frame: string) {
   }
   // tracks: a dark band with road wheels (the tread marks move between drive0 and drive1)
   pen.rect(3, 15, 42, 6, P.slate).hline(4, 21, 40, P.ink);
-  const off = frame === 'drive1' ? 1 : 0;
+  const off = 0;
   for (let x = 4 + off; x < 44; x += 3) pen.px(x, 15, P.steel).px(x, 20, P.steel);
   for (let k = 0; k < 6; k++) pen.ellipse(8 + k * 6.4, 18, 2.2, 2.2, P.gray).px(Math.round(8 + k * 6.4), 18, P.ink);
   // hull: sloped front, an olive slab

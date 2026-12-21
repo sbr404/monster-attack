@@ -24,6 +24,8 @@ export interface SheetAsset {
   rects?: Record<string, readonly [number, number, number, number]>;
   /** For a `url` sheet that shares its PNG with others: the cell (counted over the whole PNG) its first frame is in. */
   startFrame?: number;
+  /** The PNG's art faces left: each cell is mirrored at load, so the game sees it facing right like every sheet. */
+  facesLeft?: boolean;
   /** Columns used when generating the sheet procedurally. */
   columns?: number;
   /** Procedural placeholder painter, called once per frame. */
