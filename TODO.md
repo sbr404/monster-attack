@@ -103,7 +103,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
-- [ ] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig patch` (user art; drawn on the street, origin top centre)
+- [x] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig patch` (user art; drawn on the street, origin top centre)
 - [ ] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] building style: civic
@@ -136,7 +136,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
   how many fans it starts after, how it feels coming out of the stampede)
 - [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): army
-  (`vehicles/tank.png`, `vehicles/apc.png`, `props/fort.png`, `effects/ammo.png`), the hospital (`props/hospital.png`),
+  (`effects/ammo.png` shells / rockets, `people/soldiers.png`; tank, APC and bunker done), the hospital (`props/hospital.png`),
   the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
 - [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
 - [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
