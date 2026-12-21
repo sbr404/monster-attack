@@ -494,6 +494,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },
+    mouth: { url: 'sprites/monika/mouth.png', x: 54, y: 52, size: 80 },
     name: 'MONIKA',
     nameColor: Palette.yellow,
     frameWidth: 96,
