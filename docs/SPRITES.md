@@ -257,3 +257,9 @@ the middle 16x16 is not drawn. One frame pixel = one game pixel; `main.ts` (`FRA
 Side view of her stomach (the prototype's whole set). The physics reads its wall from `STOMACH` in
 `src/assets/art/stomach.ts`, taken from `docs/sprite-guides/stomach-boundaries.svg` (black: inner wall, red: where the
 tinies drop in, green: the lowest acid level). If the drawing changes shape, redraw the SVG over it and tell Claude.
+
+### `stands.png` (not made yet; procedural placeholder): two 192x216 frames, drawn 1:1
+The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the
+far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in front of her face). Fans walk over
+the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). Add `url: 'sprites/stomach/stands.png'` to the
+`stands` sheet once it exists.

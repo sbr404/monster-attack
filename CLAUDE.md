@@ -189,9 +189,14 @@ src/
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
 - Stadium Snack (prototype, step 1 of the level 4 finale; TODO.md): `minigames/StadiumSnack.ts`, started at a temporary SNACK marker
-  (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable). Her stomach (`stomach` sheet, `public/sprites/stomach/stomach.png`,
-  2x) full screen: mash A feeds gulps of tinies down the gullet, mash F raises the acid, which drains faster the more live tinies
-  are inside. A tilting, rippling acid surface (sloshes with her sway; volume → level through an area table of the wall polygon
+  (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable). Split screen. Left (`minigames/SnackStands`): the
+  stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with
+  `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`fist_<skin>`
+  open / fist / shadow) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
+  `mouth_<id>` strip, blood onto the stands: `stain`) and `swallowDelay` s later they drop down the gullet. Right: her stomach
+  (`stomach` sheet, `public/sprites/stomach/stomach.png`, 2x); Space (or F) raises the acid, which drains faster the more live
+  tinies are inside; a live one dry above the acid for `escapeAfter` s climbs out (ESCAPED). Win: digest `goal`; lose:
+  `escapeMax` escaped or the clock. A tilting, rippling acid surface (sloshes with her sway; volume → level through an area table of the wall polygon
   `STOMACH` in `art/stomach.ts`), tinies as circles in a small verlet solver (no physics engine; they overlap a little, `overlap`) tumble in through the
   gullet in clumps with blood jets (particles land on the acid: `floorAt` / `onSplat` hooked while it runs) and the odd gib;
   the live flail in the acid and dissolve, the dead sink, pile and pop into skulls, bones and bits (`particles` frames) that

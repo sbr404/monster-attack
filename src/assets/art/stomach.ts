@@ -1,5 +1,5 @@
 import { Palette as P } from '../../config/palette';
-import type { Pen } from '../Pen';
+import { seeded, type Pen } from '../Pen';
 
 /**
  * Stadium Snack's stomach set (`public/sprites/stomach/stomach.png`, 96x96, drawn 2x).
@@ -45,4 +45,50 @@ export function drawStomach(pen: Pen) {
     }
   }
   pen.outline(P.bloodDark);
+}
+
+/**
+ * Stadium Snack's left half: the inside of the stadium seen across the pitch (`public/sprites/stomach/stands.png`,
+ * 192x216, drawn 1:1). Frame `back`: the night sky and floodlight masts, behind her face; `front`: the far rim and the
+ * stands, in front of it (transparent above `rim`). The crowd fills `area` (view px).
+ */
+export const STANDS = {
+  w: 192,
+  h: 216,
+  rim: 92,
+  area: { x0: 8, y0: 102, x1: 184, y1: 194 },
+} as const;
+export const STANDS_FRAMES = ['back', 'front'] as const;
+
+export function drawStands(pen: Pen, frame: string) {
+  const { w, rim } = STANDS;
+  const r = seeded(7);
+  if (frame === 'back') {
+    pen.rect(0, 0, w, rim + 6, P.night);
+    for (let y = rim - 30; y < rim + 6; y++) for (let x = (y & 1) * 1; x < w; x += y > rim - 14 ? 2 : 4) pen.px(x, y, P.navy);
+    for (let i = 0; i < 40; i++) pen.px(Math.floor(r() * w), Math.floor(r() * (rim - 30)), r() < 0.3 ? P.white : P.slate);
+    // floodlight masts on the far rim
+    for (const mx of [10, 181]) {
+      pen.vline(mx, 22, rim - 22, P.steel).vline(mx + 1, 22, rim - 22, P.slate);
+      for (let y = 30; y < rim; y += 8) pen.line(mx - 1, y, mx + 2, y + 4, P.slate);
+      pen.rect(mx - 6, 14, 14, 8, P.ink).rect(mx - 5, 15, 12, 6, P.yellow);
+      for (let x = mx - 5; x < mx + 7; x += 3) pen.vline(x, 15, 6, P.orange);
+    }
+    return;
+  }
+  // the far rim: a concrete lip with ad boards
+  pen.rect(0, rim, w, 4, P.concrete).hline(0, rim, w, P.silver).hline(0, rim + 4, w, P.concreteDark).hline(0, rim + 5, w, P.ink);
+  const ads = [P.blood, P.navy, P.yellow, P.monsterDark];
+  for (let x = 0, k = 0; x < w; x += 32, k++) pen.rect(x + 2, rim + 1, 28, 2, ads[k % ads.length]);
+  // the tiers: rows of red seats over concrete steps, stairs every 48 px
+  for (let y = rim + 6, row = 0; y < STANDS.h; y += 6, row++) {
+    pen.rect(0, y, w, 6, P.concreteDark);
+    pen.hline(0, y + 1, w, P.bloodDark).hline(0, y + 2, w, P.blood);
+    for (let x = row & 1 ? 2 : 0; x < w; x += 4) pen.px(x, y + 2, P.bloodDark);
+    pen.hline(0, y + 5, w, P.ink);
+  }
+  for (let x = 22; x < w; x += 48) {
+    pen.rect(x, rim + 6, 5, STANDS.h - rim - 6, P.concrete);
+    for (let y = rim + 8; y < STANDS.h; y += 3) pen.hline(x, y, 5, P.gray);
+  }
 }

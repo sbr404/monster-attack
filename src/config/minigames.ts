@@ -456,10 +456,13 @@ export const ElTrainTuning = {
  * Lengths in the stomach PNG's pixels (drawn 2x), times in seconds.
  */
 export const StomachTuning = {
-  /** How long a round lasts (s) before it ends (win / loss come later). */
-  time: 60,
-  /** A press of A queues this many tinies; they drop in `dropRate` a second. */
-  gulp: 30,
+  /** A round (s): digest `goal` fans before it's out; `escapeMax` getting away loses it (a live one high and dry above the
+   * acid for `escapeAfter` s climbs back up the gullet). */
+  time: 90,
+  goal: 120,
+  escapeAfter: 5,
+  escapeMax: 25,
+  /** Swallowed handfuls drop in `dropRate` a second. */
   dropRate: 18,
   /** Most tinies in the stomach at once (alive, dead and queued). */
   max: 200,
@@ -521,4 +524,33 @@ export const StomachTuning = {
   waveK: 900,
   waveDamp: 2.5,
   splash: 1.2,
+
+  // ---- the stadium (left half, `SnackStands`)
+  /** Fans in the stands; `clustered` of them in `blobs` dense patches (radius px), the rest loose. */
+  fans: 600,
+  blobs: 7,
+  blobR: [10, 20] as [number, number],
+  clustered: 0.7,
+  /** Fans walk to their spot at `fanSpeed` (px/s) and run from the hand within `fleeR` at up to `fanFlee`; patches drift
+   * (`blobDrift`) and slide away from the hand (`blobFlee`); loose fans join a patch at `rejoin` a second. */
+  fanSpeed: 14,
+  fanFlee: 34,
+  fleeR: 30,
+  blobDrift: 8,
+  blobFlee: 14,
+  rejoin: 0.12,
+  /** Her hand: speed (px/s), how high it hovers over its shadow, the grab radius (px, half as tall) and most per grab. */
+  handSpeed: 120,
+  hover: 22,
+  grabR: 12,
+  grabMax: 40,
+  /** The grab's beats (s): down, up to her mouth, back; then a short cooldown. */
+  dipTime: 0.12,
+  carryTime: 0.35,
+  backTime: 0.3,
+  grabCool: 0.2,
+  /** Bitten handfuls reach the stomach this long after the bite (s); the chewing face flips every `chewMs`, `chews` times. */
+  swallowDelay: 1.6,
+  chewMs: 110,
+  chews: 3,
 };

@@ -1,18 +1,20 @@
 import type * as Phaser from 'phaser';
 import { CIVILIAN_VARIANTS, COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
 import { STOMACH, inStomach } from '../assets/art/stomach';
+import { Assets } from '../assets/AssetLoader';
 import { Depth, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { StomachTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
 import type { CamFocus } from '../systems/CameraFx';
 import { GroundMode } from '../systems/particles/ParticleSystem';
 import { MiniGame } from './MiniGame';
+import { SnackStands } from './SnackStands';
 
 const S = 2;
 const N = STOMACH.size;
 const ACID_KEY = 'stomachAcid';
-/** Top-left of the stomach in the view (its inside centred on the screen). */
-const SX = Math.round(GAME_WIDTH / 2 - 56.5 * S);
+/** Top-left of the stomach in the view: the right half (the stadium is on the left). */
+const SX = GAME_WIDTH / 2;
 const SY = Math.round(GAME_HEIGHT / 2 - 48.5 * S);
 const D = { bg: Depth.monster + 3, stomach: Depth.monster + 4, tiny: Depth.monster + 5, acid: Depth.monster + 6, bone: Depth.monster + 7 };
 /** The area-by-height table's step (px). */
@@ -35,6 +37,8 @@ interface Body {
   spin: number;
   spinV: number;
   age: number;
+  /** Seconds alive and high and dry above the acid (climbs out at `T.escapeAfter`). */
+  dry: number;
   /** 0..1 digested; dead at 1. */
   digest: number;
   dead: boolean;
@@ -78,6 +82,8 @@ export class StadiumSnack extends MiniGame {
   private fed = 0;
   private dropIn = 0;
   private digested = 0;
+  private escaped = 0;
+  private stands!: SnackStands;
   private left = T.time;
   private ending = -1;
   /** The stomach's offset now (view px, unrounded) and the inertial push on its contents (px/s²). */
@@ -109,7 +115,9 @@ export class StadiumSnack extends MiniGame {
     this.volMax = this.areaAt(T.acidTop);
     this.volume = Math.min(this.volMax, this.volMin + T.acidStart);
     this.level = this.levelOf(this.volume);
-    this.showHint('MASH A: FEED   MASH F: ACID');
+    this.stands = new SnackStands(this.h, this.vx, (n) => this.swallow(n));
+    this.add(scene.add.rectangle(this.vx + GAME_WIDTH / 2 - 1, 0, 2, GAME_HEIGHT, P.ink).setOrigin(0).setDepth(Depth.monster + 10));
+    this.showHint('WASD: HAND   E: GRAB   SPACE: ACID');
     this.hookParticles();
     this.place();
     this.drawAcid();
@@ -171,20 +179,15 @@ export class StadiumSnack extends MiniGame {
     const { input, sfx } = this.h;
     dt = Math.min(dt, 1 / 30);
     if (this.ending < 0) {
-      if (input.pressed('left')) {
-        const room = T.max - this.bodies.reduce((n, b) => n + (b.bone ? 0 : 1), 0) - this.queued;
-        if (room > 0) {
-          this.queued += Math.min(T.gulp, room);
-          sfx.play('gulp', { vol: 0.7 });
-        } else this.h.popups.text('FULL!', this.vx + GAME_WIDTH / 2, 40, P.yellow, 1, 8);
-      }
-      if (input.pressed('mini')) {
+      this.stands.update(dt, input.axisX(), input.axisY(), input.pressed('eat'));
+      if (input.pressed('jump') || input.pressed('mini')) {
         this.volume = Math.min(this.volMax, this.volume + T.acidPerMash);
         sfx.play('glug', { vol: 0.5 });
         this.slopeV += (Math.random() - 0.5) * 0.4;
       }
       this.left -= dt;
-      if (this.left <= 0) this.end();
+      if (this.digested >= T.goal) this.end(true);
+      else if (this.escaped >= T.escapeMax || this.left <= 0) this.end(false);
     } else {
       this.ending -= dt;
       if (this.ending <= 0) this.done = true;
@@ -202,15 +205,41 @@ export class StadiumSnack extends MiniGame {
     this.splashSfx = Math.max(0, this.splashSfx - dt);
     this.place();
     this.drawAcid();
-    this.showClock(this.ending < 0 ? `DIGESTED ${this.digested}   ${Math.ceil(this.left)}` : `DIGESTED ${this.digested}`, this.ending < 0 && this.left < 10);
+    const tally = `DIGESTED ${Math.min(this.digested, T.goal)}/${T.goal}   ESCAPED ${this.escaped}/${T.escapeMax}`;
+    this.showClock(this.ending < 0 ? `${tally}   ${Math.ceil(this.left)}` : tally, this.ending < 0 && (this.left < 10 || this.escaped >= T.escapeMax * 0.7));
   }
 
-  private end() {
-    this.ending = 1.6;
+  private end(won: boolean) {
     this.showHint(null);
-    this.banner('BUUURP!', 0.7, true);
-    this.h.sfx.play('burp', { vol: 1 });
-    this.h.cam.shake(0.4);
+    if (won) {
+      this.ending = 1.6;
+      this.banner('BUUURP!', 0.7, true);
+      this.h.sfx.play('burp', { vol: 1 });
+      this.h.cam.shake(0.4);
+      this.victory();
+    } else {
+      this.banner(this.escaped >= T.escapeMax ? 'THEY GOT AWAY!' : 'TOO SLOW!', 0.7, true);
+      this.ending = Math.max(1.6, this.defeat());
+    }
+  }
+
+  /** A bitten handful goes down the gullet. */
+  private swallow(n: number) {
+    if (this.ending >= 0 && this.ending < 0.5) return;
+    this.queued += n;
+    this.h.sfx.play('gulp', { vol: 0.7 });
+  }
+
+  /** A live one too long out of the acid climbs back up the gullet and gets away. */
+  private escape(b: Body, i: number) {
+    this.bodies.splice(i, 1);
+    this.escaped++;
+    const e = STOMACH.entry;
+    const bx = this.vx + SX + Math.round(this.ox);
+    const by = SY + Math.round(this.oy);
+    b.sprite.setFrame(Assets.frame(b.sprite.texture.key, 'panic0'));
+    this.h.scene.tweens.add({ targets: b.sprite, x: bx + e.x * S, y: by + e.y * S, alpha: 0, duration: 500, onComplete: () => b.sprite.destroy() });
+    this.h.popups.text('ESCAPED!', bx + e.x * S, by + e.y * S - 8, P.yellow, 1, 8);
   }
 
   /** Queued tinies come tumbling down the gullet in uneven clumps, blood and bits spraying with them. */
@@ -223,7 +252,7 @@ export class StadiumSnack extends MiniGame {
     for (let k = 0; k < n; k++) {
       this.queued--;
       const sheet = `civ${LOOKS[(Math.random() * LOOKS.length) | 0]}`;
-      const b = this.drop(this.h.scene.add.sprite(0, 0, sheet, 'fall').setFlipX(Math.random() < 0.5), T.radius, false, 1);
+      const b = this.drop(this.h.scene.add.sprite(0, 0, sheet, Assets.frame(sheet, 'fall')).setFlipX(Math.random() < 0.5), T.radius, false, 1);
       b.spin = Math.random() * 4;
       b.spinV = (Math.random() < 0.5 ? -1 : 1) * T.tumble * (0.5 + Math.random());
       if (++this.fed % T.goreEvery === 0) this.gore();
@@ -243,7 +272,7 @@ export class StadiumSnack extends MiniGame {
   private spawn(img: Phaser.GameObjects.Image, x: number, y: number, vx: number, vy: number, r: number, bone: boolean): Body {
     this.add(img.setDepth(bone ? D.bone : D.tiny));
     const step = 1 / 120;
-    const b: Body = { x, y, px: x - vx * step, py: y - vy * step, sprite: img, r, bone, air: !bone, spin: 0, spinV: 0, age: 0, digest: bone ? 1 : 0, dead: bone, deadT: 0, wet: false, phase: Math.random() };
+    const b: Body = { x, y, px: x - vx * step, py: y - vy * step, sprite: img, r, bone, air: !bone, spin: 0, spinV: 0, age: 0, dry: 0, digest: bone ? 1 : 0, dead: bone, deadT: 0, wet: false, phase: Math.random() };
     this.bodies.push(b);
     return b;
   }
@@ -256,7 +285,7 @@ export class StadiumSnack extends MiniGame {
     this.h.fx.bloodJet(x, y, T.goreDrops, T.gorePower, Math.atan2(e.dx, -e.dy), 0.35);
     if (Math.random() < T.gibChance) {
       const g = GIBS[(Math.random() * GIBS.length) | 0];
-      this.drop(this.h.scene.add.image(0, 0, 'particles', g).setAngle(((Math.random() * 4) | 0) * 90), T.boneRadius, true, 1.3);
+      this.drop(this.h.scene.add.image(0, 0, 'particles', Assets.frame('particles', g)).setAngle(((Math.random() * 4) | 0) * 90), T.boneRadius, true, 1.3);
     }
   }
 
@@ -265,8 +294,13 @@ export class StadiumSnack extends MiniGame {
     const { fx, destruction } = this.h;
     const bx = () => this.vx + SX + Math.round(this.ox);
     const by = () => SY + Math.round(this.oy);
-    fx.fx.floorAt = (x, _y, g) => (g === GroundMode.Splat || g === GroundMode.Bounce ? by() + this.surface((x - bx()) / S) * S : null);
-    fx.fx.onSplat = (x) => {
+    const left = (x: number) => x < this.vx + GAME_WIDTH / 2;
+    fx.fx.floorAt = (x, y, g) => (g !== GroundMode.Splat && g !== GroundMode.Bounce ? null : left(x) ? this.stands.floorAt(y) : by() + this.surface((x - bx()) / S) * S);
+    fx.fx.onSplat = (x, y, tint) => {
+      if (left(x)) {
+        this.stands.stain(x, y, tint);
+        return true;
+      }
       const c = Math.max(1, Math.min(N - 2, ((x - bx()) / S) | 0));
       this.waveV[c] += T.splash * 6;
       return true;
@@ -454,10 +488,15 @@ export class StadiumSnack extends MiniGame {
         continue;
       }
       if (!b.dead) {
+        b.dry = b.wet || b.air ? 0 : b.dry + dt;
+        if (b.dry >= T.escapeAfter && this.ending < 0) {
+          this.escape(b, i);
+          continue;
+        }
         if (b.wet) b.digest += dt / T.dissolve;
         if (b.digest >= 1) {
           b.dead = true;
-          b.sprite.setFrame('flat').setTint(P.monster);
+          b.sprite.setFrame(Assets.frame(b.sprite.texture.key, 'flat')).setTint(P.monster);
           this.digested++;
         } else if (b.digest > 0.5) b.sprite.setTint(P.monsterLight);
       } else {
@@ -477,7 +516,7 @@ export class StadiumSnack extends MiniGame {
     const n = 2 + ((Math.random() * 2) | 0);
     for (let k = 0; k <= n; k++) {
       const f = k === 0 ? 'skull' : BITS[1 + ((Math.random() * (BITS.length - 1)) | 0)];
-      const img = scene.add.image(0, 0, 'particles', f).setAngle(((Math.random() * 4) | 0) * 90);
+      const img = scene.add.image(0, 0, 'particles', Assets.frame('particles', f)).setAngle(((Math.random() * 4) | 0) * 90);
       this.spawn(img, b.x + (Math.random() - 0.5) * 2, b.y + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 20, -Math.random() * 10, T.boneRadius, true);
     }
     // too many on the floor: the oldest start fading
@@ -500,7 +539,7 @@ export class StadiumSnack extends MiniGame {
         const odd = (flick + (b.phase * 4) | 0) % 2;
         // tumbling in, then flailing in the acid (the grabbed pose), scrambling on the dry heap
         const f = b.air ? (odd ? 'held0' : 'fall') : b.wet ? (odd ? 'held0' : 'held1') : odd ? 'panic0' : 'panic1';
-        b.sprite.setFrame(f).setAngle(b.air ? Math.floor(b.spin) * 90 : 0);
+        b.sprite.setFrame(Assets.frame(b.sprite.texture.key, f)).setAngle(b.air ? Math.floor(b.spin) * 90 : 0);
       }
       b.sprite.setPosition(bx + Math.round(b.x * S), by + Math.round(b.y * S) - (b.dead && !b.bone ? 2 : 0));
     }
@@ -531,13 +570,14 @@ export class StadiumSnack extends MiniGame {
   }
 
   cheatWin() {
-    if (this.ending < 0) this.end();
+    if (this.ending < 0) this.end(true);
   }
 
   finish() {
     for (const o of this.objs) o.destroy();
     this.objs = [];
     this.bodies = [];
+    this.stands.destroy();
     this.unhookParticles();
     this.h.monster.setVisible(true);
   }
