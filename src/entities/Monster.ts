@@ -1076,7 +1076,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           // squeeze: the head puffs up purple, head0 then head1 (and goes back, until the last one)
           p.head.setFrame(Assets.frame('bighead', 'head0')).setVisible(true);
           p.n++;
-          this.playAnim('squeeze', true);
+          this.playAnim(this.popAnim(), true);
           this.sfx?.play('puff', { x: this.x });
           this.d.popups.word('held', p.s.x, p.s.y - 22);
           this.squash(1.05, 0.96);
@@ -1405,6 +1405,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return s;
   }
 
+  /** The pop quirk's squeeze anim: her own `<anim>_pop` if she has one, else the squeeze. */
+  private popAnim(): string {
+    return this.scene.anims.exists(`${this.def.anim}_pop`) ? 'pop' : 'squeeze';
+  }
+
+  /** Where her fist is now: the frame's hand point, else (idle and the like) her holding hand. */
+  private heldHand(): FramePoint {
+    return this.def.handFrames?.[this.texture.key]?.[Number(this.frame.name)] ?? this.def.hands.hold;
+  }
+
   /** Keep the popping tiny in her fist, its head on its shoulders. */
   private trackPop() {
     const p = this.popper;
@@ -1436,13 +1446,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     cam.shake(0.2);
     this.squash(1.1, 0.9);
     this.feed(1, x, y);
+    // her own pop pose (`<anim>_pophold`) is held while it gushes
+    if (this.scene.anims.exists(`${this.def.anim}_pophold`)) this.scriptPose('pophold', QuirkTuning.popFountain);
     const jets = Math.floor((QuirkTuning.popFountain * 1000) / 40);
     this.scene.time.addEvent({
       delay: 40,
       repeat: jets,
       callback: () => {
         if (!this.active) return body.destroy();
-        const h = this.world(this.fistPoint());
+        const h = this.world(this.heldHand());
         if (body.active) body.setPosition(Math.round(h.x), Math.round(h.y + QuirkTuning.popHoldDy)).setFlipX(this.facing < 0);
         fx.bloodJet(h.x + this.facing * QuirkTuning.popJetDx, h.y - 2 + QuirkTuning.popJetDy, QuirkTuning.popJet, QuirkTuning.popJetPower, this.facing * QuirkTuning.popJetLean, QuirkTuning.popJetSpread);
       },
@@ -1724,7 +1736,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         const s = this.decoy(c);
         const head = this.scene.add.image(s.x, s.y, 'bighead', Assets.frame('bighead', 'head0')).setDepth(Depth.held + 0.1).setVisible(false);
         this.popper = { s, head, n: 0, variant };
-        this.startAction('pop', 'squeeze');
+        this.startAction('pop', this.popAnim());
         this.trackPop();
         break;
       }

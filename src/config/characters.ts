@@ -395,7 +395,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     },
     handFrames: {
       jasiri_walk: [{ x: 56, y: 40 }, { x: 57, y: 44 }, { x: 55, y: 51 }, { x: 50, y: 60 }, { x: 46, y: 63 }, { x: 47, y: 61 }, { x: 50, y: 59 }, { x: 52, y: 49 }],
-      jasiri_eat: [{ x: 56, y: 41 }, { x: 53, y: 33 }, { x: 42, y: 26 }, { x: 34, y: 25 }, { x: 33, y: 26 }, { x: 49, y: 27 }, { x: 57, y: 51 }, { x: 49, y: 55 }],
+      jasiri_eat: [{ x: 57, y: 44 }, { x: 53, y: 33 }, { x: 42, y: 26 }, { x: 34, y: 25 }, { x: 33, y: 26 }, { x: 49, y: 27 }, { x: 57, y: 51 }, { x: 49, y: 55 }],
       jasiri_taunt: [null, null, null, null, null, null, null, null, null, { x: 53, y: 36 }, { x: 48, y: 42 }, { x: 43, y: 39 }, { x: 48, y: 45 }, { x: 42, y: 39 }, { x: 46, y: 34 }, null],
       jasiri_pickup: [{ x: 57, y: 41 }, { x: 57, y: 54 }, { x: 51, y: 66 }, { x: 28, y: 104 }, { x: 26, y: 109 }, { x: 28, y: 98 }, { x: 32, y: 80 }, { x: 54, y: 54 }],
     },
