@@ -23,17 +23,18 @@ eat, squeeze, hold / reach, drink (flex frames).
 ### Jasiri (`public/sprites/jasiri/`)
 Done: walk (8), idle (12), run (16), taunt (16, also laugh / victory), eat (8), pickup (8), stomp (8), kick (16, the low punch), death (16),
 facepalm (8), face, reaction faces (laugh, grin, angry: shout / scream / gasp), mouth, fist + arm, flag. MVP-approved: jump / fall / land, hurt, throw,
-super (Power Surge), squeeze (eat f1 / f2), drink (eat f2–f6).
+super (Power Surge), squeeze (eat f1 / f2), drink (eat f2–f6), hold / reach (idle f0).
 
 - [ ] **punch** 3–4 (now: idle f2, f0, f0, f1)
-- [ ] **hold / reach** 1–2 (now: idle f0)
 - [ ] **climb** 4–6 (climbing is switched off for now, `MonsterTuning.climb`)
-- [ ] placeholder, cropped frames (the art touches the cell's top edge, or the left one where noted; 64x117 cells):
-  `eat.png` all 8; `idle.png` f0–f3 (f2, f3 also left); `run.png` f0–f2, f6, f11, f12; `walk.png` f0, f3, f4, f7;
-  `taunt.png` f0, f7, f8, f15; `stomp.png` f0, f1, f7; `pickup.png` f0, f7; `jump.png` f0, f8; `death.png` f0, f1;
-  `facepalm.png` f0; `kick.png` f0, f1, f14, f15
 
-### Both
+### All giants
+- [ ] **cropped frames**: go through every giant's sheets for art cut off at the cell's edge and re-export with room.
+  Known (Jasiri, 64x117 cells; top edge, or the left one where noted): `eat.png` all 8; `idle.png` f0–f3 (f2, f3 also left);
+  `run.png` f0–f2, f6, f11, f12; `walk.png` f0, f3, f4, f7; `taunt.png` f0, f7, f8, f15; `stomp.png` f0, f1, f7;
+  `pickup.png` f0, f7; `jump.png` f0, f8; `death.png` f0, f1; `facepalm.png` f0; `kick.png` f0, f1, f14, f15
+- Stomps may be put together from a giant's existing frames (no stomp sheet needed).
+- Runs: a giant without a run sheet sprints on her walk, sped up (`MonsterTuning.sprintMul`).
 - [x] a chibi for the campaign map (`public/sprites/<id>/chibi.png`, all six giants)
 
 ### V2 (later)
@@ -46,7 +47,7 @@ Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.
 Done: idle (1), walk (8), eat (8, `mouth.png`; also her squeeze, drink, chew, fidget), face, close-up fist + arm, flag,
 reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
 - [ ] **pickup** (then set `hasPickup`; now: walk frames)
-- [ ] idle loop, punch, low punch, throw, climb, jump/fall/land, hurt, stomp, victory,
+- [ ] idle loop, punch, low punch, throw, climb, jump/fall/land, hurt, victory,
   super "Deep Breath" (inhale pose, cheeks/chest swelling, gulp)
 
 #### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
@@ -54,14 +55,14 @@ Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), punc
 close-up fist + arm, flag, reaction faces (gloat, cackle, laugh, shout), mouth close-up.
 Placeholder: kick (14, spin kick as the low punch; temporary).
 - [ ] **pickup** (then set `hasPickup`; now: walk frames)
-- [ ] stomp, jump/fall/land, hurt, reach/hold, drink, throw, climb, death
+- [ ] jump/fall/land, hurt, reach/hold, drink, throw, climb, death
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
 Done: idle (12), walk (12; also the sprint), stomp (8), jump (8: jump / fall / land), punch (8), eat (8; also squeeze and drink), death (8),
 pickup (8; also the crouch), super (16: BELLY FLOP!, `FlopTuning`), flag, face, reaction faces (laugh, grin, smile).
 Placeholders: low hit (a knee strike from the stomp's knee-up frames), hurt (death f1), climb (walk frames).
-- [ ] the rest (a real kick, a run, hold, hurt, victory); fist; hand points (`hands`, `handFrames`) for the new art
+- [ ] the rest (a real kick, hold, hurt, victory); fist; hand points (`hands`, `handFrames`) for the new art
 - [ ] playtest the belly flop (timing in `superAttack.seq`, wave speed, flash)
 - [x] so heavy her walk breaks the street (`CharacterDef.heavy`, `HeavyTuning`: prints and cracks, squish and knock-down, cars hop, props fall, windows rattle out)
 - [ ] heavy footfalls: playtest and tune `HeavyTuning`
