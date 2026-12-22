@@ -335,8 +335,9 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     },
     faceMouth: { x: 32, y: 48 },
     fist: { fist: 'sprites/ruoqiang/fist.png', arm: 'sprites/ruoqiang/arm.png', shrink: 2 },
-    hasPickup: false,
-    pickupGrabAt: 0,
+    hasPickup: true,
+    // pickup.png: lowest on f5 (16 fps)
+    pickupGrabAt: 0.34,
     lowSmash: null,
     canClimb: true,
     chug: { x: 73, y: 28 },
@@ -345,7 +346,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       walk: { x: 88, y: 40 },
       mouth: { x: 66, y: 22 },
       squeeze: { x: 86, y: 32 },
-      ground: { x: 90, y: 118 },
+      ground: { x: 87, y: 118 },
     },
     handFrames: {
       ruoqiang_walk: [{ x: 89, y: 35 }, { x: 90, y: 35 }, { x: 91, y: 41 }, { x: 91, y: 51 }, { x: 85, y: 62 }, { x: 80, y: 68 }, { x: 72, y: 64 }, { x: 70, y: 60 }],
@@ -513,8 +514,9 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     centerX: 33,
     body: { w: 32, h: 116 },
     anim: 'fernanda',
-    hasPickup: false,
-    pickupGrabAt: 0,
+    hasPickup: true,
+    // pickup.png: lowest on f4 / f5 (16 fps)
+    pickupGrabAt: 0.28,
     lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
     lowHit: { at: 0.13, end: 0.46 },
     canClimb: true,
@@ -524,7 +526,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       walk: { x: 60, y: 45 },
       mouth: { x: 42, y: 19 },
       squeeze: { x: 56, y: 34 },
-      ground: { x: 50, y: 116 },
+      // her hand only reaches her thighs on pickup.png (f5)
+      ground: { x: 55, y: 74 },
     },
     handFrames: {
       fernanda_walk: [

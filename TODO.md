@@ -43,7 +43,7 @@ super (Power Surge), squeeze (eat f1 / f2), drink (eat f2–f6), hold / reach (i
 ## Later: the other giants (primary giants first)
 
 #### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
-Add sheets like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
+Done: idle, walk, pickup (8; also the crouch). Add the rest like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
 Done: idle (1), walk (8), eat (8, `mouth.png`; also her squeeze, drink, chew, fidget), face, close-up fist + arm, flag,
 reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
 - [ ] **pickup** (then set `hasPickup`; now: walk frames)
@@ -52,11 +52,10 @@ reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shock
 
 #### Fernanda (`public/sprites/fernanda/`, 70x124, feet at y=122, body centre x=33)
 Done: idle (1), walk (15), eat (8; also her squeeze and the bubble's bite), punch (8, 96 wide), bubble (9), face,
-close-up fist + arm, flag, reaction faces (gloat, cackle, laugh, shout), mouth close-up.
+close-up fist + arm, flag, reaction faces (gloat, cackle, laugh, shout), mouth close-up, pickup (8; also the crouch;
+her hand only reaches her thighs, the grab starts there), jump (8: jump / fall / land), death (16), fidget (8, a hair flick).
 Placeholder: kick (14, spin kick as the low punch; temporary).
-- [ ] **pickup** (then set `hasPickup`; now: walk frames)
-- [ ] jump/fall/land, hurt, reach/hold, drink, throw, climb, death
-  (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
+- [ ] hurt, reach/hold, drink, throw, climb (borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
 Done: idle (12), walk (12; also the sprint), stomp (8), jump (8: jump / fall / land), punch (8), eat (8; also squeeze and drink), death (8),

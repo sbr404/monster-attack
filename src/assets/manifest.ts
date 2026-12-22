@@ -94,6 +94,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_idle', url: 'sprites/maxine/idle.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_flex', url: 'sprites/maxine/flex.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_kick', url: 'sprites/maxine/kick.png', frameWidth: 128, frameHeight: 128, frames: frames(16), draw: silhouette },
+  { key: 'maxine_punchseq', url: 'sprites/maxine/punch.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_pickup', url: 'sprites/maxine/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'maxine_portrait', url: 'sprites/maxine/portrait.png', frameWidth: 128, frameHeight: 128, frames: ['main'], draw: silhouette },
   // ---- Jasiri: real spritesheets (59x117 frames, facing right, feet at y=116)
@@ -106,6 +107,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_tearseq', url: 'sprites/maxine/tear.png', frameWidth: 128, frameHeight: 128, frames: frames(13), draw: silhouette },
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
+  { key: 'ruoqiang_pickupseq', url: 'sprites/ruoqiang/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/handmouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   // ---- Kabira (75x126, facing right, feet at y=125): one idle frame + an 8-frame walk; every other action borrows them
@@ -131,6 +133,10 @@ export const SHEETS: SheetAsset[] = [
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
   // punch: 96-wide cells, her body centred like the 70-wide sheets (Monster splits the extra width evenly)
   { key: 'fernanda_punchseq', url: 'sprites/fernanda/punch.png', frameWidth: 96, frameHeight: 124, frames: EIGHT, draw: silhouette },
+  { key: 'fernanda_deathseq', url: 'sprites/fernanda/death.png', frameWidth: 70, frameHeight: 124, frames: frames(16), draw: silhouette },
+  { key: 'fernanda_fidgetseq', url: 'sprites/fernanda/fidget.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
+  { key: 'fernanda_pickupseq', url: 'sprites/fernanda/pickup.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
+  { key: 'fernanda_jumpseq', url: 'sprites/fernanda/jump.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
   { key: 'fernanda_kick', url: 'sprites/fernanda/kick.png', frameWidth: 70, frameHeight: 124, frames: frames(14), draw: silhouette },
   { key: 'fernanda_eatseq', url: 'sprites/fernanda/eat.png', frameWidth: 70, frameHeight: 124, frames: EIGHT, draw: silhouette },
   { key: 'fernanda_walk', url: 'sprites/fernanda/walk.png', frameWidth: 70, frameHeight: 124, frames: frames(15), draw: silhouette },
@@ -140,6 +146,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'jasiri_taunt', url: 'sprites/jasiri/taunt.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_walk', url: 'sprites/jasiri/walk.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_eat', url: 'sprites/jasiri/eat.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
+  { key: 'jasiri_punchseq', url: 'sprites/jasiri/punch.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
   { key: 'jasiri_death', url: 'sprites/jasiri/death.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_run', url: 'sprites/jasiri/run.png', frameWidth: 64, frameHeight: 117, frames: frames(16), draw: silhouette },
   { key: 'jasiri_facepalm', url: 'sprites/jasiri/facepalm.png', frameWidth: 64, frameHeight: 117, frames: EIGHT, draw: silhouette },
@@ -318,7 +325,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'maxine_jump', sheet: 'maxine_jumpseq', frames: ['f5', 'f6', 'f7'], frameRate: 10, repeat: 0 },
   { key: 'maxine_fall', sheet: 'maxine_jumpseq', frames: ['f8', 'f9', 'f10'], frameRate: 8, repeat: 0 },
   { key: 'maxine_land', sheet: 'maxine_jumpseq', frames: ['f11', 'f12', 'f13', 'f14', 'f15'], frameRate: 20, repeat: 0 },
-  { key: 'maxine_punch', sheet: 'maxine_flex', frames: ['f7', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
+  // punch.png: guard, wind-up (f1-f3), the jab out on f4 / f5 (the hit lands at 0.06 s), back to the guard
+  { key: 'maxine_punch', sheet: 'maxine_punchseq', frames: ['f3', 'f4', 'f5', 'f5', 'f6', 'f7'], frameRate: 30, repeat: 0 },
   // the low punch is a kick (kick.png: f0-3 stance skipped, f4-7 wind-up and knee, f8-9 the kick, f10-13 back down)
   { key: 'maxine_smash', sheet: 'maxine_kick', frames: ['f4', 'f5', 'f6', 'f7', 'f8', 'f8', 'f9', 'f9', 'f10', 'f11', 'f12', 'f13'], frameRate: 24, repeat: 0 },
   { key: 'maxine_pickup', sheet: 'maxine_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
@@ -349,7 +357,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'ruoqiang_land', sheet: 'ruoqiang_walk', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'ruoqiang_punch', sheet: 'ruoqiang_mouth', frames: ['f6', 'f7', 'f7', 'f0'], frameRate: 20, repeat: 0 },
   { key: 'ruoqiang_smash', sheet: 'ruoqiang_walk', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 16, repeat: 0 },
-  { key: 'ruoqiang_pickup', sheet: 'ruoqiang_walk', frames: ['f1', 'f2', 'f3', 'f3', 'f2', 'f1'], frameRate: 16, repeat: 0 },
+  { key: 'ruoqiang_pickup', sheet: 'ruoqiang_pickupseq', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'ruoqiang_crouch', sheet: 'ruoqiang_pickupseq', frames: ['f3'], frameRate: 1, repeat: 0 },
   { key: 'ruoqiang_reach', sheet: 'ruoqiang_mouth', frames: ['f7'], frameRate: 1, repeat: 0 },
   { key: 'ruoqiang_hold', sheet: 'ruoqiang_mouth', frames: ['f1'], frameRate: 1, repeat: 0 },
   { key: 'ruoqiang_eat', sheet: 'ruoqiang_mouth', frames: ['f1', 'f2', 'f3', 'f4', 'f4', 'f5', 'f6'], frameRate: 12, repeat: 0 },
@@ -416,13 +425,18 @@ export const ANIMS: AnimAsset[] = [
   // Fernanda: idle / walk only so far (placeholder set)
   { key: 'fernanda_idle', sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: -1 },
   { key: 'fernanda_walk', sheet: 'fernanda_walk', frames: frames(15), frameRate: 15, repeat: -1 },
-  { key: 'fernanda_jump', sheet: 'fernanda_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
-  { key: 'fernanda_fall', sheet: 'fernanda_walk', frames: ['f11'], frameRate: 1, repeat: 0 },
-  { key: 'fernanda_land', sheet: 'fernanda_walk', frames: ['f6'], frameRate: 1, repeat: 0 },
+  // jump.png: crouch, up (f2 / f3), tucked at the top (f4), coming down (f5), the landing crouch (f6), up (f7)
+  { key: 'fernanda_jump', sheet: 'fernanda_jumpseq', frames: ['f2', 'f3', 'f4'], frameRate: 10, repeat: 0 },
+  { key: 'fernanda_fall', sheet: 'fernanda_jumpseq', frames: ['f5'], frameRate: 1, repeat: 0 },
+  { key: 'fernanda_land', sheet: 'fernanda_jumpseq', frames: ['f6', 'f7'], frameRate: 14, repeat: 0 },
   { key: 'fernanda_punch', sheet: 'fernanda_punchseq', frames: ['f3', 'f4', 'f5', 'f5', 'f6', 'f7'], frameRate: 30, repeat: 0 },
   // (48 fps: the wind-up f2-3 snaps through at one tick each, the rest held two)
   { key: 'fernanda_smash', sheet: 'fernanda_kick', frames: ['f2', 'f3', ...[4, 5, 6, 7, 8, 9, 10, 11, 12, 13].flatMap((i) => [`f${i}`, `f${i}`])], frameRate: 48, repeat: 0 },
-  { key: 'fernanda_pickup', sheet: 'fernanda_walk', frames: ['f5', 'f6', 'f6', 'f5'], frameRate: 10, repeat: 0 },
+  { key: 'fernanda_pickup', sheet: 'fernanda_pickupseq', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'fernanda_crouch', sheet: 'fernanda_pickupseq', frames: ['f3'], frameRate: 1, repeat: 0 },
+  // death.png: sinks to her knees; fidget.png: a hair flick while idle
+  { key: 'fernanda_death', sheet: 'fernanda_deathseq', frames: frames(16), frameRate: 12, repeat: 0 },
+  { key: 'fernanda_fidget', sheet: 'fernanda_fidgetseq', frames: [...EIGHT, 'f7', 'f6', 'f5', 'f4', 'f3', 'f2', 'f1', 'f0'], frameRate: 10, repeat: 0 },
   ...['reach', 'hold', 'hurt', 'victory'].map((a): AnimAsset => ({ key: `fernanda_${a}`, sheet: 'fernanda_idle', frames: ['f0'], frameRate: 1, repeat: 0 })),
   // eat.png: f0 idle, f1-2 the hand comes up, f3-5 at her mouth, f6-7 back out (the bite lands on f3)
   { key: 'fernanda_eat', sheet: 'fernanda_eatseq', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 12, repeat: 0 },
@@ -439,7 +453,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'jasiri_jump', sheet: 'jasiri_jumpseq', frames: ['f6', 'f7', 'f8'], frameRate: 10, repeat: 0 },
   { key: 'jasiri_fall', sheet: 'jasiri_jumpseq', frames: ['f9', 'f10', 'f11'], frameRate: 8, repeat: 0 },
   { key: 'jasiri_land', sheet: 'jasiri_jumpseq', frames: ['f12', 'f13', 'f14', 'f15', 'f5', 'f4'], frameRate: 20, repeat: 0 },
-  { key: 'jasiri_punch', sheet: 'jasiri_idle', frames: ['f2', 'f0', 'f0', 'f1'], frameRate: 20, repeat: 0 },
+  // punch.png: guard, wind-up (f3-f5), the punch across on f6 (the hit lands at 0.06 s), f7 back
+  { key: 'jasiri_punch', sheet: 'jasiri_punchseq', frames: ['f4', 'f5', 'f6', 'f6', 'f7'], frameRate: 30, repeat: 0 },
   { key: 'jasiri_smash', sheet: 'jasiri_kick', frames: ['f4', 'f5', 'f6', 'f7', 'f8', 'f8', 'f9', 'f9', 'f10', 'f11', 'f12', 'f13'], frameRate: 24, repeat: 0 },
   { key: 'jasiri_pickup', sheet: 'jasiri_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
   { key: 'jasiri_crouch', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },

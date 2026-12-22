@@ -269,6 +269,11 @@ through the hole; set `mouth: { url, x, y, size? }` in `characters.ts` (x / y = 
 - `public/sprites/maxine/stomp.png`: 9 frames 128x128 (`maxine_stomp`: weight shift f0-4, knee up f5-6, the foot comes down on f7
   at `CharacterDef.stompHit.at`, recover f8; `maxine_stomp_quick` f7-f8 for mini-games). Same feet line as `idle.png`.
 - `public/sprites/maxine/tear.png`: 13 frames 128x128 (`maxine_tear`; f4-7 the grip, f8 the tear). Same feet line as `idle.png`.
+- `public/sprites/fernanda/pickup.png` (8, lowest f4-5; also the crouch, f3), `jump.png` (8: f2-4 jump, f5 fall, f6-7 land),
+  `death.png` (16, to her knees), `fidget.png` (8, hair flick, played there and back): 70x124, same feet line as `idle.png`.
+- `public/sprites/maxine/punch.png` (8, 128x128) and `public/sprites/jasiri/punch.png` (8, 64x117): the punch plays the
+  wind-up into the jab (Maxine f3-7, f4-5 out; Jasiri f4-7, f6 out). `public/sprites/ruoqiang/pickup.png` (8, 128x128,
+  lowest f5; also the crouch, f3). Same feet line as their `idle.png`.
 - `public/sprites/fernanda/eat.png`: 8 frames 70x124 (`fernanda_eatseq`): f0 idle, f1-2 the hand comes up, f3-5 at
   her mouth, f6-7 back out. Her eat, the bubble's bite and (f0 / f7) the pop's squeeze; hand per frame in `handFrames`.
 - `public/sprites/fernanda/bubble.png`: 9 frames 48x48 (`fernanda_bubble`): f0-3 the bubble growing, f4-7 the full bubble
