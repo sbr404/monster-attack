@@ -1,0 +1,76 @@
+import * as Phaser from 'phaser';
+import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
+import { Palette as P } from '../config/palette';
+import { Sfx } from './audio/Sfx';
+
+/** `primary`: the red button (the main action); `default`: the steel one. */
+export type ButtonKind = 'primary' | 'default';
+
+/** The plate inside its 168x44 cell (the rest is the selection glow). */
+export const BUTTON_W = 160;
+export const BUTTON_H = 36;
+/** Barlow ExtraBold at this size has 13 px capitals, like the mock-up. */
+const LABEL_SIZE = 18;
+/** How long the pressed frame shows before the click goes through (ms). */
+const PRESS_MS = 110;
+
+/**
+ * A menu button from `ui/buttons.png` (sheet `buttons`): frame = column (primary 0, default 1) + 2 x state
+ * (normal, selected, pressed). The label is Barlow, white with an ink outline and shadow, sunk 1 px while pressed.
+ * Hovering selects it (`onHover` lets the scene move its keyboard selection); click or `press()` fires `onClick`.
+ */
+export class UiButton {
+  readonly plate: Phaser.GameObjects.Image;
+  readonly label: Phaser.GameObjects.Image;
+  private readonly col: number;
+  private selected = false;
+  private down = false;
+
+  constructor(
+    private scene: Phaser.Scene,
+    x: number,
+    y: number,
+    text: string,
+    kind: ButtonKind,
+    private onClick: () => void,
+    onHover?: () => void,
+  ) {
+    this.col = kind === 'primary' ? 0 : 1;
+    this.plate = scene.add.image(x, y, 'buttons', this.col);
+    this.label = scene.add.image(x, y - 1, makeLabel(scene, text, LABEL_SIZE, P.white, BUTTON_FONT));
+    this.plate
+      .setInteractive({ useHandCursor: true })
+      .on('pointerover', () => (onHover ? onHover() : this.setSelected(true)))
+      .on('pointerout', () => !onHover && this.setSelected(false))
+      .on('pointerdown', () => this.press());
+  }
+
+  setSelected(on: boolean) {
+    this.selected = on;
+    this.redraw();
+  }
+
+  /** Shows the pressed frame for a moment, then clicks. */
+  press() {
+    if (this.down) return;
+    this.down = true;
+    this.redraw();
+    Sfx.of(this.scene).play('select');
+    this.scene.time.delayedCall(PRESS_MS, () => {
+      this.down = false;
+      if (this.plate.active) this.redraw();
+      this.onClick();
+    });
+  }
+
+  setDepth(d: number) {
+    this.plate.setDepth(d);
+    this.label.setDepth(d);
+    return this;
+  }
+
+  private redraw() {
+    this.plate.setFrame(this.col + 2 * (this.down ? 2 : this.selected ? 1 : 0));
+    this.label.y = this.plate.y - 1 + (this.down ? 1 : 0);
+  }
+}

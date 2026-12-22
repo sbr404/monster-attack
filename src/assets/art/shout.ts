@@ -5,6 +5,8 @@ import { Palette as P } from '../../config/palette';
 export const SHOUT_FONT = 'Anton';
 /** The big red band's font (Google Fonts, SIL OFL, `public/fonts/VT323-OFL.txt`). */
 export const BAND_FONT = 'VT323';
+/** The menu buttons' font (Google Fonts, SIL OFL, `public/fonts/Barlow-OFL.txt`): Barlow ExtraBold. */
+export const BUTTON_FONT = 'Barlow';
 
 export interface ShoutStyle {
   /** Font size in px (letters are ~0.75 of this tall). */

@@ -1,6 +1,5 @@
 import * as Phaser from 'phaser';
 import { Progress } from '../systems/Progress';
-import { makeShout } from '../assets/art/shout';
 import { PLAYABLE, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
@@ -8,6 +7,7 @@ import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
+import { UiButton } from '../systems/UiButton';
 import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
 
@@ -47,6 +47,9 @@ export class TitleScene extends Phaser.Scene {
   private keyV!: Phaser.Input.Keyboard.Key;
   private keyEsc!: Phaser.Input.Keyboard.Key;
   private smoke!: ParticleSystem;
+  private menu: UiButton[] = [];
+  private sel = 0;
+
   private fx!: Effects;
   /** Seconds until each plume's / fire's next puff or ember. */
   private puffT: number[] = [];
@@ -63,6 +66,11 @@ export class TitleScene extends Phaser.Scene {
     this.keyC = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C);
     this.keyV = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.V);
     this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    // up / down move the selection (key events: the input map reads these keys too)
+    const step = (d: number) => !this.popup && this.select((this.sel + d + this.menu.length) % this.menu.length);
+    for (const k of ['UP', 'W']) this.input.keyboard!.on(`keydown-${k}`, () => step(-1));
+    for (const k of ['DOWN', 'S']) this.input.keyboard!.on(`keydown-${k}`, () => step(1));
+    this.events.once('shutdown', () => ['UP', 'W', 'DOWN', 'S'].forEach((k) => this.input.keyboard!.off(`keydown-${k}`)));
     // layers (public/ui/title/): the street at dusk, the dimmer, the logo (with the credit at the bottom)
     // smoke and embers go between the background and the dimmer, so they're dimmed with it
     this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
@@ -91,11 +99,12 @@ export class TitleScene extends Phaser.Scene {
     this.showCharacter();
 
     // buttons
-    const crush = this.add.image(COL_CX, 132, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
-    this.button(crush, () => this.start());
-    const ctrlBg = this.add.rectangle(COL_CX, 178, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
-    const ctrlText = this.add.bitmapText(COL_CX, 174, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
-    this.button(ctrlBg, () => this.toggleControls(), ctrlText);
+    // buttons (up / down or hover to select, Enter or click to press; C still opens the controls)
+    this.menu = [
+      new UiButton(this, COL_CX, 146, 'CRUSH THEM!', 'primary', () => this.start(), () => this.select(0)),
+      new UiButton(this, COL_CX, 184, 'CONTROLS (C)', 'default', () => this.toggleControls(), () => this.select(1)),
+    ];
+    this.select(0);
 
     // a saved campaign can be wiped (click twice)
     if (Progress.started) {
@@ -178,6 +187,13 @@ export class TitleScene extends Phaser.Scene {
     Sfx.of(this).play('select');
   }
 
+  private select(i: number) {
+    if (this.popup) return;
+    if (i !== this.sel && this.menu.length) Sfx.of(this).play('select', { vol: 0.4 });
+    this.sel = i;
+    this.menu.forEach((b, k) => b.setSelected(k === i));
+  }
+
   private start() {
     if (this.popup) return;
     this.scene.start('Select');
@@ -205,6 +221,6 @@ export class TitleScene extends Phaser.Scene {
       this.scene.start('Game', { level: 0 });
       return;
     }
-    if (this.input2.pressed('start')) this.start();
+    if (this.input2.pressed('start')) this.menu[this.sel].press();
   }
 }

@@ -292,6 +292,11 @@ x 52 (`HERO_X` / `HERO_FEET` in `TitleScene.ts`); the buttons sit under the logo
 the credit stays. Smoke plumes and embers (`PLUMES` / `FIRES`, background pixels; `fx.smokePuff` / `fx.ember`) rise between
 the background and the dimmer.
 
+## Menu buttons (`public/ui/buttons.png`, 336x132)
+Six 168x44 cells, each a 160x36 plate centred with room for the selection glow. Columns: primary (red), default (steel);
+rows: normal, selected (gold glow), pressed. Frames run across the rows (0 primary, 1 default, 2 primary selected, …).
+The label (Barlow ExtraBold, 13 px capitals, white with an ink outline and shadow) is drawn by `UiButton`.
+
 ## Big banner ribbon (`public/ui/banner.png`, 318x71)
 The red ribbon behind the big band text (HUNT HER DOWN!, ALL OUT!, …). Its middle stretches to fit long text (up to the
 screen width); the outer 60 px at each end (tails, corner dots) stay as drawn. The text's middle sits at
