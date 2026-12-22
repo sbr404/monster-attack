@@ -524,6 +524,17 @@ SO SWEET!
 MMM!
 LECKER!
 
+[monika.quirk.tug]
+HOLD STILL!
+TOUGH LITTLE SCHNITZEL!
+NNNGH... SO ZAEH!
+TUG OF WAR!
+
+[monika.quirk.bubble]
+WANNA SEE A BUBBLE?
+CHEW, CHEW...
+BUBBLE TIME!
+
 # ===== FERNANDA =====
 [fernanda.grab]
 OLHA SO!

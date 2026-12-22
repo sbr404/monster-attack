@@ -395,6 +395,16 @@ export const QuirkTuning = {
   tearEnd: 2.15,
   /** How much wider the tiny is stretched just before it tears. */
   tearStretch: 0.7,
+  /** Tug (Monika): seconds for the bite (her `tug.bite` frames), then `tugs` pulls, each from `tugSlow` s down to
+   * `tugFast` s (half pulled away, half back), the tiny stretched up to `tugStretch` times longer by the last; the
+   * bottom half gushes in her fist for `tugHold` s, then goes in too (`tugAfter` s per frame of the way down). */
+  tugBite: 0.24,
+  tugs: 7,
+  tugSlow: 0.34,
+  tugFast: 0.16,
+  tugStretch: 1.6,
+  tugHold: 0.6,
+  tugAfter: 0.09,
   /** Bubble (Fernanda): seconds chewing, per growing frame (f0-3), per wobbling frame of the full bubble (f4-7), the
    * burst (f8) shown before it goes, and how much gore it throws (1 = about a tear's worth). */
   bubbleChew: 0.55,

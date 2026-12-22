@@ -109,7 +109,7 @@ function linesFor(id: string): Record<SayKind, string[]> {
  * flick: flick them away in a trail of blood. spike: slam them into the street.
  * handful: grab a dozen at once and stuff them in her mouth.
  */
-export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop' | 'tear' | 'bubble';
+export type QuirkKind = 'squish' | 'zap' | 'juggle' | 'flick' | 'spike' | 'handful' | 'pop' | 'tear' | 'bubble' | 'tug';
 
 /** Charged by kills; levels the building in front of the giant. */
 export interface SuperAttack {
@@ -199,6 +199,18 @@ export interface CharacterDef {
   tear?: { grip: FramePoint; left: FramePoint; right: FramePoint };
   /** `bubble` quirk (her `<anim>_bubble` sheet, 48x48 frames): where the bubble comes out of her lips (frame space). */
   bubble?: { mouth: FramePoint };
+  /** `tug` quirk (Monika): the sheet and its frames: the bite (hand up to the mouth), the tug's near (hand at the
+   * mouth) and far (pulled away) frames, the hand going back down; her mouth and fist on the near and far frames. */
+  tug?: {
+    sheet: string;
+    bite: readonly string[];
+    near: string;
+    far: string;
+    after: readonly string[];
+    mouth: FramePoint;
+    nearFist: FramePoint;
+    farFist: FramePoint;
+  };
   lines: Record<SayKind, string[]>;
   superAttack: SuperAttack;
   /** Skin tone of the close-up fist (mini-games). */
@@ -575,7 +587,19 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // the tallest: strong and sturdy, slow, low jumps (placeholder stars)
     stats: { power: 4, speed: 2, jump: 2, toughness: 4, appetite: 3 },
     bio: bioFor('monika'),
-    quirks: [],
+    quirks: ['tug', 'bubble'],
+    bubble: { mouth: { x: 61, y: 28 } },
+    // eat.png: the quirk starts on f3 of her eat; f3-f6 bring the tiny up and bite, f7 (hand at the mouth) / f8 (pulled away) the tug-of-war
+    tug: {
+      sheet: 'monika_eat',
+      bite: ['f3', 'f4', 'f5', 'f6'],
+      near: 'f7',
+      far: 'f8',
+      after: ['f9', 'f10'],
+      mouth: { x: 65, y: 28 },
+      nearFist: { x: 67, y: 29 },
+      farFist: { x: 79, y: 31 },
+    },
     lines: linesFor('monika'),
     superAttack: { kind: 'spin', name: 'ALPINE TWISTER!', kills: 280, anim: 'spin', reach: 100 },
   },

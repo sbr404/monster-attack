@@ -44,7 +44,7 @@ type Locomotion = 'ground' | 'air' | 'climb';
 /** Dev: set to always do this quirk (when the character has it) instead of rolling for it. */
 export const quirkDebug: { force: QuirkKind | null } = { force: null };
 
-type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake' | 'tear' | 'bubble';
+type Action = 'none' | 'punch' | 'smash' | 'reach' | 'pickup' | 'eat' | 'squeeze' | 'drink' | 'chug' | 'stomp' | 'super' | 'pose' | 'pop' | 'shake' | 'tear' | 'bubble' | 'tug';
 type Holdable = Civilian | Vehicle | Barrel;
 
 /**
@@ -117,6 +117,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private popper: { s: Phaser.GameObjects.Sprite; head: Phaser.GameObjects.Image; n: number; variant: number } | null = null;
   /** The bubble quirk's bubble at her lips: the frame showing, chews done, the tiny's variant (for the gibs). */
   private bubbler: { img: Phaser.GameObjects.Image; variant: number; frame: number; chews: number } | null = null;
+  /** The tug quirk's tiny: bitten, pulled at until it rips (`phase` 0 bite, 1 tugging, 2 the bottom half in her fist). */
+  private tugger: { s: Phaser.GameObjects.Sprite; variant: number; phase: number; ripAt: number; jet: number } | null = null;
   /** The tear quirk's tiny, held in both hands until it tears. */
   private tearer: { s: Phaser.GameObjects.Sprite; variant: number } | null = null;
   private superLock = 0;
@@ -1056,6 +1058,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     // the pop was cut short (hurt, grabbed, a mini-game): it goes off right away
     if (this.popper && this.action !== 'pop') this.popBurst();
     if (this.tearer && this.action !== 'tear') this.tearApart();
+    if (this.tugger && this.action !== 'tug') this.tugEnd();
     if (this.bubbler && this.action !== 'bubble') this.bubblePop();
     switch (this.action) {
       case 'pop': {
@@ -1080,6 +1083,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         if (p.n < N && since >= QuirkTuning.popPuff) p.head.setVisible(false);
         this.trackPop();
         if (t >= N * QuirkTuning.popEvery) this.popBurst();
+        break;
+      }
+      case 'tug': {
+        this.updateTug(t);
         break;
       }
       case 'tear': {
@@ -1437,6 +1444,136 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.scene.time.delayedCall(QuirkTuning.popFountain * 1000 + 120, () => body.active && this.gulpBody(body));
   }
 
+  /** Seconds into the tug quirk at which pull `i` starts (each a little quicker than the last). */
+  private tugStart(i: number): number {
+    const Q = QuirkTuning;
+    let at = Q.tugBite;
+    for (let j = 0; j < i; j++) at += Q.tugSlow + ((Q.tugFast - Q.tugSlow) * j) / Math.max(1, Q.tugs - 1);
+    return at;
+  }
+
+  /** Monika's tug-of-war: bite, pull, pull... RRRIP, the rest gushing in her fist, then in it goes. */
+  private updateTug(t: number) {
+    const p = this.tugger;
+    const g = this.def.tug;
+    if (!p || !g) {
+      this.action = 'none';
+      return;
+    }
+    const Q = QuirkTuning;
+    const show = (name: string) => {
+      this.anims.stop();
+      this.setTexture(g.sheet, Assets.frame(g.sheet, name));
+    };
+    if (p.phase === 0) {
+      // up to the mouth, the tiny in her fist; on the last frame she bites down
+      const i = Math.min(g.bite.length - 1, Math.floor((t / Q.tugBite) * g.bite.length));
+      show(g.bite[i]);
+      const h = this.world(this.fistPoint());
+      p.s.setPosition(h.x, h.y).setFlipX(this.facing < 0);
+      if (t >= Q.tugBite) {
+        p.phase = 1;
+        const m = this.world(g.mouth);
+        this.sfx?.play('chomp', { x: m.x });
+        this.d.popups.word('eat', m.x, m.y - 12);
+        this.d.fx.blood(m.x, m.y, 10, 60, this.facing * 0.4, 0.6);
+        this.squash(1.04, 0.97);
+      }
+      return;
+    }
+    if (p.phase === 1) {
+      // which pull, and how far into it; the first half of each pulls away (far), the second snaps back (near)
+      let i = 0;
+      while (i < Q.tugs - 1 && t >= this.tugStart(i + 1)) i++;
+      const len = this.tugStart(i + 1) - this.tugStart(i);
+      const u = (t - this.tugStart(i)) / len;
+      const far = u < 0.5;
+      show(far ? g.far : g.near);
+      const k = (i + (far ? 1 : 0.4)) / Q.tugs; // how stretched by now
+      const m = this.world(g.mouth);
+      const f = this.world(far ? g.farFist : g.nearFist);
+      const dx = f.x - m.x;
+      const dy = f.y - m.y;
+      const reach = Math.hypot(dx, dy);
+      const h = p.s.height * 0.8;
+      const sy = Math.max(1 + k * Q.tugStretch * (far ? 1 : 0.35), reach / h);
+      p.s.setOrigin(0.5, 0.15).setPosition(m.x, m.y).setRotation(Math.atan2(dy, dx) - Math.PI / 2).setScale(1 - k * 0.25, sy).setFlipX(this.facing < 0);
+      if (far && u < 0.08) {
+        // each pull: a strain, a squeal, a drop or two
+        if (Math.random() < 0.6) this.d.popups.word('held', f.x, f.y - 14);
+        this.d.fx.blood((m.x + f.x) / 2, (m.y + f.y) / 2, 3 + i, 50, this.facing * 0.2, 0.4);
+        this.d.cam.shake(0.03 + k * 0.05);
+        this.squash(1.02, 0.99);
+      }
+      if (t >= this.tugStart(Q.tugs) - len / 2) this.tugRip();
+      return;
+    }
+    // phase 2: the bottom half gushing in her fist, then up and in, then the hand comes down
+    const since = t - p.ripAt;
+    if (since < Q.tugHold) {
+      show(g.far);
+      const f = this.world(g.farFist);
+      p.s.setPosition(f.x, f.y + 4);
+      if (since >= p.jet) {
+        p.jet += 0.04;
+        this.d.fx.bloodJet(f.x + this.facing * 2, f.y - 6, 10, 170, this.facing * 0.3, 0.12);
+      }
+      return;
+    }
+    const back = [g.near, ...g.after];
+    const i = Math.floor((since - Q.tugHold) / Q.tugAfter);
+    if (i === 0 && p.s.active) {
+      const m = this.world(g.mouth);
+      p.s.destroy();
+      this.sfx?.play('chomp', { x: m.x });
+      this.d.popups.word('eat', m.x, m.y - 12);
+      this.d.fx.blood(m.x, m.y, 14, 80, this.facing * 0.3, 0.8);
+      this.squash(1.06, 0.95);
+    }
+    if (i < back.length) show(back[i]);
+    else this.tugEnd();
+  }
+
+  /** RRRIP: the tiny gives way; the top half stays in her teeth, the bottom half in her fist. */
+  private tugRip() {
+    const p = this.tugger;
+    const g = this.def.tug;
+    if (!p || !g || p.phase !== 1) return;
+    p.phase = 2;
+    p.ripAt = this.actionTime;
+    p.jet = 0;
+    const { fx, popups, cam, hitStop } = this.d;
+    const m = this.world(g.mouth);
+    const f = this.world(g.farFist);
+    p.s.setRotation(0).setScale(1).setOrigin(0.5, 1).setFrame(Assets.frame(`civ${p.variant}`, 'headless')).setPosition(f.x, f.y + 4);
+    fx.blood(m.x, m.y, 45, 150, this.facing * 0.6, 1);
+    fx.blood((m.x + f.x) / 2, (m.y + f.y) / 2, 35, 130, 0, 1.2);
+    fx.gibs((m.x + f.x) / 2, (m.y + f.y) / 2, p.variant, this.facing, 90);
+    popups.word('tear', (m.x + f.x) / 2, m.y - 16);
+    this.sfx?.play('squish', { x: m.x });
+    hitStop.trigger(4);
+    cam.shake(0.22);
+    this.squash(1.08, 0.94);
+    this.feed(1, m.x, m.y);
+  }
+
+  /** The tug ends (or is cut short): whatever is left of the tiny goes. */
+  private tugEnd() {
+    const p = this.tugger;
+    if (!p) return;
+    this.tugger = null;
+    if (p.phase < 2) {
+      this.tugger = p;
+      this.tugRip();
+      this.tugger = null;
+    }
+    if (p.s.active) p.s.destroy();
+    if (this.action === 'tug') {
+      this.action = 'none';
+      this.playAnim('idle', true);
+    }
+  }
+
   /** SPLOORT: the tiny tears in two, a half flung out of each fist. */
   private tearApart() {
     const p = this.tearer;
@@ -1551,6 +1688,13 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         this.tearer = { s, variant };
         this.startAction('tear', this.scene.anims.exists(`${this.def.anim}_tear`) ? 'tear' : 'squeeze');
         this.d.popups.word('held', s.x, s.y - 16);
+        break;
+      }
+      case 'tug': {
+        // Monika: bitten, then a tug-of-war between her teeth and her fist (see the 'tug' action and `updateTug`)
+        const s = this.decoy(c);
+        this.tugger = { s, variant: c.variant, phase: 0, ripAt: 0, jet: 0 };
+        this.startAction('tug', 'eat');
         break;
       }
       case 'bubble': {
