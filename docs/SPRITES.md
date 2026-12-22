@@ -95,7 +95,7 @@ One row each (exported from the code painters in `src/assets/art/army.ts`, now o
 `crumpled`, then the barrel `gun0` (level) and `gun1` (20° up), each with its back end (the pivot) at the cell's right edge,
 x 47, y 8-9; the game puts that end on the turret's front at x 12-13, y 8-9 of the hull), `apc` (48x24, user art painted facing LEFT, mirrored at load: `drive0`, `fire0` (the auto-cannon's flash),
 `flat`, `crumpled`; the cannon's tip at x 2, y 4 as painted, `APC_GUN` (45,4) once mirrored) and `ammo` (8x8: `shell`, `rocket0`, `rocket1`, pointing right). Soldiers are civilian variant 7 (`civ7`): `people/soldiers.png`,
-8x12 cells in one row (exported from `art/civilian.ts`, now a fallback): the usual civilian frames in `civs.png`'s order plus
+8x12 cells in one row (user art; `art/civilian.ts` is the fallback): the usual civilian frames in `civs.png`'s order plus
 `rocket0` / `rocket1` (kneeling with a launcher, then the back blast); facing right, feet on the bottom edge.
 See `docs/sprite-guides/tank.png`, `apc.png`, `ammo.png`, `soldiers.png`.
 

@@ -136,8 +136,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   still shots / panels with captions, before the map and before the end screen)
 - [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
   how many fans it starts after, how it feels coming out of the stampede)
-- [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): the soldiers
-  (`people/soldiers.png`; tank, APC, bunker and ammo done), the hospital (`props/hospital.png`), the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
+- [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): the hospital (`props/hospital.png`), the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
 - [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
 - [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
 - [ ] **Future level idea: the festival parade** (not planned yet)
@@ -256,7 +255,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
 - [ ] army: tune level 4 in play (lines, waves, damage); (tank and APC sprites done)
 - [ ] army waves: playtest (APCs from wanted 3: squad, cannon, stomps / shake; tanks at ALL OUT); levels 1-4, El Train, Monika and her super are tested
-- [ ] army: playtest and tune `ArmyTuning`; real art (shells / rockets; soldiers exported to `people/soldiers.png`)
+- [ ] army: playtest and tune `ArmyTuning`; (art done: tank, APC, bunker, ammo, soldiers)
 - [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
