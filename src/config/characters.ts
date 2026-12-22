@@ -353,7 +353,9 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     portrait: { key: 'ruoqiang_idle', frame: 0 },
     stats: { power: 1, speed: 4, jump: 3, toughness: 2, appetite: 3 },
     bio: bioFor('ruoqiang'),
-    quirks: ['juggle', 'pop'],
+    quirks: ['juggle', 'tear'],
+    // the tear on her squeeze frames (no tear anim of her own yet): at her raised fist
+    tear: { grip: { x: 77, y: 29 }, left: { x: 72, y: 31 }, right: { x: 83, y: 31 } },
     lines: linesFor('ruoqiang'),
     superAttack: { kind: 'inhale', name: 'DEEP BREATH!', kills: 250, anim: 'idle', reach: 80 },
   },

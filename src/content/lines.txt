@@ -229,10 +229,10 @@ OPEN WIDE!
 CATCH!
 NOM... GOT YOU!
 
-[ruoqiang.quirk.pop]
-GENTLE PRESSURE.
-LIKE A GRAPE.
-SQUEEZE... AND RELEASE.
+[ruoqiang.quirk.tear]
+A CLEAN SPLIT.
+ONE FOR NOW, ONE FOR LATER.
+SNAP.
 
 # ===== JASIRI =====
 [jasiri.grab]
