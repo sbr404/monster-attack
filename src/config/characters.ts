@@ -418,9 +418,6 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       squeeze: { x: 62, y: 34 },
       ground: { x: 50, y: 116 },
     },
-    handFrames: {
-      kabira_walk: [{ x: 65, y: 36 }, { x: 70, y: 40 }, { x: 69, y: 45 }, { x: 68, y: 54 }, { x: 67, y: 56 }, { x: 66, y: 55 }, { x: 67, y: 48 }, { x: 67, y: 41 }],
-    },
     punch: { dx: 10, w: 30, low: 55, high: 100 },
     grabGround: { dx: 6, w: 34, low: -4, high: 30 },
     deathLift: 30,

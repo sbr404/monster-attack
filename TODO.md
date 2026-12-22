@@ -58,8 +58,10 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
-Done: idle (12), walk (8), pickup (8), super (16: BELLY FLOP!, `FlopTuning`), flag, face, reaction faces (laugh, grin, smile).
-- [ ] the rest (jump, punch, kick, stomp, eat, hold, hurt, victory, death); fist
+Done: idle (12), walk (12), run (8), jump (8: jump / fall / land), punch (8), eat (8; also squeeze and drink), death (8),
+pickup (8; also the crouch and low smash), super (16: BELLY FLOP!, `FlopTuning`), flag, face, reaction faces (laugh, grin, smile).
+Placeholders: stomp (run frames), hurt (death f1), climb (walk frames).
+- [ ] the rest (kick, stomp, hold, hurt, victory); fist; hand points (`hands`, `handFrames`) for the new art
 - [ ] playtest the belly flop (timing in `superAttack.seq`, wave speed, flash)
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
