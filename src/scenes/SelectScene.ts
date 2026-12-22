@@ -14,20 +14,27 @@ import { navHints } from '../systems/NavHints';
 
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
-/** Where the line-up stands: first giant's x and the most space between two (closer when more stand there). */
-const LINE = { x0: 30, step: 52, x1: 172 };
+/** Where the shown giant stands (her body centre), the page dots' row and the walk in / out. */
+const STAGE_X = 104;
+const DOTS = { y: GAME_HEIGHT - 9, step: 9 };
+/** Walk-off / walk-on time (ms): the old one walks off to the right while the new one walks in from the left. */
+const WALK_MS = 750;
 const STARS = 5;
 
 /**
- * Character select (Title → here → Map): the giants line up on the street, the chosen one lit, and the panel shows
- * her name, framed face, stats (1-5 stars) and bio. A / D or the arrows (or a click) choose, Enter goes, Esc back.
+ * Character select (Title → here → Map): one giant at a time on the street (page dots below her), and the panel shows
+ * her name, framed face, stats (1-5 stars) and bio. A / D or the arrows (or the dots) page through them: the one shown
+ * walks off to the right as the next walks in from the left. Enter (or a click on her) goes, Esc back.
  * Dev: C adds the hidden giants to the line-up (and takes them away again); unmarked on purpose.
  */
 export class SelectScene extends Phaser.Scene {
   private input2!: InputMap;
   private smoke!: StreetSmoke;
   private index = 0;
-  private giants: Phaser.GameObjects.Sprite[] = [];
+  /** The giant on stage, and the one walking off. */
+  private giant: Phaser.GameObjects.Sprite | null = null;
+  private leaving: Phaser.GameObjects.Sprite | null = null;
+  private dots: Phaser.GameObjects.Rectangle[] = [];
   private info: Phaser.GameObjects.GameObject[] = [];
   /** Dev: the hidden giants are in the line-up too (key C). */
   private static secret = false;
@@ -40,7 +47,8 @@ export class SelectScene extends Phaser.Scene {
   create() {
     pixelView(this);
     this.input2 = new InputMap(this);
-    this.giants = [];
+    this.giant = this.leaving = null;
+    this.dots = [];
     this.info = [];
     // the title screen's street at dusk and its dimmer (public/ui/title/)
     this.add.image(0, 0, 'titleBg').setOrigin(0);
@@ -48,34 +56,33 @@ export class SelectScene extends Phaser.Scene {
     this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0).setDepth(4);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
-    const step = Math.min(LINE.step, (LINE.x1 - LINE.x0) / Math.max(1, this.list.length - 1));
     this.input.keyboard?.on('keydown-C', () => {
       SelectScene.secret = !SelectScene.secret;
       this.scene.restart();
     });
 
-    this.list.forEach((def, i) => {
-      // small sprites are doubled so every giant looks giant
-      const scale = def.frameHeight <= 64 ? 2 : 1;
-      const s = this.add
-        .sprite(Math.round(LINE.x0 + i * step), GROUND_Y, 'monster')
-        .setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight)
-        .setScale(scale)
-        // out of step with each other
-        .play({ key: `${def.anim}_idle`, startFrame: i % Math.max(1, this.anims.get(`${def.anim}_idle`)?.frames.length ?? 1) });
-      s.setInteractive({ useHandCursor: true, pixelPerfect: true }).on('pointerdown', () => (i === this.index ? this.go() : this.pick(i)));
-      this.giants.push(s);
-    });
     // the street's smoke and embers in front of the giants (depth 1-2), under the panel and title (depth 4)
     this.smoke = new StreetSmoke(this, 3);
 
     this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0).setDepth(4);
-    this.add
-      .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 9, 'font', 'A / D: CHOOSE')
-      .setOrigin(0.5, 0)
-      .setLetterSpacing(-1)
-      .setTint(P.silver)
-      .setDepth(5);
+    // page dots under her, A / D either side (all clickable)
+    const n = this.list.length;
+    const left = Math.round(STAGE_X - ((n - 1) * DOTS.step) / 2);
+    this.list.forEach((_, k) => {
+      const d = this.add.rectangle(left + k * DOTS.step, DOTS.y + 3, 5, 5, P.slate).setStrokeStyle(1, P.ink).setDepth(5);
+      d.setInteractive({ useHandCursor: true }).on('pointerdown', () => k !== this.index && this.pick(k));
+      this.dots.push(d);
+    });
+    const key = (x: number, t: string, ox: number, step: number) =>
+      this.add
+        .bitmapText(x, DOTS.y, 'font', t)
+        .setOrigin(ox, 0)
+        .setTint(P.silver)
+        .setDepth(5)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.pick((this.index + step + n) % n));
+    key(left - 8, 'A', 1, -1);
+    key(left + (n - 1) * DOTS.step + 8, 'D', 0, 1);
 
     navHints(this, { back: () => this.scene.start('Title'), next: () => this.go() });
 
@@ -83,24 +90,56 @@ export class SelectScene extends Phaser.Scene {
     this.pick(this.index, true);
   }
 
-  private pick(i: number, quiet = false) {
+  /** Her sprite on the street (small sprites doubled so every giant looks giant); clicking her goes. */
+  private makeGiant(def: CharacterDef, x: number) {
+    const s = this.add
+      .sprite(x, GROUND_Y, 'monster')
+      .setOrigin(def.centerX / def.frameWidth, def.feetY / def.frameHeight)
+      .setScale(def.frameHeight <= 64 ? 2 : 1)
+      .setDepth(2)
+      .setData('def', def);
+    s.setInteractive({ useHandCursor: true, pixelPerfect: true }).on('pointerdown', () => s === this.giant && this.go());
+    return s;
+  }
+
+  private pick(i: number, first = false) {
     this.index = i;
     const def = this.list[i];
     this.registry.set('character', def.id);
-    this.giants.forEach((s, k) => {
-      const on = k === i;
-      // the chosen one steps up in front, the rest wait in the shade
-      s.setDepth(on ? 2 : 1);
-      if (on) s.clearTint();
-      else s.setTint(P.slate);
-    });
-    if (!quiet) {
-      Sfx.of(this).play('select');
-      const s = this.giants[i];
-      const sx = s.scaleX;
-      this.tweens.add({ targets: s, scaleY: s.scaleY * 1.04, scaleX: sx * 0.97, duration: 90, yoyo: true });
-    }
+    this.dots.forEach((d, k) => d.setFillStyle(k === i ? def.nameColor : P.slate));
     this.showInfo(def);
+    if (first) {
+      this.giant = this.makeGiant(def, STAGE_X).play(`${def.anim}_idle`);
+      return;
+    }
+    Sfx.of(this).play('select');
+    // a quick second press: the one still walking off is gone, the one walking in turns round and leaves
+    if (this.leaving) {
+      this.tweens.killTweensOf(this.leaving);
+      this.leaving.destroy();
+    }
+    const out = this.giant;
+    if (out) {
+      this.tweens.killTweensOf(out);
+      this.leaving = out;
+      const odef = out.getData('def') as CharacterDef;
+      out.setFlipX(false).play(`${odef.anim}_walk`, true).setDepth(1);
+      const far = GAME_WIDTH + out.displayWidth;
+      this.tweens.add({
+        targets: out,
+        x: far,
+        duration: (WALK_MS * (far - out.x)) / (far - STAGE_X),
+        onComplete: () => {
+          out.destroy();
+          if (this.leaving === out) this.leaving = null;
+        },
+      });
+    }
+    const g = this.makeGiant(def, 0);
+    g.x = -g.displayWidth * (1 - g.originX);
+    g.play(`${def.anim}_walk`);
+    this.giant = g;
+    this.tweens.add({ targets: g, x: STAGE_X, duration: WALK_MS, onComplete: () => g.play(`${def.anim}_idle`) });
   }
 
   /** Name, framed face, stat stars and bio in the right-hand panel. */
