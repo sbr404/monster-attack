@@ -403,9 +403,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     portrait: { key: 'jasiri_idle', frame: 0 },
     stats: { power: 5, speed: 1, jump: 2, toughness: 4, appetite: 1 },
     bio: bioFor('jasiri'),
-    quirks: ['squish', 'tear'],
-    // the tear on her squeeze frames (no tear anim of her own yet): both fists at her chest
-    tear: { grip: { x: 38, y: 31 }, left: { x: 33, y: 33 }, right: { x: 43, y: 33 } },
+    quirks: ['squish', 'pop'],
     lines: linesFor('jasiri'),
     superAttack: { kind: 'blast', name: 'POWER SURGE!', kills: 300, anim: 'laugh', reach: 90 },
   },

@@ -337,10 +337,10 @@ SQUISHY!
 OOPS, MY HAND SLIPPED!
 STRESS RELIEF!
 
-[jasiri.quirk.tear]
-SNAP!
-MAKE A WISH!
-HALF FOR ME, HALF FOR ME!
+[jasiri.quirk.pop]
+POP GOES THE TINY!
+SQUEEZE... SQUEEZE...
+WHO WANTS A POPSICLE?
 
 # ===== KABIRA =====
 [kabira.grab]
