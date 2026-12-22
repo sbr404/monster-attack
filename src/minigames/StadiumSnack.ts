@@ -124,9 +124,10 @@ export class StadiumSnack extends MiniGame {
     this.acidImg = this.add(scene.add.image(0, 0, ACID_KEY).setOrigin(0).setScale(S).setDepth(D.acid));
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) this.mask[y * N + x] = inStomach(x + 0.5, y + 0.5) ? 1 : 0;
     this.buildAreaTable();
-    this.volMin = this.areaAt(STOMACH.acidMin);
+    // no floor: the acid can drain away completely (it starts from the old minimum line plus `acidStart`)
+    this.volMin = 0;
     this.volMax = this.areaAt(T.acidTop);
-    this.volume = Math.min(this.volMax, this.volMin + T.acidStart);
+    this.volume = Math.min(this.volMax, this.areaAt(STOMACH.acidMin) + T.acidStart);
     this.level = this.levelOf(this.volume);
     this.stands = new SnackStands(this.h, this.vx, -LIFT, (n) => this.swallow(n));
     this.add(scene.add.rectangle(this.vx + GAME_WIDTH / 2 - 1, -LIFT, 2, GAME_HEIGHT, P.ink).setOrigin(0).setDepth(Depth.monster + 10));

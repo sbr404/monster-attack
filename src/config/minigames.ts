@@ -458,7 +458,7 @@ export const ElTrainTuning = {
 export const StomachTuning = {
   /** A round (s): digest `goal` fans before it's out; `escapeMax` getting away loses it (a live one high and dry above the
    * acid for `escapeAfter` s climbs back up the gullet). */
-  time: 90,
+  time: 60,
   goal: 400,
   escapeAfter: 5,
   escapeMax: 25,
@@ -479,7 +479,7 @@ export const StomachTuning = {
   radius: 1.5,
   overlap: 0.25,
   gravity: 120,
-  /** Acid: one press of F adds this much area (px²); the level never drops below `STOMACH.acidMin`, nor rises above `acidTop` (y). */
+  /** Acid: one press of F adds this much area (px²); it starts `acidStart` above `STOMACH.acidMin` and can drain away completely, never rising above `acidTop` (y). */
   acidPerMash: 70,
   /** The reflux meter: each acid press adds `refluxPerMash` (full at 1), it ebbs `refluxDecay` a second; full, no acid
    * for `refluxLock` s, then it's empty again. */
