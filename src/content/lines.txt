@@ -6,7 +6,8 @@
 #        quirk (her signature move instead of a plain bite: squish, flick, juggle, handful...;
 #        [id.quirk.<kind>] sections, e.g. [maxine.quirk.tear], give a quirk its own lines),
 #        hotdog (ate a whole hot dog cart), icecream (ate a whole ice cream truck),
-#        lick (El Train: licks her bloody finger clean).
+#        lick (El Train: licks her bloody finger clean),
+#        select (said as she walks in on the character select screen).
 # Lines starting with # are comments. Text is shown in capitals.
 
 # ===== MAXINE =====
@@ -81,6 +82,12 @@ NO REFUNDS!
 SNACK TIME!
 ALL THAT CARDIO... I NEED PROTEIN!
 STADIUM FOOD!
+
+[maxine.select]
+LET'S GET PUMPED!
+NO PAIN, NO GAIN!
+TIME FOR LEG DAY!
+FEEL THE BURN, CITY!
 
 [maxine.laugh]
 HA HA HA!
@@ -189,6 +196,12 @@ MIND THE GAP!
 DINNER IS SERVED!
 SO MANY LITTLE DUMPLINGS!
 TIME TO EAT!
+
+[ruoqiang.select]
+EXPERIMENT BEGINS.
+FOR SCIENCE!
+PARDON ME, TINY ONES.
+NO MORE LAB RULES!
 
 [ruoqiang.laugh]
 HA HA!
@@ -300,6 +313,12 @@ MY TUMMY SAYS FEED ME!
 ALL YOU CAN EAT!
 LUNCH IS HERE!
 
+[jasiri.select]
+THE HUNT IS ON!
+RUN, LITTLE ONES!
+I SMELL SNACKS!
+CATCH ME IF YOU CAN!
+
 [jasiri.laugh]
 HA HA HA!
 PATHETIC!
@@ -409,6 +428,12 @@ FEAST TIME!
 A WHOLE STADIUM OF SNACKS!
 SO HUNGRY!
 
+[kabira.select]
+DING DING! ROUND ONE!
+WHO WANTS A SLAM?
+SNACK TIME, EH?
+THE CHAMP IS HERE!
+
 [kabira.laugh]
 HEE HEE!
 FOUND YOU!
@@ -506,6 +531,12 @@ TICKETS, PLEASE!
 JAUSE TIME!
 ALL THAT YODELING... HUNGRY!
 A STADIUM BUFFET!
+
+[monika.select]
+HONEYMOON'S OVER!
+WHAT A CUTE LITTLE TOWN!
+SOUVENIRS FOR ME!
+I'M ON VACATION!
 
 [monika.laugh]
 HA HA HA!
@@ -609,6 +640,12 @@ WHO NEEDS A TICKET?
 MERIENDA!
 SO MANY SNACKS!
 TIME FOR A BITE!
+
+[fernanda.select]
+LET'S DANCE!
+SHAKE IT, CITY!
+SAMBA TIME!
+FEEL THE RHYTHM!
 
 [fernanda.laugh]
 HA HA HA!

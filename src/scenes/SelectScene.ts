@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { BAND_FONT, makeLabel, makeShout } from '../assets/art/shout';
-import { CHARACTERS, PLAYABLE, STAT_KEYS, getCharacter, type CharacterDef } from '../config/characters';
+import { CHARACTERS, PLAYABLE, STAT_KEYS, cutLines, getCharacter, type CharacterDef } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
@@ -11,6 +11,7 @@ import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { navHints } from '../systems/NavHints';
+import { Popups } from '../systems/Popups';
 import { wipe } from './WipeScene';
 import { panel } from '../systems/Panel';
 
@@ -24,6 +25,10 @@ const STAGE_X = 104;
 const DOTS = { y: GAME_HEIGHT - 9, step: 9 };
 /** Walk-off / walk-on time (ms): the old one walks off to the right while the new one walks in from the left. */
 const WALK_MS = 750;
+/** Footfalls while someone walks: seconds apart, thud volume, and the screen shake each one adds (0..1, decays per s). */
+const STEP = { every: 0.3, vol: 0.32, shake: 0.8, decay: 4, px: 3 };
+/** Her `[id.select]` line once she's on stage (ms after arriving, ms shown). */
+const SAY = { after: 120, ms: 1800 };
 const STARS = 5;
 
 /**
@@ -40,6 +45,11 @@ export class SelectScene extends Phaser.Scene {
   private giant: Phaser.GameObjects.Sprite | null = null;
   private leaving: Phaser.GameObjects.Sprite | null = null;
   private dots: Phaser.GameObjects.Rectangle[] = [];
+  private popups!: Popups;
+  /** Screen shake from her footfalls (0..1) and the time to the next footfall. */
+  private shake = 0;
+  private stepT = 0;
+  private flip = 1;
   private info: Phaser.GameObjects.GameObject[] = [];
   /** Dev: the hidden giants are in the line-up too (key C). */
   private static secret = false;
@@ -53,6 +63,8 @@ export class SelectScene extends Phaser.Scene {
     pixelView(this);
     this.input2 = new InputMap(this);
     this.giant = this.leaving = null;
+    this.popups = new Popups(this);
+    this.shake = 0;
     this.dots = [];
     this.info = [];
     // the title screen's street at dusk and its dimmer (public/ui/title/)
@@ -116,6 +128,7 @@ export class SelectScene extends Phaser.Scene {
     this.showInfo(def);
     if (first) {
       this.giant = this.makeGiant(def, STAGE_X).play(`${def.anim}_idle`);
+      this.time.delayedCall(400, () => this.voice(this.giant));
       return;
     }
     Sfx.of(this).play('select');
@@ -145,7 +158,47 @@ export class SelectScene extends Phaser.Scene {
     g.x = -g.displayWidth * (1 - g.originX);
     g.play(`${def.anim}_walk`);
     this.giant = g;
-    this.tweens.add({ targets: g, x: STAGE_X, duration: WALK_MS, onComplete: () => g.play(`${def.anim}_idle`) });
+    this.stepT = Math.min(this.stepT, 0.05);
+    this.tweens.add({
+      targets: g,
+      x: STAGE_X,
+      duration: WALK_MS,
+      onComplete: () => {
+        g.play(`${def.anim}_idle`);
+        this.time.delayedCall(SAY.after, () => this.voice(g));
+      },
+    });
+  }
+
+  /** Her select line (`[id.select]` in lines.txt) in a speech bubble at her mouth, if she's still the one on stage. */
+  private voice(s: Phaser.GameObjects.Sprite | null) {
+    if (!s || s !== this.giant || !s.active) return;
+    const def = s.getData('def') as CharacterDef;
+    const lines = cutLines(def, 'select');
+    if (!lines.length) return;
+    const pt = def.speech ?? def.hands.mouth;
+    const anchor = () => ({
+      x: s.x + (pt.x - s.originX * def.frameWidth) * s.scaleX,
+      y: s.y + (pt.y - s.originY * def.frameHeight) * s.scaleY,
+      dir: 1,
+    });
+    this.popups.say(lines[(Math.random() * lines.length) | 0], anchor, SAY.ms);
+  }
+
+  /** Footfalls while a giant walks on or off: a thud and a jolt of screen shake each step. */
+  private updateSteps(dt: number) {
+    const walking = [this.giant, this.leaving].some((g) => g?.active && this.tweens.isTweening(g));
+    if (walking && (this.stepT -= dt) <= 0) {
+      this.stepT += STEP.every;
+      Sfx.of(this).play('stomp', { vol: STEP.vol, rate: 0.85 + Math.random() * 0.3 });
+      this.shake = Math.min(1, this.shake + STEP.shake);
+    }
+    if (!walking) this.stepT = 0;
+    this.shake = Math.max(0, this.shake - STEP.decay * dt);
+    // whole pixels: a jolt up and down (flipping each frame), a little sideways
+    const k = this.shake * STEP.px;
+    this.flip = -this.flip;
+    this.cameras.main.setScroll(Math.round((Math.random() * 2 - 1) * k * 0.4), Math.round(this.flip * k));
   }
 
   /** Name, framed face, stat stars and bio in the right-hand panel. */
@@ -194,7 +247,9 @@ export class SelectScene extends Phaser.Scene {
   }
 
   update(_t: number, dms: number) {
-    this.smoke.update(Math.min(0.05, dms / 1000));
+    const dt = Math.min(0.05, dms / 1000);
+    this.smoke.update(dt);
+    this.updateSteps(dt);
     const n = this.list.length;
     if (this.input2.pressed('left')) this.pick((this.index + n - 1) % n);
     else if (this.input2.pressed('right')) this.pick((this.index + 1) % n);

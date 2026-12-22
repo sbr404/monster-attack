@@ -55,12 +55,12 @@ src/
 - Campaign: `config/levels.ts` (`LevelDef`: street width, seed, building `zones`, lab, subway / bar / tower
   positions, crowd & traffic density, intro/outro cutscene ids, map node and `blurb` (story text on the map panel), future `forces`). GameScene builds the
   level from it and sets `World` (width, crowd, traffic; use `World.width`, never a fixed street length).
-  Flow: Title → Map → Game (intro cutscene → play → outro) → Results → Map (… → End after the last level);
+  Flow: Splash (`SplashScene`: placeholder arcade boot screen, self-test, colour bars, sign-on; Enter / click skips) → Title → Map → Game (intro cutscene → play → outro) → Results → Map (… → End after the last level);
   losing: GameOver (Enter retry, Esc map). `TEST_LEVEL` (id 0, `test: true`; V on the title screen) lines up every
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
   `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
-  under the info panel). Title → Select (`SelectScene`: one giant at a time on the street, page dots and A / D below her (switching: she walks off to the right, the next walks in from the left), her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, `MapTuning`), stat stars and bio; the pick is
+  under the info panel). Title → Select (`SelectScene`: one giant at a time on the street, page dots and A / D below her (switching: she walks off to the right, the next walks in from the left; footfalls thud and jolt the screen, and on arrival she says a `[id.select]` line from lines.txt), her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, `MapTuning`), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
