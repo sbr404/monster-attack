@@ -76,7 +76,7 @@ src/
   toughness, appetite: 1-5 stars) build her `tuning` (`statsTuning`, values per star in `StatTuning`, `config/game.ts`):
   balance the giants there, not in `tuning`. Her `bio` comes from `src/content/bios.txt` (user-editable). `hidden` keeps a giant off the title
   screen (`PLAYABLE` is the list on offer; `getCharacter` falls back to its first). The chosen
-  id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` →
+  id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` (anchored at `CharacterDef.speech`, else `hands.mouth`) →
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
   Never put dialogue in `Popups.word`. Text styles (`TextStyle` in `Popups.ts`, same on-screen size at any zoom):
   sound effects red 2x (`word` / `soundWord`), tiny squeals light grey 1x (`squeal`; kinds scream, held, throw),

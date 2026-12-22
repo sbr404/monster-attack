@@ -198,7 +198,9 @@ export interface CharacterDef {
   /** `tear` quirk (her `<anim>_tear` anim): where both hands grip the tiny, and the two fists it's torn apart into (frame space). */
   tear?: { grip: FramePoint; left: FramePoint; right: FramePoint };
   /** `bubble` quirk (her `<anim>_bubble` sheet, 48x48 frames): where the bubble comes out of her lips (frame space). */
-  bubble?: { mouth: FramePoint };
+  bubble?: { mouth: FramePoint; idle?: boolean };
+  /** Where her speech bubble hangs from (frame space; it sits above and in front), else `hands.mouth`. */
+  speech?: FramePoint;
   /** `tug` quirk (Monika): the sheet and its frames: the bite (hand up to the mouth), the tug's near (hand at the
    * mouth) and far (pulled away) frames, the hand going back down; her mouth and fist on the near and far frames. */
   tug?: {
@@ -590,7 +592,10 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     stats: { power: 4, speed: 2, jump: 2, toughness: 4, appetite: 3 },
     bio: bioFor('monika'),
     quirks: ['tug', 'bubble'],
-    bubble: { mouth: { x: 61, y: 28 } },
+    // the bubble is blown from her idle pose (her lips on idle.png)
+    bubble: { mouth: { x: 55, y: 28 }, idle: true },
+    // speech bubbles above her head, not over her face
+    speech: { x: 57, y: 16 },
     // eat.png: the quirk starts on f3 of her eat; f3-f6 bring the tiny up and bite, f7 (hand at the mouth) / f8 (pulled away) the tug-of-war
     tug: {
       sheet: 'monika_eat',

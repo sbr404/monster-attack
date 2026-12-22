@@ -258,7 +258,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   sayText(msg: string, ms?: number) {
-    this.d.popups.say(msg, () => ({ ...this.world(this.def.hands.mouth), dir: this.facing }), ms);
+    this.d.popups.say(msg, () => ({ ...this.world(this.def.speech ?? this.def.hands.mouth), dir: this.facing }), ms);
   }
 
   /** Bank kills towards the super attack. */
@@ -1115,6 +1115,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
           const i = t < Q.bubbleChew ? -1 : t < grown ? Math.floor((t - Q.bubbleChew) / Q.bubbleGrow) : Math.min(7, 4 + Math.floor((t - grown) / Q.bubbleWobble));
           // the bite is the eat anim; then a chew or two with her mouth (no hand)
           if (b.chews < 2 && t >= b.chews * (Q.bubbleChew / 2) + 0.15) (b.chews++, this.squash(1.04, 0.97), this.sfx?.play('chew', { x: this.x }));
+          // some blow it from their idle pose (the hand down once the bite's in)
+          if (this.def.bubble.idle && t >= 0.15) this.playAnim('idle');
           const m = this.world(this.def.bubble.mouth);
           const flip = this.facing < 0;
           b.img.setPosition(Math.round(m.x), Math.round(m.y)).setFlipX(flip).setOrigin(flip ? 46 / 48 : 2 / 48, 40 / 48).setScale(this.size * QuirkTuning.bubbleScale);
@@ -1547,7 +1549,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const { fx, popups, cam, hitStop } = this.d;
     const m = this.world(g.mouth);
     const f = this.world(g.farFist);
-    p.s.setRotation(0).setScale(1).setOrigin(0.5, 1).setFrame(Assets.frame(`civ${p.variant}`, 'headless')).setPosition(f.x, f.y + 4);
+    p.s.stop().setRotation(0).setScale(1).setOrigin(0.5, 1).setFrame(Assets.frame(`civ${p.variant}`, 'headless')).setPosition(f.x, f.y + 4);
     fx.blood(m.x, m.y, 45, 150, this.facing * 0.6, 1);
     fx.blood((m.x + f.x) / 2, (m.y + f.y) / 2, 35, 130, 0, 1.2);
     fx.gibs((m.x + f.x) / 2, (m.y + f.y) / 2, p.variant, this.facing, 90);
