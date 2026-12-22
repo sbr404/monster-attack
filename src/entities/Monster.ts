@@ -1925,8 +1925,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (h instanceof Barrel) {
       // chugging: tipped up to her lips; otherwise carried upright like a soda can
       if (this.action === 'chug') {
-        const m = this.world(hands.mouth);
-        h.setPosition(m.x + this.facing * 7, m.y + 2).setAngle(-this.facing * 110);
+        const c = this.def.chug ?? { x: hands.mouth.x + 7, y: hands.mouth.y + 2 };
+        const m = this.world(c);
+        h.setPosition(m.x, m.y).setAngle(-this.facing * 110);
       } else h.setPosition(w.x, w.y + 7).setAngle(0);
       h.setDepth(Depth.held);
     } else if (h instanceof Vehicle && h.wrung && this.action === 'drink') {

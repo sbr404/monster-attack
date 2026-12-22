@@ -217,7 +217,7 @@ export class StadiumSnack extends MiniGame {
     this.splashSfx = Math.max(0, this.splashSfx - dt);
     this.place();
     this.drawAcid();
-    const tally = `DIGESTED ${Math.min(this.digested, T.goal)}/${T.goal}   ESCAPED ${this.escaped}/${T.escapeMax}`;
+    const tally = `DIGESTED ${Math.min(this.digested, T.goal)}/${T.goal}   UNDIGESTED ${this.escaped}/${T.escapeMax}`;
     this.showClock(this.ending < 0 ? `${tally}   ${Math.ceil(this.left)}` : tally, this.ending < 0 && (this.left < 10 || this.escaped >= T.escapeMax * 0.7));
   }
 
@@ -281,7 +281,7 @@ export class StadiumSnack extends MiniGame {
     const by = SY + Math.round(this.oy);
     b.sprite.setFrame(Assets.frame(b.sprite.texture.key, 'panic0'));
     this.h.scene.tweens.add({ targets: b.sprite, x: bx + e.x * S, y: by + e.y * S, alpha: 0, duration: 500, onComplete: () => b.sprite.destroy() });
-    this.h.popups.text('ESCAPED!', bx + e.x * S, by + e.y * S - 8, P.yellow, 1, 8);
+    this.h.popups.text('UNDIGESTED!', bx + e.x * S, by + e.y * S - 8, P.yellow, 1, 8);
   }
 
   /** Queued tinies come tumbling down the gullet in uneven clumps, blood and bits spraying with them. */

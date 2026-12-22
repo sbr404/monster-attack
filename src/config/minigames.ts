@@ -489,7 +489,7 @@ export const StomachTuning = {
   acidTop: 30,
   acidStart: 400,
   /** Drain (px²/s): a little always, plus this much per undigested (live) tiny in the stomach. */
-  drainBase: 6,
+  drainBase: 18,
   drainPer: 2.4,
   /** Seconds in the acid until a tiny is digested (dead); dissolving only counts while touching the acid. */
   dissolve: 4,

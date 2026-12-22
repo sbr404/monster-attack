@@ -7,7 +7,7 @@ import { Palette as P } from '../config/palette';
 import type { MiniGameHost } from './MiniGame';
 
 const BASE = Depth.monster + 8;
-const D = { back: BASE, face: BASE + 0.1, front: BASE + 0.2, stain: BASE + 0.3, fans: BASE + 0.4, shadow: BASE + 0.5, hand: BASE + 0.6, carried: BASE + 0.7 };
+const D = { back: BASE, face: BASE + 0.1, front: BASE + 0.2, stain: BASE + 0.3, fans: BASE + 0.4, shadow: BASE + 0.5, hand: Depth.particles + 0.6, carried: Depth.particles + 0.7 }; // the hand above blood and bits
 const STAIN_KEY = 'standsStain';
 const TINIES = ['tiny0', 'tiny1', 'tiny2', 'tiny3', 'tiny4'];
 /** The fingertips in the `fist_<skin>` frames (32x48): where the hand grabs. */

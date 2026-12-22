@@ -199,6 +199,8 @@ export interface CharacterDef {
   tear?: { grip: FramePoint; left: FramePoint; right: FramePoint };
   /** `bubble` quirk (her `<anim>_bubble` sheet, 48x48 frames): where the bubble comes out of her lips (frame space). */
   bubble?: { mouth: FramePoint; idle?: boolean };
+  /** Chugging a lab barrel: its centre (frame space, on her drink frames), tipped to her lips; else `hands.mouth` + (7, 2). */
+  chug?: FramePoint;
   /** Where her speech bubble hangs from (frame space; it sits above and in front), else `hands.mouth`. */
   speech?: FramePoint;
   /** `tug` quirk (Monika): the sheet and its frames: the bite (hand up to the mouth), the tug's near (hand at the
@@ -284,6 +286,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowHit: { at: 0.17, end: 0.5 },
     stompHit: { at: 0.39, end: 0.6 },
     canClimb: true,
+    chug: { x: 73, y: 22 },
     hands: {
       hold: { x: 92, y: 38 },
       walk: { x: 92, y: 60 },
@@ -336,6 +339,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     pickupGrabAt: 0,
     lowSmash: null,
     canClimb: true,
+    chug: { x: 73, y: 28 },
     hands: {
       hold: { x: 82, y: 26 },
       walk: { x: 88, y: 40 },
@@ -386,6 +390,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
     lowHit: { at: 0.17, end: 0.5 },
     canClimb: true,
+    chug: { x: 40, y: 29 },
     hands: {
       hold: { x: 55, y: 37 },
       walk: { x: 52, y: 58 },
@@ -441,6 +446,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // so heavy her walk breaks the street: a footfall on each foot's plant in walk.png
     heavy: { frames: [0, 6] },
     canClimb: true,
+    chug: { x: 45, y: 33 },
     hands: {
       hold: { x: 68, y: 38 },
       walk: { x: 64, y: 44 },
@@ -512,6 +518,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowSmash: { dx: 2, w: 32, low: -2, high: 70 },
     lowHit: { at: 0.13, end: 0.46 },
     canClimb: true,
+    chug: { x: 49, y: 21 },
     hands: {
       hold: { x: 64, y: 27 },
       walk: { x: 60, y: 45 },
@@ -572,10 +579,11 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowSmash: { dx: 4, w: 44, low: -2, high: 80 },
     lowHit: { at: 0.25, end: 0.5 },
     canClimb: true,
+    chug: { x: 69, y: 30 },
     hands: {
       hold: { x: 84, y: 37 },
       walk: { x: 84, y: 40 },
-      mouth: { x: 50, y: 30 },
+      mouth: { x: 62, y: 28 },
       squeeze: { x: 72, y: 46 },
       ground: { x: 60, y: 140 },
     },
