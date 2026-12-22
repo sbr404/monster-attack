@@ -268,6 +268,16 @@ export class Effects {
     }
   }
 
+  /** A cartoon glint at (x, y): a four-point star of light that pops open, turns a little and closes. */
+  gleam(x: number, y: number, ms = 380) {
+    this.sfx?.play('gleam', { x });
+    const glow = this.scene.add.image(x, y, makeSirenGlow(this.scene)).setTint(P.white).setBlendMode('ADD').setDepth(Depth.particles + 3).setScale(0.05 / SIREN_GLOW.res);
+    const star = this.scene.add.container(x, y).setDepth(Depth.particles + 3).setScale(0.1);
+    star.add([this.scene.add.rectangle(0, 0, 34, 2, P.white), this.scene.add.rectangle(0, 0, 2, 34, P.white), this.scene.add.rectangle(0, 0, 14, 1, P.yellow).setAngle(45), this.scene.add.rectangle(0, 0, 14, 1, P.yellow).setAngle(-45)]);
+    this.scene.tweens.add({ targets: star, scale: 1, angle: 45, duration: ms / 2, yoyo: true, ease: 'Back.Out', onComplete: () => star.destroy() });
+    this.scene.tweens.add({ targets: glow, scale: 0.35 / SIREN_GLOW.res, duration: ms / 2, yoyo: true, ease: 'Quad.Out', onComplete: () => glow.destroy() });
+  }
+
   /**
    * A belly flop's ground zero: a dust ring rolling out along the street, asphalt chunks thrown up and a thick
    * column of dust and smoke climbing over it.

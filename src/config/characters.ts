@@ -128,6 +128,9 @@ export interface SuperAttack {
    */
   seq?: readonly (readonly [string, number])[];
   impact?: number;
+  /** flop: the frame she leaves the ground on and the one she's frozen on at the top (`FlopTuning.lift` / `peakHold`). */
+  rise?: number;
+  peak?: number;
   /** Shouted in the speech bubble. */
   name: string;
   /** Kills needed to charge it (counted from the last use). */
@@ -449,6 +452,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
         ['kabira_pickup:f7', 110],
       ],
       impact: 10,
+      rise: 4,
+      peak: 7,
     },
   },
   {

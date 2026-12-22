@@ -73,6 +73,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private chugFx: Phaser.Time.TimerEvent | null = null;
   /** Body slam: when it landed (action time). */
   private slamAt = 0;
+  /** The belly flop's glint at the top has played. */
+  private flopGleam = false;
   /** Seconds standing idle, and when the next fidget plays. */
   private idleFor = 0;
   private fidgetAt = 4;
@@ -2048,6 +2050,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private startSuper() {
     this.superCharge = 0;
+    this.flopGleam = false;
     this.superLock = this.T.superLockTime;
     const sl = this.def.lines.super;
     this.sayText(sl[(Math.random() * sl.length) | 0], 1600);
@@ -2427,24 +2430,43 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Kabira's belly flop: frames by hand from `superAttack.seq`; the impact on frame `impact`, then up again. */
   private updateFlop(t: number) {
     const sa = this.def.superAttack;
-    const seq = sa.seq ?? [];
-    let at = 0;
+    const F = FlopTuning;
+    // seconds per frame; the peak frame is held at the top of the hop
+    const dur = (sa.seq ?? []).map(([, ms], k) => ms / 1000 + (k === sa.peak ? F.peakHold : 0));
+    const startOf = (k: number) => dur.slice(0, k).reduce((s, d) => s + d, 0);
     let i = 0;
-    let impactAt = 0;
-    for (let k = 0; k < seq.length; k++) if (k < (sa.impact ?? 0)) impactAt += seq[k][1] / 1000;
-    while (i < seq.length - 1 && t >= at + seq[i][1] / 1000) at += seq[i++][1] / 1000;
-    const [sheet, name] = seq[i]?.[0].split(':') ?? [];
+    while (i < dur.length - 1 && t >= startOf(i + 1)) i++;
+    const [sheet, name] = sa.seq?.[i]?.[0].split(':') ?? [];
     if (sheet) {
       this.anims.stop();
       this.setTexture(sheet, Assets.frame(sheet, name));
+    }
+    // higher than the art's own hop: eased up to the top, frozen there, then down hard
+    const rise = startOf(sa.rise ?? 0);
+    const top = startOf(sa.peak ?? 0);
+    const hold = top + dur[sa.peak ?? 0];
+    const impactAt = startOf(sa.impact ?? 0);
+    let lift = 0;
+    if (t >= rise && t < top) lift = 1 - (1 - (t - rise) / (top - rise)) ** 2;
+    else if (t >= top && t < hold) lift = 1;
+    else if (t >= hold && t < impactAt) lift = 1 - ((t - hold) / (impactAt - hold)) ** 2;
+    this.setOrigin(this.def.centerX / this.def.frameWidth, (this.def.feetY + lift * F.lift) / this.def.frameHeight);
+    // the glint at the top: a flash of white on her and a twinkle of light
+    if (t >= top + 0.05 && !this.flopGleam) {
+      this.flopGleam = true;
+      this.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
+      this.scene.time.delayedCall(60, () => this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      const head = this.y - (this.def.feetY - 40 + lift * F.lift) * this.size;
+      this.d.fx.gleam(this.x + this.facing * 14 * this.size, head);
     }
     if (!this.actionFired && t >= impactAt) {
       this.actionFired = true;
       this.unleashFlop();
     }
-    const total = seq.reduce((s, f) => s + f[1], 0) / 1000;
-    if (t >= total) {
+    if (t >= startOf(dur.length)) {
       this.action = 'none';
+      this.flopGleam = false;
+      this.setOrigin(this.def.centerX / this.def.frameWidth, this.def.feetY / this.def.frameHeight);
       this.playAnim('idle', true);
     }
   }
@@ -2599,6 +2621,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private die() {
     this.dead = true;
+    this.setOrigin(this.def.centerX / this.def.frameWidth, this.def.feetY / this.def.frameHeight);
     this.hp = 0;
     const h = this.holding;
     this.holding = null;

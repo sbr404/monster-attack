@@ -171,6 +171,11 @@ export const RECIPES = {
     { wave: 'sine', f0: 75, f1: 24, dur: 1.4, vol: 1, curve: 1.8 },
     { wave: 'noise', dur: 1.5, vol: 0.9, lp0: 900, lp1: 40, crackle: 1, curve: 1.6 },
   ],
+  // a cartoon glint: a bright ding with a shimmer on it
+  gleam: [
+    { wave: 'sine', f0: 2300, f1: 2500, dur: 0.4, vol: 0.22, vibDepth: 0.02, vibRate: 28, curve: 2.5 },
+    { wave: 'sine', f0: 3500, f1: 3700, at: 0.06, dur: 0.35, vol: 0.14, vibDepth: 0.03, vibRate: 32, curve: 2.5 },
+  ],
   power: [
     { wave: 'saw', f0: 80, f1: 420, dur: 1.1, attack: 0.6, vol: 0.25, lp0: 400, lp1: 2400, curve: 0.6, vibDepth: 0.04, vibRate: 11 },
     { wave: 'noise', dur: 1.1, attack: 0.8, vol: 0.25, lp0: 200, lp1: 1500, curve: 0.5 },

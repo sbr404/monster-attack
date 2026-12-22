@@ -683,6 +683,10 @@ export const CameraTuning = {
  * on screen bursts, and a shockwave rolls out both ways, levelling each building as it passes.
  */
 export const FlopTuning = {
+  /** Extra height of the hop (px at size 1, on top of the art's own), eased up and down. */
+  lift: 60,
+  /** Frozen at the top of the hop this long (s), with a glint, before she drops. */
+  peakHold: 0.45,
   /** The flash: full white fading over this long (ms), plus a swelling glow at the impact. */
   flashMs: 900,
   /** Hit-stop frames on impact. */
