@@ -43,7 +43,7 @@ super (Power Surge), squeeze (eat f1 / f2), drink (eat f2–f6), hold / reach (i
 ## Later: the other giants (primary giants first)
 
 #### Ruòqiáng (128x128 frames, facing right, feet at y=124, body centre x=62)
-Done: idle, walk, pickup (8; also the crouch). Add the rest like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
+Done: idle, walk, pickup (8; also the crouch), jump (8, placeholder: jump / fall / land). Add the rest like Maxine's/Jasiri's and point the `ruoqiang_*` anims in `manifest.ts` at them.
 Done: idle (1), walk (8), eat (8, `mouth.png`; also her squeeze, drink, chew, fidget), face, close-up fist + arm, flag,
 reaction faces (gloat: sneer / grin, happy: grin, angry: shout / annoyed / shocked / sad).
 - [ ] **pickup** (then set `hasPickup`; now: walk frames)

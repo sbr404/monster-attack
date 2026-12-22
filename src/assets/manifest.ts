@@ -107,6 +107,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'maxine_tearseq', url: 'sprites/maxine/tear.png', frameWidth: 128, frameHeight: 128, frames: frames(13), draw: silhouette },
   // ---- Ruòqiáng (128x128, facing right, feet at y=124): idle frame, walk (f0 = idle pose), hand to mouth
   { key: 'ruoqiang_idle', url: 'sprites/ruoqiang/idle.png', frameWidth: 128, frameHeight: 128, frames: ['f0'], draw: silhouette },
+  { key: 'ruoqiang_jumpseq', url: 'sprites/ruoqiang/jump.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_pickupseq', url: 'sprites/ruoqiang/pickup.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_walk', url: 'sprites/ruoqiang/walk.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
   { key: 'ruoqiang_mouth', url: 'sprites/ruoqiang/handmouth.png', frameWidth: 128, frameHeight: 128, frames: EIGHT, draw: silhouette },
@@ -352,9 +353,10 @@ export const ANIMS: AnimAsset[] = [
   // Ruòqiáng: idle / walk / hand-to-mouth; the other actions borrow the closest frames.
   { key: 'ruoqiang_idle', sheet: 'ruoqiang_idle', frames: ['f0'], frameRate: 1, repeat: -1 },
   { key: 'ruoqiang_walk', sheet: 'ruoqiang_walk', frames: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 10, repeat: -1 },
-  { key: 'ruoqiang_jump', sheet: 'ruoqiang_walk', frames: ['f3'], frameRate: 1, repeat: 0 },
-  { key: 'ruoqiang_fall', sheet: 'ruoqiang_walk', frames: ['f5'], frameRate: 1, repeat: 0 },
-  { key: 'ruoqiang_land', sheet: 'ruoqiang_walk', frames: ['f1'], frameRate: 1, repeat: 0 },
+  // jump.png (placeholder): f1-4 crouch, f5 springing up, f6 in the air, f7 tucked; the landing crouches back up
+  { key: 'ruoqiang_jump', sheet: 'ruoqiang_jumpseq', frames: ['f5', 'f6'], frameRate: 10, repeat: 0 },
+  { key: 'ruoqiang_fall', sheet: 'ruoqiang_jumpseq', frames: ['f7'], frameRate: 1, repeat: 0 },
+  { key: 'ruoqiang_land', sheet: 'ruoqiang_jumpseq', frames: ['f3', 'f2', 'f1'], frameRate: 16, repeat: 0 },
   { key: 'ruoqiang_punch', sheet: 'ruoqiang_mouth', frames: ['f6', 'f7', 'f7', 'f0'], frameRate: 20, repeat: 0 },
   { key: 'ruoqiang_smash', sheet: 'ruoqiang_walk', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 16, repeat: 0 },
   { key: 'ruoqiang_pickup', sheet: 'ruoqiang_pickupseq', frames: [...EIGHT], frameRate: 16, repeat: 0 },
