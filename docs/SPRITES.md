@@ -290,7 +290,8 @@ Three layers drawn bottom to top: `bg.png` (the street at dusk), `dimmer.png` (a
 (the logo, and the credit along the bottom; transparent elsewhere). The giant stands on the background's street at
 x 52 (`HERO_X` / `HERO_FEET` in `TitleScene.ts`); the buttons sit under the logo. The logo's top `LOGO_H` rows bob,
 the credit stays. Smoke plumes and embers (`PLUMES` / `FIRES`, background pixels; `fx.smokePuff` / `fx.ember`) rise between
-the background and the dimmer.
+the background and the dimmer; the flattened car's (`FRONT_PLUME` / `FRONT_FIRE`) in front of the giant. The select
+screen uses the same background and dimmer.
 
 ## Menu buttons (`public/ui/buttons.png`, 336x132)
 Six 168x44 cells, each a 160x36 plate centred with room for the selection glow. Columns: primary (red), default (steel);

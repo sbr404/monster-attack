@@ -39,10 +39,9 @@ export class SelectScene extends Phaser.Scene {
     this.input2 = new InputMap(this);
     this.giants = [];
     this.info = [];
-    this.add.image(0, 0, 'sky').setOrigin(0);
-    this.add.tileSprite(0, GROUND_Y - 96, GAME_WIDTH, 110, 'skylineFar').setOrigin(0);
-    this.add.tileSprite(0, GROUND_Y - 86, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setTilePosition(140, 0);
-    this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
+    // the title screen's street at dusk and its dimmer (public/ui/title/)
+    this.add.image(0, 0, 'titleBg').setOrigin(0);
+    this.add.image(0, 0, 'titleDim').setOrigin(0);
     this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;

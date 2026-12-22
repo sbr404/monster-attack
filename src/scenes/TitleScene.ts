@@ -7,6 +7,7 @@ import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
+import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
 import { UiButton } from '../systems/UiButton';
 import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
@@ -25,13 +26,14 @@ const PLUMES: { x: number; y: number; dark: boolean; every: number; wind: number
   { x: 128, y: 186, dark: false, every: 0.07, wind: 4, rise: 9 },
   { x: 180, y: 197, dark: true, every: 0.09, wind: 5, rise: 10 },
   { x: 300, y: 204, dark: false, every: 0.14, wind: 4, rise: 7 },
-  { x: 30, y: 202, dark: true, every: 0.12, wind: 4, rise: 8 }, // the car she flattened
 ];
+/** The car she's standing on: its smoke and embers drift in front of her. */
+const FRONT_PLUME = { x: 30, y: 202, dark: true, every: 0.12, wind: 4, rise: 8 };
+const FRONT_FIRE = { x: 30, y: 203, every: 0.2 };
 const FIRES: { x: number; y: number; every: number }[] = [
   { x: 128, y: 190, every: 0.12 },
   { x: 181, y: 200, every: 0.14 },
   { x: 92, y: 140, every: 0.18 },
-  { x: 30, y: 203, every: 0.2 },
 ];
 
 /**
@@ -51,6 +53,8 @@ export class TitleScene extends Phaser.Scene {
   private sel = 0;
 
   private fx!: Effects;
+  private frontSmoke!: ParticleSystem;
+  private frontFx!: Effects;
   /** Seconds until each plume's / fire's next puff or ember. */
   private puffT: number[] = [];
   private fireT: number[] = [];
@@ -76,8 +80,11 @@ export class TitleScene extends Phaser.Scene {
     this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
     this.smoke = new ParticleSystem(this, 400, -2);
     this.fx = new Effects(this, this.smoke, this.smoke);
-    this.puffT = PLUMES.map(() => Math.random());
-    this.fireT = FIRES.map(() => Math.random());
+    // the flattened car's smoke goes in front of the giant (she's added later at depth 0)
+    this.frontSmoke = new ParticleSystem(this, 120, 1);
+    this.frontFx = new Effects(this, this.frontSmoke, this.frontSmoke);
+    this.puffT = [...PLUMES, FRONT_PLUME].map(() => Math.random());
+    this.fireT = [...FIRES, FRONT_FIRE].map(() => Math.random());
     for (let k = 0; k < 120; k++) this.updateSmoke(1 / 30); // the plumes are up from the start
     this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
     const logo = this.add.image(0, 0, 'titleLogo').setOrigin(0).setCrop(0, 0, GAME_WIDTH, LOGO_H);
@@ -102,9 +109,12 @@ export class TitleScene extends Phaser.Scene {
     // buttons (up / down or hover to select, Enter or click to press; C still opens the controls)
     this.menu = [
       new UiButton(this, COL_CX, 142, 'CRUSH THEM!', 'primary', () => this.start(), () => this.select(0)),
-      new UiButton(this, COL_CX, 164, 'CONTROLS (C)', 'default', () => this.toggleControls(), () => this.select(1)),
+      new UiButton(this, COL_CX, 164, 'CONTROLS', 'default', () => this.toggleControls(), () => this.select(1)),
     ];
     this.select(0);
+
+    // copyright, lower right (Barlow at half size, like the button labels)
+    this.add.image(GAME_WIDTH - 4, GAME_HEIGHT - 3, makeLabel(this, '© 2026', 18, P.white, BUTTON_FONT)).setOrigin(1, 1).setScale(0.5);
 
     // a saved campaign can be wiped (click twice)
     if (Progress.started) {
@@ -200,17 +210,18 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private updateSmoke(dt: number) {
-    PLUMES.forEach((p, i) => {
+    [...PLUMES, FRONT_PLUME].forEach((p, i) => {
       if ((this.puffT[i] -= dt) > 0) return;
       this.puffT[i] += p.every;
-      this.fx.smokePuff(p.x, p.y, p.dark, p.wind, p.rise);
+      (p === FRONT_PLUME ? this.frontFx : this.fx).smokePuff(p.x, p.y, p.dark, p.wind, p.rise);
     });
-    FIRES.forEach((f, i) => {
+    [...FIRES, FRONT_FIRE].forEach((f, i) => {
       if ((this.fireT[i] -= dt) > 0) return;
       this.fireT[i] += f.every;
-      this.fx.ember(f.x, f.y);
+      (f === FRONT_FIRE ? this.frontFx : this.fx).ember(f.x, f.y);
     });
     this.smoke.update(dt);
+    this.frontSmoke.update(dt);
   }
 
   update(_t: number, dms: number) {
