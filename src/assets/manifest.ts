@@ -177,7 +177,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'skybar', url: 'sprites/props/skybar.png', frameWidth: 32, frameHeight: 24, frames: SKYBAR_FRAMES, draw: (pen, f) => drawSkybar(pen, f) },
   ...(Object.keys(FIST_TONES) as FistTone[]).map((t) => ({ key: `fist_${t}`, frameWidth: 32, frameHeight: 48, frames: FIST_FRAMES, draw: (pen: Pen, f: string) => drawFist(pen, f, t) })),
   { key: 'prompt', frameWidth: 22, frameHeight: 17, frames: PROMPT_FRAMES, draw: (pen, f) => drawPrompt(pen, f) },
-  { key: 'clutter', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
+  { key: 'clutter', url: 'sprites/props/clutter.png', frameWidth: 16, frameHeight: 40, frames: CLUTTER_FRAMES, columns: 2, draw: (pen, f) => drawClutter(pen, f) },
   { key: 'centerpiece', url: 'sprites/props/centerpiece.png', frameWidth: CENTERPIECE_W, frameHeight: CENTERPIECE_H, frames: CENTERPIECE_FRAMES, columns: 3, draw: (pen, f) => drawCenterpiece(pen, f) },
   { key: 'chemplant', url: 'sprites/props/chemplant.png', frameWidth: CHEMPLANT_W, frameHeight: CHEMPLANT_H, frames: CHEMPLANT_FRAMES, columns: 4, draw: (pen, f) => drawChemplant(pen, f) },
   { key: 'hospital', url: 'sprites/props/hospital.png', frameWidth: HOSPITAL_W, frameHeight: HOSPITAL_H, frames: HOSPITAL_FRAMES, columns: 4, draw: (pen, f) => drawHospital(pen, f) },
