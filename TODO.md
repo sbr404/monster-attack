@@ -104,6 +104,7 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 ## Props & world
 
 - [x] **subway entrance** `public/sprites/props/subway.png`, 48x32: `intact`, `wrecked`
+- [x] **street clutter** `public/sprites/props/clutter.png`, 16x40, 2 columns: pine, fence, postbox, lamp, mailbox, trash, hydrant, bench (standing / knocked over)
 - [ ] **building tiles** `public/sprites/buildings/tiles.png`, 8x8, styles `brick concrete office` (intact / cracked /
   crumbling, windows, doors, roof, interiors, stains)
 - [ ] **debris chunks** `public/sprites/buildings/debris.png`, 16x16: `brick0 brick1 concrete0 concrete1 office0 office1`
@@ -237,7 +238,8 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] climbing switched off for now (`MonsterTuning.climb`)
 - [x] per-quirk lines (`[id.quirk.<kind>]` in `lines.txt`)
 - [x] stats (power, speed, jump, toughness, appetite) build each giant's tuning (`StatTuning`); bios in `content/bios.txt`
-- [ ] balance the giants' stars; replace the draft bios
+- [x] bios written (`content/bios.txt`; the bitmap fonts now have the en and em dash)
+- [ ] balance the giants' stars
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
   shaking the last car over her mouth (WASD), the win squeezes the train
 - [ ] El Train: playtest and tune (`ElTrainTuning`)
@@ -245,12 +247,14 @@ To replace one with a recording: load the file in Boot and play it under the sam
   and lose their nerve after too many kills near them (`PoliceTuning`)
 - [x] dev HUD (period key): giant, attacks, building, police; level, street, performance, cheats
 - [x] police in waves: wanted 1-4 at 10 / 33 / 66 / 75% destroyed, 2 / 8 / 12 / endless cruisers, quiet between waves
-- [ ] police: playtest and tune `PoliceTuning`; repaint the art (`vehicles/police.png` cruiser, `ui/wanted.png` stars, officer row `civ5`)
+- [x] police art repainted (`vehicles/police.png` cruiser, `ui/wanted.png` stars, officer row `civ5`)
+- [ ] police: playtest and tune `PoliceTuning`
 - [x] SWAT (levels 3-4 and the test street): riot vans on top of the police waves (1 / 2 / endless from wanted 2), roof
   turret, armoured (stomps to flatten by power: 1 at 5 stars, 2 at 3-4, 3 at 1-2; eating shakes the driver and gunner out
   into her mouth, then it throws harder than a car); black SWAT officers with helmets and rifles, not squished by walking,
   flank her on both sides, fire bursts, braver (`SwatTuning`)
-- [ ] SWAT: playtest and tune `SwatTuning`; repaint the art (`vehicles/riot.png` van, SWAT officer row `civ6`)
+- [x] SWAT art repainted (`vehicles/riot.png` van, SWAT officer row `civ6`)
+- [ ] SWAT: playtest and tune `SwatTuning`
 - [x] SWAT van: left-facing frames (6 more cells appended to `riot.png`, same order), so "SWAT" isn't mirrored when it drives left
 - [x] army pass 1: defense lines (`LevelDef.armyLines`: test street one, level 4 three) of gabion walls (block her until
   broken: low punch or stomp), sandbags, riflemen and rocket troops (`civ7`) and tanks lobbing shells (`systems/ArmySystem`,

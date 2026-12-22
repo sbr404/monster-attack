@@ -140,8 +140,8 @@ Drawn centred on the tiny's head. See `docs/sprite-guides/bighead.png`.
 
 ### `clutter.png`: 16x40 cells, 2 columns (8 rows)
 Street clutter, one row per kind: pine, fence, postbox, lamp, mailbox, trash, hydrant, bench; column 0 standing, column 1
-knocked over / broken. The street line is the bottom row (y 39); keep each prop's base on it. Exported from `art/clutter.ts`
-(now a fallback). See `docs/sprite-guides/clutter.png`.
+knocked over / broken. The street line is the bottom row (y 39); keep each prop's base on it. `art/clutter.ts`
+(user art; the painters are a fallback). See `docs/sprite-guides/clutter.png`.
 
 ### `subway.png`: 48x32 cells, 2 columns
 `intact` (stairs, railing, lamps, sign) and `wrecked` (after the Rush Hour mini-game).

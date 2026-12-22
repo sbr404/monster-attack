@@ -1,8 +1,8 @@
 import { Palette as P } from '../../config/palette';
 import type { Pen } from '../Pen';
 
-/** Characters in sheet order (ASCII space .. ]). */
-export const FONT_CHARS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]';
+/** Characters in sheet order (ASCII space .. ], then the en and em dashes the texts use). */
+export const FONT_CHARS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]\u2013\u2014';
 /** Cell size: a glyph up to 5x5 + 1px ink outline on every side (the bitmap fonts are variable-width, `fontAdvance`). */
 export const FONT_CELL_W = 7;
 export const FONT_CELL_H = 7;
@@ -35,6 +35,7 @@ const MICRO: Record<string, string> = {
   '!': '1:11101', '"': '3:101101000000000', '#': '5:0010111111010101111110100', '%': '5:1000100010001000100010001',
   "'": '1:11000', '(': '2:0110101001', ')': '2:1001010110', '*': '3:101010101000000',
   '+': '3:000010111010000', ',': '1:00011', '-': '3:000000111000000', '.': '1:00001',
+  '\u2013': '4:00000000111100000000', '\u2014': '5:0000000000111110000000000',
   '/': '3:001001010100100', '0': '3:111101101101111', '1': '2:1101010101', '2': '3:111001111100111',
   '3': '3:111001011001111', '4': '3:101101111001001', '5': '3:111100111001111', '6': '3:111100111101111',
   '7': '3:111001001010010', '8': '3:111101111101111', '9': '3:111101111001111', ':': '1:01001',
