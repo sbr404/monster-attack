@@ -224,6 +224,16 @@ OPEN WIDE!
 CATCH!
 NOM... GOT YOU!
 
+[ruoqiang.quirk.juggle]
+OPEN WIDE!
+CATCH!
+NOM... GOT YOU!
+
+[ruoqiang.quirk.pop]
+GENTLE PRESSURE.
+LIKE A GRAPE.
+SQUEEZE... AND RELEASE.
+
 # ===== JASIRI =====
 [jasiri.grab]
 HEY THERE, SHORTY!
@@ -327,10 +337,10 @@ SQUISHY!
 OOPS, MY HAND SLIPPED!
 STRESS RELIEF!
 
-[jasiri.quirk.zap]
-ZAP ZAP!
-FEEL THE SPARK!
-SHOCKING, ISN'T IT?
+[jasiri.quirk.tear]
+SNAP!
+MAKE A WISH!
+HALF FOR ME, HALF FOR ME!
 
 # ===== KABIRA =====
 [kabira.grab]

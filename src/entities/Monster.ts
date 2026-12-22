@@ -78,6 +78,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private steps = 0;
   /** The belly flop's glint at the top has played. */
   private flopGleam = false;
+  /** Where she stood when the belly flop began: she's held there (no gravity) while the art lifts her. */
+  private flopY = 0;
   /** Seconds standing idle, and when the next fidget plays. */
   private idleFor = 0;
   private fidgetAt = 4;
@@ -2232,6 +2234,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private startSuper() {
     this.superCharge = 0;
     this.flopGleam = false;
+    this.flopY = this.y;
     this.superLock = this.T.superLockTime;
     const sl = this.def.lines.super;
     this.sayText(sl[(Math.random() * sl.length) | 0], 1600);
@@ -2617,6 +2620,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const startOf = (k: number) => dur.slice(0, k).reduce((s, d) => s + d, 0);
     let i = 0;
     while (i < dur.length - 1 && t >= startOf(i + 1)) i++;
+    // the lift is the origin's: hold the body where it stood, or gravity pulls her down mid-air (a bounce)
+    this.body.setAllowGravity(false).setVelocity(0, 0);
+    this.y = this.flopY;
     const [sheet, name] = sa.seq?.[i]?.[0].split(':') ?? [];
     if (sheet) {
       this.anims.stop();
@@ -2647,6 +2653,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (t >= startOf(dur.length)) {
       this.action = 'none';
       this.flopGleam = false;
+      this.body.setAllowGravity(true);
       this.setOrigin(this.def.centerX / this.def.frameWidth, this.def.feetY / this.def.frameHeight);
       this.playAnim('idle', true);
     }
@@ -2802,6 +2809,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   private die() {
     this.dead = true;
+    this.body.setAllowGravity(true);
     this.setOrigin(this.def.centerX / this.def.frameWidth, this.def.feetY / this.def.frameHeight);
     this.hp = 0;
     const h = this.holding;

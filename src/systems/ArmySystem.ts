@@ -64,6 +64,8 @@ export class ArmySystem {
   readonly lines: Line[] = [];
   private soldiers = new Map<Civilian, Soldier>();
   private announced = false;
+  /** The first tank of the level has been called out (the banner shows once). */
+  private armourCalled = false;
   /** (read by the dev HUD) */
   shots = 0;
   hpLost = 0;
@@ -224,7 +226,7 @@ export class ArmySystem {
       v.passengers = T.tankCrew;
       v.deployed = true;
       this.rolling.add(v);
-      announce(this.registry, pick(ROLL), 0.8, true);
+      if (!this.armourCalled) (this.armourCalled = true), announce(this.registry, pick(ROLL), 0.8, true);
     }
     this.fx.sfx?.play('rumble', { x: Math.max(view.x, Math.min(view.right, x)) });
     return true;
