@@ -143,6 +143,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
   still shots / panels with captions, before the map and before the end screen)
 - [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
   how many fans it starts after, how it feels coming out of the stampede)
+- [ ] **Stadium Snack grab hand skin tones** for Ruòqiáng and Fernanda (`hands/grab.png`, `GRAB_HAND`: now only light / dark)
 - [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): the hospital (`props/hospital.png`), the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
 - [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
 - [ ] **Future level idea: the port with a luxury cruise ship** docked at the end (not planned yet; ideas to collect)
