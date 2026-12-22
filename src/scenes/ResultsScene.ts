@@ -7,7 +7,8 @@ import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { Sfx } from '../systems/audio/Sfx';
 import type { LevelResult, ResultKey } from '../systems/Progress';
-import { pixelView } from '../systems/View';
+import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+
 
 /** The stat rows, in order (shared with the end screen). */
 export const RESULT_ROWS: [string, ResultKey][] = [
@@ -37,7 +38,6 @@ export class ResultsScene extends Phaser.Scene {
   private shown = 0;
   private rows: { value: Phaser.GameObjects.BitmapText; best?: Phaser.GameObjects.BitmapText; key: ResultKey; target: number }[] = [];
   private counting = true;
-  private prompt!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('Results');
@@ -68,12 +68,7 @@ export class ResultsScene extends Phaser.Scene {
       // rows come in one after another, each value rolling up
       this.time.delayedCall(350 + i * 260, () => this.reveal(i, lbl));
     });
-    this.prompt = this.add
-      .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 22, 'font', data.level >= LEVELS.length ? 'PRESS ENTER' : 'PRESS ENTER FOR THE MAP')
-      .setOrigin(0.5, 0)
-      .setLetterSpacing(-1)
-      .setVisible(false);
-    this.time.addEvent({ delay: 400, loop: true, callback: () => !this.counting && this.prompt.setVisible(!this.prompt.visible) });
+    navHints(this, { next: () => this.proceed() });
     this.time.addEvent({ delay: 300, loop: true, callback: () => this.rows.forEach((r) => r.best?.active && r.best.visible && r.best.setTint(r.best.tintTopLeft === P.yellow ? P.white : P.yellow)) });
   }
 
@@ -104,16 +99,18 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   update() {
-    if (!this.input2.pressed('start')) return;
+    if (this.input2.pressed('start')) this.proceed();
+  }
+
+  /** Enter / the Proceed icon: skips the roll-up, else goes on to the map (or the end). */
+  private proceed() {
     if (this.counting) {
       // skip the roll-up: everything at once
       this.tweens.killAll();
       this.time.removeAllEvents();
-      this.children.list.forEach((o) => o instanceof Phaser.GameObjects.BitmapText && o !== this.prompt && o.setVisible(true));
+      this.children.list.forEach((o) => o instanceof Phaser.GameObjects.BitmapText && o.setVisible(true));
       for (let i = 0; i < this.rows.length; i++) this.settle(i);
       this.counting = false;
-      this.prompt.setVisible(true);
-      this.time.addEvent({ delay: 400, loop: true, callback: () => this.prompt.setVisible(!this.prompt.visible) });
       return;
     }
     this.scene.stop('UI');

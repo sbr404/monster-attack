@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
-import { GAME_WIDTH } from '../config/game';
+import { CameraTuning, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
-import { pixelView } from '../systems/View';
+import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+
 
 /** Overlay shown on top of the (still running) GameScene after the monster faints. Enter: retry the level; Esc (GameScene): the map. */
 export class GameOverScene extends Phaser.Scene {
@@ -24,15 +25,25 @@ export class GameOverScene extends Phaser.Scene {
     this.add.bitmapText(GAME_WIDTH / 2, 82, 'font', `${data.name ?? 'THE GIANT'} DEFEATED!`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.bloodLight);
     this.add.bitmapText(GAME_WIDTH / 2, 104, 'font', `SCORE ${data.score ?? 0}`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
     this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
-    const prompt = this.add.bitmapText(GAME_WIDTH / 2, 134, 'font', 'ENTER: TRY AGAIN    ESC: MAP').setOrigin(0.5, 0).setLetterSpacing(-1);
-    this.time.addEvent({ delay: 400, loop: true, callback: () => prompt.setVisible(!prompt.visible) });
+    // Esc itself is handled by GameScene (back to the map); the icons do the same as the keys
+    navHints(this, {
+      back: () => {
+        this.scene.stop();
+        this.scene.get('Game').scene.start(this.level === 0 ? 'Title' : 'Map');
+      },
+      next: () => this.retry(),
+      lift: CameraTuning.tickerH, // above the news ticker
+    });
     this.time.delayedCall(600, () => (this.ready = true));
   }
 
   update() {
-    if (this.ready && this.input2.pressed('start')) {
-      this.scene.stop();
-      this.scene.get('Game').scene.restart({ level: this.level });
-    }
+    if (this.input2.pressed('start')) this.retry();
+  }
+
+  private retry() {
+    if (!this.ready) return;
+    this.scene.stop();
+    this.scene.get('Game').scene.restart({ level: this.level });
   }
 }

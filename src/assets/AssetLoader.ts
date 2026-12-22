@@ -136,6 +136,8 @@ export const Assets = {
     scene.load.font(BUTTON_FONT, 'fonts/Barlow-ExtraBold.ttf', 'truetype');
     // menu buttons (`ui/buttons.png`): 168x44 cells, columns primary (red) / default (steel), rows normal / selected / pressed
     scene.load.spritesheet('buttons', 'ui/buttons.png', { frameWidth: 168, frameHeight: 44 });
+    // Back / Proceed icons for the menu screens' corners (`systems/NavHints`)
+    scene.load.image('nav', 'ui/nav.png');
     for (const s of SHEETS) {
       if (s.url && s.rects) scene.load.image(s.key, s.url);
       else if (s.url) {

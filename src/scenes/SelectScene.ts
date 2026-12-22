@@ -10,6 +10,7 @@ import { Progress } from '../systems/Progress';
 import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
 import { StreetSmoke } from '../systems/StreetSmoke';
+import { navHints } from '../systems/NavHints';
 
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
@@ -70,11 +71,13 @@ export class SelectScene extends Phaser.Scene {
 
     this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0).setDepth(4);
     this.add
-      .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 9, 'font', 'A / D: CHOOSE    ENTER: GO!    ESC: BACK')
+      .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 9, 'font', 'A / D: CHOOSE')
       .setOrigin(0.5, 0)
       .setLetterSpacing(-1)
       .setTint(P.silver)
       .setDepth(5);
+
+    navHints(this, { back: () => this.scene.start('Title'), next: () => this.go() });
 
     this.index = Math.max(0, this.list.indexOf(getCharacter(this.registry.get('character'))));
     this.pick(this.index, true);

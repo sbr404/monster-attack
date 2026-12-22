@@ -9,6 +9,7 @@ import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
+import { navHints } from '../systems/NavHints';
 
 /** Bottom panel height (px), and how many characters a line of the story holds. */
 const PANEL_H = 44;
@@ -109,7 +110,7 @@ export class MapScene extends Phaser.Scene {
     this.marker = this.add.container(0, 0, pin);
 
     // --- what's selected
-    // bottom panel: name & tagline, the story, then ESC / best time & high score / ENTER
+    // bottom panel: name & tagline, the story, then best time & high score; Back / Proceed in the corners
     const top = GAME_HEIGHT - PANEL_H;
     this.add.rectangle(0, top, GAME_WIDTH, PANEL_H, P.ink).setOrigin(0);
     this.add.rectangle(0, top + 1, GAME_WIDTH, PANEL_H - 1, P.night).setOrigin(0);
@@ -118,8 +119,7 @@ export class MapScene extends Phaser.Scene {
     this.title = text(GAME_WIDTH / 2, top + 5, 0.5, P.yellow);
     this.blurb = text(GAME_WIDTH / 2, top + 15, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
-    text(6, GAME_HEIGHT - 10, 0, P.silver).setText('[ESC] TITLE SCREEN');
-    text(GAME_WIDTH - 6, GAME_HEIGHT - 10, 1, P.silver).setText('[ENTER] START RAMPAGE');
+    navHints(this, { back: () => !this.walking && this.scene.start('Title'), next: () => !this.walking && this.play() });
 
     // arriving from a win: walk on to the next node
     const from = data?.from;

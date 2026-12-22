@@ -321,3 +321,7 @@ tinies drop in, green: the lowest acid level). If the drawing changes shape, red
 The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the
 far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in front of her face). Fans walk over
 the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs/sprite-guides/stands.png`.
+
+### Back / Proceed icons
+`public/ui/nav.png` (83x35): the Back arrow at x 0-35, the Proceed icon at x 51-82, drawn at half size in the menu
+screens' lower corners (`systems/NavHints`).

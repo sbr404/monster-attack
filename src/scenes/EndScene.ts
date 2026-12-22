@@ -4,14 +4,15 @@ import { makeShout } from '../assets/art/shout';
 import { rubbleFrame } from '../assets/art/rubble';
 import { STAIN_FRAMES, tileFrame, type BuildingStyle } from '../assets/art/tiles';
 import { getCharacter } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y, TILE } from '../config/game';
+import { GAME_WIDTH, GROUND_Y, TILE } from '../config/game';
 import { LEVELS } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat, RESULT_ROWS } from './ResultsScene';
-import { pixelView } from '../systems/View';
+import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+
 
 /**
  * The campaign is won: the last city in ruins (broken stumps of buildings, rubble, a street
@@ -99,8 +100,7 @@ export class EndScene extends Phaser.Scene {
       this.add.bitmapText(GAME_WIDTH - 12, y, 'font', r ? formatStat('score', r.score) : '-').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.white);
     });
 
-    const prompt = this.add.bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 12, 'font', 'PRESS ENTER').setOrigin(0.5, 0).setLetterSpacing(-1);
-    this.time.addEvent({ delay: 400, loop: true, callback: () => prompt.setVisible(!prompt.visible) });
+    navHints(this, { next: () => this.ready && this.scene.start('Title') });
     Sfx.of(this).play('victory', { vol: 0.9 });
     this.time.delayedCall(1200, () => (this.ready = true));
   }

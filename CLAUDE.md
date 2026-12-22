@@ -274,6 +274,9 @@ src/
   bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
   Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed; drawn at `BUTTON_SCALE` 0.5, still 1:1 on the RES 2 canvas),
   labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel`; the title screen uses them (up / down or hover selects, Enter / click presses).
+  Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
+  puts the Back icon + [ESC] in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
+  game over (lifted above the ticker), end); clicking one does what its key does.
   The big red band (`UIScene.bigBanner`: the `public/ui/banner.png` ribbon, its middle stretched to the text) is VT323 (`BAND_FONT`, `public/fonts`, SIL OFL) one pixel bolder and without the ink outline, via `makeLabel(…, BAND_FONT, true, false)`; the select screen's name is VT323 regular.
 - Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
   `StompTuning.houseStomps` stomps and their tiles have `BuildingTuning.houseHp` of the normal HP.
