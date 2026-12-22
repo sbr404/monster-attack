@@ -25,11 +25,13 @@ const PLUMES: { x: number; y: number; dark: boolean; every: number; wind: number
   { x: 128, y: 186, dark: false, every: 0.07, wind: 4, rise: 9 },
   { x: 180, y: 197, dark: true, every: 0.09, wind: 5, rise: 10 },
   { x: 300, y: 204, dark: false, every: 0.14, wind: 4, rise: 7 },
+  { x: 30, y: 202, dark: true, every: 0.12, wind: 4, rise: 8 }, // the car she flattened
 ];
 const FIRES: { x: number; y: number; every: number }[] = [
   { x: 128, y: 190, every: 0.12 },
   { x: 181, y: 200, every: 0.14 },
   { x: 92, y: 140, every: 0.18 },
+  { x: 30, y: 203, every: 0.2 },
 ];
 
 /**
