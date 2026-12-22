@@ -51,8 +51,8 @@ export class SelectScene extends Phaser.Scene {
     this.dots = [];
     this.info = [];
     // the title screen's street at dusk and its dimmer (public/ui/title/)
-    this.add.image(0, 0, 'titleBg').setOrigin(0);
-    this.add.image(0, 0, 'titleDim').setOrigin(0);
+    this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
+    this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
     this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0).setDepth(4);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
@@ -61,8 +61,9 @@ export class SelectScene extends Phaser.Scene {
       this.scene.restart();
     });
 
-    // the street's smoke and embers in front of the giants (depth 1-2), under the panel and title (depth 4)
-    this.smoke = new StreetSmoke(this, 3);
+    // like the title: the skyline's plumes between the background and the dimmer, the flattened car's in front of the
+    // giants (depth 1-2), under the panel and title (depth 4)
+    this.smoke = new StreetSmoke(this, -2, 3);
 
     this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0).setDepth(4);
     // page dots under her, A / D either side (all clickable)
