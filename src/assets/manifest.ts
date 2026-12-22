@@ -115,6 +115,8 @@ export const SHEETS: SheetAsset[] = [
   { key: 'kabira_idle', url: 'sprites/kabira/idle.png', frameWidth: 75, frameHeight: 126, frames: frames(12), draw: silhouette },
   { key: 'monika_idle', url: 'sprites/monika/idle.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_kick', url: 'sprites/monika/kick.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
+  // death.png (preliminary): 16 frames, wider than her 96 (the extra 32 px split evenly), feet on her line
+  { key: 'monika_deathseq', url: 'sprites/monika/death.png', frameWidth: 128, frameHeight: 152, frames: frames(16), draw: silhouette },
   { key: 'monika_punchseq', url: 'sprites/monika/punch.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_jumpseq', url: 'sprites/monika/jump.png', frameWidth: 96, frameHeight: 152, frames: EIGHT, draw: silhouette },
   { key: 'monika_walk', url: 'sprites/monika/walk.png', frameWidth: 96, frameHeight: 152, frames: frames(12), draw: silhouette },
@@ -481,6 +483,7 @@ export const ANIMS: AnimAsset[] = [
   // a lost mini-game: hand to the face, a slow head shake, then she looks up again
   { key: 'jasiri_facepalm', sheet: 'jasiri_facepalm', frames: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f4', 'f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 9, repeat: 0 },
   { key: 'jasiri_death', sheet: 'jasiri_death', frames: frames(16), frameRate: 12, repeat: 0 },
+  { key: 'monika_death', sheet: 'monika_deathseq', frames: frames(16), frameRate: 12, repeat: 0 },
   // running (SHIFT): f0-f2 are the push-off from standing, f3-f15 the stride
   { key: 'jasiri_run', sheet: 'jasiri_run', frames: frames(16).slice(3), frameRate: 16, repeat: -1 },
   { key: 'jasiri_hurt', sheet: 'jasiri_pickup', frames: ['f2'], frameRate: 1, repeat: 0 },

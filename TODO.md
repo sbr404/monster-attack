@@ -69,7 +69,7 @@ Placeholders: low hit (a knee strike from the stomp's knee-up frames), hurt (dea
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)
 Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; pained.png unused; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).
-- [ ] death animation (`death.png`, then a `monika_death` anim)
+- [ ] final death animation (`death.png`: 16 frames 128x152, preliminary art in)
 - [ ] the final jump, kick and punch; the rest (hurt, victory, climb; they show the idle now); fist (borrows Maxine's)
 - [x] quirks: tug (bites a tiny and pulls until it rips, eat.png f7 / f8, `CharacterDef.tug`, `QuirkTuning.tug*`) and bubble (Fernanda's)
 
