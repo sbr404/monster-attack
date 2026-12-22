@@ -2,8 +2,8 @@
 
 The user's primary giants are **Maxine and Jasiri**: their sprites and animations land first; the others follow.
 
-2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, Jasiri or Fernanda,
-50-foot women, or Ruòqiáng; Kabira and Monika are in the code but `hidden` for now) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
+2D pixel-art side-scrolling destruction game: a selectable giant (Maxine, Jasiri or Monika,
+50-foot women; Fernanda, Ruòqiáng and Kabira are in the code but `hidden` for now; line-up order `ORDER` in `characters.ts`) rampages through a city street. Comical, destructive, cartoonishly violent. Original IP only:
 never reference existing monsters, games or franchises.
 
 ## Stack
@@ -273,10 +273,13 @@ src/
   `fontAdvance`; `drawText` for signs painted into sprites keeps the fixed 3x5 glyphs): `font` (white, ink outline), `fontInk` (ink, no outline: speech
   bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
   Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed; drawn at `BUTTON_SCALE` 0.5, still 1:1 on the RES 2 canvas),
-  labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel`; the title screen uses them (up / down or hover selects, Enter / click presses).
+  labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel` (small labels: Barlow SemiBold, `LABEL_FONT`); the title screen uses them (up / down or hover selects, Enter / click presses).
   Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
   puts the Back icon + [ESC] in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
   game over (lifted above the ticker), end); clicking one does what its key does.
+  Screen transitions: `wipe(scene, fn)` (`scenes/WipeScene`, launched by Boot, always on top): ink bands with red ends slide in
+  from the left (staggered, a slanted edge), `fn` switches scenes underneath, the bands slide off to the right. Use it for
+  every menu screen switch (and Esc out of a level).
   The big red band (`UIScene.bigBanner`: the `public/ui/banner.png` ribbon, its middle stretched to the text) is VT323 (`BAND_FONT`, `public/fonts`, SIL OFL) one pixel bolder and without the ink outline, via `makeLabel(…, BAND_FONT, true, false)`; the select screen's name is VT323 regular.
 - Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
   `StompTuning.houseStomps` stomps and their tiles have `BuildingTuning.houseHp` of the normal HP.
