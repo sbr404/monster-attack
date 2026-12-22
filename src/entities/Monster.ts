@@ -2726,7 +2726,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (t < w) {
       // swelling with power
       const k = t / w;
-      const pulse = 1 + k * 0.14 + Math.sin(t * 40) * 0.02 * k;
+      // throbbing bigger and bigger, up to blastGrow, with a jitter of raw power on top
+      const beat = 0.5 + 0.5 * Math.sin(t * this.T.blastPulse * Math.PI * 2 - Math.PI / 2);
+      const pulse = 1 + this.T.blastGrow * k * (0.55 + 0.45 * beat) + Math.sin(t * 40) * 0.01 * k;
       this.squash(pulse, pulse);
       this.d.cam.shake(0.1 + k * 0.25);
       return;

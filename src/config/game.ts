@@ -257,6 +257,9 @@ export const MonsterTuning = {
   spinSwirl: 110,
   blastSpeed: 420,
   blastWindup: 1.1,
+  /** During the blast's wind-up she swells up to `blastGrow` bigger (0.2 = 20%), throbbing `blastPulse` times a second. */
+  blastGrow: 0.2,
+  blastPulse: 3,
   /** Growth: from this level, walking through buildings damages them; from `growLevelLevel`, levels them. */
   /** Super attacks tilt the camera this much (radians) with the lens effect, for this long (s). */
   /** Inhale super: seconds of suction, how fast the pull builds, people caught per second (×strength), flight speed (px/s). */
