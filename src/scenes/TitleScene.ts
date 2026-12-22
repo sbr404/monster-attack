@@ -62,12 +62,6 @@ export class TitleScene extends Phaser.Scene {
 
     this.showCharacter();
 
-    // the pitch
-    const blurb = ['HUNGER DRAINS YOU. EAT TO SURVIVE.', 'LEVEL THE CITY.'];
-    blurb.forEach((line, i) =>
-      this.add.bitmapText(COL_CX, 120 + i * 10, 'font', line).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(i === 1 ? P.yellow : P.peach),
-    );
-
     // buttons
     const crush = this.add.image(COL_CX, 148, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
     this.button(crush, () => this.start());
