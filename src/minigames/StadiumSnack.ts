@@ -206,8 +206,8 @@ export class StadiumSnack extends MiniGame {
     }
     this.feed(dt);
     this.sway(dt);
-    const alive = this.bodies.filter((b) => !b.dead).length;
-    this.volume = Math.max(this.volMin, this.volume - (T.drainBase + T.drainPer * alive) * dt);
+    const morsels = this.bodies.length; // every morsel in her stomach: live, digested, skulls and bones
+    this.volume = Math.max(this.volMin, this.volume - (T.drainBase + T.drainPer * morsels) * dt);
     const wet = this.bodies.reduce((n, b) => n + (b.wet ? b.r * b.r : 0), 0);
     this.level = this.levelOf(this.volume + wet * Math.PI * T.displace);
     this.slosh(dt);

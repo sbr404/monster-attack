@@ -208,8 +208,8 @@ src/
   `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist, light / dark, shrunk 2x at load to
   `grabHand`; fallback `fist_<skin>`; shadow from `fist_<skin>`) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
   `mouth_<id>` strip, blood onto the stands: `stain`) and `swallowDelay` s later they drop down the gullet. Right: her stomach
-  (`stomach` sheet, `public/sprites/stomach/stomach.png`, 2x); Space (or F) raises the acid, which drains faster the more live
-  tinies are inside; each press fills the REFLUX meter (HUD, registry `miniMeter`: a vertical bar at the right edge), which ebbs,
+  (`stomach` sheet, `public/sprites/stomach/stomach.png`, 2x); Space (or F) raises the acid, which drains faster the more morsels (live, digested, bones)
+  are inside; each press fills the REFLUX meter (HUD, registry `miniMeter`: a vertical bar at the right edge), which ebbs,
   and full locks the acid for `refluxLock` s, then empties; a live one dry above the acid for `escapeAfter` s climbs out (UNDIGESTED). Win: digest `goal`; lose:
   `escapeMax` escaped or the clock. A tilting, rippling acid surface (sloshes with her sway; volume → level through an area table of the wall polygon
   `STOMACH` in `art/stomach.ts`), tinies as circles in a small verlet solver (no physics engine; they overlap a little, `overlap`) tumble in through the
