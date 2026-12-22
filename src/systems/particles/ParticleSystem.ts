@@ -331,6 +331,16 @@ export class ParticleSystem {
     }
   }
 
+  /** Remove every particle inside a rect at once (a mini-game set shot over the street). */
+  clearRect(x0: number, y0: number, x1: number, y1: number) {
+    for (let i = 0; i < this.capacity; i++) {
+      if (!(this.flags[i] & FLAG_ALIVE)) continue;
+      const x = this.x[i];
+      const y = this.y[i];
+      if (x >= x0 && x <= x1 && y >= y0 && y <= y1) this.kill(i);
+    }
+  }
+
   clear() {
     for (let i = 0; i < this.capacity; i++) if (this.flags[i] & FLAG_ALIVE) this.kill(i);
   }

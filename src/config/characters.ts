@@ -582,6 +582,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // the raised hand's pinch (fingertips + 6 px) per frame: the held tiny or car follows it
     handFrames: {
       monika_idle: [{ x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 38 }],
+      // eat.png: the hand comes up to her mouth (f2-f6), the tug's f7 / f8, back down
+      monika_eat: [{ x: 84, y: 37 }, { x: 70, y: 32 }, { x: 60, y: 30 }, { x: 62, y: 31 }, { x: 63, y: 31 }, { x: 63, y: 31 }, { x: 64, y: 31 }, { x: 67, y: 33 }, { x: 79, y: 35 }, { x: 82, y: 37 }, { x: 84, y: 40 }],
       monika_walk: [{ x: 84, y: 37 }, { x: 84, y: 37 }, { x: 84, y: 39 }, { x: 84, y: 40 }, { x: 84, y: 40 }, { x: 84, y: 40 }, { x: 84, y: 42 }, { x: 84, y: 41 }, { x: 84, y: 40 }, { x: 84, y: 39 }, { x: 84, y: 40 }, { x: 84, y: 40 }],
     },
     punch: { dx: 10, w: 34, low: 64, high: 116 },

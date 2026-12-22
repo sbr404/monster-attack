@@ -114,6 +114,8 @@ export class StadiumSnack extends MiniGame {
 
   protected start() {
     const { scene, monster } = this.h;
+    // the set is shot over the street (rooftops, debris resting there): nothing of it may show through
+    for (const ps of [this.h.fx.fx, this.h.fx.decals]) ps.clearRect(this.vx - 60, -LIFT - 60, this.vx + GAME_WIDTH + 60, GAME_HEIGHT - LIFT + 60);
     monster.setVisible(false);
     // a cut up to the set, above the street
     this.h.cam.snap();

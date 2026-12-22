@@ -1488,7 +1488,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       const i = Math.min(g.bite.length - 1, Math.floor((t / Q.tugBite) * g.bite.length));
       show(g.bite[i]);
       const h = this.world(this.fistPoint());
-      p.s.setPosition(h.x, h.y).setFlipX(this.facing < 0);
+      p.s.setPosition(h.x, h.y + 5).setFlipX(this.facing < 0); // as held (`positionHeld`)
       if (t >= Q.tugBite) {
         p.phase = 1;
         const m = this.world(g.mouth);
@@ -1910,7 +1910,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const hands = this.def.hands;
     let p: FramePoint;
     if ((this.action === 'eat' && !this.quirk) || this.action === 'shake') p = hands.mouth;
-    else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug' || this.action === 'pop') p = hands.squeeze;
+    else if (this.action === 'eat' || this.action === 'squeeze' || this.action === 'drink' || this.action === 'chug' || this.action === 'pop') p = this.fistPoint();
     else if (this.action === 'pickup') {
       // rise from the ground to the holding position with the animation
       const k = Phaser.Math.Clamp((this.actionTime - this.def.pickupGrabAt) / (0.5 - this.def.pickupGrabAt), 0, 1);
