@@ -700,3 +700,11 @@ export const FlopTuning = {
   /** Kill push on the people the wave vaporises. */
   splat: 320,
 };
+
+/** The campaign map. */
+export const MapTuning = {
+  /** Her chibi's scale (0.5: drawn 1:1 on the 2x canvas). */
+  chibiScale: 0.5,
+  /** Where her feet stand, from the marker's origin (6 px above the node's centre): on top of the node. */
+  chibiFeet: 1,
+};

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { makeShout } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, MapTuning } from '../config/game';
 import { LEVELS, MAP_IMAGE } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
@@ -92,9 +92,14 @@ export class MapScene extends Phaser.Scene {
       this.nodes.push(n);
     }
 
-    // --- her marker: a little pin in her colour, her name above it
+    // --- her marker: her chibi standing on the node (half size: 1:1 on the 2x canvas), else a little pin in her colour; her name above it
     const def = getCharacter(this.registry.get('character'));
-    const pin = [
+    const chibiKey = `chibi_${def.id}`;
+    const chibi = this.textures.exists(chibiKey) ? this.add.image(0, MapTuning.chibiFeet, chibiKey).setOrigin(0.5, 1).setScale(MapTuning.chibiScale) : null;
+    const pin = chibi ? [
+      chibi,
+      this.add.bitmapText(0, Math.round(MapTuning.chibiFeet - chibi.displayHeight - 8), 'fontPlain', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
+    ] : [
       this.add.rectangle(-3, -16, 7, 7, P.ink).setOrigin(0),
       this.add.rectangle(-2, -15, 5, 5, def.nameColor).setOrigin(0),
       this.add.rectangle(-1, -9, 3, 3, P.ink).setOrigin(0),

@@ -60,7 +60,7 @@ src/
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
   `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
-  under the info panel). Title → Select (`SelectScene`: the line-up, her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1), stat stars and bio; the pick is
+  under the info panel). Title → Select (`SelectScene`: the line-up, her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, `MapTuning`), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),

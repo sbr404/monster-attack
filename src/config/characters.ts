@@ -209,6 +209,8 @@ export interface CharacterDef {
   face?: string;
   /** Her country's flag (15x10 PNG, drawn 1:1), pinned to her framed face on the select screen. Texture key `flag_<id>`. */
   flag?: string;
+  /** Her chibi on the campaign map (feet on the bottom row; drawn at half size, so 1:1 on the 2x canvas). Texture key `chibi_<id>`. */
+  chibi?: string;
   /**
    * Reaction-shot faces (64x64 PNGs, bigger ones cropped to the middle; textures `react_<id>_<mood>_<n>`), one or more per
    * mood (a random one each time); a missing mood shows `face`.
@@ -238,6 +240,7 @@ export interface CharacterDef {
 const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'maxine',
+    chibi: 'sprites/maxine/chibi.png',
     skin: 'light',
     face: 'sprites/maxine/face.png',
     flag: 'sprites/maxine/flag.png',
@@ -290,6 +293,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'ruoqiang',
+    chibi: 'sprites/ruoqiang/chibi.png',
     skin: 'light',
     sideHand: 3,
     // El Train finale: her bloody bite (open, chomp), 80x80 frames
@@ -339,6 +343,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'jasiri',
+    chibi: 'sprites/jasiri/chibi.png',
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
     flag: 'sprites/jasiri/flag.png',
@@ -388,6 +393,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'kabira',
+    chibi: 'sprites/kabira/chibi.png',
     hidden: true,
     flag: 'sprites/kabira/flag.png',
     face: 'sprites/kabira/face.png',
@@ -459,6 +465,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'fernanda',
+    chibi: 'sprites/fernanda/chibi.png',
     skin: 'dark',
     sideHand: 2,
     face: 'sprites/fernanda/face.png',
@@ -515,6 +522,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'monika',
+    chibi: 'sprites/monika/chibi.png',
     hidden: true,
     face: 'sprites/monika/face.png',
     faceMouth: { x: 32, y: 44 },
