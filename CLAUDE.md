@@ -277,6 +277,9 @@ src/
   Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
   puts the Back icon + [ESC] in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
   game over (lifted above the ticker), end); clicking one does what its key does.
+  Panels: `panel(scene, x, y, w, h, kind)` (`systems/Panel`, `public/ui/panels.png` at half size: 8 frame tiles + fill per style;
+  `high` with hazard stripes for the flashy ones (select info, results, game over, end), `default` plain (map info, controls);
+  keep content `PANEL_INSET` in from the edge).
   Screen transitions: `wipe(scene, fn)` (`scenes/WipeScene`, launched by Boot, always on top): ink bands with red ends slide in
   from the left (staggered, a slanted edge), `fn` switches scenes underneath, the bands slide off to the right. Use it for
   every menu screen switch (and Esc out of a level).

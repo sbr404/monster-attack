@@ -22,14 +22,14 @@ function icon(scene: Phaser.Scene, kind: keyof typeof ICONS) {
   return scene.add.image(0, 0, 'nav', kind).setScale(SCALE).setDepth(DEPTH);
 }
 
-function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClick: () => void, lift: number) {
+function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClick: () => void, lift: number, inset: number) {
   const img = icon(scene, kind);
   const label = scene.add.image(0, 0, makeLabel(scene, key, 9, P.white, LABEL_FONT)).setScale(0.5).setDepth(DEPTH);
   const y = GAME_HEIGHT - MARGIN - lift;
   const iw = ICONS[kind].w * SCALE;
   const lw = label.width * 0.5;
   // icon then key label: from the left edge for Back, ending at the right edge for Proceed
-  const x0 = kind === 'back' ? MARGIN : GAME_WIDTH - MARGIN - iw - GAP - lw;
+  const x0 = kind === 'back' ? inset : GAME_WIDTH - inset - iw - GAP - lw;
   img.setOrigin(0, 1).setPosition(x0, y);
   label.setOrigin(0, 0.5).setPosition(x0 + iw + GAP, Math.round(y - (H * SCALE) / 2));
   for (const o of [img, label]) o.setInteractive({ useHandCursor: true }).on('pointerdown', onClick);
@@ -39,11 +39,11 @@ function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClic
 /**
  * The menu screens' navigation hints: the Back icon with [ESC] in the lower left, the Proceed icon with [ENTER] in the
  * lower right (either can be left out). Clicking one does the same as its key. `lift` raises them (game px), e.g. above
- * the news ticker.
+ * the news ticker; `inset` moves them in from the sides (inside a panel's frame).
  */
-export function navHints(scene: Phaser.Scene, opts: { back?: () => void; next?: () => void; lift?: number }) {
+export function navHints(scene: Phaser.Scene, opts: { back?: () => void; next?: () => void; lift?: number; inset?: number }) {
   const out: Phaser.GameObjects.Image[] = [];
-  if (opts.back) out.push(...hint(scene, 'back', '[ESC]', opts.back, opts.lift ?? 0));
-  if (opts.next) out.push(...hint(scene, 'next', '[ENTER]', opts.next, opts.lift ?? 0));
+  if (opts.back) out.push(...hint(scene, 'back', '[ESC]', opts.back, opts.lift ?? 0, opts.inset ?? MARGIN));
+  if (opts.next) out.push(...hint(scene, 'next', '[ENTER]', opts.next, opts.lift ?? 0, opts.inset ?? MARGIN));
   return out;
 }

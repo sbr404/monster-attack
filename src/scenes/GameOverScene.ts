@@ -4,6 +4,7 @@ import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
+import { panel } from '../systems/Panel';
 
 
 
@@ -23,7 +24,7 @@ export class GameOverScene extends Phaser.Scene {
     this.ready = false;
     this.level = data.level ?? 1;
     this.input2 = new InputMap(this);
-    this.add.rectangle(0, 72, GAME_WIDTH, 76, P.ink, 0.85).setOrigin(0);
+    panel(this, 24, 70, GAME_WIDTH - 48, 82, 'high');
     this.add.bitmapText(GAME_WIDTH / 2, 82, 'font', `${data.name ?? 'THE GIANT'} DEFEATED!`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.bloodLight);
     this.add.bitmapText(GAME_WIDTH / 2, 104, 'font', `SCORE ${data.score ?? 0}`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
     this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);

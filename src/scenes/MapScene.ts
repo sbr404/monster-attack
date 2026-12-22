@@ -11,6 +11,7 @@ import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
 import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
+import { PANEL_INSET, panel } from '../systems/Panel';
 
 
 /** Bottom panel height (px), and how many characters a line of the story holds. */
@@ -114,14 +115,13 @@ export class MapScene extends Phaser.Scene {
     // --- what's selected
     // bottom panel: name & tagline, the story, then best time & high score; Back / Proceed in the corners
     const top = GAME_HEIGHT - PANEL_H;
-    this.add.rectangle(0, top, GAME_WIDTH, PANEL_H, P.ink).setOrigin(0);
-    this.add.rectangle(0, top + 1, GAME_WIDTH, PANEL_H - 1, P.night).setOrigin(0);
-    this.add.rectangle(0, top + 1, GAME_WIDTH, 1, P.steel).setOrigin(0);
+    // the frame's bottom edge hangs off the screen, so its rows all fit
+    panel(this, 0, top - 6, GAME_WIDTH, PANEL_H + 6 + PANEL_INSET + 1, 'default');
     const text = (x: number, y: number, ox: number, tint: number) => this.add.bitmapText(x, y, 'fontPlain', '').setOrigin(ox, 0).setLetterSpacing(-1).setTint(tint);
-    this.title = text(GAME_WIDTH / 2, top + 5, 0.5, P.yellow);
-    this.blurb = text(GAME_WIDTH / 2, top + 15, 0.5, P.white).setCenterAlign();
+    this.title = text(GAME_WIDTH / 2, top + 2, 0.5, P.yellow);
+    this.blurb = text(GAME_WIDTH / 2, top + 12, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
-    navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play() });
+    navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play(), inset: PANEL_INSET + 3 });
 
     // arriving from a win: walk on to the next node
     const from = data?.from;

@@ -11,6 +11,7 @@ import { LABEL_FONT, makeLabel } from '../assets/art/shout';
 import { UiButton } from '../systems/UiButton';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { wipe } from './WipeScene';
+import { panel } from '../systems/Panel';
 
 
 /** The buttons' column, under the logo. */
@@ -156,7 +157,7 @@ export class TitleScene extends Phaser.Scene {
     const c = this.add.container(0, 0).setDepth(100);
     this.popup = c;
     c.add(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.ink, 0.6).setOrigin(0).setInteractive()); // swallow clicks behind
-    c.add(this.add.rectangle(x, y, w, h, P.night, 0.97).setOrigin(0).setStrokeStyle(1, P.yellow));
+    c.add(panel(this, x - 4, y - 4, w + 8, h + 8, 'default'));
     c.add(this.add.bitmapText(GAME_WIDTH / 2, y + 6, 'font', 'CONTROLS').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow));
     CONTROL_HELP.forEach(([keys, action], i) => {
       c.add(this.add.bitmapText(x + 12, y + 20 + i * 9, 'font', keys).setLetterSpacing(-1).setTint(P.white));

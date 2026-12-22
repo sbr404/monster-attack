@@ -13,6 +13,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import { formatStat, RESULT_ROWS } from './ResultsScene';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
+import { panel } from '../systems/Panel';
 
 
 
@@ -89,7 +90,7 @@ export class EndScene extends Phaser.Scene {
 
     const px = 214;
     const py = 56;
-    this.add.rectangle(px - 6, py - 4, GAME_WIDTH - px - 2, 126, P.ink, 0.82).setOrigin(0);
+    panel(this, px - 12, py - 10, GAME_WIDTH - px + 8, 138, 'high');
     const t = Progress.totals();
     RESULT_ROWS.forEach(([label, key], i) => {
       this.add.bitmapText(px, py + i * 10, 'font', label).setLetterSpacing(-1).setTint(P.silver);

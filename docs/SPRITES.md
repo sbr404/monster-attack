@@ -325,3 +325,9 @@ the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs
 ### Back / Proceed icons
 `public/ui/nav.png` (83x35): the Back arrow at x 0-35, the Proceed icon at x 51-82, drawn at a quarter size in the menu
 screens' lower corners (`systems/NavHints`).
+
+### Panels
+`public/ui/panels.png` (232x80), cut from the two framed containers; row 0 `high` (hazard stripes), row 1 `default`, each
+40 px: `tl` 88x20 at 0,0 · `t` 16x20 at 88,0 · `tr` 88x20 at 104,0 · `bl` / `b` / `br` the same at y 20 · `l` 20x16 at 192,0 ·
+`r` 20x16 at 212,0 · fill `c` 16x16 at 192,20. Edges and fill repeat; drawn at half size by `systems/Panel`.
+

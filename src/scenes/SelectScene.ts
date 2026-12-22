@@ -12,10 +12,13 @@ import { pixelView } from '../systems/View';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
+import { panel } from '../systems/Panel';
 
 
 /** The info panel on the right. */
-const PANEL = { x: 222, y: 26, w: 158, h: 166 };
+const PANEL = { x: 218, y: 32, w: 158, h: 158 };
+/** The metal frame round it (game px past the panel on each side). */
+const FRAME = 6;
 /** Where the shown giant stands (her body centre), the page dots' row and the walk in / out. */
 const STAGE_X = 104;
 const DOTS = { y: GAME_HEIGHT - 9, step: 9 };
@@ -67,7 +70,7 @@ export class SelectScene extends Phaser.Scene {
     // giants (depth 1-2), under the panel and title (depth 4)
     this.smoke = new StreetSmoke(this, -2, 3);
 
-    this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0).setDepth(4);
+    panel(this, PANEL.x - FRAME, PANEL.y - FRAME, PANEL.w + 2 * FRAME, PANEL.h + 2 * FRAME, 'high', 4);
     // page dots under her, A / D either side (all clickable)
     const n = this.list.length;
     const left = Math.round(STAGE_X - ((n - 1) * DOTS.step) / 2);
@@ -151,8 +154,7 @@ export class SelectScene extends Phaser.Scene {
     this.info = [];
     // the panel's contents sit above the street smoke (depth 3)
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => ((o as unknown as Phaser.GameObjects.Components.Depth).setDepth(4), this.info.push(o), o);
-    const { x, y, w, h } = PANEL;
-    keep(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(1, def.nameColor));
+    const { x, y, w } = PANEL;
     // VT323 (the band's font, regular), in her colour with an ink outline
     keep(this.add.image(x + w / 2, y + 3, makeLabel(this, def.name, 22.2, def.nameColor, BAND_FONT)).setOrigin(0.5, 0));
 

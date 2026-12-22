@@ -9,6 +9,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import type { LevelResult, ResultKey } from '../systems/Progress';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
+import { panel } from '../systems/Panel';
 
 
 
@@ -61,6 +62,8 @@ export class ResultsScene extends Phaser.Scene {
     this.add.bitmapText(GAME_WIDTH / 2, 44, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
 
     const y0 = 60;
+    // wide enough for NEW BEST! past the values
+    panel(this, 82, y0 - 9, 262, RESULT_ROWS.length * 13 + 15, 'high');
     RESULT_ROWS.forEach(([label, key], i) => {
       const y = y0 + i * 13;
       const lbl = this.add.bitmapText(96, y, 'font', label).setLetterSpacing(-1).setTint(P.silver).setVisible(false);

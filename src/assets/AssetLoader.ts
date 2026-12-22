@@ -139,6 +139,8 @@ export const Assets = {
     scene.load.spritesheet('buttons', 'ui/buttons.png', { frameWidth: 168, frameHeight: 44 });
     // Back / Proceed icons for the menu screens' corners (`systems/NavHints`)
     scene.load.image('nav', 'ui/nav.png');
+    // UI panel frames (`systems/Panel`)
+    scene.load.image('panels', 'ui/panels.png');
     for (const s of SHEETS) {
       if (s.url && s.rects) scene.load.image(s.key, s.url);
       else if (s.url) {
