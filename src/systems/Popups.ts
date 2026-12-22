@@ -21,6 +21,8 @@ const WORDS = {
   snatch: ['SNATCH!', 'YOINK!'],
   glug: ['GLUG!', 'GULP!', 'SLURP!', 'GLUG GLUG!'],
   stomp: ['STOMP!', 'CRASH!', 'KA-STOMP!'],
+  /** Kabira's belly flop landing. */
+  flop: ['KA-THOOM!', 'BA-DOOOM!', 'KER-SPLOOSH!'],
   woosh: ['WOOSH', 'FWOOSH'],
   zap: ['ZZZAP!', 'BZZT!', 'CRACKLE!'],
   pop: ['POP!', 'KA-POP!', 'BLORP!'],

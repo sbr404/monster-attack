@@ -58,7 +58,9 @@ Placeholder: kick (14, spin kick as the low punch; temporary).
   (all borrow walk / idle frames now), super "Samba Stampede" (now: walk)
 
 #### Kabira (hidden for now, `CharacterDef.hidden`)
-- [ ] everything but idle (12), walk (8), flag, face (`face.png`) and reaction faces (laugh, grin, smile); fist
+Done: idle (12), walk (8), pickup (8), super (16: BELLY FLOP!, `FlopTuning`), flag, face, reaction faces (laugh, grin, smile).
+- [ ] the rest (jump, punch, kick, stomp, eat, hold, hurt, victory, death); fist
+- [ ] playtest the belly flop (timing in `superAttack.seq`, wave speed, flash)
 - [ ] so heavy her normal walk leaves craters and damages buildings
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)

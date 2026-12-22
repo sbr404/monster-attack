@@ -2,7 +2,7 @@ import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
 import { quirkLines } from '../config/characters';
-import { ArmyTuning, Depth, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
+import { ArmyTuning, Depth, FlopTuning, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -1154,6 +1154,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
               this.unleashSuper();
             }
           } else if (t >= this.slamAt + 0.5) this.action = 'none';
+        } else if (kind === 'flop') {
+          this.updateFlop(t);
         } else if (kind === 'blast') {
           this.updateBlastWindup(t);
         } else if (kind === 'inhale') {
@@ -2422,6 +2424,83 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Jasiri's power surge: laugh while swelling up, then a shock wave levels the screen. */
+  /** Kabira's belly flop: frames by hand from `superAttack.seq`; the impact on frame `impact`, then up again. */
+  private updateFlop(t: number) {
+    const sa = this.def.superAttack;
+    const seq = sa.seq ?? [];
+    let at = 0;
+    let i = 0;
+    let impactAt = 0;
+    for (let k = 0; k < seq.length; k++) if (k < (sa.impact ?? 0)) impactAt += seq[k][1] / 1000;
+    while (i < seq.length - 1 && t >= at + seq[i][1] / 1000) at += seq[i++][1] / 1000;
+    const [sheet, name] = seq[i]?.[0].split(':') ?? [];
+    if (sheet) {
+      this.anims.stop();
+      this.setTexture(sheet, Assets.frame(sheet, name));
+    }
+    if (!this.actionFired && t >= impactAt) {
+      this.actionFired = true;
+      this.unleashFlop();
+    }
+    const total = seq.reduce((s, f) => s + f[1], 0) / 1000;
+    if (t >= total) {
+      this.action = 'none';
+      this.playAnim('idle', true);
+    }
+  }
+
+  /**
+   * The belly flop lands: a nuclear-white flash, every window on screen bursts at once, a huge crater, and a
+   * shockwave rolls out both ways, vaporising people, flinging cars and levelling each building as it passes.
+   */
+  private unleashFlop() {
+    const F = FlopTuning;
+    const view = this.scene.cameras.main.worldView;
+    const cx = this.x;
+    const y = GROUND_Y;
+    const left = view.x - 20;
+    const right = view.right + 20;
+    this.squash(1.5, 0.6);
+    this.d.cam.shake(1);
+    this.d.cam.wobble(0.08);
+    this.d.cam.lensHit(1);
+    this.d.hitStop.trigger(F.hitStop);
+    this.sfx?.play('boom', { x: cx, rate: 0.6 });
+    this.sfx?.play('boom', { x: cx, rate: 0.9 });
+    this.d.fx.nukeFlash(cx, y - 20, F.flashMs);
+    this.d.fx.impactCloud(cx, y);
+    this.d.street.crater(cx, 2, F.crater);
+    this.d.street.mark('crack1', cx - 60, 1.5);
+    this.d.street.mark('crack0', cx + 60, 1.5);
+    this.d.popups.word('flop', cx, this.y - 40);
+    this.d.events.emitT('quake', cx, y, 700);
+    const reach = Math.max(cx - left, right - cx);
+    this.d.fx.groundWave(cx, -1, F.waveSpeed, reach);
+    this.d.fx.groundWave(cx, 1, F.waveSpeed, reach);
+    const delay = (x: number) => (Math.abs(x - cx) / F.waveSpeed) * 1000;
+    for (const bld of this.d.destruction.buildings) {
+      if (!bld.floors.length || bld.doomed || bld.right < left || bld.x > right) continue;
+      // the windows go at once...
+      this.d.destruction.shatter(bld, cx, F.facade);
+      if (!bld.minigame || bld.minigame.spent) bld.doomed = true;
+      // ...the rest when the wave gets there
+      const near = Phaser.Math.Clamp(cx, bld.x, bld.right);
+      this.scene.time.delayedCall(delay(near), () => this.d.destruction.superHit(bld, 50, Math.sign(near - cx)));
+    }
+    for (const c of this.d.crowd.inRect(left, -200, right - left, 600, true)) {
+      this.scene.time.delayedCall(delay(c.x), () => c.mode !== 'dead' && this.d.crowd.splat(c, Math.sign(c.x - cx) || 1, F.splat));
+    }
+    for (const v of this.d.traffic.inRect(left, -200, right - left, 600, ['drive', 'wreck', 'flat'])) {
+      this.scene.time.delayedCall(delay(v.x), () => {
+        if (v.mode !== 'drive' && v.mode !== 'wreck') return;
+        if (v.isBus) this.d.traffic.stomp(v);
+        else if (v.armored) this.d.traffic.flatten(v);
+        else this.d.traffic.punch(v, Math.sign(v.x - cx) || 1, v.x);
+      });
+    }
+    this.d.props.hitRange(left, right, cx, (x) => delay(x));
+  }
+
   private updateBlastWindup(t: number) {
     const w = this.T.blastWindup;
     if (t < w) {

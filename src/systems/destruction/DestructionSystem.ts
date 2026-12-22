@@ -173,6 +173,33 @@ export class DestructionSystem {
     }
   }
 
+  /**
+   * A huge blast close by (Kabira's belly flop): every window on it bursts at once and `facade` of the other tiles
+   * go with them, blown away from `fromX`. No collapse check: the shockwave that follows levels it anyway.
+   * Mini-game buildings are left alone (supers only batter them).
+   */
+  shatter(b: Building, fromX: number, facade: number) {
+    if (b.minigame && !b.minigame.spent) return;
+    const colors = STYLE_DEBRIS[b.style];
+    for (const floor of b.floors) {
+      floor.tiles.forEach((row, r) =>
+        row.forEach((t, c) => {
+          if (t.state >= 3) return;
+          const glass = t.type === 'window' || t.type === 'windowLit';
+          if (!glass && Math.random() >= facade) return;
+          t.hp = 0;
+          t.state = 3;
+          b.refreshTile(t);
+          const cx = b.x + c * 8 + 4;
+          const cy = floor.y + r * 8 + 4;
+          const dir = Math.sign(cx - fromX) || 1;
+          if (glass) this.fx.glass(cx, cy, 3, dir);
+          else this.fx.debris(cx, cy, colors, 3, 160, dir);
+        }),
+      );
+    }
+  }
+
   /** Knock out the whole column of a storey so a person fits in the hole. */
   private openHole(hit: TileHit) {
     const { building: b, floor, col } = hit;

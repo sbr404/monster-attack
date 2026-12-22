@@ -121,7 +121,13 @@ export interface SuperAttack {
    * flinging cars; she swallows them all for HP and kills. spin: a twister drifting forward for as long as the dash,
    * blowing apart and flinging every building it touches, whirling people and cars away.
    */
-  kind: 'stomp' | 'dash' | 'blast' | 'inhale' | 'spin';
+  kind: 'stomp' | 'dash' | 'blast' | 'inhale' | 'spin' | 'flop';
+  /**
+   * flop (the belly flop): frames played by hand, 'sheet:frame' and ms each; the impact lands on frame `impact` and she
+   * stays put. On impact every window on screen bursts and a shockwave levels the street both ways (`FlopTuning`).
+   */
+  seq?: readonly (readonly [string, number])[];
+  impact?: number;
   /** Shouted in the speech bubble. */
   name: string;
   /** Kills needed to charge it (counted from the last use). */
@@ -398,8 +404,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     centerX: 37,
     body: { w: 40, h: 120 },
     anim: 'kabira',
-    hasPickup: false,
-    pickupGrabAt: 0,
+    hasPickup: true,
+    pickupGrabAt: 0.27,
     lowSmash: null,
     canClimb: true,
     hands: {
@@ -421,7 +427,29 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     bio: bioFor('kabira'),
     quirks: ['handful', 'spike'],
     lines: linesFor('kabira'),
-    superAttack: { kind: 'stomp', name: 'BODY SLAM!', kills: 280, anim: 'jump', reach: 100 },
+    superAttack: {
+      kind: 'flop',
+      name: 'BELLY FLOP!',
+      kills: 280,
+      anim: 'flop',
+      reach: 100,
+      // wind-up and hop at a steady pace, the curl fast, the landing snappy; flat out a moment, then up via the pick-up frames
+      seq: [
+        ...[0, 1, 2, 3, 4, 5].map((i) => [`kabira_super:f${i}`, 83] as const),
+        ...[6, 7, 8, 9].map((i) => [`kabira_super:f${i}`, 50] as const),
+        ['kabira_super:f10', 60],
+        ['kabira_super:f11', 42],
+        ['kabira_super:f12', 42],
+        ['kabira_super:f13', 80],
+        ['kabira_super:f14', 80],
+        ['kabira_super:f15', 600],
+        ['kabira_pickup:f4', 90],
+        ['kabira_pickup:f5', 90],
+        ['kabira_pickup:f6', 90],
+        ['kabira_pickup:f7', 110],
+      ],
+      impact: 10,
+    },
   },
   {
     id: 'fernanda',

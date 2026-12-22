@@ -91,7 +91,10 @@ Right-hand set: J grab/eat/interact, K punch, L stomp, U throw.
   screen is yanked off their feet (or out of the windows) and flies into it, gusts burst
   windows and tear storeys off the nearest buildings, cars and buses are flung. Then one
   she chews the mouthful (hand at her lips, jaw working, wet crunches, bones spat out),
-  then one GULP: everyone swallowed counts as eaten (HP, kills, score).
+  then one GULP: everyone swallowed counts as eaten (HP, kills, score). Kabira *Belly Flop* (flop):
+  a hop, a curl, belly first into the street: a nuclear-white flash, every window on screen bursts at once, a huge
+  crater and a column of dust, and a shockwave rolls out both ways, vaporising people, flinging cars and levelling
+  each building as it passes; she gets up with her pick-up frames.
 - **Growth**: G + 1..9 / 0 sets the size level (10 steps up to 2x); `Monster.size` scales sprite, body, hands and
   reach boxes. The camera rises to keep the head on screen (also when climbing high).
 - **Growth damage**: from G5 she damages buildings just by walking through them; from

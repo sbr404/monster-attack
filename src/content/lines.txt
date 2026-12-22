@@ -375,7 +375,9 @@ WATCH IT!
 THAT TICKLED!
 
 [kabira.super]
-BODY SLAM!
+BELLY FLOP!
+CANNONBALL!
+INCOMING!
 
 [kabira.die]
 FEED... ME...

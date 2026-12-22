@@ -677,3 +677,22 @@ export const CameraTuning = {
   /** How fast the zoom eases (per second). */
   zoomEase: 4,
 };
+
+/**
+ * Kabira's BELLY FLOP! super: she hops, curls and lands belly first. On impact a nuclear-white flash, every window
+ * on screen bursts, and a shockwave rolls out both ways, levelling each building as it passes.
+ */
+export const FlopTuning = {
+  /** The flash: full white fading over this long (ms), plus a swelling glow at the impact. */
+  flashMs: 900,
+  /** Hit-stop frames on impact. */
+  hitStop: 6,
+  /** Shockwave speed (px/s), each way. */
+  waveSpeed: 320,
+  /** Chance a facade (non-glass) tile bursts with the windows. */
+  facade: 0.35,
+  /** The crater's scale. */
+  crater: 2,
+  /** Kill push on the people the wave vaporises. */
+  splat: 320,
+};

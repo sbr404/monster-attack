@@ -120,6 +120,8 @@ export const SHEETS: SheetAsset[] = [
   // her super: two full turns (wider frames, body centred)
   { key: 'monika_spinseq', url: 'sprites/monika/spin.png', frameWidth: 128, frameHeight: 152, frames: frames(16), draw: silhouette },
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
+  { key: 'kabira_pickup', url: 'sprites/kabira/pickup.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
+  { key: 'kabira_super', url: 'sprites/kabira/super.png', frameWidth: 75, frameHeight: 126, frames: frames(16), draw: silhouette },
   // ---- Fernanda (70x124, facing right, feet at y=122): one idle frame + a 14-frame walk; every other action borrows them
   { key: 'fernanda_idle', url: 'sprites/fernanda/idle.png', frameWidth: 70, frameHeight: 124, frames: ['f0'], draw: silhouette },
   // punch: 96-wide cells, her body centred like the 70-wide sheets (Monster splits the extra width evenly)
@@ -366,7 +368,10 @@ export const ANIMS: AnimAsset[] = [
   { key: 'kabira_land', sheet: 'kabira_walk', frames: ['f4'], frameRate: 1, repeat: 0 },
   { key: 'kabira_punch', sheet: 'kabira_walk', frames: ['f3', 'kabira_idle:f0', 'kabira_idle:f0', 'f7'], frameRate: 20, repeat: 0 },
   { key: 'kabira_smash', sheet: 'kabira_walk', frames: ['f4', 'f5', 'f5', 'f4'], frameRate: 16, repeat: 0 },
-  { key: 'kabira_pickup', sheet: 'kabira_walk', frames: ['f4', 'f5', 'f5', 'f4'], frameRate: 10, repeat: 0 },
+  { key: 'kabira_pickup', sheet: 'kabira_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
+  { key: 'kabira_crouch', sheet: 'kabira_pickup', frames: ['f3'], frameRate: 1, repeat: 0 },
+  // the belly flop (frames timed by hand from `superAttack.seq`)
+  { key: 'kabira_flop', sheet: 'kabira_super', frames: frames(16), frameRate: 12, repeat: 0 },
   ...['reach', 'hold', 'hurt', 'victory'].map((a): AnimAsset => ({ key: `kabira_${a}`, sheet: 'kabira_idle', frames: ['f0'], frameRate: 1, repeat: 0 })),
   { key: 'kabira_eat', sheet: 'kabira_idle', frames: ['f0', 'kabira_walk:f0', 'f0', 'kabira_walk:f0'], frameRate: 10, repeat: 0 },
   { key: 'kabira_squeeze', sheet: 'kabira_idle', frames: ['f0', 'kabira_walk:f0', 'f0', 'kabira_walk:f0'], frameRate: 14, repeat: 0 },

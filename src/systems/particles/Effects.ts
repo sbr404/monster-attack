@@ -247,6 +247,89 @@ export class Effects {
     }
   }
 
+  /**
+   * Looking into the sun: the whole view goes white and fades over `ms`, while a white-hot glow swells from (x, y).
+   */
+  nukeFlash(x: number, y: number, ms: number) {
+    const cam = this.scene.cameras.main;
+    cam.flash(ms, (P.white >> 16) & 255, (P.white >> 8) & 255, P.white & 255, true);
+    for (const [tint, from, to, dur] of [
+      [P.white, 0.6, 5, ms * 1.1],
+      [P.yellow, 0.4, 3.2, ms * 1.4],
+      [P.orange, 0.3, 2.2, ms * 1.7],
+    ] as const) {
+      const g = this.scene.add
+        .image(x, y, makeSirenGlow(this.scene))
+        .setTint(tint)
+        .setBlendMode('ADD')
+        .setDepth(Depth.particles + 2)
+        .setScale(from / SIREN_GLOW.res);
+      this.scene.tweens.add({ targets: g, scale: to / SIREN_GLOW.res, alpha: 0, duration: dur, ease: 'Quad.Out', onComplete: () => g.destroy() });
+    }
+  }
+
+  /**
+   * A belly flop's ground zero: a dust ring rolling out along the street, asphalt chunks thrown up and a thick
+   * column of dust and smoke climbing over it.
+   */
+  impactCloud(x: number, y: number) {
+    this.dustWave(x, y, 200, 140);
+    for (let i = 0; i < 26; i++) {
+      this.fx.emit({ frame: pick(['chunk3', 'chunk4']), x: x + rand(-30, 30), y: y - 2, vx: rand(-200, 200), vy: -rand(160, 340), gravity: 420, tint: pick([P.slate, P.steel, P.gray, P.night]), life: rand(1, 1.8), anim: Anim.Tumble });
+    }
+    for (let i = 0; i < 90; i++) {
+      const k = Math.random();
+      this.fx.emit({
+        frame: k < 0.6 ? 'dust9' : 'dust7',
+        x: x + rand(-26, 26) * (1 - k * 0.5),
+        y: y - rand(0, 12),
+        vx: rand(-18, 18),
+        vy: -rand(30, 120),
+        drag: 0.8,
+        gravity: -12,
+        tint: pick([P.silver, P.concrete, P.gray, P.sand, P.steel, P.slate]),
+        life: rand(1.6, 3.4),
+        alpha: 0.85,
+        anim: Anim.DustGrow,
+      });
+    }
+  }
+
+  /**
+   * One front of a shockwave rolling along the street from x, `dir` -1 / 1, at `speed` for `reach` px: a wall of
+   * dust kicked up behind a white-hot front.
+   */
+  groundWave(x: number, dir: number, speed: number, reach: number) {
+    const step = 30;
+    let t = 0;
+    this.scene.time.addEvent({
+      delay: step,
+      repeat: Math.ceil(((reach / speed) * 1000) / step),
+      callback: () => {
+        t += step / 1000;
+        const fx = x + dir * speed * t;
+        for (let i = 0; i < 6; i++) {
+          this.fx.emit({
+            frame: pick(['dust9', 'dust7', 'dust5']),
+            x: fx - dir * rand(0, 10),
+            y: GROUND_Y - rand(0, 6),
+            vx: dir * rand(20, 70),
+            vy: -rand(20, 110),
+            drag: 1.6,
+            gravity: -8,
+            tint: pick(DUST),
+            life: rand(0.7, 1.5),
+            alpha: 0.85,
+            anim: Anim.DustGrow,
+          });
+        }
+        for (let i = 0; i < 3; i++) {
+          this.fx.emit({ frame: 'dust5', x: fx + dir * rand(0, 4), y: GROUND_Y - rand(0, 40), vx: dir * 60, vy: 0, tint: pick([P.white, P.yellow]), life: rand(0.06, 0.12), ground: GroundMode.None });
+        }
+      },
+    });
+  }
+
   /** A gunshot from (x0, y0) at (x1, y1): a muzzle flash and a quick tracer. */
   gunshot(x0: number, y0: number, x1: number, y1: number, sound: 'shot' | 'rifle' | 'turret' = 'shot') {
     this.sfx?.play(sound, { x: x0, vol: 0.5 });
