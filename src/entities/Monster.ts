@@ -80,6 +80,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private flopGleam = false;
   /** Where she stood when the belly flop began: she's held there (no gravity) while the art lifts her. */
   private flopY = 0;
+  /** The belly flop's close-up is on. */
+  private flopCam = false;
   /** Seconds standing idle, and when the next fidget plays. */
   private idleFor = 0;
   private fidgetAt = 4;
@@ -2647,7 +2649,13 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.scene.time.delayedCall(60, () => this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
       const head = this.y - (this.def.feetY - 40 + lift * F.lift) * this.size;
       this.d.fx.gleam(this.x + this.facing * 14 * this.size, head);
+      // a close-up at a Dutch angle while she hangs there
+      const mid = this.y - (this.def.feetY - 60 + lift * F.lift) * this.size;
+      this.d.cam.focus({ x: Math.round(this.x), y: Math.round(mid), zoom: F.camZoom, tilt: F.camTilt * this.facing, lens: F.camLens });
+      this.flopCam = true;
     }
+    // down she comes: back to the street view
+    if (this.flopCam && t >= hold) (this.flopCam = false), this.d.cam.focus(null);
     if (!this.actionFired && t >= impactAt) {
       this.actionFired = true;
       this.unleashFlop();
@@ -2812,6 +2820,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private die() {
     this.dead = true;
     this.body.setAllowGravity(true);
+    if (this.flopCam) (this.flopCam = false), this.d.cam.focus(null);
     this.setOrigin(this.def.centerX / this.def.frameWidth, this.def.feetY / this.def.frameHeight);
     this.hp = 0;
     const h = this.holding;

@@ -693,6 +693,10 @@ export const CameraTuning = {
  * on screen bursts, and a shockwave rolls out both ways, levelling each building as it passes.
  */
 export const FlopTuning = {
+  /** At the glare the camera closes in on her (zoom, Dutch angle in radians, lens 0..1) until she drops. */
+  camZoom: 1.5,
+  camTilt: -0.1,
+  camLens: 0.6,
   /** Extra height of the hop (px at size 1, on top of the art's own), eased up and down. */
   lift: 60,
   /** Frozen at the top of the hop this long (s), with a glint, before she drops. */
