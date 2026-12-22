@@ -323,5 +323,5 @@ far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in
 the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs/sprite-guides/stands.png`.
 
 ### Back / Proceed icons
-`public/ui/nav.png` (83x35): the Back arrow at x 0-35, the Proceed icon at x 51-82, drawn at half size in the menu
+`public/ui/nav.png` (83x35): the Back arrow at x 0-35, the Proceed icon at x 51-82, drawn at a quarter size in the menu
 screens' lower corners (`systems/NavHints`).
