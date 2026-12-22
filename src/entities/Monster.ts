@@ -2452,7 +2452,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     else if (t >= hold && t < impactAt) lift = 1 - ((t - hold) / (impactAt - hold)) ** 2;
     this.setOrigin(this.def.centerX / this.def.frameWidth, (this.def.feetY + lift * F.lift) / this.def.frameHeight);
     // the glint at the top: a flash of white on her and a twinkle of light
-    if (t >= top + 0.05 && !this.flopGleam) {
+    if (t >= top && !this.flopGleam) {
       this.flopGleam = true;
       this.setTint(P.white).setTintMode(Phaser.TintModes.FILL);
       this.scene.time.delayedCall(60, () => this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));

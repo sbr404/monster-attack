@@ -403,13 +403,17 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     nameColor: Palette.peach,
     frameWidth: 75,
     frameHeight: 126,
-    feetY: 125,
+    feetY: 123,
     centerX: 37,
     body: { w: 40, h: 120 },
     anim: 'kabira',
     hasPickup: true,
     pickupGrabAt: 0.27,
-    lowSmash: null,
+    // the low hit is a knee strike (stomp.png's knee-up frames): knee-high, close in front
+    lowSmash: { dx: 2, w: 36, low: -2, high: 60 },
+    lowHit: { at: 0.14, end: 0.39 },
+    // the foot comes down on stomp.png's f5
+    stompHit: { at: 0.31, end: 0.5 },
     canClimb: true,
     hands: {
       hold: { x: 68, y: 38 },
@@ -450,7 +454,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       ],
       impact: 10,
       rise: 4,
-      peak: 7,
+      peak: 6,
     },
   },
   {

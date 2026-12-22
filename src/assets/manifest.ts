@@ -120,7 +120,7 @@ export const SHEETS: SheetAsset[] = [
   // her super: two full turns (wider frames, body centred)
   { key: 'monika_spinseq', url: 'sprites/monika/spin.png', frameWidth: 128, frameHeight: 152, frames: frames(16), draw: silhouette },
   { key: 'kabira_walk', url: 'sprites/kabira/walk.png', frameWidth: 75, frameHeight: 126, frames: frames(12), draw: silhouette },
-  { key: 'kabira_run', url: 'sprites/kabira/run.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
+  { key: 'kabira_stompseq', url: 'sprites/kabira/stomp.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   { key: 'kabira_punch', url: 'sprites/kabira/punch.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   { key: 'kabira_death', url: 'sprites/kabira/death.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
   { key: 'kabira_eat', url: 'sprites/kabira/eat.png', frameWidth: 75, frameHeight: 126, frames: EIGHT, draw: silhouette },
@@ -368,14 +368,14 @@ export const ANIMS: AnimAsset[] = [
   // Kabira: idle / walk only so far (placeholder set)
   { key: 'kabira_idle', sheet: 'kabira_idle', frames: frames(12), frameRate: 8, repeat: -1 },
   { key: 'kabira_walk', sheet: 'kabira_walk', frames: frames(12), frameRate: 12, repeat: -1 },
-  { key: 'kabira_run', sheet: 'kabira_run', frames: [...EIGHT], frameRate: 12, repeat: -1 },
   // jump.png: crouch (f0-f3), up (f4), top (f5), down (f6), landed (f7)
   { key: 'kabira_jump', sheet: 'kabira_jumpseq', frames: ['f3', 'f4'], frameRate: 10, repeat: 0 },
   { key: 'kabira_fall', sheet: 'kabira_jumpseq', frames: ['f5', 'f6'], frameRate: 8, repeat: 0 },
   { key: 'kabira_land', sheet: 'kabira_jumpseq', frames: ['f7', 'f2', 'f1', 'f0'], frameRate: 20, repeat: 0 },
   { key: 'kabira_punch', sheet: 'kabira_punch', frames: ['f3', 'f4', 'f5', 'f6', 'f7'], frameRate: 25, repeat: 0 },
   { key: 'kabira_death', sheet: 'kabira_death', frames: [...EIGHT], frameRate: 10, repeat: 0 },
-  { key: 'kabira_smash', sheet: 'kabira_pickup', frames: ['f2', 'f3', 'f3', 'f2'], frameRate: 16, repeat: 0 },
+  // her low hit: a knee strike made from the stomp's knee-up frames (no kick art yet)
+  { key: 'kabira_smash', sheet: 'kabira_stompseq', frames: ['f1', 'f2', 'f3', 'f3', 'f3', 'f2', 'f1'], frameRate: 18, repeat: 0 },
   { key: 'kabira_pickup', sheet: 'kabira_pickup', frames: [...EIGHT], frameRate: 16, repeat: 0 },
   { key: 'kabira_crouch', sheet: 'kabira_pickup', frames: ['f3'], frameRate: 1, repeat: 0 },
   // the belly flop (frames timed by hand from `superAttack.seq`)
@@ -386,8 +386,8 @@ export const ANIMS: AnimAsset[] = [
   { key: 'kabira_squeeze', sheet: 'kabira_eat', frames: ['f1', 'f2', 'f1', 'f2', 'f1', 'f2'], frameRate: 14, repeat: 0 },
   { key: 'kabira_drink', sheet: 'kabira_eat', frames: ['f2', 'f3', 'f4', 'f4', 'f4', 'f4', 'f4', 'f4', 'f5', 'f6'], frameRate: 6, repeat: 0 },
   { key: 'kabira_climb', sheet: 'kabira_walk', frames: ['f1', 'f7'], frameRate: 4, repeat: -1 },
-  // the run's knee-up stride as the stomp: foot up (f3), down (f5)
-  { key: 'kabira_stomp', sheet: 'kabira_run', frames: ['f2', 'f3', 'f3', 'f5', 'f5', 'kabira_idle:f0'], frameRate: 14, repeat: 0 },
+  // stomp.png: knee up (f2-f4), foot down (f5), back (f6-f7)
+  { key: 'kabira_stomp', sheet: 'kabira_stompseq', frames: [...EIGHT], frameRate: 16, repeat: 0 },
   // Monika (hidden): idle, walk, pickup, eat (the eat sheet also squeezes and drinks), jump (placeholder); the rest show her idle
   { key: 'monika_idle', sheet: 'monika_idle', frames: pingPong(8), frameRate: 8, repeat: -1 },
   // jump.png (placeholder): crouch f1-f2, take-off f3, up f4-f5, tucked f6, landing squat f7
