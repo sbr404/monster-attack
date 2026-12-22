@@ -9,6 +9,7 @@ import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
+import { StreetSmoke } from '../systems/StreetSmoke';
 
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
@@ -23,6 +24,7 @@ const STARS = 5;
  */
 export class SelectScene extends Phaser.Scene {
   private input2!: InputMap;
+  private smoke!: StreetSmoke;
   private index = 0;
   private giants: Phaser.GameObjects.Sprite[] = [];
   private info: Phaser.GameObjects.GameObject[] = [];
@@ -42,7 +44,7 @@ export class SelectScene extends Phaser.Scene {
     // the title screen's street at dusk and its dimmer (public/ui/title/)
     this.add.image(0, 0, 'titleBg').setOrigin(0);
     this.add.image(0, 0, 'titleDim').setOrigin(0);
-    this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0);
+    this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0).setDepth(4);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
     const step = Math.min(LINE.step, (LINE.x1 - LINE.x0) / Math.max(1, this.list.length - 1));
@@ -63,8 +65,10 @@ export class SelectScene extends Phaser.Scene {
       s.setInteractive({ useHandCursor: true, pixelPerfect: true }).on('pointerdown', () => (i === this.index ? this.go() : this.pick(i)));
       this.giants.push(s);
     });
+    // the street's smoke and embers in front of the giants (depth 1-2), under the panel and title (depth 4)
+    this.smoke = new StreetSmoke(this, 3);
 
-    this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0);
+    this.add.rectangle(PANEL.x, PANEL.y, PANEL.w, PANEL.h, P.ink, 0.88).setOrigin(0).setDepth(4);
     this.add
       .bitmapText(GAME_WIDTH / 2, GAME_HEIGHT - 9, 'font', 'A / D: CHOOSE    ENTER: GO!    ESC: BACK')
       .setOrigin(0.5, 0)
@@ -100,7 +104,8 @@ export class SelectScene extends Phaser.Scene {
   private showInfo(def: CharacterDef) {
     for (const o of this.info) o.destroy();
     this.info = [];
-    const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => (this.info.push(o), o);
+    // the panel's contents sit above the street smoke (depth 3)
+    const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => ((o as unknown as Phaser.GameObjects.Components.Depth).setDepth(4), this.info.push(o), o);
     const { x, y, w, h } = PANEL;
     keep(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(1, def.nameColor));
     // VT323 (the band's font, regular), in her colour with an ink outline
@@ -141,7 +146,8 @@ export class SelectScene extends Phaser.Scene {
     this.scene.start('Map');
   }
 
-  update() {
+  update(_t: number, dms: number) {
+    this.smoke.update(Math.min(0.05, dms / 1000));
     const n = this.list.length;
     if (this.input2.pressed('left')) this.pick((this.index + n - 1) % n);
     else if (this.input2.pressed('right')) this.pick((this.index + 1) % n);

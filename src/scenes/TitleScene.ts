@@ -9,8 +9,7 @@ import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
 import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
 import { UiButton } from '../systems/UiButton';
-import { Effects } from '../systems/particles/Effects';
-import { ParticleSystem } from '../systems/particles/ParticleSystem';
+import { StreetSmoke } from '../systems/StreetSmoke';
 
 /** The buttons' column, under the logo. */
 const COL_CX = GAME_WIDTH / 2;
@@ -19,23 +18,6 @@ const HERO_X = 52;
 const HERO_FEET = 200;
 /** The logo layer's rows above this bob; the credit below stays put. */
 const LOGO_H = 126;
-/** Smoke and fire on the background (its pixels): plumes over the skyline, smouldering wrecks on the street. */
-const PLUMES: { x: number; y: number; dark: boolean; every: number; wind: number; rise: number }[] = [
-  { x: 377, y: 104, dark: true, every: 0.08, wind: 5, rise: 10 },
-  { x: 92, y: 138, dark: true, every: 0.1, wind: 5, rise: 9 },
-  { x: 128, y: 186, dark: false, every: 0.07, wind: 4, rise: 9 },
-  { x: 180, y: 197, dark: true, every: 0.09, wind: 5, rise: 10 },
-  { x: 300, y: 204, dark: false, every: 0.14, wind: 4, rise: 7 },
-];
-/** The car she's standing on: its smoke and embers drift in front of her. */
-const FRONT_PLUME = { x: 30, y: 202, dark: true, every: 0.12, wind: 4, rise: 8 };
-const FRONT_FIRE = { x: 30, y: 203, every: 0.2 };
-const FIRES: { x: number; y: number; every: number }[] = [
-  { x: 128, y: 190, every: 0.12 },
-  { x: 181, y: 200, every: 0.14 },
-  { x: 92, y: 140, every: 0.18 },
-];
-
 /**
  * Start screen: title, credit, the last chosen giant, a short blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
  */
@@ -48,16 +30,10 @@ export class TitleScene extends Phaser.Scene {
   /** Secret: V jumps to the test street with every mini-game building. */
   private keyV!: Phaser.Input.Keyboard.Key;
   private keyEsc!: Phaser.Input.Keyboard.Key;
-  private smoke!: ParticleSystem;
+  private smoke!: StreetSmoke;
   private menu: UiButton[] = [];
   private sel = 0;
 
-  private fx!: Effects;
-  private frontSmoke!: ParticleSystem;
-  private frontFx!: Effects;
-  /** Seconds until each plume's / fire's next puff or ember. */
-  private puffT: number[] = [];
-  private fireT: number[] = [];
 
   constructor() {
     super('Title');
@@ -78,14 +54,8 @@ export class TitleScene extends Phaser.Scene {
     // layers (public/ui/title/): the street at dusk, the dimmer, the logo (with the credit at the bottom)
     // smoke and embers go between the background and the dimmer, so they're dimmed with it
     this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
-    this.smoke = new ParticleSystem(this, 400, -2);
-    this.fx = new Effects(this, this.smoke, this.smoke);
     // the flattened car's smoke goes in front of the giant (she's added later at depth 0)
-    this.frontSmoke = new ParticleSystem(this, 120, 1);
-    this.frontFx = new Effects(this, this.frontSmoke, this.frontSmoke);
-    this.puffT = [...PLUMES, FRONT_PLUME].map(() => Math.random());
-    this.fireT = [...FIRES, FRONT_FIRE].map(() => Math.random());
-    for (let k = 0; k < 120; k++) this.updateSmoke(1 / 30); // the plumes are up from the start
+    this.smoke = new StreetSmoke(this, -2, 1);
     this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
     const logo = this.add.image(0, 0, 'titleLogo').setOrigin(0).setCrop(0, 0, GAME_WIDTH, LOGO_H);
     this.add.image(0, 0, 'titleLogo').setOrigin(0).setCrop(0, LOGO_H, GAME_WIDTH, GAME_HEIGHT - LOGO_H);
@@ -209,23 +179,8 @@ export class TitleScene extends Phaser.Scene {
     this.scene.start('Select');
   }
 
-  private updateSmoke(dt: number) {
-    [...PLUMES, FRONT_PLUME].forEach((p, i) => {
-      if ((this.puffT[i] -= dt) > 0) return;
-      this.puffT[i] += p.every;
-      (p === FRONT_PLUME ? this.frontFx : this.fx).smokePuff(p.x, p.y, p.dark, p.wind, p.rise);
-    });
-    [...FIRES, FRONT_FIRE].forEach((f, i) => {
-      if ((this.fireT[i] -= dt) > 0) return;
-      this.fireT[i] += f.every;
-      (f === FRONT_FIRE ? this.frontFx : this.fx).ember(f.x, f.y);
-    });
-    this.smoke.update(dt);
-    this.frontSmoke.update(dt);
-  }
-
   update(_t: number, dms: number) {
-    this.updateSmoke(Math.min(0.05, dms / 1000));
+    this.smoke.update(Math.min(0.05, dms / 1000));
     if (Phaser.Input.Keyboard.JustDown(this.keyC) || (this.popup && Phaser.Input.Keyboard.JustDown(this.keyEsc))) this.toggleControls();
     if (this.popup) return;
     if (Phaser.Input.Keyboard.JustDown(this.keyV)) {
