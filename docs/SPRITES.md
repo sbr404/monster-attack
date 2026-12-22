@@ -285,6 +285,11 @@ Pop up framed in the HUD's lower left (`CharacterDef.reactions`): `public/sprite
 `laugh` = happy, `shout` = angry) and `public/sprites/jasiri/faces/` (`laugh` = gloat, `grin` = happy; no angry one
 yet, her `face.png` stands in).
 
+## Title screen (`public/ui/title/`, 384x216 each)
+Three layers drawn bottom to top: `bg.png` (the street at dusk), `dimmer.png` (a translucent tint over it), `logo.png`
+(the logo, and the credit along the bottom; transparent elsewhere). The giant stands on the background's street at
+x 52 (`HERO_X` / `HERO_FEET` in `TitleScene.ts`); the buttons sit under the logo.
+
 ## Big banner ribbon (`public/ui/banner.png`, 318x71)
 The red ribbon behind the big band text (HUNT HER DOWN!, ALL OUT!, …). Its middle stretches to fit long text (up to the
 screen width); the outer 60 px at each end (tails, corner dots) stay as drawn. The text's middle sits at

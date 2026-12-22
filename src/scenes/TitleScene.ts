@@ -3,16 +3,17 @@ import { Progress } from '../systems/Progress';
 import { makeShout } from '../assets/art/shout';
 import { PLAYABLE, getCharacter } from '../config/characters';
 import { CONTROL_HELP } from '../config/controls';
-import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
 
-/** Right-hand column: name plate, blurb and buttons. */
-const COL_X = 172;
-const COL_W = 196;
-const COL_CX = COL_X + COL_W / 2;
+/** The buttons' column, under the logo. */
+const COL_CX = GAME_WIDTH / 2;
+/** Where the giant stands (on the background's street). */
+const HERO_X = 52;
+const HERO_FEET = 200;
 
 /**
  * Start screen: title, credit, the last chosen giant, a short blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
@@ -38,19 +39,14 @@ export class TitleScene extends Phaser.Scene {
     this.keyC = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.C);
     this.keyV = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.V);
     this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
-    this.add.image(0, 0, 'sky').setOrigin(0);
-    this.add.tileSprite(0, GROUND_Y - 96, GAME_WIDTH, 110, 'skylineFar').setOrigin(0);
-    this.add.tileSprite(0, GROUND_Y - 86, GAME_WIDTH, 110, 'skylineNear').setOrigin(0).setTilePosition(60, 0);
-    this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
-
-    // title plate + credit
-    const title = this.add.image(GAME_WIDTH / 2, 4, makeShout(this, 'FORTY-FOOT FURY', { size: 34, depth: 3 })).setOrigin(0.5, 0);
-    this.tweens.add({ targets: title, y: 6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (title.y = Math.round(title.y)) });
-    this.add.bitmapText(GAME_WIDTH / 2, title.y + title.height + 3, 'font', 'A S. F. BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
+    // layers (public/ui/title/): the street at dusk, the dimmer, the logo (with the credit at the bottom)
+    this.add.image(0, 0, 'titleBg').setOrigin(0);
+    this.add.image(0, 0, 'titleDim').setOrigin(0);
+    this.add.image(0, 0, 'titleLogo').setOrigin(0);
 
     // the giant, standing on the street on the left
     this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
-    this.hero = this.add.sprite(84, GROUND_Y, 'monster');
+    this.hero = this.add.sprite(HERO_X, HERO_FEET, 'monster');
     this.time.addEvent({
       delay: 2400,
       loop: true,
@@ -63,10 +59,10 @@ export class TitleScene extends Phaser.Scene {
     this.showCharacter();
 
     // buttons
-    const crush = this.add.image(COL_CX, 148, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
+    const crush = this.add.image(COL_CX, 132, makeShout(this, 'CRUSH THEM!', { size: 16, depth: 2, tone: 'red' })).setOrigin(0.5, 0);
     this.button(crush, () => this.start());
-    const ctrlBg = this.add.rectangle(COL_CX, GAME_HEIGHT - 14, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
-    const ctrlText = this.add.bitmapText(COL_CX, GAME_HEIGHT - 18, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
+    const ctrlBg = this.add.rectangle(COL_CX, 178, 104, 13, P.night, 0.95).setStrokeStyle(1, P.silver);
+    const ctrlText = this.add.bitmapText(COL_CX, 174, 'font', 'SHOW CONTROLS (C)').setOrigin(0.5, 0).setLetterSpacing(-1);
     this.button(ctrlBg, () => this.toggleControls(), ctrlText);
 
     // a saved campaign can be wiped (click twice)
