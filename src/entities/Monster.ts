@@ -2,7 +2,7 @@ import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
 import { quirkLines } from '../config/characters';
-import { ArmyTuning, Depth, FlopTuning, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
+import { ArmyTuning, Depth, FlopTuning, HeavyTuning, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -73,6 +73,9 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private chugFx: Phaser.Time.TimerEvent | null = null;
   /** Body slam: when it landed (action time). */
   private slamAt = 0;
+  /** Heavy giants: the walk frame last seen (a footfall fires on entering a plant frame) and steps taken. */
+  private lastWalkFrame = -1;
+  private steps = 0;
   /** The belly flop's glint at the top has played. */
   private flopGleam = false;
   /** Seconds standing idle, and when the next fidget plays. */
@@ -672,6 +675,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     }
 
     this.updateAnimation(ax, ay);
+    this.checkFootfall();
 
     // ---- squash & stretch spring
     const k = Math.min(1, dt * 12);
@@ -716,6 +720,39 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** One sprinting footfall: a thump, a cracked footprint, and whatever she brushes past takes a knock. */
+  /** Heavy giants: a footfall when her walk reaches a frame where a foot plants. */
+  private checkFootfall() {
+    const h = this.def.heavy;
+    if (!h) return;
+    const walking = this.anims.currentAnim?.key === `${this.def.anim}_walk` && this.anims.isPlaying;
+    const f = walking ? Number(this.frame.name) : -1;
+    if (f !== this.lastWalkFrame && walking && h.frames.includes(f) && this.body.blocked.down && !this.onRoof && Math.abs(this.body.velocity.x) > 1) this.footfall();
+    this.lastWalkFrame = f;
+  }
+
+  /** One heavy step: thump, print (now and then a crack), squish under the foot, knock the rest over, rattle the buildings. */
+  private footfall() {
+    const H = HeavyTuning;
+    const s = this.size;
+    const x = this.x;
+    const feet = this.body.bottom;
+    const k = this.sprinting ? H.sprintMul : 1;
+    this.d.cam.shake(H.shake * k * s);
+    this.sfx?.play('stomp', { x, vol: 0.45 * k, rate: 0.75 });
+    this.d.fx.dust(x + this.facing * 6, feet, 6, 10, 8);
+    this.steps++;
+    this.d.street.mark(this.steps % H.crackEvery === 0 ? (this.steps % 2 ? 'crack0' : 'crack1') : 'print', x, s);
+    const r = H.footR * s;
+    for (const c of this.d.crowd.inRect(x - r, feet - 12, r * 2, 14, false)) if (!c.armored) this.d.crowd.squish(c);
+    const kr = H.knockR * s * k;
+    for (const c of this.d.crowd.inRect(x - kr, feet - 14, kr * 2, 16, false)) this.d.crowd.knock(c, x);
+    const cr = H.carR * s * k;
+    for (const v of this.d.traffic.inRect(x - cr, feet - 20, cr * 2, 22, ['drive'])) this.d.traffic.hop(v, Math.sign(v.x - x) || 1);
+    this.d.props.hitRange(x - cr, x + cr, x);
+    const b = this.body;
+    this.d.destruction.rattle(b.x - H.rattleR * s, b.right + H.rattleR * s, GROUND_Y - H.rattleH * s * k, H.glass * k, H.chip * k);
+  }
+
   private tread() {
     const feet = this.body.bottom;
     const k = Math.max(this.boost, 0.4);

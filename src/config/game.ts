@@ -708,3 +708,28 @@ export const MapTuning = {
   /** Where her feet stand, from the marker's origin (6 px above the node's centre): on top of the node. */
   chibiFeet: 1,
 };
+
+/**
+ * Heavy giants (`CharacterDef.heavy`, Kabira): every footfall of her plain walk (on the walk frames where a foot
+ * plants) pounds the street: a thump, a cracked print, people squished under the foot and knocked over around it,
+ * cars hopping, props falling, the ground floors' windows rattling out and their facades chipping (never a collapse).
+ */
+export const HeavyTuning = {
+  /** Camera shake per step (trauma), times `sprintMul` while sprinting. */
+  shake: 0.18,
+  sprintMul: 1.7,
+  /** Squished under the foot within this many px (times her size) of her centre. */
+  footR: 14,
+  /** Knocked over within this many px (times her size). */
+  knockR: 46,
+  /** Cars hop and props fall within this many px (times her size). */
+  carR: 40,
+  /** Every this many steps a crack, not just a print. */
+  crackEvery: 3,
+  /** Buildings within this many px of her body get rattled, up to this high above the street (px). */
+  rattleR: 18,
+  rattleH: 40,
+  /** Per step, the chance each window in reach bursts and each facade tile chips (one hp, never the last). */
+  glass: 0.18,
+  chip: 0.08,
+};

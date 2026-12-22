@@ -209,6 +209,8 @@ export interface CharacterDef {
   face?: string;
   /** Her country's flag (15x10 PNG, drawn 1:1), pinned to her framed face on the select screen. Texture key `flag_<id>`. */
   flag?: string;
+  /** Heavy (Kabira): her walk pounds the street on these walk-sheet frames, where a foot plants (`HeavyTuning`). */
+  heavy?: { frames: readonly number[] };
   /** Her chibi on the campaign map (feet on the bottom row; drawn at half size, so 1:1 on the 2x canvas). Texture key `chibi_<id>`. */
   chibi?: string;
   /**
@@ -420,6 +422,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     lowHit: { at: 0.14, end: 0.39 },
     // the foot comes down on stomp.png's f5
     stompHit: { at: 0.31, end: 0.5 },
+    // so heavy her walk breaks the street: a footfall on each foot's plant in walk.png
+    heavy: { frames: [0, 6] },
     canClimb: true,
     hands: {
       hold: { x: 68, y: 38 },

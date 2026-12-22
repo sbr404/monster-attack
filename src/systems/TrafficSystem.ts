@@ -229,6 +229,13 @@ export class TrafficSystem {
   }
 
   /** A driving vehicle ran into the (standing) giant's feet: slam on the brakes and back off. */
+  /** A heavy footfall nearby: the car jumps off the road a little (gravity brings it back), then drives off. */
+  hop(v: Vehicle, awayDir: number) {
+    if (v.mode !== 'drive' || !v.body.blocked.down) return;
+    v.body.setVelocityY(-(60 + Math.random() * 50));
+    this.bump(v, awayDir);
+  }
+
   bump(v: Vehicle, awayDir: number) {
     if (v.mode !== 'drive' || v.speed === 0) return;
     if (v.dir === awayDir) return;

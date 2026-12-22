@@ -148,6 +148,16 @@ export class CrowdSystem {
   }
 
   /** Flatten under a foot. */
+  /** Knocked off their feet (a heavy footfall nearby): a little hop away from `fromX`; they land and run. */
+  knock(c: Civilian, fromX: number) {
+    if (c.mode !== 'walk' && c.mode !== 'idle' && c.mode !== 'panic' && c.mode !== 'cop') return;
+    const dir = Math.sign(c.x - fromX) || 1;
+    c.mode = 'falling';
+    c.fallTop = c.y;
+    c.body.setVelocity(dir * (30 + Math.random() * 40), -(70 + Math.random() * 60));
+    if (Math.random() < 0.3) this.scream(c);
+  }
+
   squish(c: Civilian) {
     if (c.mode === 'dead') return;
     this.fx.squish(c.x, Math.min(c.y, GROUND_Y + 2));

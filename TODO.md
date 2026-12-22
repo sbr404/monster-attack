@@ -63,7 +63,8 @@ pickup (8; also the crouch), super (16: BELLY FLOP!, `FlopTuning`), flag, face, 
 Placeholders: low hit (a knee strike from the stomp's knee-up frames), hurt (death f1), climb (walk frames).
 - [ ] the rest (a real kick, a run, hold, hurt, victory); fist; hand points (`hands`, `handFrames`) for the new art
 - [ ] playtest the belly flop (timing in `superAttack.seq`, wave speed, flash)
-- [ ] so heavy her normal walk leaves craters and damages buildings
+- [x] so heavy her walk breaks the street (`CharacterDef.heavy`, `HeavyTuning`: prints and cracks, squish and knock-down, cars hop, props fall, windows rattle out)
+- [ ] heavy footfalls: playtest and tune `HeavyTuning`
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)
 Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; pained.png unused; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).

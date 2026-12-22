@@ -200,6 +200,39 @@ export class DestructionSystem {
     }
   }
 
+  /**
+   * A heavy footfall shakes the buildings close by (x0..x1, up to `top`): windows burst at `glass` chance, facade
+   * tiles chip one hp at `chip` chance (never the last, so walking alone brings nothing down). Mini-game buildings too.
+   */
+  rattle(x0: number, x1: number, top: number, glass: number, chip: number) {
+    for (const b of this.buildings) {
+      if (!b.floors.length || b.right < x0 || b.x > x1) continue;
+      const colors = STYLE_DEBRIS[b.style];
+      for (const floor of b.floors) {
+        if (floor.y + floor.tiles.length * 8 < top) continue;
+        floor.tiles.forEach((row, r) =>
+          row.forEach((t, c) => {
+            const cx = b.x + c * 8 + 4;
+            const cy = floor.y + r * 8 + 4;
+            if (t.state >= 3 || cx < x0 || cx > x1 || cy < top) return;
+            const isGlass = t.type === 'window' || t.type === 'windowLit';
+            if (isGlass && Math.random() < glass) {
+              t.hp = 0;
+              t.state = 3;
+              b.refreshTile(t);
+              this.fx.glass(cx, cy, 5, 0);
+            } else if (!isGlass && t.hp > 1 && Math.random() < chip) {
+              t.hp--;
+              t.state = t.hp > t.maxHp * 0.66 ? 0 : t.hp > t.maxHp * 0.33 ? 1 : 2;
+              b.refreshTile(t);
+              this.fx.debris(cx, cy, colors, 3, 60);
+            }
+          }),
+        );
+      }
+    }
+  }
+
   /** Knock out the whole column of a storey so a person fits in the hole. */
   private openHole(hit: TileHit) {
     const { building: b, floor, col } = hit;

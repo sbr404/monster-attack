@@ -171,6 +171,9 @@ src/
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:
   each tread shakes the camera, and a sprint also tramples props and dents the buildings she brushes.
+- Heavy giants (`CharacterDef.heavy`, Kabira): her walk pounds the street on the walk frames where a foot plants (`Monster.checkFootfall` /
+  `footfall`): a thump, a print (every `crackEvery` a crack), squished under the foot, knocked over around it (`CrowdSystem.knock`),
+  cars hop (`TrafficSystem.hop`), props fall, ground-floor windows burst and facades chip (`DestructionSystem.rattle`, never a collapse); `HeavyTuning`.
 - Street damage: `systems/StreetDamage` (`mark` / `crater`, sheet `streetDamage`, capped at `StreetTuning.max`): craters from
   stomps and landings, footprints from treads, cracks where buildings fall and cars are wrecked; a 48 px slot worn past `StreetTuning.patchAt` gets a tiling `patch` under the marks.
 - Tutorial (level 1): `LevelDef.tutorial` steps (`at` x, `done` acts) run by `systems/Tutorial`; Monster emits `act`
