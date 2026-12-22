@@ -179,7 +179,7 @@ export class SelectScene extends Phaser.Scene {
       }
     });
 
-    keep(this.add.bitmapText(x + 6, y + 102, 'font', def.bio).setLetterSpacing(-1).setMaxWidth(w - 12).setTint(P.peach));
+    keep(this.add.bitmapText(x + 6, y + 102, 'font', def.bio).setLetterSpacing(-1).setMaxWidth(w - 12).setTint(def.nameColor));
   }
 
   private go() {
