@@ -61,7 +61,7 @@ export class ResultsScene extends Phaser.Scene {
     this.time.delayedCall(60, () => title.setScale(1));
     this.add.bitmapText(GAME_WIDTH / 2, 44, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
 
-    const y0 = 66;
+    const y0 = 74;
     // wide enough for NEW BEST! past the values
     const pw = 280;
     const px = Math.round((GAME_WIDTH - pw) / 2);
