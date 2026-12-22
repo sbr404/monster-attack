@@ -61,14 +61,16 @@ export class ResultsScene extends Phaser.Scene {
     this.time.delayedCall(60, () => title.setScale(1));
     this.add.bitmapText(GAME_WIDTH / 2, 44, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
 
-    const y0 = 60;
+    const y0 = 66;
     // wide enough for NEW BEST! past the values
-    panel(this, 82, y0 - 9, 262, RESULT_ROWS.length * 13 + 15, 'high');
+    const pw = 280;
+    const px = Math.round((GAME_WIDTH - pw) / 2);
+    panel(this, px, y0 - 14, pw, RESULT_ROWS.length * 13 + 24, 'high');
     RESULT_ROWS.forEach(([label, key], i) => {
       const y = y0 + i * 13;
-      const lbl = this.add.bitmapText(96, y, 'font', label).setLetterSpacing(-1).setTint(P.silver).setVisible(false);
-      const value = this.add.bitmapText(288, y, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(key === 'score' ? P.yellow : P.white);
-      const best = data.records.includes(key) ? this.add.bitmapText(294, y, 'font', 'NEW BEST!').setLetterSpacing(-1).setTint(P.yellow).setVisible(false) : undefined;
+      const lbl = this.add.bitmapText(px + 20, y, 'font', label).setLetterSpacing(-1).setTint(P.silver).setVisible(false);
+      const value = this.add.bitmapText(px + 214, y, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(key === 'score' ? P.yellow : P.white);
+      const best = data.records.includes(key) ? this.add.bitmapText(px + 220, y, 'font', 'NEW BEST!').setLetterSpacing(-1).setTint(P.yellow).setVisible(false) : undefined;
       this.rows.push({ value, best, key, target: data.result[key] });
       // rows come in one after another, each value rolling up
       this.time.delayedCall(350 + i * 260, () => this.reveal(i, lbl));
