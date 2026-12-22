@@ -339,8 +339,12 @@ export class StadiumSnack extends MiniGame {
     const bx = () => this.vx + SX + Math.round(this.ox);
     const by = () => SY + Math.round(this.oy);
     const left = (x: number) => x < this.vx + GAME_WIDTH / 2;
-    fx.fx.floorAt = (x, y, g) => (g !== GroundMode.Splat && g !== GroundMode.Bounce ? null : left(x) ? this.stands.floorAt(y) : by() + this.surface((x - bx()) / S) * S);
+    // only particles emitted on the set; the street's (a stomp, a squish as it starts) keep their own floor, far below
+    const onSet = (x: number, y: number) => y < GAME_HEIGHT - LIFT + 20 && x > this.vx - 20 && x < this.vx + GAME_WIDTH + 20;
+    fx.fx.floorAt = (x, y, g) =>
+      (g !== GroundMode.Splat && g !== GroundMode.Bounce) || !onSet(x, y) ? null : left(x) ? this.stands.floorAt(y) : by() + this.surface((x - bx()) / S) * S;
     fx.fx.onSplat = (x, y, tint) => {
+      if (!onSet(x, y)) return false;
       if (left(x)) {
         this.stands.stain(x, y, tint);
         return true;
