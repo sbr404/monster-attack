@@ -93,6 +93,28 @@ export class Effects {
     }
   }
 
+  /** One puff of a slow ambient smoke plume (the title screen's backdrop): grows, drifts with the wind, fades. Silent. */
+  smokePuff(x: number, y: number, dark = true, wind = 6, rise = 10) {
+    this.fx.emit({
+      frame: 'dust3',
+      x: x + rand(-2, 2),
+      y: y + rand(-1, 1),
+      vx: wind * rand(0.6, 1.4),
+      vy: -rise * rand(0.7, 1.3),
+      drag: 0.15,
+      gravity: 0,
+      tint: pick(dark ? [P.ink, P.slate, P.night] : DUST),
+      life: rand(3, 5),
+      alpha: dark ? 0.85 : 0.7,
+      anim: Anim.DustGrow,
+    });
+  }
+
+  /** A flickering ember floating up from a fire. Silent. */
+  ember(x: number, y: number) {
+    this.fx.emit({ frame: 'px1', x: x + rand(-3, 3), y, vx: rand(-6, 10), vy: -rand(10, 30), drag: 0.4, gravity: -4, tint: pick([P.yellow, P.orange, P.white]), life: rand(0.8, 1.8), anim: Anim.Flicker });
+  }
+
   /** Low rolling dust wave, e.g. from a landing stomp or a collapsing floor. */
   dustWave(x: number, y: number, width: number, count: number) {
     for (let i = 0; i < count; i++) {

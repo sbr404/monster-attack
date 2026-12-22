@@ -288,7 +288,9 @@ yet, her `face.png` stands in).
 ## Title screen (`public/ui/title/`, 384x216 each)
 Three layers drawn bottom to top: `bg.png` (the street at dusk), `dimmer.png` (a translucent tint over it), `logo.png`
 (the logo, and the credit along the bottom; transparent elsewhere). The giant stands on the background's street at
-x 52 (`HERO_X` / `HERO_FEET` in `TitleScene.ts`); the buttons sit under the logo.
+x 52 (`HERO_X` / `HERO_FEET` in `TitleScene.ts`); the buttons sit under the logo. The logo's top `LOGO_H` rows bob,
+the credit stays. Smoke plumes and embers (`PLUMES` / `FIRES`, background pixels; `fx.smokePuff` / `fx.ember`) rise between
+the background and the dimmer.
 
 ## Big banner ribbon (`public/ui/banner.png`, 318x71)
 The red ribbon behind the big band text (HUNT HER DOWN!, ALL OUT!, …). Its middle stretches to fit long text (up to the

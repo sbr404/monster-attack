@@ -8,12 +8,29 @@ import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
+import { Effects } from '../systems/particles/Effects';
+import { ParticleSystem } from '../systems/particles/ParticleSystem';
 
 /** The buttons' column, under the logo. */
 const COL_CX = GAME_WIDTH / 2;
 /** Where the giant stands (on the background's street). */
 const HERO_X = 52;
 const HERO_FEET = 200;
+/** The logo layer's rows above this bob; the credit below stays put. */
+const LOGO_H = 126;
+/** Smoke and fire on the background (its pixels): plumes over the skyline, smouldering wrecks on the street. */
+const PLUMES: { x: number; y: number; dark: boolean; every: number; wind: number; rise: number }[] = [
+  { x: 377, y: 104, dark: true, every: 0.08, wind: 5, rise: 10 },
+  { x: 92, y: 138, dark: true, every: 0.1, wind: 5, rise: 9 },
+  { x: 128, y: 186, dark: false, every: 0.07, wind: 4, rise: 9 },
+  { x: 180, y: 197, dark: true, every: 0.09, wind: 5, rise: 10 },
+  { x: 300, y: 204, dark: false, every: 0.14, wind: 4, rise: 7 },
+];
+const FIRES: { x: number; y: number; every: number }[] = [
+  { x: 128, y: 190, every: 0.12 },
+  { x: 181, y: 200, every: 0.14 },
+  { x: 92, y: 140, every: 0.18 },
+];
 
 /**
  * Start screen: title, credit, the last chosen giant, a short blurb, a CRUSH THEM! button (Enter) and a SHOW CONTROLS button (C) that opens a popup.
@@ -27,6 +44,11 @@ export class TitleScene extends Phaser.Scene {
   /** Secret: V jumps to the test street with every mini-game building. */
   private keyV!: Phaser.Input.Keyboard.Key;
   private keyEsc!: Phaser.Input.Keyboard.Key;
+  private smoke!: ParticleSystem;
+  private fx!: Effects;
+  /** Seconds until each plume's / fire's next puff or ember. */
+  private puffT: number[] = [];
+  private fireT: number[] = [];
 
   constructor() {
     super('Title');
@@ -40,9 +62,17 @@ export class TitleScene extends Phaser.Scene {
     this.keyV = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.V);
     this.keyEsc = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     // layers (public/ui/title/): the street at dusk, the dimmer, the logo (with the credit at the bottom)
-    this.add.image(0, 0, 'titleBg').setOrigin(0);
-    this.add.image(0, 0, 'titleDim').setOrigin(0);
-    this.add.image(0, 0, 'titleLogo').setOrigin(0);
+    // smoke and embers go between the background and the dimmer, so they're dimmed with it
+    this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
+    this.smoke = new ParticleSystem(this, 400, -2);
+    this.fx = new Effects(this, this.smoke, this.smoke);
+    this.puffT = PLUMES.map(() => Math.random());
+    this.fireT = FIRES.map(() => Math.random());
+    for (let k = 0; k < 120; k++) this.updateSmoke(1 / 30); // the plumes are up from the start
+    this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
+    const logo = this.add.image(0, 0, 'titleLogo').setOrigin(0).setCrop(0, 0, GAME_WIDTH, LOGO_H);
+    this.add.image(0, 0, 'titleLogo').setOrigin(0).setCrop(0, LOGO_H, GAME_WIDTH, GAME_HEIGHT - LOGO_H);
+    this.tweens.add({ targets: logo, y: 2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (logo.y = Math.round(logo.y)) });
 
     // the giant, standing on the street on the left
     this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
@@ -151,7 +181,22 @@ export class TitleScene extends Phaser.Scene {
     this.scene.start('Select');
   }
 
-  update() {
+  private updateSmoke(dt: number) {
+    PLUMES.forEach((p, i) => {
+      if ((this.puffT[i] -= dt) > 0) return;
+      this.puffT[i] += p.every;
+      this.fx.smokePuff(p.x, p.y, p.dark, p.wind, p.rise);
+    });
+    FIRES.forEach((f, i) => {
+      if ((this.fireT[i] -= dt) > 0) return;
+      this.fireT[i] += f.every;
+      this.fx.ember(f.x, f.y);
+    });
+    this.smoke.update(dt);
+  }
+
+  update(_t: number, dms: number) {
+    this.updateSmoke(Math.min(0.05, dms / 1000));
     if (Phaser.Input.Keyboard.JustDown(this.keyC) || (this.popup && Phaser.Input.Keyboard.JustDown(this.keyEsc))) this.toggleControls();
     if (this.popup) return;
     if (Phaser.Input.Keyboard.JustDown(this.keyV)) {
