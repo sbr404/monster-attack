@@ -7,9 +7,11 @@ import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
-import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
+import { LABEL_FONT, makeLabel } from '../assets/art/shout';
 import { UiButton } from '../systems/UiButton';
 import { StreetSmoke } from '../systems/StreetSmoke';
+import { wipe } from './WipeScene';
+
 
 /** The buttons' column, under the logo. */
 const COL_CX = GAME_WIDTH / 2;
@@ -84,7 +86,7 @@ export class TitleScene extends Phaser.Scene {
     this.select(0);
 
     // copyright, lower right (Barlow at half size, like the button labels)
-    this.add.image(GAME_WIDTH - 4, GAME_HEIGHT - 3, makeLabel(this, '© 2026', 18, P.white, BUTTON_FONT)).setOrigin(1, 1).setScale(0.5);
+    this.add.image(GAME_WIDTH - 4, GAME_HEIGHT - 3, makeLabel(this, '© 2026', 8, P.silver, LABEL_FONT)).setOrigin(1, 1).setScale(0.5);
 
     // a saved campaign can be wiped (click twice)
     if (Progress.started) {
@@ -176,7 +178,7 @@ export class TitleScene extends Phaser.Scene {
 
   private start() {
     if (this.popup) return;
-    this.scene.start('Select');
+    wipe(this, () => this.scene.start('Select'));
   }
 
   update(_t: number, dms: number) {
@@ -184,7 +186,7 @@ export class TitleScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.keyC) || (this.popup && Phaser.Input.Keyboard.JustDown(this.keyEsc))) this.toggleControls();
     if (this.popup) return;
     if (Phaser.Input.Keyboard.JustDown(this.keyV)) {
-      this.scene.start('Game', { level: 0 });
+      wipe(this, () => this.scene.start('Game', { level: 0 }));
       return;
     }
     if (this.input2.pressed('start')) this.menu[this.sel].press();

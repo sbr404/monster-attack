@@ -3,6 +3,8 @@ import { CameraTuning, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+import { wipe } from './WipeScene';
+
 
 
 /** Overlay shown on top of the (still running) GameScene after the monster faints. Enter: retry the level; Esc (GameScene): the map. */
@@ -27,10 +29,11 @@ export class GameOverScene extends Phaser.Scene {
     this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
     // Esc itself is handled by GameScene (back to the map); the icons do the same as the keys
     navHints(this, {
-      back: () => {
-        this.scene.stop();
-        this.scene.get('Game').scene.start(this.level === 0 ? 'Title' : 'Map');
-      },
+      back: () =>
+        wipe(this, () => {
+          this.scene.stop();
+          this.scene.get('Game').scene.start(this.level === 0 ? 'Title' : 'Map');
+        }),
       next: () => this.retry(),
       lift: CameraTuning.tickerH, // above the news ticker
     });

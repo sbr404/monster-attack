@@ -23,5 +23,7 @@ export class BootScene extends Phaser.Scene {
     else if (params.has('map')) this.scene.start('Map');
     else if (params.has('end')) this.scene.start('End');
     else this.scene.start('Title');
+    // screen transitions sit on top of everything (scenes/WipeScene)
+    this.scene.launch('Wipe');
   }
 }

@@ -7,6 +7,8 @@ export const SHOUT_FONT = 'Anton';
 export const BAND_FONT = 'VT323';
 /** The menu buttons' font (Google Fonts, SIL OFL, `public/fonts/Barlow-OFL.txt`): Barlow ExtraBold. */
 export const BUTTON_FONT = 'Barlow';
+/** Barlow SemiBold (same licence): small labels such as the Back / Proceed keys and the copyright line. */
+export const LABEL_FONT = 'Barlow SemiBold';
 
 export interface ShoutStyle {
   /** Font size in px (letters are ~0.75 of this tall). */

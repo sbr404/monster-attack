@@ -11,6 +11,7 @@ import { GameOverScene } from './scenes/GameOverScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { MapScene } from './scenes/MapScene';
 import { EndScene } from './scenes/EndScene';
+import { WipeScene } from './scenes/WipeScene';
 
 const W = GAME_WIDTH * RES;
 const H = GAME_HEIGHT * RES;
@@ -36,7 +37,7 @@ const game = new Phaser.Game({
     zoom: fitZoom(),
   },
   // Physics systems are configured per scene (see GameScene).
-  scene: [BootScene, TitleScene, SelectScene, MapScene, GameScene, UIScene, GameOverScene, ResultsScene, EndScene, ArtPreviewScene],
+  scene: [BootScene, TitleScene, SelectScene, MapScene, GameScene, UIScene, GameOverScene, ResultsScene, EndScene, ArtPreviewScene, WipeScene],
 });
 
 // Keep the zoom filling the window as it resizes (the page centres the framed game).

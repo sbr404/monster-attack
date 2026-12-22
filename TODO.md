@@ -113,6 +113,8 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [x] **street damage** `public/sprites/effects/streetdamage.png` 48x20: `crack0 crack1 print crater craterBig patch` (user art; drawn on the street, origin top centre)
 - [x] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
+- [ ] **parallax backgrounds** (upcoming): the street's background layers (sky, far / near skyline or hills) scroll at
+  their own speeds behind the street; the menu screens' title background split into layers that drift too
 - [ ] building style: civic
 - [ ] building style: industrial
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),

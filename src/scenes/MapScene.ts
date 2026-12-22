@@ -10,6 +10,8 @@ import { Sfx } from '../systems/audio/Sfx';
 import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
 import { navHints } from '../systems/NavHints';
+import { wipe } from './WipeScene';
+
 
 /** Bottom panel height (px), and how many characters a line of the story holds. */
 const PANEL_H = 44;
@@ -119,7 +121,7 @@ export class MapScene extends Phaser.Scene {
     this.title = text(GAME_WIDTH / 2, top + 5, 0.5, P.yellow);
     this.blurb = text(GAME_WIDTH / 2, top + 15, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
-    navHints(this, { back: () => !this.walking && this.scene.start('Title'), next: () => !this.walking && this.play() });
+    navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play() });
 
     // arriving from a win: walk on to the next node
     const from = data?.from;
@@ -176,7 +178,7 @@ export class MapScene extends Phaser.Scene {
   private play() {
     if (this.walking) return;
     Sfx.of(this).play('select');
-    this.scene.start('Game', { level: this.sel });
+    wipe(this, () => this.scene.start('Game', { level: this.sel }));
   }
 
   update() {
@@ -185,6 +187,6 @@ export class MapScene extends Phaser.Scene {
     if (this.input2.pressed('left') && this.sel > 1) this.select(this.sel - 1);
     if (this.input2.pressed('right') && this.sel < max) this.select(this.sel + 1);
     if (this.input2.pressed('start')) this.play();
-    if (this.input2.pressed('menu')) this.scene.start('Title');
+    if (this.input2.pressed('menu')) wipe(this, () => this.scene.start('Title'));
   }
 }

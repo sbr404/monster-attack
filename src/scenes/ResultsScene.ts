@@ -8,6 +8,8 @@ import { InputMap } from '../systems/Input';
 import { Sfx } from '../systems/audio/Sfx';
 import type { LevelResult, ResultKey } from '../systems/Progress';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+import { wipe } from './WipeScene';
+
 
 
 /** The stat rows, in order (shared with the end screen). */
@@ -113,9 +115,11 @@ export class ResultsScene extends Phaser.Scene {
       this.counting = false;
       return;
     }
-    this.scene.stop('UI');
-    this.scene.stop('Game');
-    if (this.level >= LEVELS.length) this.scene.start('End');
-    else this.scene.start('Map', { from: this.level });
+    wipe(this, () => {
+      this.scene.stop('UI');
+      this.scene.stop('Game');
+      if (this.level >= LEVELS.length) this.scene.start('End');
+      else this.scene.start('Map', { from: this.level });
+    });
   }
 }

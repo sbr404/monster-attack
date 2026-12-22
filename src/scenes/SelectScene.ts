@@ -11,6 +11,8 @@ import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { navHints } from '../systems/NavHints';
+import { wipe } from './WipeScene';
+
 
 /** The info panel on the right. */
 const PANEL = { x: 222, y: 26, w: 158, h: 166 };
@@ -85,7 +87,7 @@ export class SelectScene extends Phaser.Scene {
     key(left - 8, 'A', 1, -1);
     key(left + (n - 1) * DOTS.step + 8, 'D', 0, 1);
 
-    navHints(this, { back: () => this.scene.start('Title'), next: () => this.go() });
+    navHints(this, { back: () => wipe(this, () => this.scene.start('Title')), next: () => this.go() });
 
     this.index = Math.max(0, this.list.indexOf(getCharacter(this.registry.get('character'))));
     this.pick(this.index, true);
@@ -186,7 +188,7 @@ export class SelectScene extends Phaser.Scene {
   private go() {
     Progress.character = this.list[this.index].id;
     Sfx.of(this).play('select');
-    this.scene.start('Map');
+    wipe(this, () => this.scene.start('Map'));
   }
 
   update(_t: number, dms: number) {
@@ -195,6 +197,6 @@ export class SelectScene extends Phaser.Scene {
     if (this.input2.pressed('left')) this.pick((this.index + n - 1) % n);
     else if (this.input2.pressed('right')) this.pick((this.index + 1) % n);
     else if (this.input2.pressed('start')) this.go();
-    else if (this.input2.pressed('menu')) this.scene.start('Title');
+    else if (this.input2.pressed('menu')) wipe(this, () => this.scene.start('Title'));
   }
 }

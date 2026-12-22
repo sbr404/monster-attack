@@ -12,6 +12,8 @@ import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { formatStat, RESULT_ROWS } from './ResultsScene';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+import { wipe } from './WipeScene';
+
 
 
 /**
@@ -100,12 +102,12 @@ export class EndScene extends Phaser.Scene {
       this.add.bitmapText(GAME_WIDTH - 12, y, 'font', r ? formatStat('score', r.score) : '-').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.white);
     });
 
-    navHints(this, { next: () => this.ready && this.scene.start('Title') });
+    navHints(this, { next: () => this.ready && wipe(this, () => this.scene.start('Title')) });
     Sfx.of(this).play('victory', { vol: 0.9 });
     this.time.delayedCall(1200, () => (this.ready = true));
   }
 
   update() {
-    if (this.ready && this.input2.pressed('start')) this.scene.start('Title');
+    if (this.ready && this.input2.pressed('start')) wipe(this, () => this.scene.start('Title'));
   }
 }

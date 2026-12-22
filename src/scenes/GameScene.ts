@@ -46,6 +46,8 @@ import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel, type BarrelDeps } from '../entities/Barrel';
 import { ScienceLab } from '../entities/ScienceLab';
 import type { Building } from '../entities/Building';
+import { wipe } from './WipeScene';
+
 
 /** One level of the campaign (`config/levels.ts`): a street, a crowd and a very hungry monster. Intro cutscene, play, outro cutscene, results. */
 export class GameScene extends Phaser.Scene {
@@ -325,8 +327,10 @@ export class GameScene extends Phaser.Scene {
     // Esc: back to the campaign map
     this.input.keyboard?.on('keydown-ESC', () => {
       if (this.won) return; // the results screen has it
-      this.scene.stop('GameOver');
-      this.scene.start(this.def.test ? 'Title' : 'Map');
+      wipe(this, () => {
+        this.scene.stop('GameOver');
+        this.scene.start(this.def.test ? 'Title' : 'Map');
+      });
     });
     // G + 1..9, 0: growth level (1 = normal size, 0 = level 10 = twice the size)
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {

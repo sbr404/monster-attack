@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
+import { LABEL_FONT, makeLabel } from '../assets/art/shout';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 
@@ -24,7 +24,7 @@ function icon(scene: Phaser.Scene, kind: keyof typeof ICONS) {
 
 function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClick: () => void, lift: number) {
   const img = icon(scene, kind);
-  const label = scene.add.image(0, 0, makeLabel(scene, key, 9, P.white, BUTTON_FONT)).setScale(0.5).setDepth(DEPTH);
+  const label = scene.add.image(0, 0, makeLabel(scene, key, 9, P.white, LABEL_FONT)).setScale(0.5).setDepth(DEPTH);
   const y = GAME_HEIGHT - MARGIN - lift;
   const iw = ICONS[kind].w * SCALE;
   const lw = label.width * 0.5;

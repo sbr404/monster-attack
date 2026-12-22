@@ -312,6 +312,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'ruoqiang',
+    hidden: true,
     chibi: 'sprites/ruoqiang/chibi.png',
     skin: 'light',
     sideHand: 3,
@@ -492,6 +493,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
   {
     id: 'fernanda',
+    hidden: true,
     chibi: 'sprites/fernanda/chibi.png',
     skin: 'dark',
     sideHand: 2,
@@ -553,7 +555,6 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'monika',
     chibi: 'sprites/monika/chibi.png',
-    hidden: true,
     face: 'sprites/monika/face.png',
     faceMouth: { x: 32, y: 44 },
     flag: 'sprites/monika/flag.png',
@@ -625,7 +626,12 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   },
 ];
 
-export const CHARACTERS: CharacterDef[] = DEFS.map((d) => ({ ...d, tuning: statsTuning(d.stats) }));
+/** The line-up order on the select screen (and the dev key C's hidden giants after them). */
+const ORDER = ['maxine', 'jasiri', 'monika', 'fernanda', 'ruoqiang', 'kabira'];
+
+export const CHARACTERS: CharacterDef[] = DEFS.map((d) => ({ ...d, tuning: statsTuning(d.stats) })).sort(
+  (a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id),
+);
 
 /** The giants on offer (not hidden). */
 export const PLAYABLE: CharacterDef[] = CHARACTERS.filter((c) => !c.hidden);
