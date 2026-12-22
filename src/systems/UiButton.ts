@@ -6,13 +6,17 @@ import { Sfx } from './audio/Sfx';
 /** `primary`: the red button (the main action); `default`: the steel one. */
 export type ButtonKind = 'primary' | 'default';
 
-/** The plate inside its 168x44 cell (the rest is the selection glow). */
-export const BUTTON_W = 160;
-export const BUTTON_H = 36;
+/** Drawn at half size: the canvas has `RES` (2) pixels per game pixel, so the art still lands 1:1 on screen pixels. */
+export const BUTTON_SCALE = 0.5;
+/** The plate inside its 168x44 cell (the rest is the selection glow), in game pixels as drawn. */
+export const BUTTON_W = 160 * BUTTON_SCALE;
+export const BUTTON_H = 36 * BUTTON_SCALE;
 /** Barlow ExtraBold at this size has 13 px capitals, like the mock-up. */
 const LABEL_SIZE = 18;
 /** How long the pressed frame shows before the click goes through (ms). */
 const PRESS_MS = 110;
+/** The label sits this far above the plate's middle and sinks by it while pressed (one art pixel). */
+const LIFT = BUTTON_SCALE;
 
 /**
  * A menu button from `ui/buttons.png` (sheet `buttons`): frame = column (primary 0, default 1) + 2 x state
@@ -36,8 +40,8 @@ export class UiButton {
     onHover?: () => void,
   ) {
     this.col = kind === 'primary' ? 0 : 1;
-    this.plate = scene.add.image(x, y, 'buttons', this.col);
-    this.label = scene.add.image(x, y - 1, makeLabel(scene, text, LABEL_SIZE, P.white, BUTTON_FONT));
+    this.plate = scene.add.image(x, y, 'buttons', this.col).setScale(BUTTON_SCALE);
+    this.label = scene.add.image(x, y - LIFT, makeLabel(scene, text, LABEL_SIZE, P.white, BUTTON_FONT)).setScale(BUTTON_SCALE);
     this.plate
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => (onHover ? onHover() : this.setSelected(true)))
@@ -71,6 +75,6 @@ export class UiButton {
 
   private redraw() {
     this.plate.setFrame(this.col + 2 * (this.down ? 2 : this.selected ? 1 : 0));
-    this.label.y = this.plate.y - 1 + (this.down ? 1 : 0);
+    this.label.y = this.plate.y - LIFT + (this.down ? LIFT : 0);
   }
 }

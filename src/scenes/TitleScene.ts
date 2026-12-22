@@ -101,8 +101,8 @@ export class TitleScene extends Phaser.Scene {
     // buttons
     // buttons (up / down or hover to select, Enter or click to press; C still opens the controls)
     this.menu = [
-      new UiButton(this, COL_CX, 146, 'CRUSH THEM!', 'primary', () => this.start(), () => this.select(0)),
-      new UiButton(this, COL_CX, 184, 'CONTROLS (C)', 'default', () => this.toggleControls(), () => this.select(1)),
+      new UiButton(this, COL_CX, 142, 'CRUSH THEM!', 'primary', () => this.start(), () => this.select(0)),
+      new UiButton(this, COL_CX, 164, 'CONTROLS (C)', 'default', () => this.toggleControls(), () => this.select(1)),
     ];
     this.select(0);
 

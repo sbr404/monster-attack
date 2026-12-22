@@ -272,7 +272,7 @@ src/
 - Bitmap fonts (`art/font.ts`: Micro 5's letters, Google Fonts / SIL OFL, read off its 5 px grid into `MICRO`; variable-width,
   `fontAdvance`; `drawText` for signs painted into sprites keeps the fixed 3x5 glyphs): `font` (white, ink outline), `fontInk` (ink, no outline: speech
   bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
-  Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed),
+  Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed; drawn at `BUTTON_SCALE` 0.5, still 1:1 on the RES 2 canvas),
   labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel`; the title screen uses them (up / down or hover selects, Enter / click presses).
   The big red band (`UIScene.bigBanner`: the `public/ui/banner.png` ribbon, its middle stretched to the text) is VT323 (`BAND_FONT`, `public/fonts`, SIL OFL) one pixel bolder and without the ink outline, via `makeLabel(…, BAND_FONT, true, false)`; the select screen's name is VT323 regular.
 - Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
