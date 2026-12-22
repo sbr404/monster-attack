@@ -250,7 +250,7 @@ src/
   Waves (pass 2, levels with an `army` / `tank` force, `ArmyWaveTuning`), by the wanted level: from 3, APCs (`Vehicle` model 'apc',
   `isApc`, sheet `apc`, armoured like the riot van: `vanStomps`, E shakes out the crew) pull up, unload a squad (rifles, a rocket)
   that flanks her like SWAT, and fire the auto-cannon while the gunner's aboard; at ALL OUT tanks roll in from the screen's
-  edges, park in range and shell her. Wrecked APCs explode like tanks.
+  edges, park in range and shell her. Wrecked APCs explode like tanks. Once the first APC or tank rolls in (registry `armyIn`), the police send no more cruisers or riot vans (those in play stay).
 - Street's end (`systems/LevelEnd`, `LevelEndTuning`): `LevelDef.blocker` (`cars` / `police` / `army`, sheet `blocker`,
   `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
   people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met

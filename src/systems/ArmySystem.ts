@@ -96,6 +96,7 @@ export class ArmySystem {
     private events: GameEvents,
   ) {
     this.waves = forces.some((f) => f.kind === 'army' || f.kind === 'tank');
+    registry.set('armyIn', false);
     for (const d of defs) this.lines.push(this.build(d));
     events.onT('kill', (n) => {
       for (const [c] of this.soldiers) if (c.armed && Math.abs(c.x - this.monster.x) < PoliceTuning.fearRadius + 40) c.fear += n;
@@ -213,6 +214,8 @@ export class ArmySystem {
     const x = left ? view.x - 40 : view.right + 40;
     if (x < 20 || x > World.end - 20) return false;
     const v = this.traffic.spawn(model, x, mx > x ? 1 : -1);
+    // the army has taken over: the police send nobody new (registry `armyIn`, read by PoliceSystem)
+    this.registry.set('armyIn', true);
     v.reacted = true;
     v.setFlipX(v.dir < 0);
     v.crewVariant = ARMY_VARIANT;

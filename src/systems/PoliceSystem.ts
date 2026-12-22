@@ -127,8 +127,8 @@ export class PoliceSystem {
       else if (c.armed) this.duty(c, dt, active);
     }
 
-    // the wave: more while there's room, until it's all been sent
-    if (!this.level || !active) return;
+    // the wave: more while there's room, until it's all been sent (none once the army has rolled in)
+    if (!this.level || !active || this.registry.get('armyIn')) return;
     this.dispatch -= dt;
     const left = this.waveTotal === 0 || this.sent < this.waveTotal;
     if (this.dispatch <= 0 && left && this.inPlay < this.waveAtOnce) {
