@@ -138,7 +138,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] **music**: title, rampage loop, mini-game loop (none yet)
 
 ## Game (not art)
-- [ ] **Find a better name** for the game ("Monster Attack" is a working title; then the title screen, page title, repo / site)
+- [x] **Name**: Forty-Foot Fury (title screen, page title, docs; the repo / site stay `monster-attack`)
 - [ ] **Campaign intro and outro**: a short story at the start of the campaign and after the last level (maybe a few
   still shots / panels with captions, before the map and before the end screen)
 - [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,

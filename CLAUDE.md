@@ -1,4 +1,4 @@
-# Monster Attack — notes for Claude sessions
+# Forty-Foot Fury — notes for Claude sessions
 
 The user's primary giants are **Maxine and Jasiri**: their sprites and animations land first; the others follow.
 

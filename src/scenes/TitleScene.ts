@@ -44,7 +44,7 @@ export class TitleScene extends Phaser.Scene {
     this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, 20, 'street').setOrigin(0);
 
     // title plate + credit
-    const title = this.add.image(GAME_WIDTH / 2, 4, makeShout(this, 'MONSTER ATTACK', { size: 34, depth: 3 })).setOrigin(0.5, 0);
+    const title = this.add.image(GAME_WIDTH / 2, 4, makeShout(this, 'FORTY-FOOT FURY', { size: 34, depth: 3 })).setOrigin(0.5, 0);
     this.tweens.add({ targets: title, y: 6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => (title.y = Math.round(title.y)) });
     this.add.bitmapText(GAME_WIDTH / 2, title.y + title.height + 3, 'font', 'A S. F. BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
 

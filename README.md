@@ -1,4 +1,4 @@
-# Monster Attack
+# Forty-Foot Fury
 
 A 2D pixel-art side-scrolling destruction game: a giant, hungry monster rampages
 through a city. Phaser 4 + TypeScript + Vite.

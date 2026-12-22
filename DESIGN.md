@@ -1,4 +1,4 @@
-# Monster Attack — Design
+# Forty-Foot Fury — Design
 
 ## Concept
 You are a giant, picked on the title screen (Left/Right): **Maxine**, a 50-foot
