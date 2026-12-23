@@ -11,6 +11,7 @@ import { Music } from '../systems/audio/Music';
 import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
 import { navHints } from '../systems/NavHints';
+import { soundToggle } from '../systems/SoundToggle';
 import { wipe } from './WipeScene';
 import { PANEL_INSET, panel } from '../systems/Panel';
 
@@ -123,6 +124,7 @@ export class MapScene extends Phaser.Scene {
     this.title = text(GAME_WIDTH / 2, top + 2, 0.5, P.yellow);
     this.blurb = text(GAME_WIDTH / 2, top + 12, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
+    soundToggle(this);
     navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play(), inset: PANEL_INSET + 3 });
 
     // arriving from a win: walk on to the next node

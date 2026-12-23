@@ -282,6 +282,7 @@ src/
   Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
   puts the Back icon + [ESC] (labels with a 2 px ink stroke: `makeLabel`'s `stroke`) in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
   game over (lifted above the ticker), end); clicking one does what its key does.
+  Sound button: `soundToggle(scene)` (`systems/SoundToggle`, `public/ui/sound.png`: speaker on / muted, 36x36 each at a quarter size) in the top left corner of the menu screens (title, select, map, results, game over, end); click or M mutes / unmutes everything (`key: false` over a level, whose HUD owns M).
   Panels: `panel(scene, x, y, w, h, kind)` (`systems/Panel`, `public/ui/panels.png` at half size: 8 frame tiles + fill per style;
   `high` with hazard stripes for the flashy ones (select info, results, game over, end), `default` plain (map info, controls);
   keep content `PANEL_INSET` in from the edge).

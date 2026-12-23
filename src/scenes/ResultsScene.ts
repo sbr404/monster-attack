@@ -9,6 +9,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
 import type { LevelResult, ResultKey } from '../systems/Progress';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+import { soundToggle } from '../systems/SoundToggle';
 import { wipe } from './WipeScene';
 import { panel } from '../systems/Panel';
 
@@ -77,6 +78,7 @@ export class ResultsScene extends Phaser.Scene {
       // rows come in one after another, each value rolling up
       this.time.delayedCall(350 + i * 260, () => this.reveal(i, lbl));
     });
+    soundToggle(this, { key: false });
     navHints(this, { next: () => this.proceed() });
     this.time.addEvent({ delay: 300, loop: true, callback: () => this.rows.forEach((r) => r.best?.active && r.best.visible && r.best.setTint(r.best.tintTopLeft === P.yellow ? P.white : P.yellow)) });
   }

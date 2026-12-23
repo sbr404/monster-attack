@@ -12,6 +12,7 @@ import { selectFace } from '../systems/Reactions';
 import { pixelView } from '../systems/View';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { navHints } from '../systems/NavHints';
+import { soundToggle } from '../systems/SoundToggle';
 import { Popups } from '../systems/Popups';
 import { wipe } from './WipeScene';
 import { panel } from '../systems/Panel';
@@ -104,6 +105,7 @@ export class SelectScene extends Phaser.Scene {
     key(left - 8, 'A', 1, -1);
     key(left + (n - 1) * DOTS.step + 8, 'D', 0, 1);
 
+    soundToggle(this);
     navHints(this, { back: () => wipe(this, () => this.scene.start('Title')), next: () => this.go() });
 
     this.index = Math.max(0, this.list.indexOf(getCharacter(this.registry.get('character'))));

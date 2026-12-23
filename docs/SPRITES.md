@@ -346,3 +346,7 @@ Each level's backdrop has four layers, back to front, in `public/sprites/backdro
 The left and right edges must tile seamlessly. Then mark the layer in the level's `levelBackdrop(N, base, { far: true, ... })`
 in `src/config/levels.ts` (speeds, drift and heights are numbers in `src/config/backdrops.ts`). Unmarked layers draw the
 base set's placeholder (city skyline or suburb hills).
+
+## Sound button
+
+`public/ui/sound.png`, 72x36: speaker on (x 0) and muted (x 36), 36x36 each; drawn at a quarter size (smooth filtering) in the menus' top left corner (`systems/SoundToggle`).

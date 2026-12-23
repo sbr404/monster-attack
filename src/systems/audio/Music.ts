@@ -58,7 +58,11 @@ export class Music {
   }
 
   toggleMute(): boolean {
-    this.muted = !this.muted;
+    return this.setMuted(!this.muted);
+  }
+
+  setMuted(v: boolean): boolean {
+    this.muted = v;
     localStorage.setItem(STORAGE_KEY, this.muted ? '1' : '0');
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : MusicTuning.volume, this.ctx.currentTime, 0.05);
     return this.muted;

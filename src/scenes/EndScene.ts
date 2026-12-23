@@ -13,6 +13,7 @@ import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
 import { formatStat, RESULT_ROWS } from './ResultsScene';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
+import { soundToggle } from '../systems/SoundToggle';
 import { wipe } from './WipeScene';
 import { panel } from '../systems/Panel';
 
@@ -105,6 +106,7 @@ export class EndScene extends Phaser.Scene {
       this.add.bitmapText(GAME_WIDTH - 12, y, 'font', r ? formatStat('score', r.score) : '-').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.white);
     });
 
+    soundToggle(this);
     navHints(this, { next: () => this.ready && wipe(this, () => this.scene.start('Title')) });
     Sfx.of(this).play('victory', { vol: 0.9 });
     this.time.delayedCall(1200, () => (this.ready = true));

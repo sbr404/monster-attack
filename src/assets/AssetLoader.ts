@@ -140,6 +140,8 @@ export const Assets = {
     scene.load.spritesheet('buttons', 'ui/buttons.png', { frameWidth: 168, frameHeight: 44 });
     // Back / Proceed icons for the menu screens' corners (`systems/NavHints`)
     scene.load.image('nav', 'ui/nav.png');
+    // the menu screens' sound on / off button (`systems/SoundToggle`)
+    scene.load.image('sound', 'ui/sound.png');
     // UI panel frames (`systems/Panel`)
     scene.load.image('panels', 'ui/panels.png');
     for (const s of SHEETS) {
