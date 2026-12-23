@@ -72,14 +72,6 @@ export class TitleScene extends Phaser.Scene {
     // the giant, standing on the street on the left
     this.index = Math.max(0, PLAYABLE.indexOf(getCharacter(this.registry.get('character'))));
     this.hero = this.add.sprite(HERO_X, HERO_FEET, 'monster');
-    this.time.addEvent({
-      delay: 2400,
-      loop: true,
-      callback: () => {
-        const a = getCharacter(this.registry.get('character')).anim;
-        this.hero.play(`${a}_punch`).once('animationcomplete', () => this.hero.play(`${a}_idle`));
-      },
-    });
 
     this.showCharacter();
 
