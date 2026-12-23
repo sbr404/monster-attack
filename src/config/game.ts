@@ -755,6 +755,8 @@ export const HeavyTuning = {
 export const MusicTuning = {
   /** Master music volume (sound effects play at 0.55). */
   volume: 0.32,
+  /** Songs are rendered at this rate (Hz; lower renders faster, the browser resamples on playback). */
+  sampleRate: 32000,
   /** Jingles' volume (before the master). */
   jingle: 1,
   /** The loop under a jingle that plays over it. */
@@ -763,9 +765,9 @@ export const MusicTuning = {
   fade: 0.6,
   /** A layer fading in or out as the action changes (s). */
   layerFade: 1.5,
-  /** Held down: during cutscenes, during mini-games. */
+  /** Held down: during cutscenes; a mini-game's own track. */
   duckCut: 0.45,
-  duckMini: 0.3,
+  duckMini: 0.85,
   /** A moment's duck under a building collapse or a super: down to, back over (s). */
   dip: 0.45,
   dipTime: 0.8,

@@ -1,4 +1,5 @@
 import { Music } from '../systems/audio/Music';
+import type { SongId } from '../content/music';
 import type * as Phaser from 'phaser';
 import type { Monster } from '../entities/Monster';
 import type { Sfx } from '../systems/audio/Sfx';
@@ -63,6 +64,9 @@ export abstract class MiniGame {
   done = false;
   /** While running, people and cars within this many px of `focus.x` are swept aside (0 = off). */
   clearRadius = 0;
+  /** Its music (`src/content/music/`) and how much of it: 0 drops the drums (rhythm games keep their own beat clear). */
+  readonly music: SongId = 'minigame';
+  readonly musicLevel: number = 1;
   protected h!: MiniGameHost;
   /** Seconds since start. */
   protected time = 0;

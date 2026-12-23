@@ -186,7 +186,7 @@ export class Music {
   private buffers(id: SongId): Promise<AudioBuffer[]> {
     let p = this.cache.get(id);
     if (!p) {
-      p = this.ctx ? renderSong(SONGS[id], this.ctx.sampleRate) : Promise.resolve([]);
+      p = this.ctx ? renderSong(SONGS[id], MusicTuning.sampleRate) : Promise.resolve([]);
       this.cache.set(id, p);
     }
     return p;

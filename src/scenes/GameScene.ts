@@ -520,9 +520,17 @@ export class GameScene extends Phaser.Scene {
     const music = Music.of(this);
     const at = MusicTuning.layerAt;
     const wanted = this.registry.get('wanted') ?? 0;
+    // a mini-game plays its own track (the rampage picks up again after it)
+    const mini = this.runner.active;
+    if (mini) {
+      music.play(mini.music);
+      music.setLevel(mini.musicLevel);
+      music.setDuck(MusicTuning.duckMini);
+      return;
+    }
+    music.play(levelMusic(this.level));
     music.setLevel(gone >= at.wrecked[1] || wanted >= at.wanted[1] ? 2 : gone >= at.wrecked[0] || wanted >= at.wanted[0] ? 1 : 0);
-    const cine = this.registry.get('cinematic');
-    music.setDuck(cine === 'cut' ? MusicTuning.duckCut : cine ? MusicTuning.duckMini : 1);
+    music.setDuck(this.registry.get('cinematic') === 'cut' ? MusicTuning.duckCut : 1);
   }
 
   private cityDestroyed() {

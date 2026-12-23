@@ -46,7 +46,7 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     Music.of(this).play('theme');
-    Music.of(this).prepare('rampage1');
+    Music.of(this).prepare('lobby', 'rampage1', 'minigame');
     soundToggle(this);
     pixelView(this);
     this.popup = null;

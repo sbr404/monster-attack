@@ -28,6 +28,7 @@ const FRONT = Depth.held + 1;
  * escape; two misses and it's over. Clear the rush and the final stomp caves the line in.
  */
 export class SubwayRush extends MiniGame {
+  override readonly musicLevel = 0;
   readonly title = 'RUSH HOUR!';
   readonly focus: CamFocus;
   private phase: Phase = 'intro';

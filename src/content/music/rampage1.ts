@@ -1,5 +1,5 @@
 import type { Song } from './index';
-import { from, tr } from './notation';
+import { alarmLine, busyHats, from, tr } from './notation';
 
 /**
  * Level 1's rampage (Sleepy Pines): a bouncy groove with a gritty blues-rock lead. A major, 150 BPM, 16 bars
@@ -38,13 +38,10 @@ const chops = ROOTS.map((r) => {
   return `. . ${c} . . . ${c} . . . ${c} . . . ${c} .`;
 });
 
-// the alarm: root and fifth, two octaves up, each swelling like a siren
-const alarm = ROOTS.map((r) => `${tr(r, 36)} - - - - - - - ${tr(r, 43)} - - - - - - -`);
 
 const BEAT = 'k . h . s . h . k . k h s . h .';
 const FILL = 'k . h . s . h . s . s s t t s s';
 const drums = [BEAT, BEAT, BEAT, BEAT, BEAT, BEAT, BEAT, FILL, BEAT, BEAT, BEAT, BEAT, BEAT, BEAT, BEAT, FILL];
-const busy = Array.from({ length: 16 }, (_, i) => (i % 4 === 0 ? 'xk h h h h h h h k h k h h h h h' : 'h h h h h h h h h h h h h h h h'));
 
 export const rampage1: Song = {
   bpm: 150,
@@ -53,7 +50,7 @@ export const rampage1: Song = {
     { inst: 'bass', bars: bass, vol: 0.9 },
     { inst: 'grit', bars: lead, layer: 1 },
     { inst: 'chop', bars: chops, layer: 1, vol: 0.8 },
-    { inst: 'drums', bars: busy, layer: 2, vol: 0.8 },
-    { inst: 'alarm', bars: alarm, layer: 2, vol: 0.7 },
+    { inst: 'drums', bars: busyHats(), layer: 2, vol: 0.8 },
+    { inst: 'alarm', bars: alarmLine(ROOTS), layer: 2, vol: 0.7 },
   ],
 };

@@ -1,6 +1,12 @@
 import type { InstKey } from '../../systems/audio/instruments';
 import { boot, clear, gameover, lose, win } from './jingles';
+import { lobby } from './lobby';
+import { minigame } from './minigame';
 import { rampage1 } from './rampage1';
+import { rampage2 } from './rampage2';
+import { rampage3 } from './rampage3';
+import { rampage4 } from './rampage4';
+import { snack } from './snack';
 import { theme } from './theme';
 
 /**
@@ -26,9 +32,9 @@ export interface Song {
   loop?: boolean;
 }
 
-export const SONGS = { theme, rampage1, boot, clear, gameover, win, lose } satisfies Record<string, Song>;
+export const SONGS = { theme, lobby, rampage1, rampage2, rampage3, rampage4, minigame, snack, boot, clear, gameover, win, lose } satisfies Record<string, Song>;
 export type SongId = keyof typeof SONGS;
 
-/** Each level's rampage track (levels without one yet borrow level 1's). */
-export const LEVEL_MUSIC: Partial<Record<number, SongId>> = { 1: 'rampage1' };
+/** Each level's rampage track (the test street plays level 1's). */
+export const LEVEL_MUSIC: Partial<Record<number, SongId>> = { 1: 'rampage1', 2: 'rampage2', 3: 'rampage3', 4: 'rampage4' };
 export const levelMusic = (level: number): SongId => LEVEL_MUSIC[level] ?? 'rampage1';

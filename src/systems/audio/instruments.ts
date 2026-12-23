@@ -107,6 +107,7 @@ export const INSTRUMENTS = {
       sub.gain.value = 0.6;
       osc(c, 'square', f / 2, t, end).connect(sub).connect(g);
       g.connect(sharedFilter(c, _k, out, 'lowpass', 900, 3));
+      if (dur < 0.12) return; // (fast runs: no click, much cheaper to render)
       const click = c.createGain();
       const cend = env(click.gain, t, 0.01, 0.18, 0.002, 0.05, 0, 0.01);
       osc(c, 'sawtooth', f * 2, t, cend).connect(click).connect(sharedFilter(c, _k, out, 'lowpass', 2600));
@@ -182,6 +183,38 @@ export const INSTRUMENTS = {
       const g2 = c.createGain();
       g2.gain.value = 0.4;
       osc(c, 'square', f * 2, t, end).connect(g2).connect(g);
+      g.connect(out);
+    },
+  },
+  /** A cheesy, menacing combo organ: square and saw drawbars, a fast tremolo, a little grit (level 2's hospital). */
+  organ: {
+    setup(c, kit, out) {
+      const sh = c.createWaveShaper();
+      sh.curve = kit.drive;
+      const trem = c.createGain();
+      trem.gain.value = 0.75;
+      const lfo = c.createOscillator();
+      lfo.frequency.value = 6.5;
+      const depth = c.createGain();
+      depth.gain.value = 0.25;
+      lfo.connect(depth).connect(trem.gain);
+      lfo.start();
+      const lp = filter(c, 'lowpass', 3400);
+      const post = c.createGain();
+      post.gain.value = 0.5;
+      sh.connect(trem).connect(lp).connect(post).connect(out);
+      return sh;
+    },
+    note(c, _k, out, f, t, dur) {
+      const g = c.createGain();
+      const end = env(g.gain, t, dur * 0.95, 0.6, 0.004, 0.05, 0.9, 0.04);
+      osc(c, 'square', f, t, end).connect(g);
+      const g2 = c.createGain();
+      g2.gain.value = 0.5;
+      osc(c, 'sawtooth', f * 2, t, end).connect(g2).connect(g);
+      const g3 = c.createGain();
+      g3.gain.value = 0.35;
+      osc(c, 'sine', f / 2, t, end).connect(g3).connect(g);
       g.connect(out);
     },
   },
@@ -298,6 +331,15 @@ export const INSTRUMENTS = {
           g.gain.setValueAtTime(0.22, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
           g.connect(sharedFilter(c, kit, out, 'highpass', 4200));
+          return;
+        }
+        case 'm': {
+          // a metallic clank (level 3's factory): two inharmonic squares, ringing briefly
+          const bp = sharedFilter(c, kit, out, 'bandpass', 1500, 2);
+          for (const f of [523, 827]) osc(c, 'square', f, t, t + 0.16).connect(g);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          g.connect(bp);
           return;
         }
         case 't': {

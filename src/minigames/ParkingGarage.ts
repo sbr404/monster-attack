@@ -52,6 +52,7 @@ const randIn = ([a, b]: [number, number]) => a + Math.random() * (b - a);
  * (as many decks down as were flattened).
  */
 export class ParkingGarage extends MiniGame {
+  override readonly musicLevel = 0;
   readonly title = 'NO PARKING!';
   readonly focus: CamFocus;
   private phase: Phase = 'intro';

@@ -8,6 +8,7 @@ import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
+import { levelMusic } from '../content/music';
 import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
 import { navHints } from '../systems/NavHints';
@@ -62,7 +63,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(data?: { from?: number }) {
-    Music.of(this).play('theme');
+    Music.of(this).play('lobby');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.nodes = [];
@@ -170,6 +171,8 @@ export class MapScene extends Phaser.Scene {
 
   private select(id: number, moveMarker = true) {
     this.sel = id;
+    // render the picked level's track while she walks there
+    Music.of(this).prepare(levelMusic(id));
     const lv = LEVELS[id - 1];
     if (moveMarker) this.marker.setPosition(lv.map.x, lv.map.y - 6);
     const r = Progress.data.last[id];

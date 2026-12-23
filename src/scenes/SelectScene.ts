@@ -62,7 +62,7 @@ export class SelectScene extends Phaser.Scene {
   }
 
   create() {
-    Music.of(this).play('theme');
+    Music.of(this).play('lobby');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.giant = this.leaving = null;

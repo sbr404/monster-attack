@@ -60,6 +60,7 @@ interface Body {
  * against the wall polygon (`STOMACH.wall`), no physics engine.
  */
 export class StadiumSnack extends MiniGame {
+  override readonly music = 'snack';
   readonly title = 'STADIUM SNACK!';
   readonly focus: CamFocus;
   private vx: number;

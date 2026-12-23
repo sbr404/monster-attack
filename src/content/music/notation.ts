@@ -1,7 +1,8 @@
 /**
  * Helpers for writing songs. A part is a list of bars; each bar is a string of tokens, one per 16th note:
  *   a note `E3`, `F#4`, `Bb2` (a chord: `E3+B3`), `-` holds the note before, `.` is silence;
- *   the drum kit takes letters instead (`k` kick, `s` snare, `h` hat, `o` open hat, `c` clap, `x` crash, `t` tom; `kh` = both).
+ *   the drum kit takes letters instead (`k` kick, `s` snare, `h` hat, `o` open hat, `c` clap, `x` crash, `t` tom, `m` metal clank;
+ *   `kh` = both).
  */
 
 const NOTE: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -39,3 +40,10 @@ export const rep = (n: number, ...bars: string[]) => Array.from({ length: n }, (
 
 /** A power chord (root + fifth). */
 export const power = (root: string) => `${root}+${tr(root, 7)}`;
+
+/** 16 bars of busy 16th hats with a crash and kick every 4 bars (the rampage tracks' top layer). */
+export const busyHats = (bars = 16) =>
+  Array.from({ length: bars }, (_, i) => (i % 4 === 0 ? 'xk h h h h h h h k h k h h h h h' : 'h h h h h h h h h h h h h h h h'));
+
+/** The siren-like alarm line: each bar's root and fifth, two octaves up from the bass root. */
+export const alarmLine = (roots: string[]) => roots.map((r) => `${tr(r, 36)} - - - - - - - ${tr(r, 43)} - - - - - - -`);
