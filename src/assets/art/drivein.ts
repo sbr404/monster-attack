@@ -29,11 +29,9 @@ function sign(pen: Pen) {
   // a pine on the left, the title
   pen.rect(13, 38, 2, 6, P.brickDark);
   for (let k = 0; k < 4; k++) pen.rect(14 - (k + 1) * 2, 18 + k * 5, (k + 1) * 4 + 2, 5, k % 2 ? P.monster : P.monsterDark);
-  // the title, in doubled-up pixels
-  const big = (x: number, y: number, s: string, c: number) => {
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) drawText(pen, x + dx, y + dy, s, c);
-  };
-  big(30, 18, 'PINES', P.yellow);
+  // the title, with an orange drop shadow
+  drawText(pen, 30, 21, 'PINES', P.orange);
+  drawText(pen, 30, 20, 'PINES', P.yellow);
   drawText(pen, 26, 34, 'DRIVE-IN', P.white);
   pen.hline(26, 41, 32, P.pink);
   // a red arrow pointing on down the street

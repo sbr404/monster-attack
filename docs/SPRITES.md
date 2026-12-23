@@ -157,11 +157,17 @@ of wrecks, level 1), `police` (sawhorses and two empty cruisers, level 2), `army
 sandbags, wire; levels 3-4). It bursts apart when she breaks through (no broken frame needed yet). See
 `docs/sprite-guides/blocker.png`.
 
-### `drivein.png` (not yet: the code painter draws it): 96x128 cells, 3 columns
+### Ground: `ground/street.png`, `ground/grass.png`, `ground/gravel.png`: 32x20 tiles
+The ground band under the street line, tiled along the level (and repeated downward behind the news ticker; only the
+top ~10 px usually show). `street` runs the whole level (rows 0-3 sidewalk, 4 curb, 5-19 road); `grass` and `gravel`
+are laid over it where `LevelDef.ground` says (level 1: grass by the drive-in's sign, gravel in its lot). Exported
+from `drawStreet` / `drawGrass` / `drawGravel` in `art/environment.ts` (now the fallback). Tile seamlessly left/right.
+
+### `props/drivein.png`: 96x128 cells, 3 columns
 Level 1's drive-in (`systems/DriveIn`), standing on the bottom edge: `sign` (the big roadside "PINES DRIVE-IN" sign with
 its marquee, the first blocker; it topples over), `screen` (the BACK of the big screen: planks, braces, stilts),
-`screenTorn` (the same with a giant-sized hole down to the street, transparent). Add `url: 'sprites/props/drivein.png'`
-to its sheet in `manifest.ts` once the PNG is in.
+`screenTorn` (the same with a giant-sized hole down to the street, transparent). Exported from
+`art/drivein.ts` (now the fallback).
 
 ### `centerpiece.png`: 48x64 cells, 3 columns (one row per centerpiece)
 Each level's centerpiece, whole then toppled: `statue_0 statue_1 statueLoose` (Bobby Slugger on the town square; `statueLoose`

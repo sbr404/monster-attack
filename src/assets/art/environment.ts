@@ -105,6 +105,45 @@ export function drawStreet(pen: Pen) {
   for (let i = 0; i < 14; i++) pen.px(Math.floor(r() * 32), 6 + Math.floor(r() * 14), i % 2 ? P.night : P.steel);
 }
 
+/** Ground other than the street (`LevelDef.ground`), 32x20 tiles like it: */
+export const GROUND_KINDS = ['grass', 'gravel'] as const;
+export type GroundKind = (typeof GROUND_KINDS)[number];
+
+/** A lawn / verge: blades along the top, turf, darker soil under it. */
+export function drawGrass(pen: Pen) {
+  const r = seeded(31);
+  pen.rect(0, 0, 32, 20, P.monster);
+  pen.rect(0, 11, 32, 9, P.monsterDark);
+  for (let x = 0; x < 32; x++) {
+    // a ragged top edge of blades
+    const h = 1 + Math.floor(r() * 3);
+    pen.vline(x, 0, h, r() < 0.5 ? P.monsterLight : P.monster);
+  }
+  pen.hline(0, 3, 32, P.monster);
+  for (let i = 0; i < 26; i++) pen.px(Math.floor(r() * 32), 3 + Math.floor(r() * 8), i % 3 ? P.monsterLight : P.monsterDark);
+  for (let i = 0; i < 12; i++) pen.px(Math.floor(r() * 32), 11 + Math.floor(r() * 9), i % 2 ? P.brickDark : P.night);
+  // the odd flower
+  pen.px(7, 5, P.yellow).px(22, 7, P.white).px(27, 4, P.pink);
+}
+
+/** A gravel lot / dirt track: packed soil with pebbles. */
+export function drawGravel(pen: Pen) {
+  const r = seeded(57);
+  pen.rect(0, 0, 32, 20, P.sand);
+  pen.hline(0, 0, 32, P.peach);
+  pen.rect(0, 12, 32, 8, P.skinDark);
+  for (let i = 0; i < 40; i++) {
+    const x = Math.floor(r() * 32);
+    const y = 1 + Math.floor(r() * 19);
+    pen.px(x, y, pick3(r(), P.gray, P.concreteDark, P.silver));
+    if (r() < 0.3) pen.px((x + 1) % 32, y, P.concreteDark);
+  }
+  // tyre ruts
+  pen.hline(3, 7, 10, P.skinDark).hline(18, 15, 11, P.brickDark);
+}
+
+const pick3 = (v: number, a: number, b: number, c: number) => (v < 0.4 ? a : v < 0.75 ? b : c);
+
 /**
  * Damage left on the street (48x20 cells, drawn over the street tile from its top: rows 0-3 the sidewalk, 4 the
  * curb, 5-19 the road). Centred on x 24.

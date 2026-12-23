@@ -188,6 +188,10 @@ export class GameScene extends Phaser.Scene {
     });
     // (taller than the 20 px street: zoomed out, the camera drops and the band below it sits behind the ticker)
     this.add.tileSprite(0, GROUND_Y, World.width, 20 + CameraTuning.tickerH * 3, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
+    // grass and gravel stretches over it
+    for (const g of this.def.ground ?? []) {
+      this.add.tileSprite(g.from, GROUND_Y, g.to - g.from, 20 + CameraTuning.tickerH * 3, g.kind).setOrigin(0).setDepth(Depth.buildings - 0.9);
+    }
 
     this.physics.world.setBounds(0, -400, World.width, GROUND_Y + 400);
 

@@ -10,7 +10,7 @@ import { AMMO_FRAMES, APC_FRAMES, BUNKER_FRAMES, BUNKER_H, BUNKER_W, TANK_FRAMES
 import { POLICE_FRAMES, RIOT_FRAMES, WANTED_FRAMES, drawPoliceCar, drawRiotVan, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
-import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawClouds, drawSkyline, drawHills, drawStreet, drawStreetDamage } from './art/environment';
+import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawClouds, drawSkyline, drawHills, drawStreet, drawStreetDamage, drawGrass, drawGravel } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
@@ -173,7 +173,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'stomach', url: 'sprites/stomach/stomach.png', frameWidth: STOMACH.size, frameHeight: STOMACH.size, frames: ['main'], draw: (pen) => drawStomach(pen) },
   { key: 'blocker', url: 'sprites/props/blocker.png', frameWidth: BLOCKER_W, frameHeight: BLOCKER_H, frames: [...BLOCKER_FRAMES], draw: (pen, f) => drawBlocker(pen, f) },
-  { key: 'drivein', frameWidth: DRIVEIN_W, frameHeight: DRIVEIN_H, frames: [...DRIVEIN_FRAMES], draw: (pen, f) => drawDriveIn(pen, f) },
+  { key: 'drivein', url: 'sprites/props/drivein.png', frameWidth: DRIVEIN_W, frameHeight: DRIVEIN_H, frames: [...DRIVEIN_FRAMES], draw: (pen, f) => drawDriveIn(pen, f) },
   { key: 'apc', url: 'sprites/vehicles/apc.png', facesLeft: true, frameWidth: 48, frameHeight: 24, frames: [...APC_FRAMES], draw: (pen, f) => drawApc(pen, f) },
   { key: 'stands', url: 'sprites/stomach/stands.png', frameWidth: STANDS.w, frameHeight: STANDS.h, frames: [...STANDS_FRAMES], draw: (pen, f) => drawStands(pen, f) },
   { key: 'aptRoom', url: 'sprites/apartment/room.png', frameWidth: ROOM.w, frameHeight: ROOM.h, frames: ['main'], draw: (pen) => drawRoomFrame(pen) },
@@ -236,7 +236,9 @@ export const SHEETS: SheetAsset[] = [
   // the suburb's backdrop: rolling hills, then a ridge of pines
   { key: 'hillsFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, false) },
   { key: 'hillsNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawHills(pen, true) },
-  { key: 'street', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawStreet(pen) },
+  { key: 'street', url: 'sprites/ground/street.png', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawStreet(pen) },
+  { key: 'grass', url: 'sprites/ground/grass.png', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawGrass(pen) },
+  { key: 'gravel', url: 'sprites/ground/gravel.png', frameWidth: 32, frameHeight: 20, frames: ['main'], draw: (pen) => drawGravel(pen) },
   // comic scream bursts
   { key: 'burst', url: 'sprites/effects/scream.png', frameWidth: BURST_W, frameHeight: BURST_H, frames: [...BURST_FRAMES], draw: (pen, f, i) => drawBurst(pen, f, i) },
   // tutorial keycaps (the HUD writes the letter on top)

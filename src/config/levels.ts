@@ -1,6 +1,7 @@
 import type { CenterpieceKind } from '../assets/art/centerpiece';
 import type { ClutterKind } from '../assets/art/clutter';
 import type { BlockerKind } from '../assets/art/blocker';
+import type { GroundKind } from '../assets/art/environment';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
 import type { ActKind } from '../systems/GameEvents';
 import { levelBackdrop, type BackdropDef } from './backdrops';
@@ -126,6 +127,8 @@ export interface LevelDef {
    * edge), the back of the screen at `screen` (she walks through it), then the lot with `cars` parked cars, walled in by
    * `blocker` at its far end. The level's won when the lot's cars are wrecked. */
   drivein?: { sign: number; screen: number; cars: number };
+  /** Stretches of ground other than the street (`grass` / `gravel` tiles laid over it), x from..to. */
+  ground?: { kind: GroundKind; from: number; to: number }[];
   /** Past the blocker: the level's set piece; walking up to this x ends the level (placeholder; a `finale` level ends
    * with its centerpiece instead). */
   setPiece?: number;
@@ -587,6 +590,11 @@ export const LEVELS: LevelDef[] = [
     blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
     width: 4640,
     drivein: { sign: 3370, screen: 3540, cars: 22 },
+    // a grass verge from the sign to the screen, then the drive-in's gravel lot
+    ground: [
+      { kind: 'grass', from: 3290, to: 3540 },
+      { kind: 'gravel', from: 3540, to: 4640 },
+    ],
     blocker: { kind: 'cars', x: 4480 },
     seed: 'sleepy-pines',
     backdrop: levelBackdrop(1, 'suburb'),
