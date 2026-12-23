@@ -73,7 +73,7 @@ src/
 - Playable giants live in `src/config/characters.ts` (`CharacterDef`): frame size, feet
   line, body, hand points (plus `handFrames`: the fist per sheet frame, which held things follow), reach boxes, anim prefix, tuning. `Monster` reads everything
   from the def; never hard-code a character's pixel offsets in `Monster.ts`. Her `stats` (power, speed, jump,
-  toughness, appetite: 1-5 stars) build her `tuning` (`statsTuning`, values per star in `StatTuning`, `config/game.ts`):
+  toughness, appetite (all upside: slower hunger, more HP per bite): 1-5 stars) build her `tuning` (`statsTuning`, values per star in `StatTuning`, `config/game.ts`):
   balance the giants there, not in `tuning`. Her `bio` comes from `src/content/bios.txt` (user-editable). `hidden` keeps a giant off the title
   screen (`PLAYABLE` is the list on offer; `getCharacter` falls back to its first). The chosen
   id is in registry `'character'`. Character dialogue goes through `Monster.say(kind)` (anchored at `CharacterDef.speech`, else `hands.mouth`) →

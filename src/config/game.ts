@@ -215,7 +215,8 @@ export const StatTuning = {
   walkSpeed: { at3: 74.4, per: 9.6 },
   jumpVelocity: { at3: -255, per: -12 },
   maxHp: { at3: 100, per: 20 },
-  hungerPerSecond: { at3: 1.2, per: 0.2 },
+  /** Appetite is all upside: more stars, a slower hunger drain and more HP per bite. */
+  hungerPerSecond: { at3: 1.2, per: -0.15 },
   eatHeal: { at3: 27, per: 4.5 },
 };
 
