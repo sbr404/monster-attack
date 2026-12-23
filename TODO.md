@@ -63,9 +63,7 @@ Done: idle (12), walk (12; also the sprint), stomp (8), jump (8: jump / fall / l
 pickup (8; also the crouch), super (16: BELLY FLOP!, `FlopTuning`), flag, face, reaction faces (laugh, grin, smile).
 Placeholders: low hit (a knee strike from the stomp's knee-up frames), hurt (death f1), climb (walk frames).
 - [ ] the rest (a real kick, hold, hurt, victory); fist; hand points (`hands`, `handFrames`) for the new art
-- [ ] playtest the belly flop (timing in `superAttack.seq`, wave speed, flash)
 - [x] so heavy her walk breaks the street (`CharacterDef.heavy`, `HeavyTuning`: prints and cracks, squish and knock-down, cars hop, props fall, windows rattle out)
-- [ ] heavy footfalls: playtest and tune `HeavyTuning`
 
 #### Monika (hidden, from Austria; 96x152, feet at y=147, body centre x=44; the tallest at 144 px)
 Done: idle (8), walk (12), pickup (12), eat (11; also her squeeze and drink), jump (8, placeholder: jump / fall / land), kick (8, placeholder: the low punch), punch (8, placeholder; also her throw), stomp (kick frames), hold (idle frames; hand points per frame), face (smile), reaction faces (grin + face = gloat / happy; pained.png unused; shout + scream = angry), mouth strip, flag. Placeholder stats, bio and lines (`monika` sections).
@@ -145,8 +143,6 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] **Name**: Forty-Foot Fury (title screen, page title, docs; the repo / site stay `monster-attack`)
 - [ ] **Campaign intro and outro**: a short story at the start of the campaign and after the last level (maybe a few
   still shots / panels with captions, before the map and before the end screen)
-- [ ] **Stadium Snack: fine-tune** now that it is level 4's finale (pace, goal / escape counts, the clock, reflux,
-  how many fans it starts after, how it feels coming out of the stampede)
 - [ ] **Stadium Snack grab hand skin tones** for Ruòqiáng and Fernanda (`hands/grab.png`, `GRAB_HAND`: now only light / dark)
 - [ ] **Exchange the placeholder props** introduced lately (exported from the code painters, paint over them): the hospital (`props/hospital.png`), the lab sheet with the isotope flask (`props/lab.png`), Stadium Snack's stands (`stomach/stands.png`)
 - [x] **Monika's super attack**: ALPINE TWISTER! (`spin.png`; a twister drifting forward, buildings blown apart and flung)
@@ -180,7 +176,6 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [x] a "NEW:" mini-game card goes away when its building is wrecked before she plays it
 - [x] level 1 tutorial: hand-placed street (`LevelDef.layout`), popups with keycaps (`LevelDef.tutorial`, `content/tutorial.txt`)
 - [x] level 1 re-laid out around 8 popups (walk, stomp, grab, sprint, cars, jump + slam, punch + eat, goal); empty start (`quietUntil`), traffic from the shops (`trafficFrom`, driving left)
-- [ ] tutorial: playtest the trigger positions and texts
 - [x] mini-game explainer cards (`<id>How` in tutorial.txt) after the NEW: popups
 - [x] jump animations for Maxine and Jasiri; Jasiri's stomp
 - [x] sprint build-up (hold SHIFT 2.5 s) and street damage (craters, cracks, footprints)
@@ -199,7 +194,6 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] level 1's set piece (placeholder: `LevelDef.setPiece` is just a spot that ends the level)
 - [x] blocker art (`props/blocker.png`)
 - [ ] blocker: maybe damage stages
-- [ ] stadium stampede: tune `StadiumTuning` (1,000 fans, each counted as 10)
 - [ ] **Stadium Snack** mini-game (the level 4 finale): she stomps the stadium, the fans flood out, she stomps a few, then
   kneels / crouches and it starts. Split screen: left, her face (mouth strip) over the crowd, the player's fist stuffing
   handfuls of tinies into her mouth like popcorn; right, a side view of her stomach (middle of the road: not anatomical,
@@ -249,28 +243,22 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] balance the giants' stars
 - [x] El Train finger squisher (level 4 + test level): two side-cut cars (A / D push the finger in and out, the car tilts with it), finale
   shaking the last car over her mouth (WASD), the win squeezes the train
-- [ ] El Train: playtest and tune (`ElTrainTuning`)
 - [x] opposing forces, step 1: police (`systems/PoliceSystem`): wanted stars, black-and-white cruisers, officers who shoot
   and lose their nerve after too many kills near them (`PoliceTuning`)
 - [x] dev HUD (period key): giant, attacks, building, police; level, street, performance, cheats
 - [x] police in waves: wanted 1-4 at 10 / 33 / 66 / 75% destroyed, 2 / 8 / 12 / endless cruisers, quiet between waves
 - [x] police art repainted (`vehicles/police.png` cruiser, `ui/wanted.png` stars, officer row `civ5`)
-- [ ] police: playtest and tune `PoliceTuning`
 - [x] SWAT (levels 3-4 and the test street): riot vans on top of the police waves (1 / 2 / endless from wanted 2), roof
   turret, armoured (stomps to flatten by power: 1 at 5 stars, 2 at 3-4, 3 at 1-2; eating shakes the driver and gunner out
   into her mouth, then it throws harder than a car); black SWAT officers with helmets and rifles, not squished by walking,
   flank her on both sides, fire bursts, braver (`SwatTuning`)
 - [x] SWAT art repainted (`vehicles/riot.png` van, SWAT officer row `civ6`)
-- [ ] SWAT: playtest and tune `SwatTuning`
 - [x] SWAT van: left-facing frames (6 more cells appended to `riot.png`, same order), so "SWAT" isn't mirrored when it drives left
 - [x] army pass 1: defense lines (`LevelDef.armyLines`: test street one, level 4 three) of gabion walls (block her until
   broken: low punch or stomp), sandbags, riflemen and rocket troops (`civ7`) and tanks lobbing shells (`systems/ArmySystem`,
   `systems/Projectiles`; misses blow up the street, buildings and tinies). Tanks: stomps by power, heavy to carry and throw,
   E shakes the crew out; a tank going up explodes. Clearing a line: LINE BROKEN! (`ArmyTuning`)
 - [x] army pass 2: APC waves with auto-cannons that unload soldiers (wanted 3), tanks rolling in at ALL OUT
-- [ ] army: tune level 4 in play (lines, waves, damage); (tank and APC sprites done)
-- [ ] army waves: playtest (APCs from wanted 3: squad, cannon, stomps / shake; tanks at ALL OUT); levels 1-4, El Train, Monika and her super are tested
-- [ ] army: playtest and tune `ArmyTuning`; (art done: tank, APC, bunker, ammo, soldiers)
 - [x] defense lines use the user's bunker (`props/bunker.png`, whole / damaged)
 - [ ] progression: a level's big set piece (chemical plant, stadium, …) at the far right end is locked until the
   city-destroyed threshold is cleared. Before that, reaching the far right: she says "I'M NOT DONE YET!" (or similar, a
@@ -282,6 +270,7 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] cutscenes: check them all in play (every level's intro / outro, every giant; skipping with Enter)
 - [ ] cutscenes: write and stage the intro / outro scripts for every level (`content/cutscenes.ts`); level 1's intro is in
   (walk-in, pose, lines `[id.intro1a-d]` for Maxine, Jasiri, Fernanda, Ruòqiáng; Monika and Kabira say nothing yet)
+- [ ] **final QA pass** once features and mechanics are done (playtest and tune everything: tutorial, police, SWAT, army, El Train, Stadium Snack, belly flop, footfalls)
 - [ ] once we hit MVP: go over the code and refactor
 - [ ] new quirks / gags (from the brainstorm; assign to giants):
   - [x] bubble gum (Fernanda, `bubble.png`): she chews a tiny, blows a bubble, it bursts into gore
