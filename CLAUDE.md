@@ -26,7 +26,7 @@ never reference existing monsters, games or franchises.
 ## Commands
 ```bash
 npm install
-npm run dev        # http://localhost:5173  (?play=N plays level N, ?map / ?end open those screens, ?art shows every sheet; V on the title screen: the test street)
+npm run dev        # http://localhost:5173  (?play=N plays level N, ?map / ?end open those screens, ?art shows every sheet, ?styles every text style and UI piece; V on the title screen: the test street)
 npm run build      # tsc --noEmit + vite build → dist/
 npm run typecheck
 npm run preview
