@@ -239,13 +239,13 @@ export class ParkingGarage extends MiniGame {
 
   private drawClock() {
     const s = Math.max(0, Math.ceil(this.timeLeft));
-    this.showClock(`${s}`, s <= 5);
+    this.showClock(this.sandbox ? null : `${s}`, s <= 5);
   }
 
   /** The beat: the metronome, the pads and ring, judging presses, the clock. */
   private pound(dt: number) {
     const { input, sfx } = this.h;
-    this.timeLeft -= dt;
+    if (!this.sandbox) this.timeLeft -= dt;
     this.drawClock();
     if (this.timeLeft <= 0) return this.timeUp();
     this.lock = Math.max(0, this.lock - dt);

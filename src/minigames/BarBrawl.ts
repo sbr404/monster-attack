@@ -133,7 +133,7 @@ export class BarBrawl extends MiniGame {
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) this.spawn();
         if (this.squished >= T.goal) this.go('lastcall');
-        else if (this.escaped >= T.maxEscapes) this.go('finale');
+        else if (!this.sandbox && this.escaped >= T.maxEscapes) this.go('finale');
         break;
       case 'lastcall': {
         if (this.phaseTime === dt) {

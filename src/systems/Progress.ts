@@ -33,6 +33,7 @@ interface SaveData {
 
 const KEY = 'monster-attack.save';
 const CHAR_KEY = 'monster-attack.character';
+const SANDBOX_KEY = 'monster-attack.sandbox';
 
 function fresh(): SaveData {
   return { v: 1, unlocked: 1, last: {}, best: {} };
@@ -54,6 +55,23 @@ export const Progress = {
   set character(id: string | null) {
     try {
       if (id) localStorage.setItem(CHAR_KEY, id);
+    } catch {
+      // no storage: it just isn't remembered
+    }
+  },
+
+  /** The map's sandbox toggle (only offered on won levels). */
+  get sandbox(): boolean {
+    try {
+      return localStorage.getItem(SANDBOX_KEY) === '1';
+    } catch {
+      return false;
+    }
+  },
+
+  set sandbox(on: boolean) {
+    try {
+      localStorage.setItem(SANDBOX_KEY, on ? '1' : '0');
     } catch {
       // no storage: it just isn't remembered
     }

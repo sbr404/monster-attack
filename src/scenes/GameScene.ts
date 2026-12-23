@@ -92,6 +92,8 @@ export class GameScene extends Phaser.Scene {
   private layers: { sprite: Phaser.GameObjects.TileSprite; def: BackdropLayer; h: number }[] = [];
   private gameOver = false;
   private won = false;
+  /** Sandbox run (no dying, nothing saved). */
+  private sandbox = false;
   private level = 1;
   private def!: LevelDef;
   private stats!: LevelStats;
@@ -132,7 +134,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  create(data?: { level?: number }) {
+  create(data?: { level?: number; sandbox?: boolean }) {
     this.gameOver = false;
     this.frozen = false;
     this.won = false;
@@ -162,6 +164,9 @@ export class GameScene extends Phaser.Scene {
     World.end = this.def.drivein ? this.def.drivein.sign : (this.def.blocker?.x ?? World.width);
     World.spawnEnd = this.def.drivein ? this.def.drivein.screen : Infinity;
     this.registry.set('level', this.level);
+    // sandbox (map toggle, won levels only): no dying, no losing mini-games, results not saved
+    this.sandbox = !!data?.sandbox && !this.def.test;
+    this.registry.set('sandbox', this.sandbox);
     this.registry.set('levelName', this.def.name);
     this.registry.set('fansLeft', null);
     this.registry.set('carsLeft', null);
@@ -250,6 +255,7 @@ export class GameScene extends Phaser.Scene {
       popups,
       events,
     });
+    this.monster.sandbox = this.sandbox;
     this.camFx.snapTo(this.monster.x);
 
     // combos & the commentator
@@ -626,9 +632,9 @@ export class GameScene extends Phaser.Scene {
     // the test street keeps no score: straight back to the title
     if (this.def.test) return this.scene.start('Title');
     const result = this.stats.result(this.monster.def.id);
-    const records = Progress.complete(this.level, result);
+    const records = this.sandbox ? [] : Progress.complete(this.level, result);
     this.scene.pause();
-    this.scene.launch('Results', { level: this.level, result, records });
+    this.scene.launch('Results', { level: this.level, result, records, sandbox: this.sandbox });
   }
 
   /** Lay out the street from the level's zones: a row of buildings of random size and style with gaps between. */

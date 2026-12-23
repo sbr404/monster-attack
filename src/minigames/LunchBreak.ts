@@ -271,7 +271,7 @@ export class LunchBreak extends MiniGame {
         }
         this.spawnIn -= dt;
         if (this.spawnIn <= 0) this.spawn();
-        this.timeLeft = Math.max(0, this.timeLeft - dt);
+        if (!this.sandbox) this.timeLeft = Math.max(0, this.timeLeft - dt);
         this.drawClock();
         if (this.points >= T.goal || this.timeLeft <= 0) this.go('finale');
         break;
@@ -538,7 +538,8 @@ export class LunchBreak extends MiniGame {
   /** Seconds left above the grid; red for the last five. */
   private drawClock() {
     const s = Math.ceil(this.timeLeft);
-    this.showClock(`${s}  ${Math.min(this.points, T.goal)}/${T.goal}`, s <= 5);
+    const tally = `${Math.min(this.points, T.goal)}/${T.goal}`;
+    this.showClock(this.sandbox ? tally : `${s}  ${tally}`, !this.sandbox && s <= 5);
   }
 
   // ------------------------------------------------------------------ endings

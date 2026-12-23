@@ -278,7 +278,7 @@ export class ApartmentSquish extends MiniGame {
 
   private drawClock() {
     const s = Math.max(0, Math.ceil(this.timeLeft));
-    this.showClock(`${this.squished}/${T.goal}   ${s}`, s <= 5);
+    this.showClock(this.sandbox ? `${this.squished}/${T.goal}` : `${this.squished}/${T.goal}   ${s}`, !this.sandbox && s <= 5);
   }
 
   private hunt(dt: number) {
@@ -287,7 +287,7 @@ export class ApartmentSquish extends MiniGame {
       this.showHint(null);
       this.hint = false;
     }
-    this.timeLeft -= dt;
+    if (!this.sandbox) this.timeLeft -= dt;
     this.drawClock();
     if (this.timeLeft <= 0) return this.lose("TIME'S UP!");
     this.stun = Math.max(0, this.stun - dt);
@@ -305,7 +305,14 @@ export class ApartmentSquish extends MiniGame {
       .setPosition(this.wx(Math.round(this.aimX)), this.wy(Math.round(this.aimY)))
       .setFrame(Assets.frame('apartment', this.stun > 0 ? 'reticleOuch' : over ? 'reticleHot' : 'reticle'));
     // out of people to find: it can't be won any more
-    if (this.squished < T.goal && this.tinies.length + this.squished < T.goal) this.lose('THEY GOT AWAY!');
+    if (this.squished < T.goal && this.tinies.length + this.squished < T.goal) {
+      // sandbox: more people wander in instead
+      if (this.sandbox) {
+        const t = this.spawnTiny(AIM_X[0] + Math.random() * (AIM_X[1] - AIM_X[0]));
+        t.goal = this.nearest(t.sprite.x - this.vx, null);
+      }
+      else this.lose('THEY GOT AWAY!');
+    }
   }
 
   /**
@@ -499,7 +506,7 @@ export class ApartmentSquish extends MiniGame {
     scene.cameras.main.flash(120, 238, 61, 61);
     sfx.play('zap', { x });
     popups.comment('OUCH!', x, this.wy(BASE - 40));
-    monster.hp = Math.max(1, monster.hp - T.ouch);
+    if (!this.sandbox) monster.hp = Math.max(1, monster.hp - T.ouch);
     popups.text(`-${T.ouch} HP`, x, this.wy(BASE - 24), P.bloodLight);
     if (this.face) {
       this.face.setTint(P.peach);

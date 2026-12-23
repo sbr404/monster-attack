@@ -71,6 +71,11 @@ export abstract class MiniGame {
   /** Seconds since start. */
   protected time = 0;
 
+  /** Sandbox mode (registry 'sandbox'): no clocks and no losing; it ends only when won. */
+  protected get sandbox(): boolean {
+    return this.h.scene.registry.get('sandbox') === true;
+  }
+
   begin(host: MiniGameHost) {
     this.h = host;
     this.start();

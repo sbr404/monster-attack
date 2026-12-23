@@ -62,6 +62,8 @@ export class UIScene extends Phaser.Scene {
   private spFill!: Phaser.GameObjects.Image;
   private pts!: Phaser.GameObjects.BitmapText;
   private maxHp = 100;
+  /** Sandbox run: SANDBOX instead of the HP bar. */
+  private sandbox = false;
   private debug!: Phaser.GameObjects.BitmapText;
   private comboText!: Phaser.GameObjects.BitmapText;
   private comboBar!: Phaser.GameObjects.Image;
@@ -99,9 +101,12 @@ export class UIScene extends Phaser.Scene {
     this.shownScore = 0;
     // HP and SP (super) bars, labelled, 1px apart
     const label = (y: number, t: string) => this.add.bitmapText(6, y, 'font', t).setLetterSpacing(-1).setTint(P.silver);
-    label(HP_Y, 'HP');
+    // sandbox: no HP to watch, the word SANDBOX sits in the HP bar's place
+    this.sandbox = this.registry.get('sandbox') === true;
+    if (this.sandbox) this.add.bitmapText(6, HP_Y, 'font', 'SANDBOX').setLetterSpacing(-1).setTint(P.yellow);
+    else label(HP_Y, 'HP');
     label(HP_Y + 9, 'SP');
-    this.add.image(BAR_X, HP_Y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
+    this.add.image(BAR_X, HP_Y, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0).setVisible(!this.sandbox);
     this.fill = this.add.image(BAR_X + 2, HP_Y + 2, 'ui', Assets.frame('ui', 'hpFill')).setOrigin(0);
     this.add.image(BAR_X, HP_Y + 9, 'ui', Assets.frame('ui', 'hpFrame')).setOrigin(0);
     this.spFill = this.add.image(BAR_X + 2, HP_Y + 11, 'ui', Assets.frame('ui', 'spFill')).setOrigin(0);
@@ -219,7 +224,7 @@ export class UIScene extends Phaser.Scene {
     this.fill.setFrame(Assets.frame('ui', low ? 'hpFillLow' : 'hpFill'));
     this.fill.setCrop(0, 0, Math.round(68 * ratio), 4);
     // low HP: the bar flashes
-    this.fill.setVisible(!low || Math.floor(this.time.now / 150) % 2 === 0);
+    this.fill.setVisible(!this.sandbox && (!low || Math.floor(this.time.now / 150) % 2 === 0));
 
     const target: number = this.registry.get('score') ?? 0;
     if (this.shownScore < target) this.shownScore = Math.min(target, this.shownScore + Math.max(1, Math.ceil((target - this.shownScore) * 0.15)));

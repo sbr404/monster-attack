@@ -40,6 +40,7 @@ export function formatStat(k: ResultKey, v: number): string {
 export class ResultsScene extends Phaser.Scene {
   private input2!: InputMap;
   private level = 1;
+  private sandbox = false;
   private shown = 0;
   private rows: { value: Phaser.GameObjects.BitmapText; best?: Phaser.GameObjects.BitmapText; key: ResultKey; target: number }[] = [];
   private counting = true;
@@ -48,11 +49,12 @@ export class ResultsScene extends Phaser.Scene {
     super('Results');
   }
 
-  create(data: { level: number; result: LevelResult; records: ResultKey[] }) {
+  create(data: { level: number; result: LevelResult; records: ResultKey[]; sandbox?: boolean }) {
     Music.of(this).play('theme');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.level = data.level;
+    this.sandbox = !!data.sandbox;
     this.rows = [];
     this.shown = 0;
     this.counting = true;
@@ -63,6 +65,8 @@ export class ResultsScene extends Phaser.Scene {
     const title = this.add.image(GAME_WIDTH / 2, 24, makeShout(this, 'LEVEL CLEARED!', { size: 26, depth: 3 })).setOrigin(0.5).setScale(2);
     this.time.delayedCall(60, () => title.setScale(1));
     this.add.bitmapText(GAME_WIDTH / 2, 44, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
+    // a sandbox run is only for fun: stamped, and not saved
+    if (this.sandbox) this.add.bitmapText(GAME_WIDTH / 2, 54, 'font', 'SANDBOX - NOT SAVED').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
 
     const y0 = 74;
     // wide enough for NEW BEST! past the values
@@ -127,7 +131,8 @@ export class ResultsScene extends Phaser.Scene {
     wipe(this, () => {
       this.scene.stop('UI');
       this.scene.stop('Game');
-      if (this.level >= LEVELS.length) this.scene.start('End');
+      if (this.sandbox) this.scene.start('Map', { at: this.level });
+      else if (this.level >= LEVELS.length) this.scene.start('End');
       else this.scene.start('Map', { from: this.level });
     });
   }

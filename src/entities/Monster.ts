@@ -87,6 +87,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private fidgetAt = 4;
   /** Dev cheat: no damage, no hunger. */
   god = false;
+  /** Sandbox mode: hits still knock her about, but HP never drops (no hunger either). */
+  sandbox = false;
   /** Overall size multiplier (growth). Hands, reach and body all scale with it. */
   size = 1;
   /** Growth level 1..10 (G + 1..9, G + 0 = 10: twice her size). */
@@ -236,21 +238,22 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   takeDamage(amount: number, fromX: number) {
     if (this.dead || this.hurtTime > 0 || this.god || this.mega > 0) return;
-    this.hp = Math.max(0, this.hp - amount);
+    if (!this.sandbox) this.hp = Math.max(0, this.hp - amount);
     this.hurtTime = 0.5;
     this.d.events.emitT('hurt', amount);
     this.d.cam.shake(0.3);
     this.d.hitStop.trigger(3);
     if (this.loco !== 'climb') this.body.setVelocity(Math.sign(this.x - fromX || 1) * 80, -90);
-    this.d.popups.text(`-${amount}`, this.x, this.body.y - 6, P.bloodLight);
+    if (!this.sandbox) this.d.popups.text(`-${amount}`, this.x, this.body.y - 6, P.bloodLight);
   }
 
   /** Small arms fire: chips off HP without knocking her about (no stagger, no invulnerable spell). */
   sting(amount: number, x: number, y: number) {
     // (nothing gets through while she's in a mini-game or cutscene)
     if (this.dead || this.god || this.mega > 0 || this.locked) return;
-    this.hp = Math.max(0, this.hp - amount);
     this.d.fx.sparks(x, y, 3);
+    if (this.sandbox) return;
+    this.hp = Math.max(0, this.hp - amount);
     this.d.popups.text(`-${amount}`, x, y - 6, P.bloodLight);
     this.d.events.emitT('hurt', amount);
   }
@@ -505,7 +508,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const b = this.body;
     const T = this.T;
 
-    if (this.god) this.hp = T.maxHp;
+    if (this.god || this.sandbox) this.hp = T.maxHp;
     else if (!this.locked && this.mega <= 0) this.hp -= T.hungerPerSecond * dt;
     this.updateGiga(dt);
     this.updateMega(dt);

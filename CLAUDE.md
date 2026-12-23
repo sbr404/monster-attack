@@ -62,6 +62,9 @@ src/
   `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
   under the info panel). Title → Select (`SelectScene`: one giant at a time on the street, page dots and A / D below her (switching: she walks off to the right, the next walks in from the left; footfalls thud and jolt the screen, and on arrival she says a `[id.select]` line from lines.txt), her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, `MapTuning`), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
+- Sandbox: on the map, a won level offers a SANDBOX toggle (T or click, top right, saved as `Progress.sandbox`); `Game` gets `{ sandbox }`
+  (registry `sandbox`, `Monster.sandbox`): HP never drops (hits still knock her about, no hunger), the HUD says SANDBOX in place of the HP bar,
+  mini-games (`MiniGame.sandbox`) hide their clocks and can't be lost (they end when won), results aren't saved (stamped, back to the map).
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
   pose / laugh (`CharacterDef.cutPose` / `cutLaugh`: victory, her laugh anim, else a bounce, plus a `[id.laugh]` line);

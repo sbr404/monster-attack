@@ -198,9 +198,9 @@ export class StadiumSnack extends MiniGame {
     if (this.ending < 0) {
       this.stands.update(dt, input.axisX(), input.axisY(), input.pressed('eat'));
       this.updateReflux(dt, input.pressed('jump') || input.pressed('mini'));
-      this.left -= dt;
+      if (!this.sandbox) this.left -= dt;
       if (this.digested >= T.goal) this.end(true);
-      else if (this.escaped >= T.escapeMax || this.left <= 0) this.end(false);
+      else if (!this.sandbox && (this.escaped >= T.escapeMax || this.left <= 0)) this.end(false);
     } else {
       this.ending -= dt;
       if (this.ending <= 0) this.done = true;
@@ -219,7 +219,9 @@ export class StadiumSnack extends MiniGame {
     this.place();
     this.drawAcid();
     const tally = `DIGESTED ${Math.min(this.digested, T.goal)}/${T.goal}   UNDIGESTED ${this.escaped}/${T.escapeMax}`;
-    this.showClock(this.ending < 0 ? `${tally}   ${Math.ceil(this.left)}` : tally, this.ending < 0 && (this.left < 10 || this.escaped >= T.escapeMax * 0.7));
+    const sb = this.sandbox;
+    const shown = sb ? `DIGESTED ${Math.min(this.digested, T.goal)}/${T.goal}` : tally;
+    this.showClock(this.ending < 0 && !sb ? `${tally}   ${Math.ceil(this.left)}` : shown, !sb && this.ending < 0 && (this.left < 10 || this.escaped >= T.escapeMax * 0.7));
   }
 
   private end(won: boolean) {

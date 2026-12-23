@@ -53,6 +53,9 @@ export class MapScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.BitmapText;
   private blurb!: Phaser.GameObjects.BitmapText;
   private record!: Phaser.GameObjects.BitmapText;
+  /** The sandbox toggle (top right; T or a click), shown only on a won level. */
+  private sandboxBtn!: Phaser.GameObjects.BitmapText;
+  private sandboxBack!: Phaser.GameObjects.Rectangle;
 
   constructor() {
     super('Map');
@@ -62,7 +65,7 @@ export class MapScene extends Phaser.Scene {
     if (MAP_IMAGE && !this.textures.exists('map')) this.load.image('map', MAP_IMAGE);
   }
 
-  create(data?: { from?: number }) {
+  create(data?: { from?: number; at?: number }) {
     Music.of(this).play('lobby');
     pixelView(this);
     this.input2 = new InputMap(this);
@@ -126,6 +129,10 @@ export class MapScene extends Phaser.Scene {
     this.blurb = text(GAME_WIDTH / 2, top + 12, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
     soundToggle(this);
+    this.sandboxBack = this.add.rectangle(0, 0, 1, 1, P.ink, 0.75).setOrigin(1, 0);
+    this.sandboxBtn = this.add.bitmapText(GAME_WIDTH - 6, 6, 'fontPlain', '').setOrigin(1, 0).setLetterSpacing(-1).setInteractive({ useHandCursor: true });
+    this.sandboxBtn.on('pointerdown', () => this.toggleSandbox());
+    this.input.keyboard?.on('keydown-T', () => this.toggleSandbox());
     navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play(), inset: PANEL_INSET + 3 });
 
     // arriving from a win: walk on to the next node
@@ -148,7 +155,7 @@ export class MapScene extends Phaser.Scene {
           Sfx.of(this).play('perfect', { vol: 0.6 });
         },
       });
-    } else this.select(Math.min(unlocked, LEVELS.length));
+    } else this.select(Math.min(data?.at ?? unlocked, unlocked, LEVELS.length));
 
     // the next level blinks
     this.time.addEvent({
@@ -179,13 +186,34 @@ export class MapScene extends Phaser.Scene {
     const best = Progress.data.best[id];
     this.title.setText(`${lv.id}. ${lv.name} -- ${lv.tagline}`);
     this.blurb.setText(wrap(lv.blurb, BLURB_CHARS));
+    this.drawSandbox();
     this.record.setText(r ? `BEST TIME ${formatStat('time', best?.time ?? r.time)}    HIGH SCORE ${thousands(best?.score ?? r.score)}` : 'NOT CLEARED YET').setTint(r ? P.white : P.gray);
+  }
+
+  /** Sandbox is offered once a level has been won the regular way. */
+  private get sandboxOpen(): boolean {
+    return !!Progress.data.last[this.sel];
+  }
+
+  private toggleSandbox() {
+    if (this.walking || !this.sandboxOpen) return;
+    Progress.sandbox = !Progress.sandbox;
+    Sfx.of(this).play('select', { vol: 0.6 });
+    this.drawSandbox();
+  }
+
+  private drawSandbox() {
+    const open = this.sandboxOpen;
+    const on = Progress.sandbox;
+    this.sandboxBtn.setText(`[T] SANDBOX ${on ? 'ON' : 'OFF'}`).setTint(on ? P.yellow : P.silver).setVisible(open);
+    this.sandboxBack.setPosition(GAME_WIDTH - 3, 3).setSize(this.sandboxBtn.width + 6, this.sandboxBtn.height + 6).setVisible(open);
   }
 
   private play() {
     if (this.walking) return;
     Sfx.of(this).play('select');
-    wipe(this, () => this.scene.start('Game', { level: this.sel }));
+    const sandbox = this.sandboxOpen && Progress.sandbox;
+    wipe(this, () => this.scene.start('Game', { level: this.sel, sandbox }));
   }
 
   update() {

@@ -489,7 +489,7 @@ export class ElTrain extends MiniGame {
   protected update(dt: number) {
     this.phaseTime += dt;
     if (this.phase === 'car' || this.phase === 'swap' || this.phase === 'finale') {
-      this.timeLeft -= dt;
+      if (!this.sandbox) this.timeLeft -= dt;
       this.drawClock();
       if (this.hint && this.phaseTime > T.hintTime) {
         this.showHint(null);
@@ -543,7 +543,8 @@ export class ElTrain extends MiniGame {
   private drawClock() {
     const s = Math.max(0, Math.ceil(this.timeLeft));
     const left = this.phase === 'finale' ? this.finaleTotal - this.eaten : this.riders.length;
-    this.showClock(`CAR ${this.carNo + 1}/3  LEFT ${left}   ${s}`, s <= 10);
+    const tally = `CAR ${this.carNo + 1}/3  LEFT ${left}`;
+    this.showClock(this.sandbox ? tally : `${tally}   ${s}`, !this.sandbox && s <= 10);
   }
 
   // ------------------------------------------------------------------ side cars

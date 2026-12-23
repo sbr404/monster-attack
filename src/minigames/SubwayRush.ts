@@ -46,6 +46,8 @@ export class SubwayRush extends MiniGame {
 
   protected start() {
     const { monster, scene } = this.h;
+    // sandbox: misses never run out
+    if (this.sandbox) this.track = new BeatTrack({ ...T.track, lives: Infinity });
     // straddle the stairs: the entrance sits right between her feet
     monster.x = this.entrance.x;
     monster.body.reset(monster.x, monster.y);
