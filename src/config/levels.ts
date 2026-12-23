@@ -122,6 +122,10 @@ export interface LevelDef {
   armyLines?: ArmyLine[];
   /** The street's end (`systems/LevelEnd`): a roadblock (left edge near x) she can't pass until the goal is met. */
   blocker?: { kind: BlockerKind; x: number };
+  /** Level 1's drive-in (`systems/DriveIn`): the "PINES DRIVE-IN" sign at `sign` is the street's first blocker (its left
+   * edge), the back of the screen at `screen` (she walks through it), then the lot with `cars` parked cars, walled in by
+   * `blocker` at its far end. The level's won when the lot's cars are wrecked. */
+  drivein?: { sign: number; screen: number; cars: number };
   /** Past the blocker: the level's set piece; walking up to this x ends the level (placeholder; a `finale` level ends
    * with its centerpiece instead). */
   setPiece?: number;
@@ -211,6 +215,8 @@ const SLEEPY_PINES: LevelLayout = {
     // the apartment block to punch, and a second one (mini-games, later)
     { x: 3020, cols: 9, floors: 6, style: 'apartment' },
     { x: 3200, cols: 10, floors: 7, style: 'apartment' },
+    // the drive-in's snack bar, at the back of the lot (sign at 3370, screen at 3540, `drivein`)
+    { x: 4330, cols: 12, floors: 1, style: 'shop', shopFront: true },
   ],
   props: [
     { kind: 'pine', x: 180 },
@@ -579,9 +585,9 @@ export const LEVELS: LevelDef[] = [
     name: 'SLEEPY PINES',
     tagline: 'A QUIET LITTLE NEIGHBORHOOD',
     blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
-    width: 3700,
-    blocker: { kind: 'cars', x: 3360 },
-    setPiece: 3560,
+    width: 4640,
+    drivein: { sign: 3370, screen: 3540, cars: 22 },
+    blocker: { kind: 'cars', x: 4480 },
     seed: 'sleepy-pines',
     backdrop: levelBackdrop(1, 'suburb'),
     zones: [

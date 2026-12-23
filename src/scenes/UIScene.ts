@@ -266,7 +266,9 @@ export class UIScene extends Phaser.Scene {
       st.setAlpha(this.statsA * (blink ? 0.55 : 1));
     }
     const fans = this.registry.get('fansLeft');
+    const cars = this.registry.get('carsLeft');
     if (typeof fans === 'number') this.cityText.setText(`FANS LEFT: ${fans}`);
+    else if (typeof cars === 'number') this.cityText.setText(`CARS LEFT: ${cars}`);
     else this.cityText.setText(`${this.registry.get('levelName') ?? 'CITY'}: ${Math.floor((this.registry.get('cityDestroyed') ?? 0) * 100)}% WRECKED`);
     this.counts.setText(`SMASHED ${this.registry.get('kills') ?? 0}  EATEN ${this.registry.get('eaten') ?? 0}`);
     this.debug.setText(this.showDebug ? `FPS ${Math.round(this.game.loop.actualFps)}  P ${this.registry.get('particles') ?? 0}` : '');

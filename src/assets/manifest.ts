@@ -5,6 +5,7 @@ import type { AnimAsset, SheetAsset } from './types';
 import { MONSTER_FRAMES, drawMonster } from './art/monster';
 import { ARMY, ARMY_FRAMES, ARMY_VARIANT, CIVILIAN_FRAMES, CIVILIAN_VARIANTS, COP, COP_VARIANT, SWAT, SWAT_VARIANT, drawCivilian } from './art/civilian';
 import { BLOCKER_FRAMES, BLOCKER_H, BLOCKER_W, drawBlocker } from './art/blocker';
+import { DRIVEIN_FRAMES, DRIVEIN_H, DRIVEIN_W, drawDriveIn } from './art/drivein';
 import { AMMO_FRAMES, APC_FRAMES, BUNKER_FRAMES, BUNKER_H, BUNKER_W, TANK_FRAMES, TANK_H, TANK_W, drawAmmo, drawApc, drawBunker, drawTank } from './art/army';
 import { POLICE_FRAMES, RIOT_FRAMES, WANTED_FRAMES, drawPoliceCar, drawRiotVan, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
@@ -172,6 +173,7 @@ export const SHEETS: SheetAsset[] = [
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
   { key: 'stomach', url: 'sprites/stomach/stomach.png', frameWidth: STOMACH.size, frameHeight: STOMACH.size, frames: ['main'], draw: (pen) => drawStomach(pen) },
   { key: 'blocker', url: 'sprites/props/blocker.png', frameWidth: BLOCKER_W, frameHeight: BLOCKER_H, frames: [...BLOCKER_FRAMES], draw: (pen, f) => drawBlocker(pen, f) },
+  { key: 'drivein', frameWidth: DRIVEIN_W, frameHeight: DRIVEIN_H, frames: [...DRIVEIN_FRAMES], draw: (pen, f) => drawDriveIn(pen, f) },
   { key: 'apc', url: 'sprites/vehicles/apc.png', facesLeft: true, frameWidth: 48, frameHeight: 24, frames: [...APC_FRAMES], draw: (pen, f) => drawApc(pen, f) },
   { key: 'stands', url: 'sprites/stomach/stands.png', frameWidth: STANDS.w, frameHeight: STANDS.h, frames: [...STANDS_FRAMES], draw: (pen, f) => drawStands(pen, f) },
   { key: 'aptRoom', url: 'sprites/apartment/room.png', frameWidth: ROOM.w, frameHeight: ROOM.h, frames: ['main'], draw: (pen) => drawRoomFrame(pen) },

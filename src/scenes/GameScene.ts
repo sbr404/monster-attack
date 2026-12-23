@@ -23,6 +23,7 @@ import { DestructionSystem } from '../systems/destruction/DestructionSystem';
 import { GameEvents } from '../systems/GameEvents';
 import { HitStop } from '../systems/HitStop';
 import { LevelEnd } from '../systems/LevelEnd';
+import { DriveIn } from '../systems/DriveIn';
 import { InputMap } from '../systems/Input';
 import { Effects } from '../systems/particles/Effects';
 import { ParticleSystem } from '../systems/particles/ParticleSystem';
@@ -61,6 +62,8 @@ export class GameScene extends Phaser.Scene {
   private floods: GooFlood[] = [];
   /** Level 4's finale: the fans pouring out of the stadium. */
   stampede: Stampede | null = null;
+  /** Level 1's drive-in cinema: the screen she walks through and the lot behind it. */
+  driveIn: DriveIn | null = null;
   police!: PoliceSystem;
   army!: ArmySystem;
   /** The street's end: the blocker, the drop-in once the goal is met, the walk to the set piece. */
@@ -156,10 +159,12 @@ export class GameScene extends Phaser.Scene {
     World.quietUntil = this.def.layout?.quietUntil ?? 0;
     World.trafficFrom = this.def.layout?.trafficFrom ?? 0;
     World.trafficDir = this.def.layout?.trafficDir ?? 0;
-    World.end = this.def.blocker?.x ?? World.width;
+    World.end = this.def.drivein ? this.def.drivein.sign : (this.def.blocker?.x ?? World.width);
+    World.spawnEnd = this.def.drivein ? this.def.drivein.screen : Infinity;
     this.registry.set('level', this.level);
     this.registry.set('levelName', this.def.name);
     this.registry.set('fansLeft', null);
+    this.registry.set('carsLeft', null);
     this.stampede = null;
     // every level starts from zero (its results are kept in the save)
     this.registry.set('score', 0);
@@ -287,6 +292,7 @@ export class GameScene extends Phaser.Scene {
     this.projectiles = new Projectiles(this, fx, popups, this.camFx, events, this.monster, this.crowd, this.traffic, this.props, this.destruction, street);
     this.army = new ArmySystem(this.registry, this.cameras.main, this.def.forces, this.def.armyLines ?? [], this.crowd, this.traffic, this.props, this.monster, fx, popups, this.projectiles, events);
     this.end = this.def.blocker ? new LevelEnd(this, this.def, this.monster, this.camFx, this.hitStop, fx, popups) : null;
+    this.driveIn = this.def.drivein ? new DriveIn(this, this.def, this.monster, this.traffic, this.crowd, fx, popups, this.camFx, this.hitStop) : null;
     this.dev = new DevHud({
       scene: this,
       def: this.def,
@@ -451,6 +457,7 @@ export class GameScene extends Phaser.Scene {
     this.traffic.update(dt, this.monster.x);
     const free = !this.cutscene && !this.runner.active && !this.won && !this.monster.dead && !this.monster.locked;
     this.end?.update(dt, free);
+    this.driveIn?.update(dt, free);
     // the way out is open: the police and the army stand down
     const fighting = free && !this.end?.open;
     this.police.update(dt, fighting);
@@ -482,7 +489,7 @@ export class GameScene extends Phaser.Scene {
     if (this.end) {
       // goal met: off to the street's end (once she's free); the set piece (or the finale) ends the level
       if (goal && !this.end.open && free) this.reachGoal();
-      if (this.def.finale ? this.finaleDone || !!this.stampede?.done : this.end.arrived) this.win();
+      if (this.driveIn ? this.driveIn.done : this.def.finale ? this.finaleDone || !!this.stampede?.done : this.end.arrived) this.win();
     } else if (this.def.finale ? this.finaleDone || !!this.stampede?.done : goal) this.win();
 
     if (this.monster.dead && !this.gameOver) {

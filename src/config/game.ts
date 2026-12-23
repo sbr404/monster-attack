@@ -32,6 +32,8 @@ export const World = {
   trafficDir: 0,
   /** Where the open street ends: the level's blocker until it's broken, else `width`. People, traffic and forces stay left of it. */
   end: 3600,
+  /** People and traffic come in from the screen's edges only left of this x (level 1: nobody drives into the drive-in's lot). */
+  spawnEnd: Infinity,
 };
 
 /** Fraction of a floor's tiles that must be destroyed before it gives way. */
@@ -625,6 +627,30 @@ export const SwatTuning = {
   throwRadiusMul: 1.5,
   /** Eating a van: seconds per crew member shaken out into her mouth. */
   shakeEvery: 0.3,
+} as const;
+
+/** Level 1's drive-in cinema (`systems/DriveIn`, `LevelDef.drivein`). */
+export const DriveInTuning = {
+  /** She stops this many seconds as she tears through the screen; her line comes `lineAt` s in. */
+  tearHold: 0.9,
+  lineAt: 0.5,
+  /** Debris (boards, canvas) from the hole. */
+  debris: 46,
+  /** Seconds after the tear before the lot panics. */
+  panicDelay: 0.4,
+  /** Share of the cars that start driving at once; one more every `startEvery` s after. */
+  panicShare: 0.4,
+  startEvery: 1.6,
+  speed: [55, 95],
+  /** Parked cars: chance their people jump out at the panic, and how many. */
+  ejectChance: 0.7,
+  eject: [1, 3],
+  /** Bumps a driving car takes before it's a wreck (head-on crashes wreck both at once). */
+  crashHits: 3,
+  /** Patrons on foot stay this far inside the lot (px). */
+  penMargin: 10,
+  /** The level's won when this many lot cars are left. */
+  winLeft: 0,
 } as const;
 
 /** Level 4's finale: the fans pouring out of the burst stadium (`systems/Stampede`). */
