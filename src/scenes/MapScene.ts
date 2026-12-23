@@ -7,6 +7,7 @@ import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import { formatStat } from './ResultsScene';
 import { pixelView } from '../systems/View';
 import { navHints } from '../systems/NavHints';
@@ -60,6 +61,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(data?: { from?: number }) {
+    Music.of(this).play('theme');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.nodes = [];

@@ -137,9 +137,9 @@ To replace one with a recording: load the file in Boot and play it under the sam
 - [ ] `swing woosh punch jump land stomp boom power`
 - [ ] `chomp glug splat squish scream crunch crumble glass rumble honk`
 - [ ] mini-game: `tick perfect good miss fanfare`, menu: `select`
-- [ ] **music**: title, rampage loop, mini-game loop (none yet)
-
-## Game (not art)
+- [x] **music phase 1**: engine (`systems/audio/Music.ts`), main theme, level 1 rampage (3 layers), jingles (boot, clear, game over, mini-game win / lose)
+- [ ] **music phase 2**: rampage tracks for levels 2-4, the lobby (select / map), the mini-game loop (locked to the rhythm games' beat), Stadium Snack
+- [ ] **music phase 3**: Mega / Giga variant, end credits arrangement, real audio file overrides (`public/music/<id>.ogg`), polish
 - [x] **Name**: Forty-Foot Fury (title screen, page title, docs; the repo / site stay `monster-attack`)
 - [ ] **Campaign intro and outro**: a short story at the start of the campaign and after the last level (maybe a few
   still shots / panels with captions, before the map and before the end screen)

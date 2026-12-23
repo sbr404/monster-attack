@@ -750,3 +750,25 @@ export const HeavyTuning = {
   glass: 0.18,
   chip: 0.08,
 };
+
+/** Music (`systems/audio/Music.ts`, songs in `src/content/music/`). */
+export const MusicTuning = {
+  /** Master music volume (sound effects play at 0.55). */
+  volume: 0.32,
+  /** Jingles' volume (before the master). */
+  jingle: 1,
+  /** The loop under a jingle that plays over it. */
+  underJingle: 0.25,
+  /** Crossfade between tracks (s). */
+  fade: 0.6,
+  /** A layer fading in or out as the action changes (s). */
+  layerFade: 1.5,
+  /** Held down: during cutscenes, during mini-games. */
+  duckCut: 0.45,
+  duckMini: 0.3,
+  /** A moment's duck under a building collapse or a super: down to, back over (s). */
+  dip: 0.45,
+  dipTime: 0.8,
+  /** The rampage builds: layer 1 from this much of the city wrecked or this wanted level, layer 2 likewise. */
+  layerAt: { wrecked: [0.12, 0.45], wanted: [1, 3] },
+};

@@ -6,6 +6,7 @@ import { getLevel, LEVELS } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import type { LevelResult, ResultKey } from '../systems/Progress';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { wipe } from './WipeScene';
@@ -47,6 +48,7 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   create(data: { level: number; result: LevelResult; records: ResultKey[] }) {
+    Music.of(this).play('theme');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.level = data.level;

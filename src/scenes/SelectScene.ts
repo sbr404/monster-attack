@@ -4,6 +4,7 @@ import { CHARACTERS, PLAYABLE, STAT_KEYS, cutLines, getCharacter, type Character
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import { facePanel } from '../systems/FacePanel';
 import { InputMap } from '../systems/Input';
 import { Progress } from '../systems/Progress';
@@ -60,6 +61,7 @@ export class SelectScene extends Phaser.Scene {
   }
 
   create() {
+    Music.of(this).play('theme');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.giant = this.leaving = null;

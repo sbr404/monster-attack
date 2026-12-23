@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { Music } from '../systems/audio/Music';
 import { CameraTuning, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
@@ -20,6 +21,7 @@ export class GameOverScene extends Phaser.Scene {
   private level = 1;
 
   create(data: { score: number; name?: string; level?: number }) {
+    Music.of(this).jingle('gameover', { stop: true });
     pixelView(this);
     this.ready = false;
     this.level = data.level ?? 1;

@@ -7,6 +7,7 @@ import { getCharacter } from '../config/characters';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import type { Announcement } from '../systems/ComboSystem';
 import { Palette as P } from '../config/palette';
 import type { MiniPads } from '../minigames/MiniGame';
@@ -163,8 +164,22 @@ export class UIScene extends Phaser.Scene {
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
-      const muted = Sfx.of(this).toggleMute();
-      const t = this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', muted ? 'SOUND OFF' : 'SOUND ON').setOrigin(0.5).setLetterSpacing(-1);
+      // cycles: all on → music off → all off → all on
+      const sfx = Sfx.of(this);
+      const music = Music.of(this);
+      let label: string;
+      if (!music.muted && !sfx.muted) {
+        music.toggleMute();
+        label = 'MUSIC OFF';
+      } else if (!sfx.muted) {
+        sfx.toggleMute();
+        label = 'SOUND OFF';
+      } else {
+        sfx.toggleMute();
+        if (music.muted) music.toggleMute();
+        label = 'SOUND ON';
+      }
+      const t = this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', label).setOrigin(0.5).setLetterSpacing(-1);
       this.time.delayedCall(900, () => t.destroy());
     });
     this.debug = this.add.bitmapText(GAME_WIDTH - 6, 44, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setTint(P.silver);

@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
 import { wipe } from './WipeScene';
@@ -40,6 +41,8 @@ export class SplashScene extends Phaser.Scene {
     pixelView(this);
     this.input2 = new InputMap(this);
     this.leaving = false;
+    // render the menu theme and the jingles while the board boots
+    Music.of(this).prepare('theme', 'boot', 'clear', 'gameover', 'win', 'lose');
     this.cameras.main.setBackgroundColor(P.ink);
     this.input.on('pointerdown', () => this.next());
 
@@ -80,6 +83,7 @@ export class SplashScene extends Phaser.Scene {
     if (this.leaving) return;
     this.children.list.filter((o) => o.type !== 'Image' || (o as Phaser.GameObjects.Image).depth !== 10).forEach((o) => o.destroy());
     const mid = GAME_WIDTH / 2;
+    Music.of(this).jingle('boot');
     this.add.bitmapText(mid, 70, 'font', 'FORTY-FOOT FURY').setOrigin(0.5, 0).setScale(3).setLetterSpacing(-1).setTint(P.orange);
     this.add.bitmapText(mid, 100, 'font', 'AN S.F.BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
     const press = this.add.bitmapText(mid, 150, 'font', 'PRESS START').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);

@@ -5,6 +5,7 @@ import { CONTROL_HELP } from '../config/controls';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
+import { Music } from '../systems/audio/Music';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
 import { LABEL_FONT, makeLabel } from '../assets/art/shout';
@@ -43,6 +44,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    Music.of(this).play('theme');
+    Music.of(this).prepare('rampage1');
     pixelView(this);
     this.popup = null;
     this.input2 = new InputMap(this);

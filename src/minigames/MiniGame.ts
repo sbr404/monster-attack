@@ -1,3 +1,4 @@
+import { Music } from '../systems/audio/Music';
 import type * as Phaser from 'phaser';
 import type { Monster } from '../entities/Monster';
 import type { Sfx } from '../systems/audio/Sfx';
@@ -86,7 +87,7 @@ export abstract class MiniGame {
 
   /** Won: the victory jingle (every mini-game plays it as the camera pulls back on a success). */
   protected victory() {
-    this.h.sfx.play('victory', { vol: 0.9 });
+    if (!Music.of(this.h.scene).jingle('win')) this.h.sfx.play('victory', { vol: 0.9 });
     this.h.events.emitT('minigame', true);
     // the reward: full health, super charged
     this.h.monster.refill();
@@ -115,6 +116,7 @@ export abstract class MiniGame {
 
   /** Lost: she facepalms (if her character has the anim). Returns how long that takes (s). */
   protected defeat(): number {
+    Music.of(this.h.scene).jingle('lose');
     return this.h.monster.defeatPose();
   }
 

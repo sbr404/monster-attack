@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import type { BackdropLayer } from '../config/backdrops';
+import { Music } from '../systems/audio/Music';
+import { levelMusic } from '../content/music';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World } from '../config/game';
+import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World, MusicTuning } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -139,6 +141,11 @@ export class GameScene extends Phaser.Scene {
     this.floods = [];
     this.def = getLevel(data?.level ?? 1);
     this.level = this.def.id;
+    // the level's rampage track, from its calm layer
+    const music = Music.of(this);
+    music.setLevel(0);
+    music.setDuck(1);
+    music.play(levelMusic(this.level));
     this.cutscene = null;
     World.width = this.def.width;
     World.crowd = this.def.crowd;
@@ -210,7 +217,10 @@ export class GameScene extends Phaser.Scene {
     events.onT('stomp', (x, y, r) => {
       if (y > GROUND_Y - 6) street.crater(x, r / 22);
     });
-    events.onT('leveled', (x) => street.mark('crack1', x));
+    events.onT('leveled', (x) => {
+      street.mark('crack1', x);
+      Music.of(this).dip();
+    });
     events.onT('wrecked', (x) => street.mark('crack0', x));
 
     const character = getCharacter(this.registry.get('character'));
@@ -298,6 +308,7 @@ export class GameScene extends Phaser.Scene {
       this.monster.addCharge(n);
     });
     events.onT('busted', () => News.breaking(this.registry, 'bus'));
+    events.onT('act', (k) => k === 'super' && Music.of(this).dip());
     events.onT('hospital', (x) => {
       // the patients run for it (gowns flapping), the isotope flask tumbles out of the vault
       this.vaultAt = this.props.vault({ x });
@@ -462,6 +473,7 @@ export class GameScene extends Phaser.Scene {
     // the city falls: 90% wrecked wins the level
     const gone = this.cityDestroyed();
     this.registry.set('cityDestroyed', gone);
+    this.updateMusic(gone);
     // a finale level (the stadium) is won when the last fan is out instead
     const goal = gone >= (this.def.winRatio ?? LevelTuning.winRatio);
     if (this.end) {
@@ -472,6 +484,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.monster.dead && !this.gameOver) {
       this.gameOver = true;
+      Music.of(this).stop(1.2);
       this.time.delayedCall(1600, () => this.scene.launch('GameOver', { score: this.registry.get('score'), name: this.monster.def.name, level: this.level }));
     }
   }
@@ -500,6 +513,16 @@ export class GameScene extends Phaser.Scene {
       st.clear();
       this.finaleDone = true;
     }
+  }
+
+  /** The rampage track builds with the action (wrecked share or wanted level) and ducks under cutscenes and mini-games. */
+  private updateMusic(gone: number) {
+    const music = Music.of(this);
+    const at = MusicTuning.layerAt;
+    const wanted = this.registry.get('wanted') ?? 0;
+    music.setLevel(gone >= at.wrecked[1] || wanted >= at.wanted[1] ? 2 : gone >= at.wrecked[0] || wanted >= at.wanted[0] ? 1 : 0);
+    const cine = this.registry.get('cinematic');
+    music.setDuck(cine === 'cut' ? MusicTuning.duckCut : cine ? MusicTuning.duckMini : 1);
   }
 
   private cityDestroyed() {
@@ -557,6 +580,7 @@ export class GameScene extends Phaser.Scene {
     this.won = true;
     this.monster.god = true; // no starving on the victory lap
     this.time.delayedCall(LevelTuning.winDelay * 1000, () => {
+      Music.of(this).jingle('clear', { stop: true });
       // the city is hers: the ground shakes and the camera tips over for the pose and the fanfare
       this.camFx.shake(LevelTuning.winShake);
       this.camFx.lensHit(0.8);

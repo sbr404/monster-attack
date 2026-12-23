@@ -149,6 +149,11 @@ src/
 - Effects are triggered through `Effects` recipes (`fx.debris`, `fx.blood`, `fx.gibs`, …),
   not by emitting raw particles from gameplay code.
 - Sounds: `Sfx.of(scene).play(key, { x })`; recipes live in `systems/audio/synth.ts`.
+- Music: `Music.of(scene)` (`systems/audio/Music.ts`): songs are data in `src/content/music/` (tracker-style bars, one token a 16th,
+  syntax in `notation.ts`; instruments in `systems/audio/instruments.ts`), rendered once per song in an OfflineAudioContext into one
+  looping buffer per layer. `play(id)` crossfades (menus: `theme`; levels: `levelMusic(id)`, `LEVEL_MUSIC`), `setLevel` fades the rampage
+  layers in by wrecked % / wanted level (`MusicTuning.layerAt`), `setDuck` under cutscenes / mini-games, `dip` under collapses and supers,
+  `jingle` one-shots (boot, clear, gameover, win, lose). M cycles all on → music off → all off. Tuning `MusicTuning`; dev: `window.music`.
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox. Instructions, countdowns and beat
