@@ -99,7 +99,7 @@ src/
   Lab props live in `art/lab.ts`; goo goes through `fx.goo`.
 - Suburb styles (`HOUSE_STYLES` in `art/tiles.ts`, `shop`, `apartment`): houses get one extra attic storey
   (eaves + shingles + chimney, `EXTRA_TILE_TYPES`, built in `Building`), shops an awning and display windows on
-  floor 0. `LevelDef.backdrop` 'suburb' swaps the skyline for hills and pines (`hillsFar`/`hillsNear`).
+  floor 0. Backdrops (`config/backdrops.ts`): each level has its own `LevelDef.backdrop` (`levelBackdrop(id, base, own)`): sky (fixed), drifting clouds, far and near skyline, each scrolling at its own `speed` (parallax, `GameScene.placeBackdrop`); base 'suburb' swaps the skylines for hills and pines (`hillsFar`/`hillsNear`); a layer marked in `own` draws `public/sprites/backdrop/level<N>/<layer>.png`.
   Style names are camelCase (frame names split on `_`). Civic (`CIVIC_STYLES`: the level 4 government quarter) and factory
   (`FACTORY_STYLES`: around level 3's chemical plant) styles are plain user tiles (the code painters treat them like concrete).
 - Street clutter: `systems/PropSystem` places breakable props (`LevelDef.clutter`: pines, fences, post boxes, lamps,

@@ -25,6 +25,25 @@ export function drawSky(pen: Pen) {
   for (let i = 0; i < 40; i++) pen.px(Math.floor(r() * pen.w), Math.floor(r() * 70), i % 5 === 0 ? P.white : P.silver);
 }
 
+/** Tileable strip of soft clouds, 256x40 (transparent between them), drifting high over the skyline. */
+export function drawClouds(pen: Pen) {
+  const r = seeded(23);
+  for (let i = 0; i < 7; i++) {
+    const cx = Math.floor(r() * pen.w);
+    const cy = 10 + Math.floor(r() * 20);
+    const w = 18 + Math.floor(r() * 26);
+    // a flat-bottomed puff: a few overlapping blobs, a lit top, wrapped so the strip tiles
+    for (let b = 0; b < 4; b++) {
+      const bx = cx + Math.floor((b / 3 - 0.5) * w);
+      const rx = 6 + Math.floor(r() * 8);
+      const ry = 3 + Math.floor(r() * 4);
+      for (let y = -ry; y <= 2; y++)
+        for (let x = -rx; x <= rx; x++)
+          if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) pen.px((bx + x + pen.w) % pen.w, cy + y, y < -ry / 2 ? P.peach : P.dusk);
+    }
+  }
+}
+
 /** Tileable distant skyline silhouette strip, 192x110. */
 export function drawSkyline(pen: Pen, near: boolean) {
   const r = seeded(near ? 7 : 3);

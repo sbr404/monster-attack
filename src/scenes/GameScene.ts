@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import type { BackdropLayer } from '../config/backdrops';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
@@ -82,8 +83,8 @@ export class GameScene extends Phaser.Scene {
   private hitStop!: HitStop;
   private frozen = false;
   private sky!: Phaser.GameObjects.Image;
-  private skylineFar!: Phaser.GameObjects.TileSprite;
-  private skylineNear!: Phaser.GameObjects.TileSprite;
+  /** The backdrop's scrolling layers (clouds, far, near) with their settings (`config/backdrops.ts`). */
+  private layers: { sprite: Phaser.GameObjects.TileSprite; def: BackdropLayer; h: number }[] = [];
   private gameOver = false;
   private won = false;
   private level = 1;
@@ -160,10 +161,16 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('portrait', null);
 
     // --- backdrop (parallax layers are camera-fixed TileSprites scrolled by hand)
-    this.sky = this.add.image(0, 0, 'sky').setScrollFactor(0).setDepth(Depth.sky);
-    const sub = this.def.backdrop === 'suburb';
-    this.skylineFar = this.add.tileSprite(0, GROUND_Y - 110 + 4, GAME_WIDTH, 110, sub ? 'hillsFar' : 'skylineFar').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
-    this.skylineNear = this.add.tileSprite(0, GROUND_Y - 110 + 14, GAME_WIDTH, 110, sub ? 'hillsNear' : 'skylineNear').setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
+    // (each layer draws the level's own PNG if it loaded, else its base layer)
+    const tex = (l: BackdropLayer) => (this.textures.exists(l.tex) ? l.tex : l.fallback);
+    const bd = this.def.backdrop;
+    this.sky = this.add.image(0, 0, tex(bd.sky)).setScrollFactor(0).setDepth(Depth.sky);
+    this.layers = (['clouds', 'far', 'near'] as const).map((name) => {
+      const key = tex(bd[name]);
+      const h = this.textures.get(key).getSourceImage().height;
+      const sprite = this.add.tileSprite(0, 0, GAME_WIDTH, h, key).setOrigin(0).setScrollFactor(0).setDepth(Depth.skyline);
+      return { sprite, def: bd[name], h };
+    });
     // (taller than the 20 px street: zoomed out, the camera drops and the band below it sits behind the ticker)
     this.add.tileSprite(0, GROUND_Y, World.width, 20 + CameraTuning.tickerH * 3, 'street').setOrigin(0).setDepth(Depth.buildings - 1);
 
@@ -716,10 +723,11 @@ export class GameScene extends Phaser.Scene {
     this.sky.setScale(k * 1.2).setPosition(ox + GAME_WIDTH / 2, oy + GAME_HEIGHT / 2);
     // when the camera rises past the street view, the skyline sinks a little (parallax)
     const sy = Math.min(0, this.camFx.scrollY - this.camFx.streetY);
-    for (const [layer, lift, px, py] of [[this.skylineFar, 4, 0.15, 0.15], [this.skylineNear, 14, 0.35, 0.3]] as const) {
-      layer.tilePositionX = Math.round(sx * px);
-      layer.setX(left - 1).setSize(w, 110);
-      layer.y = Math.round(oy + GROUND_Y - 110 + lift + down - this.camFx.streetDrop - sy * py);
+    const t = this.time.now / 1000;
+    for (const { sprite, def, h } of this.layers) {
+      sprite.tilePositionX = Math.round(sx * def.speed - t * (def.drift ?? 0));
+      sprite.setX(left - 1).setSize(w, h);
+      sprite.y = Math.round(oy + GROUND_Y - h + def.bottom + down - this.camFx.streetDrop - sy * def.rise);
     }
   }
 

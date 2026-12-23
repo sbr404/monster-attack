@@ -9,7 +9,7 @@ import { AMMO_FRAMES, APC_FRAMES, BUNKER_FRAMES, BUNKER_H, BUNKER_W, TANK_FRAMES
 import { POLICE_FRAMES, RIOT_FRAMES, WANTED_FRAMES, drawPoliceCar, drawRiotVan, drawWanted } from './art/police';
 import { TILE_FRAMES, drawTile } from './art/tiles';
 import { PARTICLE_FRAMES, drawParticle } from './art/particles';
-import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawSkyline, drawHills, drawStreet, drawStreetDamage } from './art/environment';
+import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawClouds, drawSkyline, drawHills, drawStreet, drawStreetDamage } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
 import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
@@ -228,6 +228,7 @@ export const SHEETS: SheetAsset[] = [
     draw: (pen, f) => drawDebris(pen, f),
   },
   { key: 'sky', frameWidth: GAME_WIDTH, frameHeight: GAME_HEIGHT, frames: ['main'], draw: (pen) => drawSky(pen) },
+  { key: 'clouds', frameWidth: 256, frameHeight: 40, frames: ['main'], draw: (pen) => drawClouds(pen) },
   { key: 'skylineFar', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawSkyline(pen, false) },
   { key: 'skylineNear', frameWidth: 192, frameHeight: 110, frames: ['main'], draw: (pen) => drawSkyline(pen, true) },
   // the suburb's backdrop: rolling hills, then a ridge of pines

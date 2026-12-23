@@ -3,6 +3,7 @@ import type { ClutterKind } from '../assets/art/clutter';
 import type { BlockerKind } from '../assets/art/blocker';
 import { HOUSE_STYLES, type BuildingStyle } from '../assets/art/tiles';
 import type { ActKind } from '../systems/GameEvents';
+import { levelBackdrop, type BackdropDef } from './backdrops';
 
 const HOUSES: BuildingStyle[] = [...HOUSE_STYLES];
 
@@ -98,8 +99,8 @@ export interface LevelDef {
   tagline: string;
   /** A short story for the campaign map (wrapped to fit). */
   blurb: string;
-  /** What's behind the street: the city skyline or the suburb's hills and pines. */
-  backdrop: 'city' | 'suburb';
+  /** What's behind the street (sky, clouds, far / near skyline or hills), the level's own: `levelBackdrop` in `config/backdrops.ts`. */
+  backdrop: BackdropDef;
   /** Street length (px). */
   width: number;
   /** Seed for the street layout (the same street every time). */
@@ -582,7 +583,7 @@ export const LEVELS: LevelDef[] = [
     blocker: { kind: 'cars', x: 3360 },
     setPiece: 3560,
     seed: 'sleepy-pines',
-    backdrop: 'suburb',
+    backdrop: levelBackdrop(1, 'suburb'),
     zones: [
       // houses (each gets a pitched roof on top of its storeys)...
       { until: 0.36, styles: [...HOUSES], floors: [1, 2], cols: [5, 8], gap: [16, 40] },
@@ -624,7 +625,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 2,
     name: 'FORT PLAINE',
-    backdrop: 'suburb',
+    backdrop: levelBackdrop(2, 'suburb'),
     tagline: 'THIS TOWN IS ABOUT TO GET INTERESTING',
     blurb: 'FORT PLAINE WON "MOST UNINTERESTING TOWN" 5 TIMES IN A ROW. ITS HOSPITAL KEEPS SOMETHING VERY INTERESTING IN THE BASEMENT: RADIOACTIVE ISOTOPES.',
     width: 4350,
@@ -658,7 +659,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 3,
     name: 'PORT ORLEANDER',
-    backdrop: 'city',
+    backdrop: levelBackdrop(3, 'city'),
     tagline: 'THAT CHEMICAL PLANT WAS ALWAYS AN EYESORE',
     blurb: 'THE OUTSKIRTS OF PORT ORLEANDER: OFFICE TOWERS, A SUBWAY, A SCIENCE LAB AND A CHEMICAL PLANT FULL OF GREEN GOO. THE POLICE ARE READY THIS TIME.',
     width: 4950,
@@ -697,7 +698,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 4,
     name: 'PORT ORLEANDER DOWNTOWN',
-    backdrop: 'city',
+    backdrop: levelBackdrop(4, 'city'),
     tagline: 'TEN YARDS TO THE ENDZONE',
     blurb: 'THE ARMY HAS DUG IN AROUND DOWNTOWN. AT THE WATERFRONT, 10,000 FANS ARE WATCHING THE BIG GAME. THEIR LAST BIG GAME.',
     width: 6200,
@@ -751,7 +752,7 @@ export const TEST_LEVEL: LevelDef = {
   name: 'TEST LEVEL',
   tagline: 'EVERY MINI-GAME IN A ROW',
   blurb: '',
-  backdrop: 'city',
+  backdrop: levelBackdrop(0, 'city'),
   width: 2700,
   blocker: { kind: 'army', x: 2420 },
   setPiece: 2580,

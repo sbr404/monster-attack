@@ -331,3 +331,18 @@ screens' lower corners (`systems/NavHints`).
 40 px: `tl` 88x20 at 0,0 · `t` 16x20 at 88,0 · `tr` 88x20 at 104,0 · `bl` / `b` / `br` the same at y 20 · `l` 20x16 at 192,0 ·
 `r` 20x16 at 212,0 · fill `c` 16x16 at 192,20. Edges and fill repeat; drawn at half size by `systems/Panel`.
 
+
+## Level backdrops (parallax)
+
+Each level's backdrop has four layers, back to front, in `public/sprites/backdrop/level<N>/` (N = 1-4, 0 = test level):
+
+| file | size | notes |
+|---|---|---|
+| `sky.png` | 384x216 | fixed to the screen (shown a little bigger when the camera zooms out) |
+| `clouds.png` | any width x any height | transparent between clouds; tiles sideways, drifts slowly; its bottom sits 70 px above the street |
+| `far.png` | any width x ~110 | far skyline / hills; transparent above; tiles sideways; bottom edge 4 px below the street line (hidden) |
+| `near.png` | any width x ~110 | near skyline / pines; same, bottom 14 px below the street line |
+
+The left and right edges must tile seamlessly. Then mark the layer in the level's `levelBackdrop(N, base, { far: true, ... })`
+in `src/config/levels.ts` (speeds, drift and heights are numbers in `src/config/backdrops.ts`). Unmarked layers draw the
+base set's placeholder (city skyline or suburb hills).

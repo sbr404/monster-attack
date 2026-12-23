@@ -114,8 +114,9 @@ Buildings, vehicles and the subway are now PNG files you can repaint: see `docs/
 - [x] **keycaps** `keys` 32x14: `cap capDown wide wideDown tick` (the HUD writes the letter on top)
 - [ ] **sky** 384x216, **skylineFar** / **skylineNear** 192x110, **street** 32x20
 - [ ] **splash screen art**: the boot screen (`scenes/SplashScene`) is code-drawn text and colour bars; proper assets later
-- [ ] **parallax backgrounds** (upcoming): the street's background layers (sky, far / near skyline or hills) scroll at
-  their own speeds behind the street; the menu screens' title background split into layers that drift too
+- [x] **parallax backgrounds** (street): sky, clouds, far and near skyline per level (`config/backdrops.ts`)
+- [ ] **backdrop art per level**: `public/sprites/backdrop/level<N>/{sky,clouds,far,near}.png` (docs/SPRITES.md); placeholders now
+- [ ] **menu parallax**: split `ui/title/bg.png` into layers (sky, far city, near city, street) that drift on the title and select screens
 - [ ] building style: civic
 - [ ] building style: industrial
 - [ ] **UI**: HP bar (`hpFrame hpFill hpFillLow`, 72 wide), speech bubble (`box tail`),

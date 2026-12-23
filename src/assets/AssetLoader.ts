@@ -8,6 +8,7 @@ import { CHARACTERS } from '../config/characters';
 import { Palette } from '../config/palette';
 import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
 import { GRAB_HAND } from './art/stomach';
+import { LEVELS, TEST_LEVEL } from '../config/levels';
 
 /** Downscale a loaded image by an integer factor `n`: average each n×n block (alpha-weighted), then threshold alpha. */
 function shrink(scene: Phaser.Scene, src: string, dst: string, n: number) {
@@ -155,6 +156,9 @@ export const Assets = {
     scene.load.image('titleBg', 'ui/title/bg.png');
     scene.load.image('titleDim', 'ui/title/dimmer.png');
     scene.load.image('titleLogo', 'ui/title/logo.png');
+    // each level's own backdrop PNGs (`config/backdrops.ts`; the rest draw the base set)
+    for (const lv of [...LEVELS, TEST_LEVEL])
+      for (const l of Object.values(lv.backdrop)) if (l.url && !scene.textures.exists(l.tex)) scene.load.image(l.tex, l.url);
     scene.load.image('pokeHand', 'sprites/hands/point.png');
     scene.load.image('pokeFinger', 'sprites/hands/finger.png');
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
