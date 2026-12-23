@@ -151,9 +151,9 @@ src/
 - Sounds: `Sfx.of(scene).play(key, { x })`; recipes live in `systems/audio/synth.ts`.
 - Music: `Music.of(scene)` (`systems/audio/Music.ts`): songs are data in `src/content/music/` (tracker-style bars, one token a 16th,
   syntax in `notation.ts`; instruments in `systems/audio/instruments.ts`), rendered once per song in an OfflineAudioContext into one
-  looping buffer per layer. `play(id)` crossfades (title / results / end: `theme`; select / map: `lobby`; levels: `levelMusic(id)`, `LEVEL_MUSIC`; a mini-game its `MiniGame.music` / `musicLevel`: `minigame` (level 0 without drums for the rhythm games), `snack` for Stadium Snack), `setLevel` fades the rampage
+  looping buffer per layer. `play(id)` crossfades (title / results: `theme`; end: `credits`; Mega: `mega`, Giga the same at `MusicTuning.gigaRate` via `setRate`; select / map: `lobby`; levels: `levelMusic(id)`, `LEVEL_MUSIC`; a mini-game its `MiniGame.music` / `musicLevel`: `minigame` (level 0 without drums for the rhythm games), `snack` for Stadium Snack), `setLevel` fades the rampage
   layers in by wrecked % / wanted level (`MusicTuning.layerAt`), `setDuck` under cutscenes / mini-games, `dip` under collapses and supers,
-  `jingle` one-shots (boot, clear, gameover, win, lose). M cycles all on → music off → all off. Tuning `MusicTuning`; dev: `window.music`.
+  `jingle` one-shots (boot, clear, gameover, win, lose). M cycles all on → music off → all off. Real audio files replace a song when listed in `MUSIC_FILES` (`public/music/<id>.ogg`, layers `<id>-1.ogg`…; generated fallback). Tuning `MusicTuning`; dev: `window.music`.
   Effects/Popups already play their own sounds, so gameplay code rarely needs to.
 - Mini-games: subclass `MiniGame` (phases in `update`, set `done`), expose it from an
   `Interactable` entity; `MiniGameRunner` handles locking, camera zoom and letterbox. Instructions, countdowns and beat

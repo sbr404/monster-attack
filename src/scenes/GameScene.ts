@@ -145,7 +145,10 @@ export class GameScene extends Phaser.Scene {
     const music = Music.of(this);
     music.setLevel(0);
     music.setDuck(1);
+    music.setRate(1);
     music.play(levelMusic(this.level));
+    // the lab's barrel: render the Mega track ahead
+    if (this.def.lab) music.prepare('mega');
     this.cutscene = null;
     World.width = this.def.width;
     World.crowd = this.def.crowd;
@@ -523,9 +526,19 @@ export class GameScene extends Phaser.Scene {
     // a mini-game plays its own track (the rampage picks up again after it)
     const mini = this.runner.active;
     if (mini) {
+      music.setRate(1);
       music.play(mini.music);
       music.setLevel(mini.musicLevel);
       music.setDuck(MusicTuning.duckMini);
+      return;
+    }
+    // Mega: her power-up track (Giga: the same, slowed down with her)
+    const m = this.monster;
+    music.setRate(m.giga > 0 ? MusicTuning.gigaRate : 1);
+    if (m.mega > 0 || m.giga > 0) {
+      music.play('mega');
+      music.setLevel(0);
+      music.setDuck(this.registry.get('cinematic') === 'cut' ? MusicTuning.duckCut : 1);
       return;
     }
     music.play(levelMusic(this.level));

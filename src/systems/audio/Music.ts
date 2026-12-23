@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { MusicTuning } from '../../config/game';
-import { SONGS, type Song, type SongId } from '../../content/music';
+import { MUSIC_FILES, SONGS, type Song, type SongId } from '../../content/music';
 import { INSTRUMENTS, makeKit, type Instrument } from './instruments';
 import { midi } from '../../content/music/notation';
 
@@ -31,6 +31,8 @@ export class Music {
   /** The loop that should be playing (started once the audio is unlocked and rendered). */
   private want: SongId | null = null;
   private level = 0;
+  /** Playback speed of the loop (Giga's slow motion plays it slower and deeper). */
+  private rate = 1;
   muted: boolean;
 
   private constructor(private ctx: AudioContext | null) {
@@ -93,6 +95,15 @@ export class Music {
     if (!this.cur || !this.ctx) return;
     const t = this.ctx.currentTime;
     this.cur.layers.forEach((g, i) => g.gain.setTargetAtTime(i <= n ? 1 : 0, t, MusicTuning.layerFade / 3));
+  }
+
+  /** Play the loop at `r` times its speed (and pitch), gliding there. */
+  setRate(r: number) {
+    if (r === this.rate) return;
+    this.rate = r;
+    if (!this.cur || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const s of this.cur.sources) s.playbackRate.setTargetAtTime(r, t, MusicTuning.rateGlide / 3);
   }
 
   /** Hold the music at `v` (1 = full) until changed. */
@@ -160,6 +171,7 @@ export class Music {
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
+        src.playbackRate.value = this.rate;
         const g = ctx.createGain();
         g.gain.value = i <= this.level ? 1 : 0;
         src.connect(g).connect(out);
@@ -186,10 +198,25 @@ export class Music {
   private buffers(id: SongId): Promise<AudioBuffer[]> {
     let p = this.cache.get(id);
     if (!p) {
-      p = this.ctx ? renderSong(SONGS[id], MusicTuning.sampleRate) : Promise.resolve([]);
+      const files = MUSIC_FILES[id];
+      const render = () => (this.ctx ? renderSong(SONGS[id], MusicTuning.sampleRate) : Promise.resolve([]));
+      p = this.ctx && files ? this.load(id, files).catch(render) : render();
       this.cache.set(id, p);
     }
     return p;
+  }
+
+  /** A song from real audio files (`MUSIC_FILES`): `music/<id>.ogg`, then `<id>-1.ogg`… for its layers. */
+  private async load(id: SongId, layers: number): Promise<AudioBuffer[]> {
+    const ctx = this.ctx!;
+    const names = Array.from({ length: layers }, (_, i) => (i ? `${id}-${i}` : id));
+    return Promise.all(
+      names.map(async (n) => {
+        const res = await fetch(`${import.meta.env.BASE_URL}music/${n}.ogg`);
+        if (!res.ok) throw new Error(`music/${n}.ogg: ${res.status}`);
+        return ctx.decodeAudioData(await res.arrayBuffer());
+      }),
+    );
   }
 }
 

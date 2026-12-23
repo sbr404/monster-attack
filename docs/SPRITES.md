@@ -350,3 +350,11 @@ base set's placeholder (city skyline or suburb hills).
 ## Sound button
 
 `public/ui/sound.png`, 72x36: speaker on (x 0) and muted (x 36), 36x36 each; drawn at a quarter size (smooth filtering) in the menus' top left corner (`systems/SoundToggle`).
+
+## Music files (optional)
+
+Any song in `src/content/music/` can be replaced by a real recording: put `public/music/<id>.ogg` in (ids: theme, lobby,
+credits, mega, rampage1-4, minigame, snack, boot, clear, gameover, win, lose) and list it in `MUSIC_FILES`
+(`src/content/music/index.ts`) with its number of layer files. Rampage tracks build in layers: `<id>.ogg` is the calm
+base, `<id>-1.ogg` and `<id>-2.ogg` join in as the action builds (same length, starting together). Loops must loop
+seamlessly; jingles play once. A file that fails to load falls back to the generated song.

@@ -32,7 +32,7 @@ export class EndScene extends Phaser.Scene {
   }
 
   create() {
-    Music.of(this).play('theme');
+    Music.of(this).play('credits');
     pixelView(this);
     this.input2 = new InputMap(this);
     this.ready = false;

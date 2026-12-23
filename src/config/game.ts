@@ -758,6 +758,9 @@ export const MusicTuning = {
   volume: 0.32,
   /** Songs are rendered at this rate (Hz; lower renders faster, the browser resamples on playback). */
   sampleRate: 32000,
+  /** Giga's slow motion plays the Mega track at this speed (deeper too); gliding there over `rateGlide` s. */
+  gigaRate: 0.6,
+  rateGlide: 1.2,
   /** Jingles' volume (before the master). */
   jingle: 1,
   /** The loop under a jingle that plays over it. */

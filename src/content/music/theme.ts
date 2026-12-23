@@ -2,7 +2,7 @@ import type { Song } from './index';
 import { from, power, rest, tr } from './notation';
 
 /**
- * "Forty-Foot Fury", the main theme (title screen; for now also select, map, results, end). E minor, 132 BPM,
+ * "Forty-Foot Fury", the main theme (title, results; the lobby and credits rework it). E minor, 132 BPM,
  * 16 bars: the riff (Em Em C D twice, the hook entering halfway), then the chorus (Am C D B twice).
  */
 
@@ -17,8 +17,9 @@ const guitar = CHORDS.map((r, i) => {
   return i < 8 ? `${c} - - - . . ${c} - . . ${c} - - - . .` : `${c} - ${c} - ${c} - ${c} - ${c} - ${c} - ${c} - ${c} -`;
 });
 
-// the hook: FOR-ty FOOT FU-ry
-const lead = [
+// the hook: FOR-ty FOOT FU-ry (the credits play it too)
+export const THEME_CHORDS = CHORDS;
+export const lead = [
   rest(), rest(), rest(), rest(),
   'E4 - - D4 E4 - G4 - A4 - - - G4 - E4 -',
   'D4 - E4 - - - - - . . B3 - D4 - E4 -',
