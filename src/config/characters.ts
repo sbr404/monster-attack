@@ -410,7 +410,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     grabGround: { dx: 0, w: 32, low: -4, high: 30 },
     deathLift: 26,
     portrait: { key: 'jasiri_idle', frame: 0 },
-    stats: { power: 5, speed: 2, jump: 2, toughness: 4, appetite: 2 },
+    stats: { power: 5, speed: 2, jump: 2, toughness: 5, appetite: 2 },
     bio: bioFor('jasiri'),
     quirks: ['squish', 'pop'],
     lines: linesFor('jasiri'),
@@ -461,7 +461,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     deathLift: 30,
     portrait: { key: 'kabira_idle', frame: 0 },
     // heavy: slower, lower jumps, hits hard, gets hungry slower
-    stats: { power: 4, speed: 1, jump: 1, toughness: 4, appetite: 5 },
+    stats: { power: 4, speed: 1, jump: 1, toughness: 5, appetite: 5 },
     bio: bioFor('kabira'),
     quirks: ['handful', 'spike'],
     lines: linesFor('kabira'),
