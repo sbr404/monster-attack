@@ -246,11 +246,12 @@ export const MonsterTuning = {
   dashSpeed: 300,
   dashDistance: 384,
   /**
-   * spin (Monika's twister): she drifts forward at `spinSpeed` px/s for as long as the dash lasts; everything within
+   * spin (Monika's twister): she drifts forward at `spinSpeed` px/s for `spinTurns` turns of her spin anim; everything within
    * `spinReach` px of her middle is caught: buildings blown apart and flung, people whirled off, cars flung
    * (`spinFling` px/s, up `spinLift`); `spinSwirl` wind / snow flakes circle her.
    */
   spinSpeed: 150,
+  spinTurns: 2,
   spinReach: 34,
   spinFling: 260,
   spinLift: 220,

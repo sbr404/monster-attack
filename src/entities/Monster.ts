@@ -2280,9 +2280,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       this.d.hitStop.trigger(3);
     }
     if (this.def.superAttack.kind === 'spin') {
-      // the twister: as long as the dash, at its own (slower) pace
+      // the twister: `spinTurns` turns of her spin anim, at its own (slower) pace
       this.sfx?.play('woosh', { x: this.x, rate: 0.5 });
-      this.dash = { dir: this.facing, left: (this.T.dashDistance / this.T.dashSpeed) * this.T.spinSpeed, hit: new Set(), spin: true };
+      const turn = (this.scene.anims.get(`${this.def.anim}_${this.def.superAttack.anim}`)?.duration ?? 1280) / 1000;
+      this.dash = { dir: this.facing, left: this.T.spinTurns * turn * this.T.spinSpeed, hit: new Set(), spin: true };
       this.d.hitStop.trigger(3);
     }
     if (this.def.superAttack.kind === 'blast') this.blastTimer = 0;
