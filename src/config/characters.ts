@@ -619,7 +619,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
       after: ['f9', 'f10'],
       mouth: { x: 65, y: 28 },
       nearFist: { x: 67, y: 29 },
-      farFist: { x: 79, y: 31 },
+      farFist: { x: 73, y: 30 },
     },
     lines: linesFor('monika'),
     superAttack: { kind: 'spin', name: 'ALPINE TWISTER!', kills: 280, anim: 'spin', reach: 100 },
