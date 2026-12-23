@@ -180,15 +180,27 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     return this.def.tuning;
   }
 
-  /** A sheet wider than her frame (a punch's reach) keeps her centred: the extra width is split evenly on both sides. */
+  /**
+   * A sheet wider than her frame (a punch's reach) keeps her centred: the extra width is split evenly on both sides.
+   * Phaser mirrors a flipped sprite around its frame's middle, not its origin: facing left, the origin moves to her
+   * mirrored centre line, so she turns on the spot and her frame points (`world`) land on the art.
+   */
   override updateDisplayOrigin() {
     const d = this.def;
     if (d && this.frame) {
       const pad = (this.frame.width - d.frameWidth) / 2;
-      this.originX = (d.centerX + pad) / this.frame.width;
-      this.body?.setOffset(d.centerX + pad - d.body.w / 2, d.feetY - d.body.h);
+      const cx = this.flipX ? this.frame.width - (d.centerX + pad) : d.centerX + pad;
+      this.originX = cx / this.frame.width;
+      this.body?.setOffset(cx - d.body.w / 2, d.feetY - d.body.h);
     }
     return super.updateDisplayOrigin();
+  }
+
+  override setFlipX(value: boolean) {
+    const turned = value !== this.flipX;
+    super.setFlipX(value);
+    if (turned) this.updateDisplayOrigin();
+    return this;
   }
 
   private playAnim(name: string, restart = false) {

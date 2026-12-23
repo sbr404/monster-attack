@@ -160,6 +160,31 @@ export const INSTRUMENTS = {
       g.connect(sharedFilter(c, _k, out, 'lowpass', 3200, 2));
     },
   },
+  /** A gritty lead: overdriven saw and square an octave apart, a quick scoop and a growl of vibrato (rock solos). */
+  grit: {
+    setup(c, kit, out) {
+      const sh = c.createWaveShaper();
+      sh.curve = kit.drive;
+      const lp = filter(c, 'lowpass', 2900, 1.2);
+      const post = c.createGain();
+      post.gain.value = 0.55;
+      sh.connect(lp).connect(post).connect(out);
+      return sh;
+    },
+    note(c, _k, out, f, t, dur) {
+      const g = c.createGain();
+      const end = env(g.gain, t, dur * 0.92, 0.9, 0.006, 0.12, 0.75, 0.05);
+      const o = osc(c, 'sawtooth', f, t, end);
+      o.frequency.setValueAtTime(f * 0.96, t);
+      o.frequency.linearRampToValueAtTime(f, t + 0.05);
+      vibrato(c, o.frequency, f, t, end, 0.018, 0.2, 5);
+      o.connect(g);
+      const g2 = c.createGain();
+      g2.gain.value = 0.4;
+      osc(c, 'square', f * 2, t, end).connect(g2).connect(g);
+      g.connect(out);
+    },
+  },
   /** Short square pluck (arpeggios). */
   pluck: {
     note(c, _k, out, f, t) {
