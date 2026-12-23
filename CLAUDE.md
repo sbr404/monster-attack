@@ -275,7 +275,7 @@ src/
   Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed; drawn at `BUTTON_SCALE` 0.5, still 1:1 on the RES 2 canvas),
   labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel` (small labels: Barlow SemiBold, `LABEL_FONT`); the title screen uses them (up / down or hover selects, Enter / click presses).
   Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
-  puts the Back icon + [ESC] in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
+  puts the Back icon + [ESC] (labels with a 2 px ink stroke: `makeLabel`'s `stroke`) in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
   game over (lifted above the ticker), end); clicking one does what its key does.
   Panels: `panel(scene, x, y, w, h, kind)` (`systems/Panel`, `public/ui/panels.png` at half size: 8 frame tiles + fill per style;
   `high` with hazard stripes for the flashy ones (select info, results, game over, end), `default` plain (map info, controls);
