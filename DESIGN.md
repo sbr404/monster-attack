@@ -282,4 +282,4 @@ place, or the door when nothing is left. Wrecking a piece with someone inside sp
 wallpaper, floor and nearby furniture, and she laughs (`[id.laugh]` lines). Two pieces hide a cactus: poking one stuns
 the finger and costs HP. Squish `ApartmentTuning.goal` (4) before the 10 s clock runs out. Only in the test level for now (`LevelDef.apartments`).
 
-Open work: see `TODO.md`.
+Open work: the Trello board (https://trello.com/b/QP5u4Now/forty-feet-fury-dev).

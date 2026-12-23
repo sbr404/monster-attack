@@ -205,7 +205,7 @@ src/
   64x64 PNGs per mood in `public/sprites/<id>/faces/` (bigger ones cropped to the middle), textures `react_<id>_<mood>_<n>`): `reactionFace` picks one of her faces at random
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
-- Stadium Snack (level 4's finale; TODO.md): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
+- Stadium Snack (level 4's finale): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
   `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile), after the `snack-in` cutscene (camera closes in, a `[id.snack]` line, the `growl` sfx, fade); won, it ends as usual (BUUURP, jingle);
   lost, `finale` mode skips its facepalm (`StomachTuning.finaleCut`); then `Stampede.clear()` and the level's outro either way. Also at a SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
@@ -324,7 +324,8 @@ PNG too (regenerate `docs/sprite-guides/`).
    palette (`src/config/palette.ts`), integer pixels everywhere.
 
 ## Scope
-Open work lives in `TODO.md` (keep it updated).
+Open work lives on the Trello board "Forty Feet Fury DEV" (https://trello.com/b/QP5u4Now/forty-feet-fury-dev; `TODO.md` only points there):
+the Backlog's order is the priority; move a card to In progress when starting it and to Playtest once deployed (the user moves cards to Done).
 Milestone 1 (+ M1.1 bigger city, M1.2 giants & traffic, M1.3 supers/growth/climbing, M1.4 stomp/combo/sound/mini-games) is implemented (see DESIGN.md). M2 (campaign) is in progress: levels, map, results, end screen and cutscene structure, suburb buildings and street clutter are in; next are the level 1 tutorial and tuning levels 2-4. Opposing forces are under way: police are in; SWAT and the army are next. Don't build beyond the current milestone
 unless asked.
 
