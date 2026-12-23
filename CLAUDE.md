@@ -260,7 +260,7 @@ src/
   `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
   people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met
   (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down (defense lines still standing fade away: `ArmySystem.withdraw`),
-  the next touch bursts it; walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece, level 1) wins.
+  the next touch bursts it (`fx.breach`: staggered blasts, a smoke cloud, the wreck smoking on; `LevelEndTuning.blasts` / `smoke` / `smokeLinger`); walking up to `LevelDef.setPiece` (placeholder spot for the level's set piece, level 1) wins.
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;
   staged, the radiology vault glows at stage 2; down: event `hospital` (patients flee, an isotope flask, a lab `Barrel` with
   `isotope`, tumbles out); chugging it: event `isotopes` (no Mega), won `CenterpieceTuning.isotopeWin` s later), level 3's chemical plant (won `CenterpieceTuning.floodWin` s

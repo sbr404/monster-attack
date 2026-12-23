@@ -119,8 +119,11 @@ export const LevelEndTuning = {
   dropFrom: 320,
   dropSpeed: 300,
   landHold: 1.4,
-  /** Debris when she bursts through. */
+  /** Bursting through: debris, blasts across the blockade, smoke particles in the cloud, and seconds the wreck keeps smoking. */
   debris: 40,
+  blasts: 3,
+  smoke: 70,
+  smokeLinger: 2.5,
 } as const;
 
 /** Army waves (levels with an `army` / `tank` force), by the wanted level: APCs from `apcFrom`, rolling tanks at ALL OUT. */

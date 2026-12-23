@@ -301,6 +301,55 @@ export class Effects {
   }
 
   /**
+   * Breaking through a street blockade spanning x0..x1 (`h` px tall, standing on the street): a row of staggered
+   * blasts with a flash of light, a dust wave rolling out both ways, a thick cloud of smoke and dust boiling up
+   * over it, and smoke and embers still curling off the wreck for `linger` s.
+   */
+  breach(x0: number, x1: number, h: number, blasts = 3, smoke = 70, linger = 2.5) {
+    const cx = (x0 + x1) / 2;
+    const w = x1 - x0;
+    const glow = this.scene.add
+      .image(cx, GROUND_Y - h / 2, makeSirenGlow(this.scene))
+      .setTint(P.yellow)
+      .setBlendMode('ADD')
+      .setDepth(Depth.particles + 2)
+      .setScale(0.8 / SIREN_GLOW.res);
+    this.scene.tweens.add({ targets: glow, scale: 2.4 / SIREN_GLOW.res, alpha: 0, duration: 600, ease: 'Quad.Out', onComplete: () => glow.destroy() });
+    for (let i = 0; i < blasts; i++) {
+      const bx = x0 + (w * (i + 0.5)) / blasts + rand(-6, 6);
+      const by = GROUND_Y - rand(0.25, 0.75) * h;
+      this.scene.time.delayedCall(i * 90, () => this.explosion(bx, by, i === 0 ? 1.4 : 1));
+    }
+    this.dustWave(cx, GROUND_Y, w + 120, 90);
+    for (let i = 0; i < smoke; i++) {
+      const k = Math.random();
+      this.fx.emit({
+        frame: k < 0.55 ? 'dust9' : 'dust7',
+        x: x0 + rand(-6, w + 6),
+        y: GROUND_Y - rand(0, h),
+        vx: rand(-24, 24),
+        vy: -rand(20, 90),
+        drag: 0.9,
+        gravity: -10,
+        tint: k < 0.5 ? pick([P.ink, P.slate, P.night, P.steel]) : pick(DUST),
+        life: rand(1.8, 3.6),
+        alpha: 0.85,
+        anim: Anim.DustGrow,
+      });
+    }
+    const every = 70;
+    this.scene.time.addEvent({
+      delay: every,
+      repeat: Math.ceil((linger * 1000) / every),
+      callback: () => {
+        const sx = x0 + rand(0, w);
+        this.smokePuff(sx, GROUND_Y - rand(0, h * 0.4), Math.random() < 0.7, rand(-4, 10), rand(14, 28));
+        if (Math.random() < 0.35) this.ember(sx, GROUND_Y - rand(0, h * 0.5));
+      },
+    });
+  }
+
+  /**
    * A belly flop's ground zero: a dust ring rolling out along the street, asphalt chunks thrown up and a thick
    * column of dust and smoke climbing over it.
    */
