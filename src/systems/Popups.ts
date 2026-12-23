@@ -128,6 +128,12 @@ export class Popups {
     });
   }
 
+  /** Takes the speech bubble away at once (the speaker is gone). */
+  hush() {
+    this.bubble?.box.destroy();
+    this.bubble = null;
+  }
+
   private placeBubble() {
     const b = this.bubble;
     if (!b) return;

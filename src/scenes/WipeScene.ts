@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
+import { Sfx } from '../systems/audio/Sfx';
 import { pixelView } from '../systems/View';
 
 /** Wipe: bands of ink slide in from the left, staggered top to bottom (a slanted edge), then on off to the right. */
@@ -47,6 +48,7 @@ export class WipeScene extends Phaser.Scene {
     if (this.busy) return;
     this.busy = true;
     this.scene.bringToTop();
+    Sfx.of(this).play('woosh', { vol: 0.6 });
     const at = WipeScene.AT;
     let left = BANDS;
     this.bands.forEach((b, i) => {

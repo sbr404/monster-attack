@@ -235,7 +235,7 @@ export class StadiumSnack extends MiniGame {
       this.h.cam.shake(0.4);
       this.victory();
     } else {
-      this.banner(this.escaped >= T.escapeMax ? 'THEY GOT AWAY!' : 'TOO SLOW!', 0.7, true);
+      this.banner(this.escaped >= T.escapeMax ? 'INDIGESTION!' : 'TOO SLOW!', 0.7, true);
       this.ending = Math.max(1.6, this.defeat());
     }
   }

@@ -132,6 +132,8 @@ export class SelectScene extends Phaser.Scene {
       return;
     }
     Sfx.of(this).play('select');
+    // her line goes with her
+    this.popups.hush();
     // a quick second press: the one still walking off is gone, the one walking in turns round and leaves
     if (this.leaving) {
       this.tweens.killTweensOf(this.leaving);
