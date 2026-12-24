@@ -767,6 +767,16 @@ THAT FELT GREAT!
 [maxine.outro3city]
 TIME TO TAKE ON THE REAL CITY!
 
+# level 4, her own scene (`intro-4.maxine` / `outro-final.maxine`)
+[maxine.intro4spotter]
+FINALLY, A REAL SPOTTER!
+
+[maxine.intro4eyes]
+TEN THOUSAND EYES ON ME!
+
+[maxine.outro4world]
+NEXT STOP: WORLD DOMINATION!
+
 [maxine.intro2e]
 NEED A REAL CHALLENGE!
 WHERE'S THE HEAVY STUFF?
@@ -1201,6 +1211,15 @@ SHRINK BACK DOWN, MA'AM! THAT'S AN ORDER!
 
 [cast.outro3chief]
 MY GOD, SEND THE ARMY!
+
+[cast.intro4general]
+THIS ENDS HERE, MISSY.
+
+[cast.intro4announcer]
+AND THE CROWD GOES... WAIT, WHAT IS THAT?
+
+[cast.outro4general]
+WE... SURRENDER?
 
 [cast.outro2doctor]
 WILL SOMEONE STOP HER?!...

@@ -117,6 +117,23 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'say', line: 'intro3h', s: 1.4 },
     { do: 'say', line: 'intro3i', s: 1.3 },
   ],
+  // Maxine's own level 4: the general warns her; she walks in; whip over to the roaring stadium (the announcer); back to her face
+  'intro-4.maxine': [
+    { do: 'enter', dx: -160 },
+    { do: 'fade', out: false, s: 0.8 },
+    { do: 'news', section: 'level4-intro' },
+    { do: 'title', s: 2.4 },
+    { do: 'face', who: 'general', mood: 'angry', line: 'intro4general', s: 2.0 },
+    { do: 'walk', dir: 1, s: 2 },
+    { do: 'pose', s: 0, for: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'intro4spotter', s: 1.8 },
+    { do: 'setpiece', s: 0.8 },
+    { do: 'sfx', key: 'scream' },
+    { do: 'face', who: 'announcer', mood: 'happy', line: 'intro4announcer', s: 2.6 },
+    { do: 'back', s: 0.6 },
+    { do: 'laugh', s: 0, for: 2.0, quiet: true },
+    { do: 'face', mood: 'gloat', line: 'intro4eyes', s: 2.0 },
+  ],
   'intro-4': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.6 },
@@ -163,6 +180,19 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
   // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
   // (the results screen then comes up over the street)
   outro: OUTRO,
+  // Maxine's finale: the card, a slow look over the ruins, the general gives up, her last word, fade to the end
+  'outro-final.maxine': [
+    { do: 'card', text: 'GRAND FINALE', sub: 'TOUCHDOWN!', s: 1.8 },
+    { do: 'sfx', key: 'fanfare' },
+    { do: 'shake', trauma: 1.0 },
+    { do: 'news', section: 'level4-outro' },
+    { do: 'pan', dx: -140, s: 2.2 },
+    { do: 'face', who: 'general', mood: 'angry', line: 'outro4general', s: 2.0 },
+    { do: 'back', s: 0.6 },
+    { do: 'pose', s: 0, for: 2.4 },
+    { do: 'face', mood: 'gloat', line: 'outro4world', s: 2.4 },
+    { do: 'fade', out: true, s: 1.0 },
+  ],
   'outro-final': [
     { do: 'card', text: 'GRAND FINALE', sub: 'TOUCHDOWN!', s: 1.8 },
     { do: 'sfx', key: 'fanfare' },

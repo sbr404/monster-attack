@@ -5,7 +5,7 @@ import type { Pen } from '../Pen';
  * The tinies' side of the cutscenes: framed faces in the lower right (`face` steps with `who`), 64x64 head-and-shoulders
  * busts. Placeholders: a PNG (`public/sprites/cast/cast.png`, frames in this order) replaces them.
  */
-export const CAST_FRAMES = ['retiree', 'ticket', 'doctor', 'chief'] as const;
+export const CAST_FRAMES = ['retiree', 'ticket', 'doctor', 'chief', 'general', 'announcer'] as const;
 export type CastId = (typeof CAST_FRAMES)[number];
 export const CAST_SIZE = 64;
 
@@ -26,6 +26,10 @@ const LOOKS: Record<CastId, Look> = {
   doctor: { skin: P.skinDark, skinDark: P.ink, hair: P.night, shirt: P.white, shirtDark: P.silver },
   // Port Orleander's police chief: peaked cap, big moustache, navy uniform with a badge, red-faced
   chief: { skin: P.peach, skinDark: P.brickLight, hair: P.concreteDark, shirt: P.navy, shirtDark: P.night },
+  // the general: olive peaked cap, medals, a cigar, a square jaw
+  general: { skin: P.skinLight, skinDark: P.peach, hair: P.silver, shirt: P.monsterDark, shirtDark: P.night },
+  // the stadium announcer: slicked hair, a headset mic, a loud jacket
+  announcer: { skin: P.skinMid, skinDark: P.skinDark, hair: P.ink, shirt: P.purple, shirtDark: P.night },
 };
 
 export function drawCast(pen: Pen, frame: string) {
@@ -47,6 +51,16 @@ export function drawCast(pen: Pen, frame: string) {
     pen.line(26, 50, 22, 63, L.shirtDark).line(38, 50, 42, 63, L.shirtDark);
     pen.line(24, 50, 22, 58, P.steel).line(40, 50, 42, 58, P.steel);
     pen.ellipse(42, 60, 2, 2, P.silver);
+  } else if (who === 'general') {
+    // a row of medals and gold shoulder boards
+    for (let i = 0; i < 4; i++) pen.rect(14 + i * 4, 56, 3, 4, [P.bloodLight, P.yellow, P.glass, P.yellow][i]);
+    pen.rect(8, 53, 10, 3, P.yellow).rect(46, 53, 10, 3, P.yellow);
+    pen.rect(28, 50, 8, 4, P.sand).rect(31, 52, 3, 12, P.ink);
+  } else if (who === 'announcer') {
+    // a loud jacket over a white shirt, bow tie
+    pen.rect(26, 50, 12, 14, P.white);
+    pen.rect(28, 51, 3, 3, P.blood).rect(33, 51, 3, 3, P.blood).rect(31, 52, 2, 2, P.bloodDark);
+    for (let y = 56; y < 64; y += 3) pen.hline(8, y, 16, P.pink).hline(40, y, 16, P.pink);
   } else if (who === 'chief') {
     // shirt collar and tie, a gold badge, shoulder straps
     pen.rect(28, 50, 8, 4, P.glassDark).rect(31, 52, 3, 12, P.ink);
@@ -87,6 +101,31 @@ export function drawCast(pen: Pen, frame: string) {
     pen.rect(26, 37, 12, 3, P.white);
     pen.hline(26, 38, 12, P.silver);
     pen.hline(25, 36, 14, P.ink).hline(25, 40, 14, P.ink);
+  } else if (who === 'general') {
+    // olive peaked cap, gold braid
+    pen.ellipse(32, 14, 16, 7, L.shirt);
+    pen.rect(16, 14, 32, 6, L.shirt);
+    pen.rect(14, 19, 26, 3, P.ink).hline(16, 18, 24, P.yellow);
+    pen.rect(29, 11, 6, 5, P.yellow);
+    pen.rect(19, 21, 3, 6, L.hair).rect(42, 21, 3, 6, L.hair);
+    // stern brows, narrow eyes
+    pen.rect(23, 24, 7, 2, L.hair).rect(34, 24, 7, 2, L.hair);
+    pen.rect(25, 27, 4, 2, P.ink).rect(35, 27, 4, 2, P.ink);
+    // a square jaw, a flat mouth, a cigar
+    pen.rect(23, 38, 18, 6, L.skin);
+    pen.hline(28, 38, 9, P.ink);
+    pen.rect(36, 37, 9, 2, P.brickDark).px(45, 37, P.orange).px(45, 38, P.yellow);
+  } else if (who === 'announcer') {
+    // slicked-back hair, a headset with a boom mic
+    pen.ellipse(31, 16, 14, 7, L.hair);
+    pen.rect(18, 16, 4, 8, L.hair);
+    pen.rect(18, 24, 4, 7, P.steel).rect(43, 24, 3, 7, P.steel);
+    pen.line(21, 31, 28, 40, P.steel).rect(27, 39, 4, 3, P.ink);
+    // excited raised brows, wide eyes, a big open grin
+    pen.line(23, 22, 29, 21, P.ink).line(35, 21, 41, 22, P.ink);
+    pen.rect(24, 25, 6, 5, P.white).rect(34, 25, 6, 5, P.white);
+    pen.rect(26, 26, 3, 3, P.ink).rect(36, 26, 3, 3, P.ink);
+    pen.ellipse(34, 38, 6, 4, P.ink).rect(30, 37, 8, 2, P.white).rect(31, 40, 6, 1, P.bloodLight);
   } else if (who === 'chief') {
     // peaked cap with a badge
     pen.ellipse(32, 14, 16, 7, L.shirt);
