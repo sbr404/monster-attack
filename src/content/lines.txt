@@ -859,6 +859,25 @@ THIS GLOW MAKES ME FASTER!
 [jasiri.outro2bites]
 NOW I NEED PREY THAT BITES BACK!
 
+# level 3, her own scene (`intro-3.jasiri` / `outro-3.jasiri`): prey with teeth, a watering hole
+[jasiri.intro3jungle]
+A CONCRETE JUNGLE. FINALLY!
+
+[jasiri.intro3teeth]
+PREY WITH TEETH!
+
+[jasiri.intro3water]
+A WATERING HOLE...
+
+[jasiri.intro3drink]
+EVERY HUNTER KNOWS: THE PREY COMES TO DRINK.
+
+[jasiri.outro3worthy]
+A WORTHY HUNT!
+
+[jasiri.outro3greatest]
+BUT WHERE IS THE GREATEST GAME?
+
 [jasiri.intro2e]
 ANY BIG GAME HERE?
 TOO QUIET FOR A HUNT!
