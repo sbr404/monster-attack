@@ -459,6 +459,9 @@ export const LabTuning = {
   gigaGore: 14,
   /** Seconds of chugging. */
   chugTime: 1.6,
+  /** Chugging: the barrel's tilt (degrees past level) and how far its lip sits from its bottom centre (px). */
+  chugTilt: 110,
+  chugLip: 14,
   /** A thrown barrel bursts: people within this radius melt (px). */
   splashRadius: 30,
 };
@@ -708,6 +711,8 @@ export const PropTuning = {
 };
 
 export const TrafficTuning = {
+  /** Street traffic drives up to this many px higher or lower than the road line (a random lane per car). */
+  lane: 3,
   maxCars: 12,
   initialCars: 9,
   spawnMin: 1.4,

@@ -5,7 +5,7 @@ import { RIOT_FRAMES, SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
 import { APC_GUN, TANK_GUN, TANK_GUN_SHIFT, tankMuzzle } from '../assets/art/army';
 import { STATUE_LOOSE } from '../assets/art/centerpiece';
 import { SWAT_VARIANT } from '../assets/art/civilian';
-import { Depth } from '../config/game';
+import { Depth, TrafficTuning as T } from '../config/game';
 import { Palette as P } from '../config/palette';
 
 export type VehicleMode = 'drive' | 'held' | 'thrown' | 'flat' | 'wreck' | 'dead';
@@ -125,13 +125,16 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     // tanks a hair behind the vans, each its own slot, so a barrel (just above its hull) never pokes through another vehicle
-    this.setOrigin(0.5, 1).setDepth(isTank ? Depth.vans - 0.02 - (Vehicle.tankSerial++ % 100) * 0.0001 : isRiot || isApc ? Depth.vans : Depth.vehicles);
+    // street traffic drives a few px higher or lower (lower ones in front)
+    this.lane = isTank || isApc || isRiot || isStatue || isCart ? 0 : Phaser.Math.Between(-T.lane, T.lane);
+    this.drop = ROAD_DROP + this.lane;
+    this.setOrigin(0.5, 1).setDepth(isTank ? Depth.vans - 0.02 - (Vehicle.tankSerial++ % 100) * 0.0001 : isRiot || isApc ? Depth.vans : Depth.vehicles + this.lane * 0.01);
     const fh = isStatue ? 64 : isBus || isCart || isRiot || isTank || isApc ? 24 : 16;
     const w = isBus ? 64 : model === 'icecream' ? 30 : isRiot ? 34 : isTank || isApc ? 40 : isStatue ? 16 : model === 'compact' ? 20 : 24;
     const h = isBus ? 18 : model === 'icecream' ? 12 : isRiot ? 12 : isTank ? 13 : isApc ? 12 : isStatue ? 30 : 9;
     const fw = isBus ? 72 : model === 'icecream' ? 44 : isRiot ? 40 : isTank || isStatue || isApc ? 48 : model === 'hotdog' ? 36 : 32;
-    // body bottom sits ROAD_DROP px above the frame bottom, so the art overhangs onto the road
-    this.body.setSize(w, h).setOffset((fw - w) / 2, fh - ROAD_DROP - h);
+    // body bottom sits `drop` px above the frame bottom, so the art overhangs onto the road
+    this.body.setSize(w, h).setOffset((fw - w) / 2, fh - this.drop - h);
     this.body.setCollideWorldBounds(true);
     this.setFrameName('drive0');
     this.setFlipX(dir < 0);
@@ -175,6 +178,10 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
     return { x: this.x + (this.flipX ? -dx : dx), y: this.y - 24 + APC_GUN.y };
   }
 
+  /** Street traffic's lane: px lower (+) or higher (-) on the road than the rest (`TrafficTuning.lane`). */
+  readonly lane: number;
+  /** The art's overhang below the body's bottom (px): `ROAD_DROP` + `lane`. */
+  readonly drop: number;
   /** Tanks made so far (their depth slots). */
   private static tankSerial = 0;
 
@@ -323,6 +330,6 @@ export class Vehicle extends Phaser.Physics.Arcade.Sprite {
   /** World-space bounds (works with the body disabled). */
   bounds(): { x: number; y: number; w: number; h: number } {
     if (this.body.enable) return { x: this.body.x, y: this.body.y, w: this.body.width, h: this.body.height };
-    return { x: this.x - this.body.width / 2, y: this.y - this.body.height - ROAD_DROP, w: this.body.width, h: this.body.height };
+    return { x: this.x - this.body.width / 2, y: this.y - this.body.height - this.drop, w: this.body.width, h: this.body.height };
   }
 }

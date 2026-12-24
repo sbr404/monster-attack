@@ -351,7 +351,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   private beginChug() {
     const b = this.holding;
     if (!(b instanceof Barrel)) return;
-    const lip = () => ({ x: b.x - this.facing * 4, y: b.y - 10 });
+    const lip = () => {
+      const a = Phaser.Math.DegToRad(b.angle);
+      return { x: b.x + Math.sin(a) * LabTuning.chugLip, y: b.y - Math.cos(a) * LabTuning.chugLip };
+    };
     const mouth = () => this.world(this.def.hands.mouth);
     this.chugFx = this.d.fx.pourInto(lip, mouth, (LabTuning.chugTime - 0.4) * 1000, GOO);
     this.sfx?.play('inhale', { x: this.x, rate: 1.6, vol: 0.5 });
@@ -1940,9 +1943,10 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     if (h instanceof Barrel) {
       // chugging: tipped up to her lips; otherwise carried upright like a soda can
       if (this.action === 'chug') {
-        const c = this.def.chug ?? { x: hands.mouth.x + 7, y: hands.mouth.y + 2 };
-        const m = this.world(c);
-        h.setPosition(m.x, m.y).setAngle(-this.facing * 110);
+        // its lip on her lips, the bottom tipped up out in front of her face
+        const lip = this.world(this.def.chug ?? hands.mouth);
+        const a = Phaser.Math.DegToRad(-this.facing * LabTuning.chugTilt);
+        h.setPosition(Math.round(lip.x - Math.sin(a) * LabTuning.chugLip), Math.round(lip.y + Math.cos(a) * LabTuning.chugLip)).setAngle(-this.facing * LabTuning.chugTilt);
       } else h.setPosition(w.x, w.y + 7).setAngle(0);
       h.setDepth(Depth.held);
     } else if (h instanceof Vehicle && h.wrung && this.action === 'drink') {
