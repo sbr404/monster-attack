@@ -589,7 +589,7 @@ export const LEVELS: LevelDef[] = [
     tagline: 'A QUIET LITTLE NEIGHBORHOOD',
     blurb: 'A RUMBLE AWAKENS THE PEACEFUL LITTLE HAMLET OF SLEEPY PINES. A GIANT MONSTER SMASHES THEIR HARMONY AND TEARS APART THE PEACE.',
     width: 4640,
-    drivein: { sign: 3370, screen: 3540, cars: 22 },
+    drivein: { sign: 3370, screen: 3540, cars: 34 },
     // a grass verge from the sign to the screen, then the drive-in's gravel lot
     ground: [
       { kind: 'grass', from: 3290, to: 3540 },
