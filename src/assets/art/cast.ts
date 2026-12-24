@@ -5,7 +5,7 @@ import type { Pen } from '../Pen';
  * The tinies' side of the cutscenes: framed faces in the lower right (`face` steps with `who`), 64x64 head-and-shoulders
  * busts. Placeholders: a PNG (`public/sprites/cast/cast.png`, frames in this order) replaces them.
  */
-export const CAST_FRAMES = ['retiree', 'ticket', 'doctor'] as const;
+export const CAST_FRAMES = ['retiree', 'ticket', 'doctor', 'chief'] as const;
 export type CastId = (typeof CAST_FRAMES)[number];
 export const CAST_SIZE = 64;
 
@@ -24,6 +24,8 @@ const LOOKS: Record<CastId, Look> = {
   ticket: { skin: P.skinMid, skinDark: P.skinDark, hair: P.brickDark, shirt: P.blood, shirtDark: P.bloodDark },
   // Fort Plaine General's doctor: white coat, head mirror, stethoscope, a nervous smile
   doctor: { skin: P.skinDark, skinDark: P.ink, hair: P.night, shirt: P.white, shirtDark: P.silver },
+  // Port Orleander's police chief: peaked cap, big moustache, navy uniform with a badge, red-faced
+  chief: { skin: P.peach, skinDark: P.brickLight, hair: P.concreteDark, shirt: P.navy, shirtDark: P.night },
 };
 
 export function drawCast(pen: Pen, frame: string) {
@@ -45,6 +47,11 @@ export function drawCast(pen: Pen, frame: string) {
     pen.line(26, 50, 22, 63, L.shirtDark).line(38, 50, 42, 63, L.shirtDark);
     pen.line(24, 50, 22, 58, P.steel).line(40, 50, 42, 58, P.steel);
     pen.ellipse(42, 60, 2, 2, P.silver);
+  } else if (who === 'chief') {
+    // shirt collar and tie, a gold badge, shoulder straps
+    pen.rect(28, 50, 8, 4, P.glassDark).rect(31, 52, 3, 12, P.ink);
+    pen.rect(14, 58, 6, 6, P.yellow).px(16, 60, P.orange);
+    pen.rect(8, 54, 10, 2, P.yellow).rect(46, 54, 10, 2, P.yellow);
   } else {
     // cardigan buttons and an open collar
     pen.line(27, 50, 32, 58, P.white).line(37, 50, 32, 58, P.white);
@@ -80,6 +87,19 @@ export function drawCast(pen: Pen, frame: string) {
     pen.rect(26, 37, 12, 3, P.white);
     pen.hline(26, 38, 12, P.silver);
     pen.hline(25, 36, 14, P.ink).hline(25, 40, 14, P.ink);
+  } else if (who === 'chief') {
+    // peaked cap with a badge
+    pen.ellipse(32, 14, 16, 7, L.shirt);
+    pen.rect(16, 14, 32, 6, L.shirt);
+    pen.rect(14, 19, 26, 3, P.ink);
+    pen.rect(30, 12, 4, 4, P.yellow);
+    // angry brows, squinting eyes
+    pen.line(23, 23, 29, 26, P.ink).line(35, 26, 41, 23, P.ink);
+    pen.rect(25, 27, 4, 2, P.ink).rect(35, 27, 4, 2, P.ink);
+    // a walrus moustache over a barking mouth
+    pen.ellipse(32, 39, 4, 3, P.ink).rect(30, 40, 4, 1, P.bloodLight);
+    pen.ellipse(27, 35, 6, 2, L.hair).ellipse(37, 35, 6, 2, L.hair);
+    pen.px(23, 32, P.bloodLight).px(41, 32, P.bloodLight);
   } else {
     // hair and a red visor
     pen.ellipse(32, 18, 14, 8, L.hair);

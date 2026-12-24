@@ -751,6 +751,16 @@ THEY MUST HAVE SOME SUPPLEMENTS FOR FURTHER GROWTH!
 [maxine.outro2burn]
 I CAN FEEL THE BURN. LITERALLY.
 
+# level 3, her own scene (`intro-3.maxine` / `outro-3.maxine`)
+[maxine.intro3gym]
+BIG CITY, BIGGER GYM!
+
+[maxine.intro3preworkout]
+FORBIDDEN PRE-WORKOUT!
+
+[maxine.outro3green]
+GREEN IS MY COLOR.
+
 [maxine.intro2e]
 NEED A REAL CHALLENGE!
 WHERE'S THE HEAVY STUFF?
@@ -1176,6 +1186,15 @@ TONIGHT'S DOUBLE FEATURE IS SOLD OUT!
 
 [cast.intro2doctor]
 GET THE ISOTOPES TO SAFETY!
+
+[cast.intro3chief]
+SHRINK BACK DOWN, MA'AM! THAT'S AN ORDER!
+
+[cast.intro3tanks]
+...AND DON'T TOUCH THE GREEN TANKS.
+
+[cast.outro3chief]
+REQUESTING... THE ARMY.
 
 [cast.outro2doctor]
 WILL SOMEONE STOP HER?!...

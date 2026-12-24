@@ -87,6 +87,22 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'say', line: 'intro2f', s: 1.3 },
     { do: 'laugh', s: 0.8 },
   ],
+  // Maxine's own level 3: the big city; the police chief orders her down; whip over to the glowing goo plant; back to her face
+  'intro-3.maxine': [
+    { do: 'enter', dx: -160 },
+    { do: 'fade', out: false, s: 0.8 },
+    { do: 'news', section: 'level3-intro' },
+    { do: 'title', s: 2.4 },
+    { do: 'walk', dir: 1, s: 2 },
+    { do: 'pose', s: 0, for: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'intro3gym', s: 1.8 },
+    { do: 'face', who: 'chief', mood: 'angry', line: 'intro3chief', s: 2.2 },
+    { do: 'setpiece', s: 0.8 },
+    { do: 'face', who: 'chief', mood: 'angry', line: 'intro3tanks', s: 2.4 },
+    { do: 'back', s: 0.6 },
+    { do: 'laugh', s: 0, for: 2.0, quiet: true },
+    { do: 'face', mood: 'gloat', line: 'intro3preworkout', s: 2.0 },
+  ],
   'intro-3': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.6 },
@@ -129,6 +145,16 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'pose', s: 0, for: 2.0 },
     { do: 'face', mood: 'happy', line: 'outro2burn', s: 2.0 },
     { do: 'face', who: 'doctor', mood: 'angry', line: 'outro2doctor', s: 2.0 },
+    { do: 'wait', s: 0.6 },
+  ],
+  // level 3's outro: the plant burst and the street is green; the chief calls the army (level 4)
+  'outro-3': OUTRO,
+  'outro-3.maxine': [
+    { do: 'news', section: 'level3-outro' },
+    { do: 'sfx', key: 'crumble' },
+    { do: 'pose', s: 0, for: 2.0 },
+    { do: 'face', mood: 'happy', line: 'outro3green', s: 2.0 },
+    { do: 'face', who: 'chief', mood: 'angry', line: 'outro3chief', s: 2.2 },
     { do: 'wait', s: 0.6 },
   ],
   // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins

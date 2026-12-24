@@ -701,7 +701,7 @@ export const LEVELS: LevelDef[] = [
       { id: 'newSubway', at: 2080, done: ['mini'] },
     ],
     intro: 'intro-3',
-    outro: 'outro',
+    outro: 'outro-3',
     map: { x: 238, y: 132 },
     forces: [
       { kind: 'police', max: 5 },

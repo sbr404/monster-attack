@@ -139,7 +139,7 @@ Drawn centred on the tiny's head. See `docs/sprite-guides/bighead.png`.
 ## Cutscene cast: `public/sprites/cast/cast.png` (not made yet)
 
 64x64 cells in a row, one head-and-shoulders bust per tiny who talks in cutscenes (framed in the lower right, a
-speech bubble above): `retiree` (level 1's porch retiree), `ticket` (the drive-in's ticket girl), `doctor` (level 2's hospital doctor). Face right-of-centre
+speech bubble above): `retiree` (level 1's porch retiree), `ticket` (the drive-in's ticket girl), `doctor` (level 2's hospital doctor), `chief` (level 3's police chief). Face right-of-centre
 towards the left (she's on the left), transparent background (the frame paints stripes behind). When the PNG exists, set
 `url: 'sprites/cast/cast.png'` on the `cast` sheet in `manifest.ts`; new faces are appended to `CAST_FRAMES` (`art/cast.ts`).
 
