@@ -225,9 +225,12 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
   const hand = src ? scene.add.image(Math.round(fx), cy, 'grabHandSrc', name) : null;
   const onPalm = `elRiders${T.palmRider}`;
   if (c.palm && c.rider >= 0 && scene.textures.exists(onPalm)) {
-    // standing on her open palm, cowering and shaking
+    // standing on her open palm (the hand turned, the storyboard), cowering and shaking
+    const t = Phaser.Math.DegToRad(T.handTurn);
+    hand?.setAngle(T.handTurn);
     if (hand) parts.push(hand);
-    const r = scene.add.image(Math.round(fx + T.palm[0]), Math.round(hy + T.palm[1]), onPalm, c.rider).setOrigin(0.5, 1);
+    const [px, py] = [T.palm[0], hy + T.palm[1] - cy];
+    const r = scene.add.image(Math.round(fx + px * Math.cos(t) - py * Math.sin(t) + T.palmAt[0]), Math.round(cy + px * Math.sin(t) + py * Math.cos(t) + T.palmAt[1]), onPalm, c.rider).setOrigin(0.5, 1);
     parts.push(r);
     scene.tweens.add({ targets: r, x: r.x + 1, duration: 60, yoyo: true, repeat: -1 });
     return parts;
@@ -246,14 +249,14 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
   parts.push(hand);
   if (!c.squish) return parts;
   // the palm-up hand closed: thumb on top, tilted (the storyboard)
-  hand.setFlipY(true).setAngle(T.fistTilt);
+  hand.setAngle(T.handTurn);
   hand.setScale(1.1, 0.85);
   scene.tweens.add({ targets: hand, scaleX: 1, scaleY: 1, duration: 220, ease: 'Back.Out' });
   if (!gore) return parts;
   // (gore coordinates: column px / its scale)
   const k = 1 / T.gore.scale;
-  const a = Phaser.Math.DegToRad(T.fistTilt);
-  const [tx, ty] = [T.thumbGap[0], -T.thumbGap[1]];
+  const a = Phaser.Math.DegToRad(T.handTurn);
+  const [tx, ty] = T.thumbGap;
   const gap = { x: (fx + tx * Math.cos(a) - ty * Math.sin(a)) * k, y: (cy + tx * Math.sin(a) + ty * Math.cos(a)) * k };
   const ox = fx * k;
   const oy = cy * k;
