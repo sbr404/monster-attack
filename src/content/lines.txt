@@ -878,6 +878,22 @@ A WORTHY HUNT!
 [jasiri.outro3greatest]
 BUT WHERE IS THE GREATEST GAME?
 
+# level 4, her own scene (`intro-4.jasiri` / `outro-final.jasiri`): the greatest game
+[jasiri.intro4hunt]
+TANKS, SOLDIERS... AT LAST, A REAL HUNT!
+
+[jasiri.intro4pen]
+TEN THOUSAND IN ONE PEN...
+
+[jasiri.intro4greatest]
+THE GREATEST GAME!
+
+[jasiri.outro4claimed]
+THE GREATEST GAME... CLAIMED.
+
+[jasiri.outro4trophy]
+THE TROPHY GOES HOME WITH ME!
+
 [jasiri.intro2e]
 ANY BIG GAME HERE?
 TOO QUIET FOR A HUNT!
