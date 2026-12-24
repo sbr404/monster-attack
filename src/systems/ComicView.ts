@@ -274,6 +274,10 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
     parts.push(...hand(scene, c, s.handAt[0], s.handAt[1], gore));
   } else if (c.kind === 'raid') {
     parts.push(raid(scene, c.style as BuildingStyle, fx, fy, W));
+  } else if (c.kind === 'grow') {
+    parts.push(grow(scene, c.style as BuildingStyle, fx, fy, W, gore));
+  } else if (c.kind === 'megaStomp') {
+    parts.push(megaStomp(scene, c.style as BuildingStyle, fx, fy, W, gore));
   } else if (c.kind === 'rout') {
     parts.push(rout(scene, c.style as BuildingStyle, fx, fy, W, gore));
   } else if (c.kind === 'stomp') {
@@ -455,6 +459,108 @@ function streetShot(scene: Phaser.Scene, style: BuildingStyle, x: number, y: num
   for (let sx = left; sx < left + w; sx += 32 * s) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0).setScale(s));
   const shot = scene.add.container(Math.round(x), Math.round(y + R.dy), parts).setAngle(R.tilt);
   return { shot, s, left, w, ground };
+}
+
+/** Shot-local (`lx`, `ly`) to gore px (column px / its scale, through the shot's tilt). */
+function shotToGore(shot: Phaser.GameObjects.Container, lx: number, ly: number): [number, number] {
+  const a = Phaser.Math.DegToRad(shot.angle);
+  const k = 1 / T.gore.scale;
+  return [(shot.x + lx * Math.cos(a) - ly * Math.sin(a)) * k, (shot.y + lx * Math.sin(a) + ly * Math.cos(a)) * k];
+}
+
+/** The panel jolts (an impact). */
+function jolt(scene: Phaser.Scene, o: Phaser.GameObjects.GameObject, px: number) {
+  const layer = o.parentContainer?.parentContainer ?? o.parentContainer;
+  if (layer) scene.tweens.add({ targets: layer, y: { from: px, to: 0 }, duration: 240, ease: 'Bounce.Out' });
+}
+
+/** A toxic green glow pulsing behind a Mega foot, following it (and its size) about. */
+function megaGlow(scene: Phaser.Scene, foot: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
+  const g = scene.add.image(foot.x, foot.y, makeSirenGlow(scene)).setTint(P.monsterLight).setBlendMode('ADD');
+  const ev = scene.time.addEvent({
+    delay: 30,
+    loop: true,
+    callback: () => {
+      if (!foot.active || !g.active) return ev.remove();
+      const k = foot.scaleY * (0.95 + 0.1 * Math.sin(scene.time.now / 90));
+      g.setPosition(foot.x, foot.y - foot.displayHeight * 0.45).setScale((k * 1.3) / SIREN_GLOW.res, (k * 1.8) / SIREN_GLOW.res).setAlpha(0.7);
+    },
+  });
+  return g;
+}
+
+/** Mega, growing (`ComicTuning.mega`): her foot (`comicFoot`, glowing green) on the street grows in jolting pulses until it
+ * towers out of the picture, goo splashing round it. */
+function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
+  const M = T.mega;
+  const { shot, left, ground } = streetShot(scene, style, x, y, W, false);
+  if (!scene.textures.exists('comicFoot')) return shot;
+  const foot = scene.add.image(left + M.footX, ground + M.sole, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.sizes[0]).setTint(P.monsterLight);
+  shot.add([megaGlow(scene, foot), foot]);
+  M.sizes.slice(1).forEach((size, i) => {
+    scene.time.delayedCall(M.growAt + i * M.growGap, () => {
+      if (!foot.active) return;
+      scene.tweens.add({ targets: foot, scale: size, duration: 220, ease: 'Back.Out' });
+      Sfx.of(scene).play(i === M.sizes.length - 2 ? 'mutate' : 'rumble', { vol: 0.6 });
+      jolt(scene, shot, 3 + i * 2);
+      if (goreFx?.fx.fx.blitter.active) {
+        const [gx, gy] = shotToGore(shot, foot.x, foot.y);
+        goreFx.fx.goo(gx, gy, M.goo * (i + 1), 90 + i * 30, 0, 1);
+      }
+    });
+  });
+  return shot;
+}
+
+/** Mega, stomping (`ComicTuning.mega`): a wide shot of the city, small; her huge green foot slams down out of the sky onto a
+ * block, which bursts in dust and debris; the foot stays planted. */
+function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
+  const M = T.mega;
+  const w = W + 24;
+  const h = T.raid.h;
+  const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, comicShape(scene, w + 4, h + 4, [[0, 0], [w + 4, 0], [w + 4, h + 4], [0, h + 4]], P.dusk, 2))];
+  const left = -w / 2 + 2;
+  const ground = h / 2 - M.wideStreet;
+  const has = (f: string) => scene.textures.get('tiles').has(f);
+  const tile = (type: 'wall' | 'window' | 'windowLit') => (has(tileFrame(style, type, 0)) ? tileFrame(style, type, 0) : tileFrame('brick', type, 0));
+  // the skyline: blocks of 1x tiles, a few columns each, of different heights
+  const target: Phaser.GameObjects.Image[] = [];
+  const mid = M.wideHit;
+  for (let c = 0, tall = 4, block = 0; c * TILE < w; c++) {
+    if (c % 4 === 0) {
+      tall = Phaser.Math.Between(4, 9);
+      block++;
+    }
+    const hit = Math.abs(left + c * TILE + TILE / 2 - mid) < 16;
+    for (let r = 0; r < tall; r++) {
+      const img = scene.add.image(left + c * TILE, ground - (r + 1) * TILE, 'tiles', Assets.frame('tiles', tile(r && c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall'))).setOrigin(0);
+      if (block % 2) img.setTint(P.silver);
+      parts.push(img);
+      if (hit) target.push(img);
+    }
+  }
+  for (let sx = left; sx < left + w; sx += 32) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0));
+  const shot = scene.add.container(Math.round(x), Math.round(y + T.raid.dy), parts).setAngle(T.raid.tilt);
+  if (!scene.textures.exists('comicFoot')) return shot;
+  const foot = scene.add.image(mid, -h, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.wideFoot).setTint(P.monsterLight);
+  shot.add([megaGlow(scene, foot), foot]);
+  scene.tweens.add({ targets: foot, y: ground + 4, delay: M.stompWait, duration: M.stompFall, ease: 'Quad.In' });
+  scene.time.delayedCall(M.stompWait + M.stompFall, () => {
+    if (!foot.active) return;
+    for (const t of target) t.setVisible(false);
+    Sfx.of(scene).play('stomp');
+    Sfx.of(scene).play('crumble');
+    foot.setScale(M.wideFoot * 1.06, M.wideFoot * 0.92);
+    scene.tweens.add({ targets: foot, scaleX: M.wideFoot, scaleY: M.wideFoot, duration: 220, ease: 'Back.Out' });
+    jolt(scene, shot, 6);
+    if (goreFx?.fx.fx.blitter.active) {
+      const [gx, gy] = shotToGore(shot, mid, ground);
+      goreFx.fx.debris(gx, gy - 4, [P.brick, P.concrete, P.brickDark, P.glass], M.debris, 120);
+      goreFx.fx.dust(gx, gy, M.dust, 18, 26);
+      goreFx.fx.goo(gx, gy - 2, M.goo, 110, 0, 1);
+    }
+  });
+  return shot;
 }
 
 /** The army's line broken (`ComicTuning.rout`), a night street shot: the bunker in ruins, soldiers running off to the

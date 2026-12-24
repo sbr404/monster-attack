@@ -1473,3 +1473,64 @@ BYE BYE!
 TAG! YOU'RE IT!
 FOUND YOU AGAIN!
 SNACKS ON LEGS!
+
+# Mega comic: her laughing face (1), then her grin before the stomp (2)
+[maxine.comicMega1]
+OH YEAH, THAT'S THE STUFF!
+I FEEL... HUGE!
+MORE! MORE!
+
+[maxine.comicMega2]
+LOOK HOW SMALL YOU ARE!
+TIME TO REDECORATE!
+SQUASH TIME!
+
+[jasiri.comicMega1]
+NOW WE'RE TALKING!
+FEEL THAT BURN!
+GAINS!
+
+[jasiri.comicMega2]
+LEG DAY!
+WATCH THIS!
+ONE REP!
+
+[monika.comicMega1]
+OOH, TINGLY!
+EVERYTHING'S SO TINY!
+I'M GROWING AGAIN!
+
+[monika.comicMega2]
+TIPTOE TIME!
+CAREFUL, I'M WALKING!
+OOPS, IN ADVANCE!
+
+[fernanda.comicMega1]
+QUE DELICIA!
+I'M THE BIGGEST PARTY!
+WOOOO!
+
+[fernanda.comicMega2]
+SAMBA STEP!
+DANCE WITH ME!
+ONE, TWO, STOMP!
+
+[ruoqiang.comicMega1]
+EXPONENTIAL GROWTH!
+IT WORKS! IT WORKS!
+REMARKABLE!
+
+[ruoqiang.comicMega2]
+FIELD TEST!
+OBSERVE THE IMPACT!
+FOR SCIENCE!
+
+[kabira.comicMega1]
+HEE HEE! I'M HUGE!
+TUMMY TINGLES!
+BIGGER AND BIGGER!
+
+[kabira.comicMega2]
+BOOP!
+SQUISHY TOWN!
+HERE I COME!

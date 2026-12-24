@@ -27,6 +27,10 @@ export type ComicContent =
   | { kind: 'raid'; style: string }
   /** The army's line broken, a night street shot: the bunker in ruins, soldiers running off, tanks rolling away. */
   | { kind: 'rout'; style: string }
+  /** Mega: her green foot on the street grows until it towers out of the picture. */
+  | { kind: 'grow'; style: string }
+  /** Mega: a wide shot of the city; her huge foot slams down on a block. */
+  | { kind: 'megaStomp'; style: string }
   /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
   | { kind: 'stomp'; rider: number; stomp: boolean };
 
@@ -143,9 +147,21 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
         ];
       break;
     }
-    case 'mega':
-      beats = standard('happy', 'mega', tiny(), 'MEGA!');
+    case 'mega': {
+      // her laugh (bottom); her foot grows on the street (top); her grin (bottom); the huge foot stomps the city (top)
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const savor = comicFace(textures, def, 'savor') ?? face('happy');
+      const line = (n: number) => pick(cutLines(def, `comicMega${n}`)) ?? her('mega');
+      const M = ComicTuning.mega;
+      if (grin && savor)
+        beats = [
+          { slot: 1, content: savor, text: line(1) },
+          { slot: 0, content: { kind: 'grow', style: street }, word: 'MEGA!', wordAt: (M.growAt + (M.sizes.length - 2) * M.growGap) / 1000 },
+          { slot: 1, swap: true, content: grin, text: line(2) },
+          { slot: 0, content: { kind: 'megaStomp', style: street }, word: 'BOOM!', wordAt: (M.stompWait + M.stompFall) / 1000 },
+        ];
       break;
+    }
     case 'tank':
       beats = standard('gloat', 'laugh', cast('general', 'comicTank'), 'CRUNCH!');
       break;
