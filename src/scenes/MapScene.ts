@@ -77,7 +77,7 @@ export class MapScene extends Phaser.Scene {
     // --- background
     if (this.textures.exists('map')) this.add.image(0, 0, 'map').setOrigin(0);
     else this.placeholder();
-    this.add.image(GAME_WIDTH / 2, 0, makeShout(this, 'THE CAMPAIGN', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5, 0).setScale(1 / RES);
+    this.add.image(GAME_WIDTH / 2, 0, makeShout(this, 'ORLEANDER COUNTY', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5, 0).setScale(1 / RES);
 
     // --- the path: dotted line node to node (lit up to the furthest unlocked level)
     for (let i = 0; i < LEVELS.length - 1; i++) {
