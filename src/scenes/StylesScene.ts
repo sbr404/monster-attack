@@ -9,7 +9,7 @@ import { soundToggle } from '../systems/SoundToggle';
 import { UiButton } from '../systems/UiButton';
 import { pixelView } from '../systems/View';
 
-const PAGES = 4;
+const PAGES = 5;
 
 /**
  * Dev tool: open the game with `?styles` (optionally `&page=N`) to see every text style and UI
@@ -27,7 +27,7 @@ export class StylesScene extends Phaser.Scene {
     pixelView(this);
     this.page = data?.page ?? Number(new URLSearchParams(location.search).get('page') ?? 1) - 1;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.night).setOrigin(0);
-    [this.fonts, this.display, this.labels, this.ui][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
+    [this.fonts, this.display, this.labels, this.ui, this.largeTrial][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
     this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 8, 'fontPlain', `STYLES ${this.page + 1}/${PAGES}  < >`).setOrigin(1, 0).setLetterSpacing(-1).setTint(P.steel);
     this.input.keyboard?.on('keydown-RIGHT', () => this.scene.restart({ page: (this.page + 1) % PAGES }));
     this.input.keyboard?.on('keydown-LEFT', () => this.scene.restart({ page: (this.page + PAGES - 1) % PAGES }));
@@ -154,5 +154,40 @@ export class StylesScene extends Phaser.Scene {
     this.head(4, 134, 'NAV HINTS + SOUND TOGGLE');
     soundToggle(this, { x: 4, y: 144, key: false });
     navHints(this, { back: () => {}, next: () => {}, lift: 6 });
+  }
+
+  /** Page 5: trial of VT323 as the large tier (3x and up): today's look left, VT323 right. */
+  private largeTrial() {
+    this.head(4, 3, 'LARGE TIER: NOW');
+    this.head(196, 3, 'LARGE TIER: VT323');
+    this.add.rectangle(192, 0, 1, GAME_HEIGHT, P.slate).setOrigin(0);
+    // a VT323 label: `px` its pixel size in game pixels (a font pixel = size / 11.1), drawn 1:1 on the canvas
+    const vt = (x: number, y: number, t: string, col: number, px: number, bold = false, outline = true) =>
+      this.add.image(x, y, makeLabel(this, t, 11.1 * px * 2, col, BAND_FONT, bold, outline)).setOrigin(0).setScale(0.5);
+    // comment popups (3x)
+    this.bt(4, 14, 'font', 'BUS-TED!', P.yellow, 3);
+    vt(196, 12, 'BUS-TED!', P.yellow, 2, true);
+    this.cap(100, 22, 'comment 3x');
+    this.bt(4, 38, 'font', 'PERFECT!', P.yellow, 3);
+    vt(196, 36, 'PERFECT!', P.yellow, 2, true);
+    // select screen name
+    this.add.image(4, 62, makeLabel(this, 'MAXINE', 22.2, P.pink, BAND_FONT)).setOrigin(0);
+    vt(196, 62, 'MAXINE', P.pink, 2);
+    this.cap(100, 70, 'select name');
+    // buttons
+    new UiButton(this, 48, 100, 'START GAME', 'primary', () => {});
+    new UiButton(this, 140, 100, 'CONTROLS', 'default', () => {});
+    for (const [x, t, col] of [[240, 'START GAME', 0], [332, 'CONTROLS', 1]] as const) {
+      this.add.image(x, 100, 'buttons', col).setScale(0.5);
+      this.add.image(x, 100, makeLabel(this, t, 22.2, P.white, BAND_FONT, true)).setOrigin(0.5).setScale(0.5);
+    }
+    // game over headline (font 2x today)
+    this.bt(4, 124, 'font', 'MAXINE DEFEATED!', P.bloodLight, 2);
+    vt(196, 122, 'MAXINE DEFEATED!', P.bloodLight, 1.5, true);
+    this.cap(4, 138, 'game over headline');
+    // title card subtitle
+    this.bt(4, 152, 'font', 'THIS TOWN IS ABOUT TO GET INTERESTING', P.yellow);
+    vt(196, 150, 'THIS TOWN IS ABOUT TO GET INTERESTING', P.yellow, 1);
+    this.cap(4, 162, 'title card line (1x stays micro 5)');
   }
 }
