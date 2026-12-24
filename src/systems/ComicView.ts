@@ -9,7 +9,7 @@ import { Palette as P } from '../config/palette';
 import type { ComicContent, ComicPage } from './Comics';
 import { Sfx } from './audio/Sfx';
 import { Effects } from './particles/Effects';
-import { ParticleSystem } from './particles/ParticleSystem';
+import { GroundMode, ParticleSystem } from './particles/ParticleSystem';
 
 /** Panel colours (base, action lines, dots): hers by mood, everything else sand with dark lines. */
 const MOOD_SET = {
@@ -100,11 +100,14 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
   gore.fx.sfx = sfx;
   bits.floorAt = () => H + 80;
   drops.floorAt = () => H + 80; // nothing to land on: out of the picture
+  decals.floorAt = () => H + 80;
   drops.wallHit = (lx, ly, tint) => {
     const x = lx * T.gore.scale;
     const y = ly * T.gore.scale;
     if (y > gl + ((gr - gl) * x) / W - gw || x < lean(y) + e) return false;
-    decals.splat(lx, ly, tint);
+    // a splat on the panel that runs down it and drops off (`gore.run`)
+    const [g0, g1] = T.gore.run;
+    decals.emit({ frame: Math.random() < 0.6 ? 'splatS' : 'splatM', x: lx, y: ly, vy: Phaser.Math.Between(4, 14), gravity: Phaser.Math.Between(g0, g1), tint, life: 5, fade: true, ground: GroundMode.Die });
     return true;
   };
   // keep the masks on their panels while they slide; run the gore
