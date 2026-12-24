@@ -72,14 +72,16 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   const lh = y1 - y0 + 1;
   const letter = (x: number, y: number) => x >= 0 && y >= 0 && x < lw && y < lh && on(x + x0, y + y0);
 
-  // 2) plate layout
+  // 2) plate layout: ink edge, a riveted steel frame `F` px wide, an ink seam, the dark glass panel
   const d = style.depth;
-  const padX = Math.round(style.size * 0.45);
-  const padY = Math.round(style.size * 0.28);
-  const W = lw + d + padX * 2 + 2;
-  const H = lh + d + padY * 2 + 4; // +2 border, +2 bottom thickness
-  const tx = 1 + padX; // letters' top-left on the plate
-  const ty = 1 + padY;
+  const o = style.size >= 24 ? 2 : 1; // the letters' outer ink outline
+  const F = 4;
+  const padX = Math.round(style.size * 0.4) + F;
+  const padY = Math.round(style.size * 0.2) + F;
+  const W = lw + 2 * o + padX * 2 + 2;
+  const H = lh + d + 2 * o + padY * 2 + 2;
+  const tx = 1 + padX + o; // letters' top-left on the plate
+  const ty = 1 + padY + o;
 
   const out = document.createElement('canvas');
   out.width = W;
@@ -92,42 +94,59 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
     img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
   };
 
-  // plate: rounded (2px corner cut), ink border, darker bottom edge, glass glare streaks
-  const cut = (x: number, y: number) => {
-    const cx = Math.min(x, W - 1 - x);
-    const cy = Math.min(y, H - 1 - y);
-    return cx + cy < 2;
-  };
+  // the plate: corners cut by 2px; frame lit from above (silver top, steel bottom), a 2x2 rivet in each corner
+  const cut = (x: number, y: number) => Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y) < 2;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       if (cut(x, y)) continue;
       const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1 || cut(x - 1, y) || cut(x + 1, y) || cut(x, y - 1) || cut(x, y + 1);
       if (edge) { put(x, y, P.ink); continue; }
-      if (y >= H - 3) { put(x, y, P.night); continue; }
-      const band = (x + y * 0.6) % 44;
-      const glare = y < H * 0.66 && (band < 4 || (band > 6 && band < 7.5));
-      put(x, y, y === 1 ? P.gray : glare ? (band < 1 ? P.silver : P.gray) : P.steel);
-    }
-  }
-  // the letters: a 3D drop (darkest at the back), an ink rim, then the face in two tones
-  const solid = (x: number, y: number) => {
-    for (let k = 0; k <= d; k++) if (letter(x - k, y - k)) return true;
-    return false;
-  };
-  for (let y = -1; y <= lh + d; y++) {
-    for (let x = -1; x <= lw + d; x++) {
-      const px = tx + x, py = ty + y;
-      if (px <= 0 || py <= 0 || px >= W - 1 || py >= H - 3) continue;
-      if (letter(x, y)) {
-        const k = y / lh;
-        put(px, py, red ? (k < 0.18 ? P.pink : k < 0.55 ? P.bloodLight : P.blood) : k < 0.18 ? P.sand : k < 0.55 ? P.skinLight : P.peach);
+      const ix = Math.min(x, W - 1 - x), iy = Math.min(y, H - 1 - y);
+      const inFrame = ix <= F || iy <= F;
+      if (inFrame) {
+        const seam = (ix === F + 1 && iy >= F + 1) || (iy === F + 1 && ix >= F + 1);
+        if (seam) { put(x, y, P.ink); continue; }
+        // rivets: the frame's corner squares
+        if (ix >= 2 && ix <= 3 && iy >= 2 && iy <= 3) {
+          put(x, y, ix + iy === 4 ? P.white : ix + iy === 5 ? P.silver : P.ink);
+          continue;
+        }
+        put(x, y, y === 1 ? P.silver : y >= H - 2 ? P.steel : x === 1 || x === W - 2 ? P.silver : P.gray);
         continue;
       }
-      let drop = -1;
-      for (let k = 1; k <= d; k++) if (letter(x - k, y - k)) { drop = k; break; }
-      if (drop > 0) { put(px, py, red ? (drop === d ? P.ink : P.brickDark) : drop === d ? P.brickDark : P.brick); continue; }
-      // ink rim round letters + drop, for contrast on the glass
-      if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) put(px, py, P.ink);
+      if (ix === F + 1 || iy === F + 1) { put(x, y, P.ink); continue; }
+      // the panel: dark glass with faint diagonal glare
+      const band = (x + y * 0.6) % 44;
+      const glare = band < 3 || (band > 5 && band < 6.5);
+      put(x, y, iy === F + 2 && y < H / 2 ? P.night : glare ? P.steel : P.slate);
+    }
+  }
+  // the letters: a bright inner rim, the face in a top-down gradient, the 3D body straight down,
+  // then an ink outline round everything
+  const body = (x: number, y: number) => {
+    for (let k = 1; k <= d; k++) if (letter(x, y - k)) return k;
+    return 0;
+  };
+  const solid = (x: number, y: number) => letter(x, y) || body(x, y) > 0;
+  const nearSolid = (x: number, y: number) => {
+    for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) if (Math.abs(dx) + Math.abs(dy) <= o + (o > 1 ? 1 : 0) && solid(x + dx, y + dy)) return true;
+    return false;
+  };
+  const faceCol = (k: number) => (red ? (k < 0.6 ? P.bloodLight : P.blood) : k < 0.6 ? P.orange : P.brickLight);
+  const rimCol = (k: number) => (red ? P.pink : k < 0.5 ? P.sand : P.yellow);
+  for (let y = -o; y <= lh + d + o; y++) {
+    for (let x = -o; x <= lw + o; x++) {
+      const px = tx + x, py = ty + y;
+      if (px <= F + 1 || py <= F + 1 || px >= W - F - 2 || py >= H - F - 2) continue;
+      if (letter(x, y)) {
+        // lit from the top left: the rim runs along the strokes' top and left edges
+        const rim = !letter(x - 1, y) || !letter(x, y - 1);
+        put(px, py, rim ? rimCol(y / lh) : faceCol(y / lh));
+        continue;
+      }
+      const k = body(x, y);
+      if (k > 0) { put(px, py, red ? (k === d ? P.ink : P.bloodDark) : k === d ? P.brickDark : P.brick); continue; }
+      if (nearSolid(x, y)) put(px, py, P.ink);
     }
   }
   oc.putImageData(img, 0, 0);
