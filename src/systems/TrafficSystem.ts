@@ -202,7 +202,6 @@ export class TrafficSystem {
     this.cam.shake(1);
     this.hitStop.trigger(6);
     this.popups.comment('BUS-TED!', v.x, y - 40, 24);
-    this.popups.comment(`${v.busTotal} COMMUTERS JUICED!`, v.x, y - 18, 24);
     this.events.emitT('kill', n, false);
     this.events.emitT('score', Score.busCrush + Score.passenger * n, v.x, y - 60);
     this.events.emitT('quake', v.x, y, 400);
