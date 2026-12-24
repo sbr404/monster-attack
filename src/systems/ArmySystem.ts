@@ -342,6 +342,52 @@ export class ArmySystem {
   }
 
   /** City wrecked: every line still standing pulls out (fades away: forts, tanks, soldiers; nothing scores). */
+  /** Cutscene extras (the finale's surrender): soldiers and tanks lined up between `from` and `to`, facing her, holding fire. */
+  private extras: { soldiers: Civilian[]; tanks: Vehicle[] } = { soldiers: [], tanks: [] };
+
+  parade(from: number, to: number, soldiers: number, tanks: number) {
+    const face = this.monster.x > (from + to) / 2 ? 1 : -1;
+    // tanks at the back, the infantry in front of them (nearer her)
+    const split = from + (to - from) * (face > 0 ? 0.45 : 0.55);
+    const [tankFrom, tankTo, menFrom, menTo] = face > 0 ? [from, split, split, to] : [split, to, from, split];
+    for (let i = 0; i < tanks; i++) {
+      const v = this.traffic.spawn('tank', tankFrom + ((i + 0.5) / tanks) * (tankTo - tankFrom), face);
+      v.speed = 0;
+      v.reacted = true;
+      v.passengers = T.tankCrew;
+      v.crewVariant = ARMY_VARIANT;
+      v.setFlipX(face < 0);
+      this.extras.tanks.push(v);
+    }
+    for (let i = 0; i < soldiers; i++) {
+      const c = this.crowd.spawn(menFrom + ((i + 0.5) / soldiers) * (menTo - menFrom) + rand(-2, 2), GROUND_Y, ARMY_VARIANT);
+      c.mode = 'cop';
+      c.armed = false;
+      c.body.setVelocityX(0);
+      c.setFlipX(face < 0);
+      this.extras.soldiers.push(c);
+    }
+  }
+
+  /** The extras give up: the infantry run (a squeal or two), the tanks turn tail and drive off. */
+  retreat() {
+    const { soldiers, tanks } = this.extras;
+    soldiers.forEach((c, i) => {
+      if (c.mode !== 'cop') return;
+      c.mode = 'walk';
+      c.panic(this.monster.x, 10);
+      if (i % 4 === 0) this.popups.squeal(pick(BREAKS), c.x, c.y - 16);
+    });
+    for (const v of tanks) {
+      if (v.mode === 'dead') continue;
+      v.dir = this.monster.x > v.x ? -1 : 1;
+      v.setFlipX(v.dir < 0);
+      v.speed = W.tankSpeed * 1.5;
+    }
+    this.fx.sfx?.play('rumble', { x: tanks[0]?.x ?? this.monster.x });
+    this.extras = { soldiers: [], tanks: [] };
+  }
+
   withdraw() {
     for (const line of this.lines) {
       if (line.broken) continue;

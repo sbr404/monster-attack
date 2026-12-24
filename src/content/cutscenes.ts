@@ -180,14 +180,16 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
   // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
   // (the results screen then comes up over the street)
   outro: OUTRO,
-  // Maxine's finale: the card, a slow look over the ruins, the general gives up, her last word, fade to the end
+  // Maxine's finale: the card, a look back at what's left of the army, the general gives up and they run, her last word, fade to the end
   'outro-final.maxine': [
     { do: 'card', text: 'GRAND FINALE', sub: 'TOUCHDOWN!', s: 1.8 },
     { do: 'sfx', key: 'fanfare' },
     { do: 'shake', trauma: 1.0 },
     { do: 'news', section: 'level4-outro' },
-    { do: 'pan', dx: -140, s: 2.2 },
+    { do: 'troops', from: -300, to: -110, soldiers: 14, tanks: 3 },
+    { do: 'pan', dx: -150, s: 1.8 },
     { do: 'face', who: 'general', mood: 'angry', line: 'outro4general', s: 2.0 },
+    { do: 'retreat', s: 1.8 },
     { do: 'back', s: 0.6 },
     { do: 'pose', s: 0, for: 2.4 },
     { do: 'face', mood: 'gloat', line: 'outro4world', s: 2.4 },

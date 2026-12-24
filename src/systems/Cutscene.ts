@@ -6,6 +6,7 @@ import type { LevelDef } from '../config/levels';
 import { CardTuning } from '../config/game';
 import type { Monster } from '../entities/Monster';
 import { Assets } from '../assets/AssetLoader';
+import type { ArmySystem } from './ArmySystem';
 import type { CameraFx } from './CameraFx';
 import type { InputMap } from './Input';
 import { News, type NewsSection } from './News';
@@ -45,6 +46,9 @@ export type CutStep =
   /** A framed face with a speech bubble: hers in the lower left (`mood`, one of her reaction faces), or a tiny's in the lower
    *  right (`who`, a `cast` frame). `line`: her `[id.<line>]` lines, for `who` her own else `[cast.<line>]`. Stays `s` seconds. */
   | { do: 'face'; line: string; who?: CastId; mood?: ReactionMood; s?: number }
+  /** Army extras (`ArmySystem.parade`): `soldiers` and `tanks` lined up between `from` and `to` px from her, facing her; `retreat` sends them running. */
+  | { do: 'troops'; from: number; to: number; soldiers: number; tanks: number }
+  | { do: 'retreat'; s?: number }
   /** Screen shake (trauma 0..1). */
   | { do: 'shake'; trauma: number }
   /** Breaking news on the ticker. */
@@ -65,6 +69,8 @@ export interface CutsceneHost {
   level: LevelDef;
   /** Where the level's set piece stands (x), for `setpiece`. */
   landmark: number | null;
+  /** For `troops` / `retreat`. */
+  army: ArmySystem;
 }
 
 /** A framed face in a cutscene (registry 'cutFace', drawn by the HUD): `side` -1 lower left (hers), 1 lower right (a tiny's). */
@@ -194,6 +200,12 @@ export class Cutscene {
         scene.registry.set('cutFace', face);
         return s;
       }
+      case 'troops':
+        this.h.army.parade(monster.x + st.from, monster.x + st.to, st.soldiers, st.tanks);
+        return 0;
+      case 'retreat':
+        this.h.army.retreat();
+        return st.s ?? 0;
       case 'shake':
         cam.shake(st.trauma);
         return 0;

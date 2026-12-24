@@ -595,7 +595,7 @@ export class GameScene extends Phaser.Scene {
     // the set piece: the drive-in's sign, else the level's big centerpiece (the hospital, the plant, the stadium)
     const big = d.layout?.centerpieces?.filter((c) => c.kind !== 'statue').at(-1);
     const landmark = d.drivein ? d.drivein.sign + DriveInTuning.signFocus : (big?.x ?? null);
-    this.cutscene = new Cutscene({ scene: this, monster: this.monster, cam: this.camFx, input: this.input2, sfx: this.sfx, level: d, landmark }, script, () => {
+    this.cutscene = new Cutscene({ scene: this, monster: this.monster, cam: this.camFx, input: this.input2, sfx: this.sfx, level: d, landmark, army: this.army }, script, () => {
       this.cutscene = null;
       then();
     });
