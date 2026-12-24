@@ -238,6 +238,8 @@ export interface CharacterDef {
   selectFaces?: ('face' | ReactionMood)[];
   /** Raise the close-up face this many px (so the eyes clear the fist). */
   faceLift?: number;
+  /** The face every mini-game shows (else `face`): her first face of `mood`, its mouth at `mouth`; for a `face` cropped too tight. */
+  miniFace?: { mood: ReactionMood; mouth: { x: number; y: number } };
   /** Apartment Squish: her own pointing hand + fingertip (else the shared `sprites/hands/` pair). */
   poke?: { hand: string; finger: string };
   /** Left out of the title screen's choice for now (code and art kept). */
@@ -566,6 +568,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     },
     // laughing (face.png) or smiling (grin.png)
     selectFaces: ['face', 'gloat'],
+    // face.png is cut off at the top and left: mini-games show the whole head (grin.png)
+    miniFace: { mood: 'gloat', mouth: { x: 41, y: 44 } },
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },

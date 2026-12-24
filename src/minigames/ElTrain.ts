@@ -9,7 +9,7 @@ import { Palette as P, hex } from '../config/palette';
 import type { ElStation } from '../entities/ElStation';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
-import { MiniGame } from './MiniGame';
+import { MiniGame, miniFace } from './MiniGame';
 import { reactionFace } from '../systems/Reactions';
 import type { ReactionMood } from '../config/characters';
 
@@ -1172,7 +1172,8 @@ export class ElTrain extends MiniGame {
     this.faceBox = face;
     const mouth = monster.def.mouth;
     const mouthKey = `mouth_${monster.def.id}`;
-    const faceKey = `face_${monster.def.id}`;
+    const face0 = miniFace(scene, monster.def);
+    const faceKey = face0.key;
     if (mouth && scene.textures.exists(mouthKey)) {
       const half = mouth.size ?? 64;
       // `lift`: view px higher in the hole (El Train's finale only)
@@ -1185,7 +1186,7 @@ export class ElTrain extends MiniGame {
     } else {
       if (scene.textures.exists(faceKey)) {
         const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
-        const m = monster.def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
+        const m = face0.mouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
         // lifted so her mouth sits where a mouth sheet's would (a portrait's mouth is often lower down)
         const top = FACE_TOP - Math.max(0, m.y * 2 - T.povMouthY);
         const img = scene.add.image(Math.round(cx - tex.width), top, faceKey).setOrigin(0).setScale(2);

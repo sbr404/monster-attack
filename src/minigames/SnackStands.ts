@@ -4,7 +4,7 @@ import { GRAB_HAND, STANDS } from '../assets/art/stomach';
 import { Depth } from '../config/game';
 import { StomachTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
-import type { MiniGameHost } from './MiniGame';
+import { miniFace, type MiniGameHost } from './MiniGame';
 
 const BASE = Depth.monster + 8;
 const D = { back: BASE, face: BASE + 0.1, front: BASE + 0.2, stain: BASE + 0.3, fans: BASE + 0.4, shadow: BASE + 0.5, hand: Depth.particles + 0.6, carried: Depth.particles + 0.7 }; // the hand above blood and bits
@@ -86,11 +86,12 @@ export class SnackStands {
     const A = this.area;
     this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'back')).setOrigin(0).setDepth(D.back));
     // her face over the far rim, mouth just above it
-    const faceKey = `face_${def.id}`;
+    const face0 = miniFace(scene, def);
+    const faceKey = face0.key;
     const mouthY = y0 + STANDS.rim - 18;
     if (scene.textures.exists(faceKey)) {
       const tex = scene.textures.get(faceKey).getSourceImage() as HTMLImageElement;
-      const m = def.faceMouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
+      const m = face0.mouth ?? { x: Math.round(tex.width / 2), y: Math.round(tex.height * 0.75) };
       const fx = Math.round(x0 + STANDS.w / 2 - tex.width);
       const fy = mouthY - m.y * 2;
       this.face = this.add(scene.add.image(fx, fy, faceKey).setOrigin(0).setScale(2).setDepth(D.face));

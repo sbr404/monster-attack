@@ -8,7 +8,7 @@ import { Palette as P } from '../config/palette';
 import type { Flat } from '../entities/Flat';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
-import { MiniGame } from './MiniGame';
+import { MiniGame, miniFace } from './MiniGame';
 
 type Phase = 'intro' | 'hunt' | 'finale';
 
@@ -143,7 +143,7 @@ export class ApartmentSquish extends MiniGame {
       const sy = HOLE.cy + (Math.random() * 2 - 1) * HOLE.ry;
       this.add(scene.add.rectangle(this.wx(Math.round(sx)), this.wy(Math.round(sy)), 1, 1, Math.random() < 0.5 ? P.white : P.yellow).setDepth(D.sky + 0.1));
     }
-    const faceKey = `face_${monster.def.id}`;
+    const faceKey = miniFace(scene, monster.def).key;
     if (scene.textures.exists(faceKey)) {
       this.faceY = this.wy(HOLE.cy + FACE_Y);
       this.face = this.add(scene.add.image(this.wx(HOLE.cx), this.faceY, faceKey).setScale(2).setDepth(D.face));
@@ -376,7 +376,7 @@ export class ApartmentSquish extends MiniGame {
     const reps = Math.round((T.laugh * 1000) / 120);
     scene.tweens.add({ targets: face, y: this.faceY - 3, duration: 60, yoyo: true, repeat: reps, onComplete: () => face.setY(this.faceY) });
     const lines = monster.def.lines.laugh;
-    const m = monster.def.faceMouth ?? { x: face.width / 2, y: face.height * 0.75 };
+    const m = miniFace(this.h.scene, monster.def).mouth ?? { x: face.width / 2, y: face.height * 0.75 };
     const mx = face.x + (m.x - face.width / 2) * 2;
     const my = this.faceY + (m.y - face.height / 2) * 2;
     popups.say(lines[(Math.random() * lines.length) | 0], () => ({ x: mx + 64, y: my - 24, dir: 1 }), 1200);

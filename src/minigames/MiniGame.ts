@@ -14,9 +14,17 @@ import type { Effects } from '../systems/particles/Effects';
 import type { Popups } from '../systems/Popups';
 import type { TrafficSystem } from '../systems/TrafficSystem';
 import { Palette as P } from '../config/palette';
+import type { CharacterDef } from '../config/characters';
 import { FACE_DEPTH } from './SkyBarStage';
 
 /** HUD beat pads: the pad lit right now (0 = none), and the ring closing in on the next beat's pad (step 0..3, -1 = none). */
+/** Her face portrait in mini-games (`CharacterDef.miniFace`, else `face_<id>`; may not exist) and the mouth on it (else null). */
+export function miniFace(scene: Phaser.Scene, def: CharacterDef): { key: string; mouth: { x: number; y: number } | null } {
+  const own = def.miniFace && `react_${def.id}_${def.miniFace.mood}_0`;
+  if (own && scene.textures.exists(own)) return { key: own, mouth: def.miniFace!.mouth };
+  return { key: `face_${def.id}`, mouth: def.faceMouth ?? null };
+}
+
 export interface MiniPads {
   /** Which pad is lit: -1 left, 1 right, 2 both, 0 none. */
   lit: -1 | 0 | 1 | 2;
@@ -109,7 +117,7 @@ export abstract class MiniGame {
   protected backdropFace(x: number, edgeY: number, drop: number): Phaser.GameObjects.Image {
     const { scene, monster } = this.h;
     const def = monster.def;
-    const portrait = `face_${def.id}`;
+    const portrait = miniFace(scene, def).key;
     if (scene.textures.exists(portrait)) {
       return scene.add.image(x, edgeY + drop - (def.faceLift ?? 0), portrait).setOrigin(0.5, 1).setDepth(FACE_DEPTH);
     }

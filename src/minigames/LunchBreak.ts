@@ -8,7 +8,7 @@ import type { Building } from '../entities/Building';
 import type { OfficeTower } from '../entities/OfficeTower';
 import type { CamFocus } from '../systems/CameraFx';
 import { News } from '../systems/News';
-import { MiniGame } from './MiniGame';
+import { MiniGame, miniFace } from './MiniGame';
 import { STAGE_DEPTH } from './SkyBarStage';
 
 type Phase = 'intro' | 'lunch' | 'finale';
@@ -225,10 +225,11 @@ export class LunchBreak extends MiniGame {
     const { scene, monster } = this.h;
     const def = monster.def;
     const x = this.viewLeft + T.faceInset;
-    const key = `face_${def.id}`;
+    const face0 = miniFace(scene, def);
+    const key = face0.key;
     if (scene.textures.exists(key)) {
       const img = scene.add.image(x, this.viewBottom, key).setOrigin(0, 1).setDepth(D_FACE);
-      const m = def.faceMouth ?? { x: Math.round(img.width / 2), y: Math.round(img.height * 0.75) };
+      const m = face0.mouth ?? { x: Math.round(img.width / 2), y: Math.round(img.height * 0.75) };
       this.mouth = { x: x + m.x, y: this.viewBottom - img.height + m.y };
       return img;
     }

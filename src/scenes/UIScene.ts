@@ -575,7 +575,8 @@ export class UIScene extends Phaser.Scene {
 
   /** A huge victory slab: a blood-red band slams across the screen with the text on it. */
   private bigBanner(a: Announcement) {
-    const y = 50;
+    // hanging from the top edge (the ribbon's top row is empty)
+    const y = BannerArt.plateY - 1;
     // display tier: Anton (white, tinted), a step down until it fits the ribbon at its widest
     const B = BannerArt;
     let key = '';
