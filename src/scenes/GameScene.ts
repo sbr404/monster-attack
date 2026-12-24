@@ -537,6 +537,8 @@ export class GameScene extends Phaser.Scene {
 
   /** The rampage track builds with the action (wrecked share or wanted level) and ducks under cutscenes and mini-games. */
   private updateMusic(gone: number) {
+    // won: the level's loop has stopped for the fanfare and stays off
+    if (this.won) return;
     const music = Music.of(this);
     const at = MusicTuning.layerAt;
     const wanted = this.registry.get('wanted') ?? 0;
