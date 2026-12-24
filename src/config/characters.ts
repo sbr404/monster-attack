@@ -557,15 +557,16 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'monika',
     chibi: 'sprites/monika/chibi.png',
-    // her portrait is the whole-head grin (the old cropped face.png is retired)
-    face: 'sprites/monika/faces/grin.png',
-    faceMouth: { x: 41, y: 44 },
+    // her portraits are 80x80: the laughing face is her default (the old cropped face.png is retired), then the grin
+    face: 'sprites/monika/faces/laugh.png',
+    faceMouth: { x: 51, y: 50 },
     flag: 'sprites/monika/flag.png',
     reactions: {
-      gloat: 'sprites/monika/faces/grin.png',
-      happy: 'sprites/monika/faces/grin.png',
+      gloat: ['sprites/monika/faces/laugh.png', 'sprites/monika/faces/grin.png'],
+      happy: ['sprites/monika/faces/laugh.png', 'sprites/monika/faces/grin.png'],
       angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png', 'sprites/monika/faces/pained.png'],
     },
+    selectFaces: ['face'],
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },

@@ -219,31 +219,37 @@ export class SelectScene extends Phaser.Scene {
 
     // her face, framed (a random one of her faces)
     const key = selectFace(this.textures, def);
+    // the frame is 72 px round a 64 px face, 88 round an 80 px one (Monika's): stats and bio make room
+    let fw = 72;
+    const big = () => fw > 72;
+    const top = () => y + (big() ? 20 : 22);
     if (key) {
       const { box, W } = facePanel(this, key, 'happy');
-      box.setPosition(x + 6 + W / 2, y + 22 + W / 2);
+      fw = W;
+      box.setPosition(x + 6 + W / 2, top() + W / 2);
       keep(box);
       // her flag pinned to the frame's lower right corner (15x10, drawn 1:1), ink border
       if (this.textures.exists(`flag_${def.id}`)) {
         const fx = x + 6 + W - 13;
-        const fy = y + 22 + W - 8;
+        const fy = top() + W - 8;
         keep(this.add.rectangle(fx - 1, fy - 1, 17, 12, P.ink).setOrigin(0));
         keep(this.add.image(fx, fy, `flag_${def.id}`).setOrigin(0));
       }
     }
 
     // stats: label, then a row of stars (pips)
-    const sx = x + 86;
+    const sx = x + 6 + fw + 8;
+    const pip = big() ? 10 : 13;
     STAT_KEYS.forEach((k, i) => {
-      const ry = y + 24 + i * 14;
+      const ry = y + 24 + i * (big() ? 16 : 14);
       keep(this.add.bitmapText(sx, ry, 'fontPlain', k.toUpperCase()).setLetterSpacing(-1).setTint(P.silver));
       for (let p = 0; p < STARS; p++) {
         const lit = p < def.stats[k];
-        keep(this.add.rectangle(sx + p * 13, ry + 7, 11, 4, lit ? P.yellow : P.slate).setOrigin(0));
+        keep(this.add.rectangle(sx + p * pip, ry + 7, pip - 2, 4, lit ? P.yellow : P.slate).setOrigin(0));
       }
     });
 
-    keep(this.add.bitmapText(x + 6, y + 102, 'font', def.bio).setLetterSpacing(-1).setMaxWidth(w - 12).setTint(def.nameColor));
+    keep(this.add.bitmapText(x + 6, top() + fw + (big() ? 3 : 8), 'font', def.bio).setLetterSpacing(-1).setMaxWidth(w - 12).setTint(def.nameColor));
   }
 
   private go() {
