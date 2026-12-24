@@ -2801,7 +2801,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.props.hitRange(left, right, cx, (x) => delay(x, GROUND_Y - 10));
   }
 
-  /** Dev cheat: a shock ring that splats every person and wrecks every car on screen (buildings stay). */
+  /** Dev cheat: a shock ring that splats every person, wrecks every car and blows up every building on screen. */
   cheatNuke() {
     const cam = this.scene.cameras.main;
     const cx = this.x;
@@ -2822,6 +2822,16 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
       });
     }
     this.d.props.hitRange(left, right, cx, (x) => delay(x, GROUND_Y - 10));
+    // and every building in view blows up as the ring reaches it (mini-game buildings are only battered)
+    for (const b of this.d.destruction.buildings) {
+      if (!b.floors.length || b.doomed || b.right < left || b.x > right) continue;
+      const bx = b.x + b.width / 2;
+      this.scene.time.delayedCall(delay(bx, GROUND_Y - 20), () => {
+        if (b.doomed || !b.floors.length) return;
+        this.d.fx.explosion(bx, b.floors[b.floors.length - 1].y, 1.5);
+        this.d.destruction.blowAway(b, Math.sign(bx - cx) || 1);
+      });
+    }
   }
 
   /** Level the nearest building in front (or around) and squish everything close. */
