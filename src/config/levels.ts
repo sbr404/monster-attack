@@ -42,6 +42,11 @@ export interface ArmyLine {
   tanks: number;
   rifles: number;
   rockets: number;
+  /** No bunker (a guard round a set piece). */
+  noBunker?: boolean;
+  /** A guard past the street's end (level 4's stadium): it stays when the goal is met (no withdrawal) and fights once
+   * the blocker is down and she's through. */
+  guard?: boolean;
 }
 
 export interface ForceSpec {
@@ -734,6 +739,9 @@ export const LEVELS: LevelDef[] = [
       { x: 1500, tanks: 1, rifles: 4, rockets: 1 },
       { x: 3300, tanks: 2, rifles: 5, rockets: 2 },
       { x: 5420, tanks: 3, rifles: 6, rockets: 3 },
+      // the stadium's guard, past the roadblock: in front of it and round its far side
+      { x: 5800, tanks: 2, rifles: 7, rockets: 3, noBunker: true, guard: true },
+      { x: 6050, tanks: 1, rifles: 5, rockets: 2, noBunker: true, guard: true },
     ],
     clutter: CITY_CLUTTER,
     hotdogs: 4,

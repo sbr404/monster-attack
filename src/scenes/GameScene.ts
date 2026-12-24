@@ -482,7 +482,7 @@ export class GameScene extends Phaser.Scene {
     // the way out is open: the police and the army stand down
     const fighting = free && !this.end?.open;
     this.police.update(dt, fighting);
-    this.army.update(dt, fighting);
+    this.army.update(dt, fighting, free);
     // nothing stays in the air through a mini-game, a cutscene or the stand-down (a rocket would cross the set)
     if (!fighting) this.projectiles.clear();
     this.projectiles.update(dt);

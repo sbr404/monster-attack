@@ -119,7 +119,7 @@ export class ArmySystem {
   private build(d: ArmyLine): Line {
     const line: Line = { def: d, ...lineSpan(d), tanks: [], soldiers: new Set(), forts: [], engaged: false, broken: false };
     // the bunker she has to get through (soldiers in front of it, tanks behind)
-    line.forts.push(this.props.addFort('bunker', d.x + T.bunkerAt));
+    if (!d.noBunker) line.forts.push(this.props.addFort('bunker', d.x + T.bunkerAt));
     const roles: Soldier['role'][] = [...Array(d.rifles).fill('rifle'), ...Array(d.rockets).fill('rocket')];
     roles.forEach((role, i) => {
       const x = d.x + T.soldiersAt[0] + ((i + 0.5) / roles.length) * (T.soldiersAt[1] - T.soldiersAt[0]) + rand(-3, 3);
@@ -146,11 +146,14 @@ export class ArmySystem {
     return line;
   }
 
-  /** `active`: free play (no cutscene, mini-game, win or death): only then do they shoot. */
-  update(dt: number, active: boolean) {
+  /** `active`: free play (no cutscene, mini-game, win or death) and the way out still shut: only then do they shoot.
+   * `free`: free play (guards past the street's end fight on once she's through the blocker). */
+  update(dt: number, active: boolean, free = active) {
     const mx = this.monster.x;
+    const fighting = active;
     for (const line of this.lines) {
       if (line.broken) continue;
+      active = line.def.guard ? free && line.from < World.end : fighting;
       const near = mx > line.from - T.lineRange && mx < line.to + T.lineRange;
       if (near && active && !line.engaged) this.engage(line);
       line.engaged = near;
@@ -163,7 +166,7 @@ export class ArmySystem {
       const troopsLeft = [...line.soldiers].some((c) => c.armed);
       if (!tanksLeft && !troopsLeft) this.breakLine(line);
     }
-    if (this.waves) this.updateWaves(dt, active);
+    if (this.waves) this.updateWaves(dt, fighting);
   }
 
   // ------------------------------------------------------------ waves
@@ -390,7 +393,7 @@ export class ArmySystem {
 
   withdraw() {
     for (const line of this.lines) {
-      if (line.broken) continue;
+      if (line.broken || line.def.guard) continue;
       line.broken = true;
       for (const p of line.forts) if (!p.broken) this.props.vanish(p);
       for (const v of line.tanks) if (v.mode !== 'dead') this.traffic.vanish(v);

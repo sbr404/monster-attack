@@ -269,7 +269,7 @@ src/
   troops (`ARMY_VARIANT`, civ7), tanks (`Vehicle` model 'tank', `isTank`, `armored`; barrel `gun0` / `gun1` (level / 20° up) picks the closer elevation for a ballistic lob; `tank.png` is painted facing left, `SheetAsset.facesLeft` mirrors it at load)).
   A line engages when she's within `lineRange` and breaks (LINE BROKEN!, event `lineBroken`) when no tank or armed soldier is
   left. Shells and rockets (`Projectiles.fire`) explode on her, the street, or a building past her (`fx.explosion`). Tanks:
-  `tankStomps` by power, slow to carry and a short heavy throw, E shakes the crew out; going up (flattened or thrown) they explode in `fx.fireball` (`tankDown`; APCs too). A line stands in the open: `buildCity` drops buildings within `ArmyTuning.clearing` of its span (`lineSpan`).
+  `tankStomps` by power, slow to carry and a short heavy throw, E shakes the crew out; going up (flattened or thrown) they explode in `fx.fireball` (`tankDown`; APCs too). A line stands in the open: `buildCity` drops buildings within `ArmyTuning.clearing` of its span (`lineSpan`). `noBunker` / `guard` lines (level 4: round the stadium, past the blocker) aren't withdrawn when the goal is met and fight once she's through.
   Fortifications are staged props (`fortHits` per stage; stomps reach them within the shock radius).
   Waves (pass 2, levels with an `army` / `tank` force, `ArmyWaveTuning`), by the wanted level: from 3, APCs (`Vehicle` model 'apc',
   `isApc`, sheet `apc`, armoured like the riot van: `vanStomps`, E shakes out the crew) pull up, unload a squad (rifles, a rocket)
