@@ -241,6 +241,9 @@ export interface CharacterDef {
    * mood (a random one each time); a missing mood shows `face`.
    */
   reactions?: Partial<Record<ReactionMood, string | string[]>>;
+  /** Comic pages (`systems/Comics`): which of her reaction faces (file name in `faces/`, no extension) is her wicked grin
+   * and which her blissful one (the crush page); else a gloat / happy face. */
+  comicFaces?: { grin: string; savor: string };
   /** The select screen's portrait: a random one of these ('face' = `face`, a mood = her faces for it). Default: gloat and happy. */
   selectFaces?: ('face' | ReactionMood)[];
   /** Raise the close-up face this many px (so the eyes clear the fist). */
@@ -271,6 +274,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     skin: 'light',
     face: 'sprites/maxine/face.png',
     flag: 'sprites/maxine/flag.png',
+    comicFaces: { grin: 'cackle', savor: 'laugh' },
     reactions: {
       gloat: ['sprites/maxine/faces/cackle.png'],
       happy: 'sprites/maxine/faces/laugh.png',
@@ -337,6 +341,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
     flag: 'sprites/ruoqiang/flag.png',
+    comicFaces: { grin: 'grin', savor: 'grin' },
     reactions: {
       gloat: 'sprites/ruoqiang/faces/grin.png',
       happy: 'sprites/ruoqiang/faces/grin.png',
@@ -378,6 +383,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     skin: 'dark',
     face: 'sprites/jasiri/face.png',
     flag: 'sprites/jasiri/flag.png',
+    comicFaces: { grin: 'smirk', savor: 'laugh' },
     reactions: {
       gloat: ['sprites/jasiri/faces/laugh.png', 'sprites/jasiri/faces/smirk.png'],
       happy: 'sprites/jasiri/faces/grin.png',
@@ -428,6 +434,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     hidden: true,
     flag: 'sprites/kabira/flag.png',
     face: 'sprites/kabira/face.png',
+    comicFaces: { grin: 'grin', savor: 'smile' },
     reactions: {
       gloat: ['sprites/kabira/faces/laugh.png', 'sprites/kabira/faces/grin.png'],
       happy: ['sprites/kabira/faces/smile.png', 'sprites/kabira/face.png'],
@@ -506,6 +513,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     flag: 'sprites/fernanda/flag.png',
     // El Train finale: her bloody bite (open, chomp), 80x80 frames
     mouth: { url: 'sprites/fernanda/mouth.png', x: 41, y: 53, size: 80 },
+    comicFaces: { grin: 'gloat', savor: 'laugh' },
     reactions: {
       gloat: ['sprites/fernanda/faces/gloat.png', 'sprites/fernanda/faces/cackle.png'],
       happy: 'sprites/fernanda/faces/laugh.png',
@@ -563,6 +571,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     face: 'sprites/monika/faces/laugh.png',
     faceMouth: { x: 51, y: 50 },
     flag: 'sprites/monika/flag.png',
+    comicFaces: { grin: 'grin', savor: 'laugh' },
     reactions: {
       gloat: ['sprites/monika/faces/laugh.png', 'sprites/monika/faces/grin.png'],
       happy: ['sprites/monika/faces/laugh.png', 'sprites/monika/faces/grin.png'],

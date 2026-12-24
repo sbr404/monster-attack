@@ -1,3 +1,4 @@
+import type { ComicOccasion } from '../systems/Comics';
 import type { CenterpieceKind } from '../assets/art/centerpiece';
 import type { ClutterKind } from '../assets/art/clutter';
 import type { BlockerKind } from '../assets/art/blocker';
@@ -139,8 +140,8 @@ export interface LevelDef {
   setPiece?: number;
   /** Stadium Snack prototype: a temporary marker at these x (F starts it; the test level only for now). */
   snack?: number[];
-  /** Temporary: COMIC markers (test level) where a stomp shows the next comic page (`entities/ComicSpot`). */
-  comic?: number[];
+  /** Temporary: COMIC markers (test level) where a stomp shows the next comic page (`entities/ComicSpot`), or always `page`. */
+  comic?: { x: number; page?: ComicOccasion }[];
   /** El Train stations (an elevated train stopped over the street) at each x: the finger squisher. */
   eltrain: number[];
   /** Breakable props on the sidewalk. */
@@ -777,29 +778,29 @@ export const TEST_LEVEL: LevelDef = {
   tagline: 'EVERY MINI-GAME IN A ROW',
   blurb: '',
   backdrop: levelBackdrop(0, 'city'),
-  width: 2700,
-  blocker: { kind: 'army', x: 2420 },
-  setPiece: 2580,
+  width: 2820,
+  blocker: { kind: 'army', x: 2540 },
+  setPiece: 2700,
   seed: 'test-street',
   zones: [
     // the Sky High Bar's low block, the Happy Food Corp. tower, the parking garage, the lab
-    { until: 0.213, styles: ['concrete'], floors: [4, 5], cols: [8, 9], gap: [14, 20] },
-    { until: 0.32, styles: ['office'], floors: [7, 8], cols: [9, 10], gap: [14, 20] },
-    { until: 0.444, styles: ['brick'], floors: [5, 6], cols: [10, 11], gap: [14, 20] },
-    { until: 0.551, styles: ['concrete'], floors: [5, 6], cols: [8, 9], gap: [14, 20] },
+    { until: 0.246, styles: ['concrete'], floors: [4, 5], cols: [8, 9], gap: [14, 20] },
+    { until: 0.349, styles: ['office'], floors: [7, 8], cols: [9, 10], gap: [14, 20] },
+    { until: 0.468, styles: ['brick'], floors: [5, 6], cols: [10, 11], gap: [14, 20] },
+    { until: 0.570, styles: ['concrete'], floors: [5, 6], cols: [8, 9], gap: [14, 20] },
     CITY,
   ],
   lab: true,
-  labAt: 1100,
-  subway: [240],
-  bars: [400],
-  towers: [610],
-  garages: [880],
-  apartments: [1420],
-  eltrain: [1700],
-  snack: [150],
-  comic: [90],
-  armyLines: [{ x: 2120, tanks: 2, rifles: 4, rockets: 2 }],
+  labAt: 1220,
+  subway: [360],
+  bars: [520],
+  towers: [730],
+  garages: [1000],
+  apartments: [1540],
+  eltrain: [1820],
+  snack: [270],
+  comic: [{ x: 90, page: 'crush' }, { x: 210 }],
+  armyLines: [{ x: 2240, tanks: 2, rifles: 4, rockets: 2 }],
   clutter: CITY_CLUTTER,
   hotdogs: 1,
   icecream: 1,
@@ -807,7 +808,7 @@ export const TEST_LEVEL: LevelDef = {
   traffic: 0.6,
   intro: 'intro-1',
   outro: 'outro',
-  map: { x: 0, y: 0 },
+  map: { x: 120, y: 0 },
   forces: [{ kind: 'police', max: 2 }, { kind: 'swat', max: 3 }, { kind: 'riot', max: 1 }, { kind: 'army', max: 6 }, { kind: 'tank', max: 2 }],
   test: true,
 };

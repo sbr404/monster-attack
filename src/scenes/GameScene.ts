@@ -292,7 +292,7 @@ export class GameScene extends Phaser.Scene {
       traffic: this.traffic,
       destruction: this.destruction,
     });
-    const comics = (this.def.comic ?? []).map((x) => new ComicSpot(this, x));
+    const comics = (this.def.comic ?? []).map((d) => new ComicSpot(this, d.x, d.page));
     this.registry.set('comic', null); // (so the first page is a change UIScene hears)
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;

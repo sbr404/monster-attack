@@ -22,7 +22,7 @@ interface Slot {
   poly: Pt[];
   /** Where the panel's picture centres (column px). */
   focus: Pt;
-  /** Where her hand's grip goes (column px): low in the panel, where it's tallest. */
+  /** Where her hand's grip goes (column px): the hand centred on the panel's middle. */
   handAt: Pt;
   /** Where its speech bubble goes: the panel's top-left corner (tail down) or bottom-right (tail up). */
   corner: 'tl' | 'br';
@@ -65,12 +65,12 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
     return { poly, focus, handAt, corner, box, mask, layer: null, open: false, talk: null };
   };
   const topMid = (gl + gr) / 4;
-  const gutterY = (x: number) => gl + ((gr - gl) * x) / W;
-  const handX = lean(gl) + e + T.handX;
+  // the top panel's middle (between its slanted left edge, the right edge, the top and the gutter)
+  const topFocus: Pt = [Math.round((lean(topMid) + e + W) / 2), Math.round(topMid + 4)];
   const botMid = ((gl + gr) / 2 + H) / 2 - 6;
   const slots = [
-    makeSlot(topPoly, [(lean(topMid) + e + W) / 2, topMid + 4], [handX, gutterY(handX) + T.handDrop - GRAB_HAND.cell.h * (1 - GRAB_HAND.grip.y)], 'tl', depth + 2),
-    makeSlot(botPoly, [Math.round((e + W) * 0.56), botMid], [(e + W) / 2, botMid + 8], 'br', depth + 1),
+    makeSlot(topPoly, topFocus, [topFocus[0], topFocus[1] + GRAB_HAND.cell.h * (GRAB_HAND.grip.y - 0.5)], 'tl', depth + 2),
+    makeSlot(botPoly, [Math.round((e + W) * 0.56), botMid], [Math.round((e + W) * 0.56), botMid + GRAB_HAND.cell.h * (GRAB_HAND.grip.y - 0.5)], 'br', depth + 1),
   ];
   // keep the masks on their panels while they slide
   const sync = () => {
@@ -117,6 +117,11 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
         s.open = true;
         slideAll([s.box, frames[beat.slot]], x0, 220, 'Back.Out');
         sfx.play(beat.slot ? 'punch' : 'woosh');
+      } else if (beat.swap) {
+        // the same shot, changed in place (the fist closes, her face changes): a cut with a jolt
+        s.layer?.destroy();
+        layer.setPosition(3, 0);
+        scene.tweens.add({ targets: layer, x: 0, duration: 140, ease: 'Bounce.Out' });
       } else {
         // across from the other panel (up or down), else in from the right
         const old = s.layer;
@@ -184,17 +189,32 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
 function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, fx: number, hy: number): Phaser.GameObjects.GameObject[] {
   const parts: Phaser.GameObjects.GameObject[] = [];
   const { w: cw, h: ch } = GRAB_HAND.cell;
-  const open = c.rider < 0;
+  const open = c.rider < 0 || !!c.palm;
   const frame = GRAB_HAND.frames.indexOf(`${open ? 'open' : 'fist'}_${c.dark ? 'dark' : 'light'}` as (typeof GRAB_HAND.frames)[number]);
   const tiny = `elRiders${T.handRider}`;
+  const hand = scene.textures.exists('grabHandSrc')
+    ? scene.add.image(Math.round(fx - cw / 2 - frame * cw), Math.round(hy - ch * GRAB_HAND.grip.y), 'grabHandSrc').setOrigin(0).setCrop(frame * cw, 0, cw, ch)
+    : null;
+  const onPalm = `elRiders${T.palmRider}`;
+  if (c.palm && c.rider >= 0 && scene.textures.exists(onPalm)) {
+    // standing on her open palm, cowering and shaking
+    if (hand) parts.push(hand);
+    const r = scene.add.image(Math.round(fx + T.palm[0]), Math.round(hy + T.palm[1]), onPalm, c.rider).setOrigin(0.5, 1);
+    parts.push(r);
+    scene.tweens.add({ targets: r, x: r.x + 1, duration: 60, yoyo: true, repeat: -1 });
+    return parts;
+  }
   if (!open && !c.squish && scene.textures.exists(tiny)) {
+    // the tiny pokes out above: drop the pair so it stays centred
+    hy += T.heldDrop;
+    hand?.setY(hand.y + T.heldDrop);
     // standing in the fist, the top half poking out over the knuckles
     const r = scene.add.image(Math.round(fx), Math.round(hy - ch * GRAB_HAND.grip.y + T.handPoke), tiny, c.rider).setOrigin(0.5, 1);
     parts.push(r);
     scene.tweens.add({ targets: r, angle: { from: -7, to: 7 }, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
-  if (scene.textures.exists('grabHandSrc')) {
-    const img = scene.add.image(Math.round(fx - cw / 2 - frame * cw), Math.round(hy - ch * GRAB_HAND.grip.y), 'grabHandSrc').setOrigin(0).setCrop(frame * cw, 0, cw, ch);
+  if (hand) {
+    const img = hand;
     parts.push(img);
     if (c.squish) {
       // the clench: a squash, then blood and bits burst out of the fist

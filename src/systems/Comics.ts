@@ -10,16 +10,17 @@ import { reactionFace } from './Reactions';
  * out; with `from` the other slot, it comes from that panel's side, as if moving across), may say a line and may
  * slam a big word across the gutter. Drawn by `ComicView` (registry `comic`).
  */
-export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'quirk' | 'eat';
-export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['quirk', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
+export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'crush' | 'eat';
+export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['crush', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
 
 export type ComicContent =
   | { kind: 'face'; key: string; mood: ReactionMood }
   | { kind: 'mouth'; key: string; frame: number; mood: ReactionMood }
   | { kind: 'cast'; frame: number }
   | { kind: 'tiny'; rider: number }
-  /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open). */
-  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean };
+  /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open);
+   * `palm`: open, `rider` standing on it. */
+  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean };
 
 export interface ComicBeat {
   slot?: 0 | 1;
@@ -30,6 +31,8 @@ export interface ComicBeat {
   from?: 0 | 1;
   /** Plays together with the beat before (no wait). */
   with?: boolean;
+  /** Changes the panel in place (a cut with a jolt, no slide): the same shot, a moment later. */
+  swap?: boolean;
 }
 
 export interface ComicPage {
@@ -57,14 +60,16 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
   };
   let beats: ComicBeat[] | null = null;
   switch (occasion) {
-    case 'quirk': {
-      // a tiny in her fist, her face, the fist closes
-      const f = face('happy');
-      if (f)
+    case 'crush': {
+      // a tiny on her open palm; her grin; the fist closes in a splatter; her face goes blissful
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const savor = comicFace(textures, def, 'savor') ?? face('happy');
+      if (grin && savor)
         beats = [
-          { slot: 0, content: { kind: 'hand', rider, dark, squish: false }, text: scream() },
-          { slot: 1, content: f, text: her('squeeze') },
-          { slot: 0, content: { kind: 'hand', rider, dark, squish: true }, word: 'SQUISH!' },
+          { slot: 0, content: { kind: 'hand', rider, dark, squish: false, palm: true }, text: scream() },
+          { slot: 1, content: grin, text: her('squeeze') },
+          { slot: 0, swap: true, content: { kind: 'hand', rider, dark, squish: true }, word: 'SQUISH!' },
+          { slot: 1, swap: true, content: savor },
         ];
       break;
     }
@@ -101,6 +106,18 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       break;
   }
   return beats ? { id: ++pageId, beats } : null;
+}
+
+/** Her comic face for a moment (`CharacterDef.comicFaces`: a file in `faces/`, found among her reaction faces), else null. */
+function comicFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, which: 'grin' | 'savor'): ComicContent | null {
+  const name = def.comicFaces?.[which];
+  if (!name) return null;
+  for (const [mood, files] of Object.entries(def.reactions ?? {}) as [ReactionMood, string | string[]][]) {
+    const n = [files].flat().findIndex((f) => f.endsWith(`/${name}.png`));
+    const key = `react_${def.id}_${mood}_${n}`;
+    if (n >= 0 && textures.exists(key)) return { kind: 'face', key, mood };
+  }
+  return null;
 }
 
 export function showComic(registry: Phaser.Data.DataManager, page: ComicPage | null) {

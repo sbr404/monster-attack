@@ -14,12 +14,13 @@ export class ComicSpot {
   constructor(
     scene: Phaser.Scene,
     readonly x: number,
+    private page?: ComicOccasion,
   ) {
     scene.add.rectangle(x, GROUND_Y - 9, 2, 18, P.steel).setOrigin(0.5, 0.5).setDepth(Depth.props);
-    scene.add.bitmapText(x, GROUND_Y - 24, 'font', 'COMIC').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.props);
+    scene.add.bitmapText(x, GROUND_Y - 24, 'font', page ? page.toUpperCase() : 'COMIC').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.props);
   }
 
   next(): ComicOccasion {
-    return COMIC_OCCASIONS[this.n++ % COMIC_OCCASIONS.length];
+    return this.page ?? COMIC_OCCASIONS[this.n++ % COMIC_OCCASIONS.length];
   }
 }

@@ -211,13 +211,13 @@ src/
   on the HUD: a full-height column over the right of the screen (`ComicTuning.width`, left edge leaning) slides in, split by a steep slanted
   white gutter into two panels (slots 0 top, 1 bottom), each masked to its shape (`filters.internal.addMask`) under a fixed ink frame. A page is
   a list of beats (`ComicBeat`): put content in a slot (it slides in, the old slides out; `from` the other slot: it comes across the gutter;
-  `with`: same moment as the beat before), say a line (bubble in the panel's corner) and / or slam a word across the gutter.
+  `with`: same moment as the beat before; `swap`: changed in place, a cut with a jolt), say a line (bubble in the panel's corner) and / or slam a word across the gutter.
   Content: her face (2x close-up), her mouth strip (`mouth_<id>`), a `cast` bust (2x, `[cast.comic*]` lines), a screaming El Train rider over
-  the scream burst, her hand (`grabHandSrc` at 1x: a tiny on the fist, squished with blood and bits, or empty and open). Panel backgrounds:
+  the scream burst, her hand (`grabHandSrc` at 1x, centred on its panel: a tiny on her open palm (`palm`) or on the fist, squished with blood and bits, or empty and open). Her grin / blissful faces: `CharacterDef.comicFaces` (file names in `faces/`). Panel backgrounds:
   canvas-drawn action-line bursts with halftone dots (`art/comic.ts` `comicPanel`, snapped to palette colours; colours by content). `ComicTuning`.
-  Occasions (`COMIC_OCCASIONS`): quirk (hand, face, squish), eat (hand, face, empty hand + mouth chomp), leveled, allOut, lineBroken, mega, tank,
-  setPiece. Not hooked to gameplay yet: test them at the COMIC marker in the test level (`LevelDef.comic`, `entities/ComicSpot`, F cycles
-  through them). `?play=0` opens the test level.
+  Occasions (`COMIC_OCCASIONS`): crush (the user's storyboard: tiny on her palm, her grin, the fist closes in a splatter, her face goes blissful), eat (hand, face, empty hand + mouth chomp), leveled, allOut, lineBroken, mega, tank,
+  setPiece. Not hooked to gameplay yet: test them at the markers at the test level's start (`LevelDef.comic`, `entities/ComicSpot`: CRUSH plays that page, COMIC cycles
+  through them all). `?play=0` opens the test level.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks (her El Train mouth strip `mouth_<id>` chewing, open / chomp, `ReactionTuning.chewMs`, if she has one), big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`, one or more
