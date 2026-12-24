@@ -118,6 +118,12 @@ never use them), `headless` (Fernanda's pop: the limp body left in her fist, nec
 fountain). `flat` is unused (squished people become the `flatPerson` particle). Face **right**, feet on y=10. Add more looks by adding a colour set to `CIVILIAN_VARIANTS`
 (`art/civilian.ts`) and a row at the bottom (the cop and SWAT rows move down: their row is `COP_VARIANT` / `SWAT_VARIANT`). See `docs/sprite-guides/civ.png`.
 
+## Comic pages: `public/sprites/comic/`
+
+### `comic/foot.png`: one 128x128 image (the crush comic's foot)
+Her bare foot seen from the side, toes down, drawn 1:1; it slams down from above the panel onto a tiny. The sole sits
+95% of the way down the image (`ComicTuning.foot.sole`). A placeholder shared by every giant for now.
+
 ## Effects: `public/sprites/effects/`
 
 ### `effects/scream.png`: one 56x59 frame (El Train scream bubble)

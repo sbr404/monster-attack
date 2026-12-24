@@ -265,6 +265,8 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
     }
   } else if (c.kind === 'hand') {
     parts.push(...hand(scene, c, s.handAt[0], s.handAt[1], gore));
+  } else if (c.kind === 'stomp') {
+    parts.push(...stomp(scene, c, fx, fy + T.foot.ground, gore));
   }
   return scene.add.container(0, 0, parts);
 }
@@ -398,6 +400,42 @@ function bite(scene: Phaser.Scene, r: Phaser.GameObjects.Image, goreFx: Gore | n
     scene.tweens.add({ targets: bot, y: y + B.away, delay: B.holdMs, duration: B.awayMs, ease: 'Quad.In' });
   });
   return [bot, top];
+}
+
+/** A tiny standing alone (feet at `gy`), trembling; with `stomp` her bare foot (`comicFoot`) comes down out of the
+ * sky onto it: the panel jolts, gore bursts out from under the sole along the ground, the foot stays planted. */
+function stomp(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'stomp' }>, x: number, gy: number, goreFx: Gore | null): Phaser.GameObjects.GameObject[] {
+  const F = T.foot;
+  const parts: Phaser.GameObjects.GameObject[] = [];
+  const key = `elRiders${T.palmRider}`;
+  const r = scene.textures.exists(key) ? scene.add.image(Math.round(x), Math.round(gy), key, c.rider).setOrigin(0.5, 1) : null;
+  if (r) {
+    parts.push(r);
+    scene.tweens.add({ targets: r, x: r.x + 1, duration: 60, yoyo: true, repeat: -1 });
+  }
+  if (!c.stomp || !scene.textures.exists('comicFoot')) return parts;
+  // the sole (`F.sole` down the art) lands on the tiny's feet
+  const foot = scene.add.image(Math.round(x + F.dx), -8, 'comicFoot').setOrigin(0.5, F.sole);
+  parts.push(foot);
+  scene.tweens.add({ targets: foot, y: gy + F.sink, delay: F.waitMs, duration: F.fallMs, ease: 'Quad.In' });
+  scene.time.delayedCall(F.waitMs + F.fallMs, () => {
+    if (!foot.active) return;
+    r?.setVisible(false);
+    Sfx.of(scene).play('stomp');
+    foot.setScale(1.08, 0.9);
+    scene.tweens.add({ targets: foot, scaleX: 1, scaleY: 1, duration: 200, ease: 'Back.Out' });
+    // the whole panel jolts
+    const layer = foot.parentContainer;
+    if (layer) scene.tweens.add({ targets: layer, y: { from: F.jolt, to: 0 }, duration: 220, ease: 'Bounce.Out' });
+    if (!goreFx?.fx.fx.blitter.active) return;
+    const G = T.gore;
+    const k = 1 / G.scale;
+    splatter(goreFx, x, gy - 6, F.spread, c.rider);
+    // squirting out flat both ways from under the sole
+    goreFx.fx.bloodJet((x - F.spread) * k, (gy - 3) * k, G.burst / 3, G.power * 1.2, -1.45, 0.15);
+    goreFx.fx.bloodJet((x + F.spread) * k, (gy - 3) * k, G.burst / 3, G.power * 1.2, 1.45, 0.15);
+  });
+  return parts;
 }
 
 /** A speech bubble in a panel's corner: top-left (`left` screen x, tail down) or bottom-right (`right` column x from the screen's right, tail up). */

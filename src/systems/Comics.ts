@@ -11,8 +11,8 @@ import { reactionFace } from './Reactions';
  * out; with `from` the other slot, it comes from that panel's side, as if moving across), may say a line and may
  * slam a big word across the gutter. Drawn by `ComicView` (registry `comic`).
  */
-export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'squish' | 'eat';
-export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['squish', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
+export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'squish' | 'eat' | 'crush';
+export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['squish', 'eat', 'crush', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
 
 export type ComicContent =
   | { kind: 'face'; key: string; mood: ReactionMood }
@@ -22,7 +22,9 @@ export type ComicContent =
   | { kind: 'tiny'; rider: number }
   /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open);
    * `palm`: open, `rider` standing on it; `bite`: her teeth snap shut on it there. */
-  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean };
+  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean }
+  /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
+  | { kind: 'stomp'; rider: number; stomp: boolean };
 
 export interface ComicBeat {
   slot?: 0 | 1;
@@ -89,6 +91,19 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
           { slot: 1, content: grin, text: her('eat') },
           { slot: 0, swap: true, content: { kind: 'hand', rider, dark, squish: false, palm: true, bite: true }, word: 'CHOMP!', wordAt: biteAt() },
           { slot: 1, swap: true, content: chew },
+        ];
+      break;
+    }
+    case 'crush': {
+      // a tiny alone, trembling; her grin; her foot slams down on it in a splatter; her face goes blissful
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const savor = comicFace(textures, def, 'savor') ?? face('happy');
+      if (grin && savor)
+        beats = [
+          { slot: 0, content: { kind: 'stomp', rider, stomp: false }, text: scream() },
+          { slot: 1, content: grin, text: her('laugh') },
+          { slot: 0, swap: true, content: { kind: 'stomp', rider, stomp: true }, word: 'CRUNCH!', wordAt: (ComicTuning.foot.waitMs + ComicTuning.foot.fallMs) / 1000 },
+          { slot: 1, swap: true, content: savor },
         ];
       break;
     }

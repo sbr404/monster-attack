@@ -164,6 +164,7 @@ export const Assets = {
     scene.load.spritesheet('sideHand', 'sprites/hands/side.png', { frameWidth: 121, frameHeight: 67 });
     scene.load.image('elRidersSrc', 'sprites/eltrain/riders.png');
     scene.load.image('grabHandSrc', GRAB_HAND.url);
+    scene.load.image('comicFoot', 'sprites/comic/foot.png');
     for (const c of Object.values(CHARACTERS)) {
       if (c.face) scene.load.image(`face_${c.id}`, c.face);
       if (c.flag) scene.load.image(`flag_${c.id}`, c.flag);
