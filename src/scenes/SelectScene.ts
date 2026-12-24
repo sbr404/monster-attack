@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
-import { BAND_FONT, makeLabel, makeShout } from '../assets/art/shout';
+import { largeLabel, makeShout } from '../assets/art/shout';
 import { CHARACTERS, PLAYABLE, STAT_KEYS, cutLines, getCharacter, type CharacterDef } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
@@ -214,8 +214,8 @@ export class SelectScene extends Phaser.Scene {
     // the panel's contents sit above the street smoke (depth 3)
     const keep = <O extends Phaser.GameObjects.GameObject>(o: O) => ((o as unknown as Phaser.GameObjects.Components.Depth).setDepth(4), this.info.push(o), o);
     const { x, y, w } = PANEL;
-    // VT323 (the band's font, regular), in her colour with an ink outline
-    keep(this.add.image(x + w / 2, y + 3, makeLabel(this, def.name, 22.2, def.nameColor, BAND_FONT)).setOrigin(0.5, 0));
+    // large tier (VT323), in her colour with an ink outline
+    keep(this.add.image(x + w / 2, y + 3, largeLabel(this, def.name, 4, def.nameColor)).setOrigin(0.5, 0).setScale(1 / RES));
 
     // her face, framed (a random one of her faces)
     const key = selectFace(this.textures, def);

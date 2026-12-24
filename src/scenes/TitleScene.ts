@@ -9,7 +9,6 @@ import { Music } from '../systems/audio/Music';
 import { soundToggle } from '../systems/SoundToggle';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';
-import { LABEL_FONT, makeLabel } from '../assets/art/shout';
 import { UiButton } from '../systems/UiButton';
 import { StreetSmoke } from '../systems/StreetSmoke';
 import { wipe } from './WipeScene';
@@ -83,8 +82,8 @@ export class TitleScene extends Phaser.Scene {
     ];
     this.select(0);
 
-    // copyright, lower right (Barlow at half size, like the button labels)
-    this.add.image(GAME_WIDTH - 4, GAME_HEIGHT - 3, makeLabel(this, '© 2026', 8, P.silver, LABEL_FONT)).setOrigin(1, 1).setScale(0.5);
+    // copyright, lower right (small tier)
+    this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 3, 'fontPlain', '(C) 2026').setOrigin(1, 1).setLetterSpacing(-1).setTint(P.silver);
 
     // a saved campaign can be wiped (click twice)
     if (Progress.started) {

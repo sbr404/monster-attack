@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { Music } from '../systems/audio/Music';
-import { CameraTuning, GAME_WIDTH } from '../config/game';
+import { largeLabel } from '../assets/art/shout';
+import { CameraTuning, GAME_WIDTH, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
@@ -28,7 +29,7 @@ export class GameOverScene extends Phaser.Scene {
     this.level = data.level ?? 1;
     this.input2 = new InputMap(this);
     panel(this, 24, 70, GAME_WIDTH - 48, 82, 'high');
-    this.add.bitmapText(GAME_WIDTH / 2, 82, 'font', `${data.name ?? 'THE GIANT'} DEFEATED!`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.bloodLight);
+    this.add.image(GAME_WIDTH / 2, 80, largeLabel(this, `${data.name ?? 'THE GIANT'} DEFEATED!`, 3, P.bloodLight)).setOrigin(0.5, 0).setScale(1 / RES);
     this.add.bitmapText(GAME_WIDTH / 2, 104, 'font', `SCORE ${data.score ?? 0}`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
     this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
     // Esc itself is handled by GameScene (back to the map); the icons do the same as the keys

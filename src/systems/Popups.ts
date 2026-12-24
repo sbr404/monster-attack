@@ -3,6 +3,7 @@ import { BURST_BODY, BURST_FIT, BURST_FRAMES, BURST_SCALE } from '../assets/art/
 import { Assets } from '../assets/AssetLoader';
 import * as Phaser from 'phaser';
 import { FONT_CELL_H } from '../assets/art/font';
+import { largeLabel } from '../assets/art/shout';
 import { Depth, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { Sfx } from './audio/Sfx';
@@ -51,13 +52,13 @@ export type PopupKind = keyof typeof WORDS;
  * Text styles (on-screen size in game pixels; kept the same at any camera zoom):
  * - sfx: classic comic sound effects (WHAM!, SPLAT!, CHOMP!), red, 2x.
  * - squeal: tiny people (and their cars) screaming, light grey, 1x.
- * - comment: the game cheering you on (BUS-TED!, N SLURPED!, YUM!, PERFECT!), yellow, 3x.
+ * - comment: the game cheering you on (BUS-TED!, N SLURPED!, YUM!, PERFECT!), yellow, large tier (VT323, `px` canvas px a font pixel).
  * - info: small numbers and notes (+N HP, scores, MISS, 3/8), 1x in the caller's colour.
  */
 export const TextStyle = {
   sfx: { color: P.bloodLight, scale: 2, rise: 14 },
   squeal: { color: P.silver, scale: 1, rise: 14 },
-  comment: { color: P.yellow, scale: 3, rise: 20 },
+  comment: { color: P.yellow, px: 5, rise: 20 },
 } as const;
 
 const SQUEALS: PopupKind[] = ['scream', 'held', 'throw'];
@@ -176,11 +177,15 @@ export class Popups {
     this.text(msg, x, y, st.color, st.scale, st.rise);
   }
 
-  /** The game cheering (yellow, 3x; long ones drop to 2x so they fit the view). */
+  /** The game cheering (yellow, large tier; long ones a size smaller so they fit the view). */
   comment(msg: string, x: number, y: number, rise: number = TextStyle.comment.rise) {
     const st = TextStyle.comment;
-    const scale = msg.length * 4 * st.scale > 250 ? 2 : st.scale;
-    this.text(msg, x, y, st.color, scale, rise);
+    let key = largeLabel(this.scene, msg, st.px, st.color);
+    if (this.scene.textures.get(key).getSourceImage().width / RES > 250) key = largeLabel(this.scene, msg, st.px - 1, st.color);
+    // made at canvas resolution: 1 / RES on screen at any camera zoom
+    const z = this.scene.cameras.main.zoom / RES;
+    const t = this.scene.add.image(Math.round(x), Math.round(y), key).setOrigin(0.5).setDepth(Depth.popups).setScale(1 / RES / z);
+    this.floatUp(t, y, rise / z);
   }
 
   /**
@@ -230,6 +235,11 @@ export class Popups {
       .setDepth(Depth.popups)
       .setScale(scale);
     t.setLetterSpacing(-1);
+    this.floatUp(t, y, rise);
+  }
+
+  /** Rise (whole pixels), then fade out and go. */
+  private floatUp(t: Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText, y: number, rise: number) {
     this.scene.tweens.add({
       targets: t,
       y: Math.round(y - rise),

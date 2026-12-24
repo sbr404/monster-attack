@@ -308,7 +308,7 @@ dimmer and smoke, the flattened car's in front of the giants (under the panel).
 ## Menu buttons (`public/ui/buttons.png`, 336x132)
 Six 168x44 cells, each a 160x36 plate centred with room for the selection glow. Columns: primary (red), default (steel);
 rows: normal, selected (gold glow), pressed. Frames run across the rows (0 primary, 1 default, 2 primary selected, …).
-The label (Barlow ExtraBold, 13 px capitals, white with an ink outline and shadow) is drawn by `UiButton`.
+The label (VT323, the large text tier, white with an ink outline) is drawn by `UiButton`.
 
 ## Big banner ribbon (`public/ui/banner.png`, 318x71)
 The red ribbon behind the big band text (HUNT HER DOWN!, ALL OUT!, …). Its middle stretches to fit long text (up to the

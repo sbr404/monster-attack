@@ -3,12 +3,21 @@ import { Palette as P } from '../../config/palette';
 
 /** The chunky display font for shout-out banners (public/fonts, SIL OFL). */
 export const SHOUT_FONT = 'Anton';
-/** The big red band's font (Google Fonts, SIL OFL, `public/fonts/VT323-OFL.txt`). */
-export const BAND_FONT = 'VT323';
-/** The menu buttons' font (Google Fonts, SIL OFL, `public/fonts/Barlow-OFL.txt`): Barlow ExtraBold. */
-export const BUTTON_FONT = 'Barlow';
-/** Barlow SemiBold (same licence): small labels such as the Back / Proceed keys and the copyright line. */
-export const LABEL_FONT = 'Barlow SemiBold';
+/**
+ * The large tier (3x and up: comment popups, names, buttons, headlines; Google Fonts, SIL OFL,
+ * `public/fonts/VT323-OFL.txt`). The small tier (1x, 2x) is the Micro 5 bitmap font, the display tier Anton.
+ */
+export const LARGE_FONT = 'VT323';
+/** VT323's pixel grid: a font pixel is `size / LARGE_GRID` px. */
+export const LARGE_GRID = 11.1;
+
+/**
+ * Large-tier text: VT323 one pixel bolder with an ink outline, made at canvas resolution (draw it at 1 / RES:
+ * `largeLabel` textures are RES times the game-pixel size). `px`: canvas pixels per font pixel (4 = 2 game px).
+ */
+export function largeLabel(scene: Phaser.Scene, text: string, px: number, color: number, outline = true): string {
+  return makeLabel(scene, text, LARGE_GRID * px, color, LARGE_FONT, true, outline, 2);
+}
 
 export interface ShoutStyle {
   /** Font size in px (letters are ~0.75 of this tall). */

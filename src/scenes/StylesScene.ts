@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
-import { BAND_FONT, BUTTON_FONT, LABEL_FONT, makeLabel, makeShout } from '../assets/art/shout';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { largeLabel, makeLabel, makeShout, SHOUT_FONT } from '../assets/art/shout';
+import { GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
+import { TextStyle } from '../systems/Popups';
 import { Palette as P } from '../config/palette';
 import { navHints } from '../systems/NavHints';
 import { panel } from '../systems/Panel';
@@ -9,7 +10,7 @@ import { soundToggle } from '../systems/SoundToggle';
 import { UiButton } from '../systems/UiButton';
 import { pixelView } from '../systems/View';
 
-const PAGES = 5;
+const PAGES = 4;
 
 /**
  * Dev tool: open the game with `?styles` (optionally `&page=N`) to see every text style and UI
@@ -27,7 +28,7 @@ export class StylesScene extends Phaser.Scene {
     pixelView(this);
     this.page = data?.page ?? Number(new URLSearchParams(location.search).get('page') ?? 1) - 1;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.night).setOrigin(0);
-    [this.fonts, this.display, this.labels, this.ui, this.largeTrial][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
+    [this.fonts, this.display, this.labels, this.ui][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
     this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 8, 'fontPlain', `STYLES ${this.page + 1}/${PAGES}  < >`).setOrigin(1, 0).setLetterSpacing(-1).setTint(P.steel);
     this.input.keyboard?.on('keydown-RIGHT', () => this.scene.restart({ page: (this.page + 1) % PAGES }));
     this.input.keyboard?.on('keydown-LEFT', () => this.scene.restart({ page: (this.page + PAGES - 1) % PAGES }));
@@ -50,7 +51,7 @@ export class StylesScene extends Phaser.Scene {
 
   /** Page 1: the bitmap fonts and the in-world popup styles. */
   private fonts() {
-    this.head(4, 3, 'BITMAP FONTS (MICRO 5)');
+    this.head(4, 3, 'SMALL TIER, 1X AND 2X: MICRO 5 BITMAP FONTS');
     this.bt(4, 12, 'font', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 !?.,:-+/%');
     this.cap(250, 12, 'font: white, ink outline');
     this.bt(4, 21, 'font', 'SCORE 12345', undefined, 2);
@@ -72,8 +73,8 @@ export class StylesScene extends Phaser.Scene {
     this.cap(80, 105, 'sfx: red 2x (word / soundWord)');
     this.bt(4, 119, 'font', 'AAAH!  HELP ME!', P.silver);
     this.cap(80, 119, 'squeal: grey 1x (scream, held, throw)');
-    this.bt(4, 129, 'font', 'BUS-TED!', P.yellow, 3);
-    this.cap(110, 136, 'comment: yellow 3x (BUS-TED!, PERFECT!)');
+    this.add.image(4, 128, largeLabel(this, 'BUS-TED!', TextStyle.comment.px, P.yellow)).setOrigin(0).setScale(1 / RES);
+    this.cap(110, 136, 'comment: yellow, large tier (BUS-TED!, PERFECT!)');
     this.bt(4, 150, 'font', '+27 HP', P.monsterLight);
     this.bt(36, 150, 'font', 'MISS', P.silver);
     this.bt(58, 150, 'font', '3/8', P.white);
@@ -86,7 +87,7 @@ export class StylesScene extends Phaser.Scene {
 
   /** Page 2: the display fonts (shout plates and pixel-snapped labels). */
   private display() {
-    this.head(4, 3, 'SHOUT PLATES (makeShout, ANTON)');
+    this.head(4, 3, 'DISPLAY TIER: ANTON SHOUT PLATES (makeShout)');
     let y = 12;
     const shouts: [string, number, number, 'red' | undefined, string][] = [
       ['CHOOSE YOUR GIANT', 16, 2, undefined, '16: select title'],
@@ -107,20 +108,29 @@ export class StylesScene extends Phaser.Scene {
     }
   }
 
-  /** Page 3: the pixel-snapped TTF labels (VT323, Barlow), at their in-game size. */
+  /** Page 3: the large tier (VT323, 3x and up) at its in-game sizes, and the band's Anton. */
   private labels() {
-    this.head(4, 3, 'LABELS (makeLabel), IN-GAME SIZE');
+    this.head(4, 3, 'LARGE TIER, 3X AND UP: VT323 (largeLabel)');
     let ly = 14;
-    const label = (t: string, size: number, col: number, family: string, bold: boolean, outline: boolean, stroke: number, scale: number, note: string) => {
-      const img = this.add.image(4, ly, makeLabel(this, t, size, col, family, bold, outline, stroke)).setOrigin(0).setScale(scale);
-      this.cap(4, Math.round(ly + img.displayHeight + 1), note);
-      ly += Math.round(img.displayHeight) + 12;
+    // px: canvas pixels per font pixel; drawn at 1 / RES, so every font pixel is whole canvas pixels
+    const label = (t: string, px: number, col: number, note: string) => {
+      const img = this.add.image(4, ly, largeLabel(this, t, px, col)).setOrigin(0).setScale(1 / RES);
+      this.cap(4, Math.round(ly + img.displayHeight + 1), `${px}: ${note}`);
+      ly += Math.round(img.displayHeight) + 11;
     };
-    label('MAXINE', 22.2, P.pink, BAND_FONT, false, true, 1, 1, 'VT323: select screen name');
-    label('CITY WRECKED!', 44.4, P.white, BAND_FONT, true, false, 1, 1, 'VT323 bold, no outline: red band (44 / 33 / 22, tinted yellow)');
-    label('START GAME', 26, P.white, BUTTON_FONT, false, true, 1, 0.5, 'Barlow ExtraBold: buttons');
-    label('[ESC]  [ENTER]', 18, P.white, LABEL_FONT, false, true, 2, 0.5, 'Barlow SemiBold, 2px stroke: nav');
-    label('© 2026', 8, P.silver, LABEL_FONT, false, true, 1, 0.5, 'Barlow SemiBold: copyright');
+    label('FORTY-FOOT FURY', 6, P.orange, 'splash title');
+    label('BUS-TED!  PERFECT!', 5, P.yellow, 'comment popups (4 when long)');
+    label('MAXINE', 4, P.pink, 'select screen name');
+    label('MAXINE DEFEATED!', 3, P.bloodLight, 'game over headline');
+    label('START GAME', 2, P.white, 'button labels');
+
+    this.head(220, 3, 'DISPLAY TIER: RED BAND (ANTON)');
+    let by = 14;
+    for (const size of [30, 24, 18]) {
+      const img = this.add.image(220, by, makeLabel(this, 'WRECKED!', size, P.yellow, SHOUT_FONT, false, false)).setOrigin(0);
+      this.cap(220, Math.round(by + img.height + 1), `${size}: steps down to fit`);
+      by += Math.round(img.height) + 11;
+    }
   }
 
   /** Page 4: the UI pieces (buttons, panels, the band, nav hints, sound). */
@@ -138,8 +148,8 @@ export class StylesScene extends Phaser.Scene {
     this.bt(110, 90, 'fontPlain', 'SELECT, RESULTS,', P.white);
     this.bt(110, 98, 'fontPlain', 'GAME OVER, END', P.white);
 
-    this.head(200, 3, 'BIG BAND (banner.png + VT323)');
-    const key = makeLabel(this, 'CITY WRECKED!', 22.2, P.white, BAND_FONT, true, false);
+    this.head(200, 3, 'BIG BAND (banner.png + ANTON)');
+    const key = makeLabel(this, 'CITY WRECKED!', 30, P.yellow, SHOUT_FONT, false, false);
     const textW = this.textures.get(key).getSourceImage().width as number;
     this.add.nineslice(290, 14, 'banner', undefined, Math.max(170, textW + 88), 71, 60, 60, 0, 0).setOrigin(0.5, 0).setScale(0.5);
     this.add.image(290, 30, key).setOrigin(0.5).setScale(0.5);
@@ -154,40 +164,5 @@ export class StylesScene extends Phaser.Scene {
     this.head(4, 134, 'NAV HINTS + SOUND TOGGLE');
     soundToggle(this, { x: 4, y: 144, key: false });
     navHints(this, { back: () => {}, next: () => {}, lift: 6 });
-  }
-
-  /** Page 5: trial of VT323 as the large tier (3x and up): today's look left, VT323 right. */
-  private largeTrial() {
-    this.head(4, 3, 'LARGE TIER: NOW');
-    this.head(196, 3, 'LARGE TIER: VT323');
-    this.add.rectangle(192, 0, 1, GAME_HEIGHT, P.slate).setOrigin(0);
-    // a VT323 label: `px` its pixel size in game pixels (a font pixel = size / 11.1), drawn 1:1 on the canvas
-    const vt = (x: number, y: number, t: string, col: number, px: number, bold = false, outline = true) =>
-      this.add.image(x, y, makeLabel(this, t, 11.1 * px * 2, col, BAND_FONT, bold, outline)).setOrigin(0).setScale(0.5);
-    // comment popups (3x)
-    this.bt(4, 14, 'font', 'BUS-TED!', P.yellow, 3);
-    vt(196, 12, 'BUS-TED!', P.yellow, 2, true);
-    this.cap(100, 22, 'comment 3x');
-    this.bt(4, 38, 'font', 'PERFECT!', P.yellow, 3);
-    vt(196, 36, 'PERFECT!', P.yellow, 2, true);
-    // select screen name
-    this.add.image(4, 62, makeLabel(this, 'MAXINE', 22.2, P.pink, BAND_FONT)).setOrigin(0);
-    vt(196, 62, 'MAXINE', P.pink, 2);
-    this.cap(100, 70, 'select name');
-    // buttons
-    new UiButton(this, 48, 100, 'START GAME', 'primary', () => {});
-    new UiButton(this, 140, 100, 'CONTROLS', 'default', () => {});
-    for (const [x, t, col] of [[240, 'START GAME', 0], [332, 'CONTROLS', 1]] as const) {
-      this.add.image(x, 100, 'buttons', col).setScale(0.5);
-      this.add.image(x, 100, makeLabel(this, t, 22.2, P.white, BAND_FONT, true)).setOrigin(0.5).setScale(0.5);
-    }
-    // game over headline (font 2x today)
-    this.bt(4, 124, 'font', 'MAXINE DEFEATED!', P.bloodLight, 2);
-    vt(196, 122, 'MAXINE DEFEATED!', P.bloodLight, 1.5, true);
-    this.cap(4, 138, 'game over headline');
-    // title card subtitle
-    this.bt(4, 152, 'font', 'THIS TOWN IS ABOUT TO GET INTERESTING', P.yellow);
-    vt(196, 150, 'THIS TOWN IS ABOUT TO GET INTERESTING', P.yellow, 1);
-    this.cap(4, 162, 'title card line (1x stays micro 5)');
   }
 }

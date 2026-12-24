@@ -3,7 +3,7 @@ import { ANIMS, SHEETS } from './manifest';
 import { Pen } from './Pen';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, fontAdvance } from './art/font';
 import type { SheetAsset } from './types';
-import { BAND_FONT, BUTTON_FONT, LABEL_FONT, SHOUT_FONT } from './art/shout';
+import { LARGE_FONT, SHOUT_FONT } from './art/shout';
 import { CHARACTERS } from '../config/characters';
 import { Palette } from '../config/palette';
 import { EL_RIDER_CELL, EL_RIDER_COUNT, EL_RIDER_SIZES } from './art/eltrain';
@@ -133,9 +133,7 @@ export const Assets = {
   /** Queue real spritesheets (those with a `url`). */
   preload(scene: Phaser.Scene) {
     scene.load.font(SHOUT_FONT, 'fonts/Anton-Regular.ttf', 'truetype');
-    scene.load.font(BAND_FONT, 'fonts/VT323-Regular.ttf', 'truetype');
-    scene.load.font(BUTTON_FONT, 'fonts/Barlow-ExtraBold.ttf', 'truetype');
-    scene.load.font(LABEL_FONT, 'fonts/Barlow-SemiBold.ttf', 'truetype');
+    scene.load.font(LARGE_FONT, 'fonts/VT323-Regular.ttf', 'truetype');
     // menu buttons (`ui/buttons.png`): 168x44 cells, columns primary (red) / default (steel), rows normal / selected / pressed
     scene.load.spritesheet('buttons', 'ui/buttons.png', { frameWidth: 168, frameHeight: 44 });
     // Back / Proceed icons for the menu screens' corners (`systems/NavHints`)

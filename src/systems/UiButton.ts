@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { BUTTON_FONT, makeLabel } from '../assets/art/shout';
+import { largeLabel } from '../assets/art/shout';
+import { RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from './audio/Sfx';
 
@@ -11,8 +12,8 @@ export const BUTTON_SCALE = 0.5;
 /** The plate inside its 168x44 cell (the rest is the selection glow), in game pixels as drawn. */
 export const BUTTON_W = 160 * BUTTON_SCALE;
 export const BUTTON_H = 36 * BUTTON_SCALE;
-/** Barlow ExtraBold at this size has 13 px capitals, like the mock-up. */
-const LABEL_SIZE = 18;
+/** Label: large tier (VT323), canvas px per font pixel (2: one font pixel = one game pixel). */
+const LABEL_PX = 2;
 /** How long the pressed frame shows before the click goes through (ms). */
 const PRESS_MS = 110;
 /** The label sits this far above the plate's middle and sinks by it while pressed (one art pixel). */
@@ -20,7 +21,7 @@ const LIFT = BUTTON_SCALE;
 
 /**
  * A menu button from `ui/buttons.png` (sheet `buttons`): frame = column (primary 0, default 1) + 2 x state
- * (normal, selected, pressed). The label is Barlow, white with an ink outline and shadow, sunk 1 px while pressed.
+ * (normal, selected, pressed). The label is large-tier VT323 (`largeLabel`), white with an ink outline, sunk 1 px while pressed.
  * Hovering selects it (`onHover` lets the scene move its keyboard selection); click or `press()` fires `onClick`.
  */
 export class UiButton {
@@ -41,7 +42,7 @@ export class UiButton {
   ) {
     this.col = kind === 'primary' ? 0 : 1;
     this.plate = scene.add.image(x, y, 'buttons', this.col).setScale(BUTTON_SCALE);
-    this.label = scene.add.image(x, y - LIFT, makeLabel(scene, text, LABEL_SIZE, P.white, BUTTON_FONT)).setScale(BUTTON_SCALE);
+    this.label = scene.add.image(x, y - LIFT, largeLabel(scene, text, LABEL_PX, P.white)).setScale(1 / RES);
     this.plate
       .setInteractive({ useHandCursor: true })
       .on('pointerover', () => (onHover ? onHover() : this.setSelected(true)))

@@ -83,7 +83,7 @@ src/
   `Popups.say` (white speech bubble, `fontInk`); sound-effect words use `Popups.word`.
   Never put dialogue in `Popups.word`. Text styles (`TextStyle` in `Popups.ts`, same on-screen size at any zoom):
   sound effects red 2x (`word` / `soundWord`), tiny squeals light grey 1x (`squeal`; kinds scream, held, throw),
-  comments yellow 3x (`comment`: BUS-TED!, N SLURPED!, PERFECT!, LEVELED!), small info 1x in its own colour (`text`:
+  comments yellow in the large tier (`comment`, VT323 `TextStyle.comment.px`: BUS-TED!, N SLURPED!, PERFECT!, LEVELED!), small info 1x in its own colour (`text`:
   +N HP, MISS, 3/8). `word` picks the style from the kind; don't pass colours.
 - Each building storey is ONE Blitter: interior bobs first, then facade bobs, then
   blood-stain bobs (creation order = draw order). Stains/interiors move & die with the floor.
@@ -282,13 +282,18 @@ src/
 - Character dialogue lives in `src/content/lines.txt` (`[id.kind]` sections, user-editable).
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.
+- Text comes in three tiers (see `?styles`): small (1x, 2x) the Micro 5 bitmap fonts below; large (3x and up: comment popups,
+  the select name, buttons, the game over headline, the splash title) VT323 via `largeLabel(scene, text, px, colour)` (`art/shout.ts`,
+  `LARGE_FONT`; `px` canvas pixels per font pixel, sizes on its 11.1 grid, made at canvas resolution and drawn at `1 / RES` (in the
+  world `1 / RES / zoom`), so every font pixel is whole canvas pixels; bold, 1 game px ink outline); display (shout plates, the red band) Anton.
+  Don't add other fonts or scale the bitmap fonts past 2x.
 - Bitmap fonts (`art/font.ts`: Micro 5's letters, Google Fonts / SIL OFL, read off its 5 px grid into `MICRO`; variable-width,
   `fontAdvance`; `drawText` for signs painted into sprites keeps the fixed 3x5 glyphs): `font` (white, ink outline), `fontInk` (ink, no outline: speech
   bubbles), `fontPlain` (white, no outline: tint it; small labels such as the campaign map).
   Menu buttons: `systems/UiButton` (`ui/buttons.png`, sheet `buttons`, 168x44 cells: primary red / default steel x normal, selected, pressed; drawn at `BUTTON_SCALE` 0.5, still 1:1 on the RES 2 canvas),
-  labels in Barlow ExtraBold (`BUTTON_FONT`, `public/fonts`, SIL OFL) via `makeLabel` (small labels: Barlow SemiBold, `LABEL_FONT`); the title screen uses them (up / down or hover selects, Enter / click presses).
+  labels in the large tier (`largeLabel`, 2 px); the title screen uses them (up / down or hover selects, Enter / click presses).
   Back / Proceed: `systems/NavHints` (`navHints(scene, { back, next, lift })`, `public/ui/nav.png`: the Back arrow and the Proceed icon at half size)
-  puts the Back icon + [ESC] (labels with a 2 px ink stroke: `makeLabel`'s `stroke`) in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
+  puts the Back icon + [ESC] (`font`) in the lower left and the Proceed icon + [ENTER] in the lower right of every menu screen (select, map, results,
   game over (lifted above the ticker), end); clicking one does what its key does.
   Sound button: `soundToggle(scene)` (`systems/SoundToggle`, `public/ui/sound.png`: speaker on / muted, 36x36 each at a quarter size) in the top left corner of the menu screens (title, select, map, results, game over, end); click or M mutes / unmutes everything (`key: false` over a level, whose HUD owns M).
   Panels: `panel(scene, x, y, w, h, kind)` (`systems/Panel`, `public/ui/panels.png` at half size: 8 frame tiles + fill per style;
@@ -297,7 +302,7 @@ src/
   Screen transitions: `wipe(scene, fn)` (`scenes/WipeScene`, launched by Boot, always on top): ink bands with red ends slide in
   from the left (staggered, a slanted edge), `fn` switches scenes underneath, the bands slide off to the right. Use it for
   every menu screen switch (and Esc out of a level).
-  The big red band (`UIScene.bigBanner`: the `public/ui/banner.png` ribbon, its middle stretched to the text) is VT323 (`BAND_FONT`, `public/fonts`, SIL OFL) one pixel bolder and without the ink outline, via `makeLabel(…, BAND_FONT, true, false)`; the select screen's name is VT323 regular.
+  The big red band (`UIScene.bigBanner`: the `public/ui/banner.png` ribbon, its middle stretched to the text) is Anton without the ink outline (30 / 24 / 18 px, a step down until it fits), via `makeLabel(…, SHOUT_FONT, false, false)`.
 - Stomps (F) damage the lowest storeys next to the foot (`StompTuning`); suburb houses come down after
   `StompTuning.houseStomps` stomps and their tiles have `BuildingTuning.houseHp` of the normal HP.
 - Every colour comes from `Palette`. Don't introduce hex literals elsewhere.

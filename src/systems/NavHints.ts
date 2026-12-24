@@ -1,7 +1,5 @@
 import * as Phaser from 'phaser';
-import { LABEL_FONT, makeLabel } from '../assets/art/shout';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
-import { Palette as P } from '../config/palette';
 
 /** `ui/nav.png` (texture `nav`): the Back arrow (36x35) and the Proceed icon (32x35), drawn at a quarter size
  * (smooth filtering, so the shrink keeps the shading). */
@@ -24,10 +22,11 @@ function icon(scene: Phaser.Scene, kind: keyof typeof ICONS) {
 
 function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClick: () => void, lift: number, inset: number) {
   const img = icon(scene, kind);
-  const label = scene.add.image(0, 0, makeLabel(scene, key, 9, P.white, LABEL_FONT, false, true, 2)).setScale(0.5).setDepth(DEPTH);
+  // small tier: Micro 5 (white, ink outline)
+  const label = scene.add.bitmapText(0, 0, 'font', key).setLetterSpacing(-1).setDepth(DEPTH);
   const y = GAME_HEIGHT - MARGIN - lift;
   const iw = ICONS[kind].w * SCALE;
-  const lw = label.width * 0.5;
+  const lw = label.width;
   // icon then key label: from the left edge for Back, ending at the right edge for Proceed
   const x0 = kind === 'back' ? inset : GAME_WIDTH - inset - iw - GAP - lw;
   img.setOrigin(0, 1).setPosition(x0, y);
@@ -42,7 +41,7 @@ function hint(scene: Phaser.Scene, kind: keyof typeof ICONS, key: string, onClic
  * the news ticker; `inset` moves them in from the sides (inside a panel's frame).
  */
 export function navHints(scene: Phaser.Scene, opts: { back?: () => void; next?: () => void; lift?: number; inset?: number }) {
-  const out: Phaser.GameObjects.Image[] = [];
+  const out: (Phaser.GameObjects.Image | Phaser.GameObjects.BitmapText)[] = [];
   if (opts.back) out.push(...hint(scene, 'back', '[ESC]', opts.back, opts.lift ?? 0, opts.inset ?? MARGIN));
   if (opts.next) out.push(...hint(scene, 'next', '[ENTER]', opts.next, opts.lift ?? 0, opts.inset ?? MARGIN));
   return out;

@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
-import { BAND_FONT, makeLabel, makeShout } from '../assets/art/shout';
+import { makeLabel, makeShout, SHOUT_FONT } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
@@ -574,13 +574,12 @@ export class UIScene extends Phaser.Scene {
   /** A huge victory slab: a blood-red band slams across the screen with the text on it. */
   private bigBanner(a: Announcement) {
     const y = 50;
-    // VT323, one pixel bolder (white, tinted); sizes on its pixel grid (a font pixel = size / 11.1),
-    // a step down until it fits the ribbon at its widest
+    // display tier: Anton (white, tinted), a step down until it fits the ribbon at its widest
     const B = BannerArt;
     let key = '';
-    for (const size of [44.4, 33.3, 22.2]) {
-      // (no ink outline: it closes the gaps between the bold letters; the drop shadow sets them off the band)
-      key = makeLabel(this, a.text, size, P.white, BAND_FONT, true, false);
+    for (const size of [30, 24, 18]) {
+      // (no ink outline: the drop shadow sets the letters off the band)
+      key = makeLabel(this, a.text, size, P.white, SHOUT_FONT, false, false);
       if (this.textures.get(key).getSourceImage().width <= GAME_WIDTH - B.pad * 2) break;
     }
     // the ribbon (`public/ui/banner.png`): its plate stretches in the middle to fit the text, the ends stay

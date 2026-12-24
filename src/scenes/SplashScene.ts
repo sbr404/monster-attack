@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { largeLabel } from '../assets/art/shout';
+import { GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
 import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
@@ -84,7 +85,7 @@ export class SplashScene extends Phaser.Scene {
     this.children.list.filter((o) => o.type !== 'Image' || (o as Phaser.GameObjects.Image).depth !== 10).forEach((o) => o.destroy());
     const mid = GAME_WIDTH / 2;
     Music.of(this).jingle('boot');
-    this.add.bitmapText(mid, 70, 'font', 'FORTY-FOOT FURY').setOrigin(0.5, 0).setScale(3).setLetterSpacing(-1).setTint(P.orange);
+    this.add.image(mid, 66, largeLabel(this, 'FORTY-FOOT FURY', 6, P.orange)).setOrigin(0.5, 0).setScale(1 / RES);
     this.add.bitmapText(mid, 100, 'font', 'AN S.F.BENJAMIN GAME').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.silver);
     const press = this.add.bitmapText(mid, 150, 'font', 'PRESS START').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
     this.time.addEvent({ delay: 400, loop: true, callback: () => press.setVisible(!press.visible) });
