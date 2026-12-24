@@ -1412,3 +1412,64 @@ OOH, SHINY LIGHTS!
 FOUND YOU!
 TAG, YOU'RE IT!
 CRUNCHY ONES!
+
+# Line Broken comic: her laughing face (1), then her grin as the army runs (2)
+[maxine.comicLine1]
+WHERE ARE YOU GOING?
+THAT'S YOUR BEST?
+AWW, LEAVING SO SOON?
+
+[maxine.comicLine2]
+RUN, LITTLE SOLDIERS!
+I'LL CATCH YOU!
+TOO SLOW!
+
+[jasiri.comicLine1]
+WEAK!
+THAT WAS YOUR WALL?
+NOT EVEN A WORKOUT!
+
+[jasiri.comicLine2]
+COME BACK AND FIGHT!
+RUN ALL YOU WANT!
+NEXT SET!
+
+[monika.comicLine1]
+BYE BYE, BOYS!
+OH, DON'T GO!
+SO RUDE!
+
+[monika.comicLine2]
+I'M STILL HUNGRY!
+DESSERT IS RUNNING!
+WAIT FOR ME!
+
+[fernanda.comicLine1]
+THE PARTY'S JUST STARTING!
+TCHAU, TCHAU!
+SO SHY!
+
+[fernanda.comicLine2]
+ONE MORE DANCE!
+DON'T BE SHY!
+COME BACK, QUERIDOS!
+
+[ruoqiang.comicLine1]
+HYPOTHESIS CONFIRMED!
+STRUCTURAL FAILURE!
+AS PREDICTED!
+
+[ruoqiang.comicLine2]
+SUBJECTS ESCAPING!
+COLLECT THEM ALL!
+THE STUDY CONTINUES!
+
+[kabira.comicLine1]
+HEE HEE! OOPS!
+THEY'RE RUNNING!
+BYE BYE!
+
+[kabira.comicLine2]
+TAG! YOU'RE IT!
+FOUND YOU AGAIN!
+SNACKS ON LEGS!

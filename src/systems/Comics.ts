@@ -25,6 +25,8 @@ export type ComicContent =
   | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean }
   /** A tilted street shot (facade in `style`): a police cruiser screeches in, lights flashing, and its officers jump out. */
   | { kind: 'raid'; style: string }
+  /** The army's line broken, a night street shot: the bunker in ruins, soldiers running off, tanks rolling away. */
+  | { kind: 'rout'; style: string }
   /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
   | { kind: 'stomp'; rider: number; stomp: boolean };
 
@@ -127,9 +129,20 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
         ];
       break;
     }
-    case 'lineBroken':
-      beats = standard('happy', 'laugh', cast('general', 'comicLine'), 'LINE BROKEN!');
+    case 'lineBroken': {
+      // the general calls the retreat (bottom); she laughs (top); the line runs (bottom); her grin (top)
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const savor = comicFace(textures, def, 'savor') ?? face('happy');
+      const line = (n: number) => pick(cutLines(def, `comicLine${n}`)) ?? her('laugh');
+      if (grin && savor)
+        beats = [
+          cast('general', 'comicLine'),
+          { slot: 0, content: savor, text: line(1) },
+          { slot: 1, content: { kind: 'rout', style: street }, word: 'LINE BROKEN!' },
+          { slot: 0, swap: true, content: grin, text: line(2) },
+        ];
       break;
+    }
     case 'mega':
       beats = standard('happy', 'mega', tiny(), 'MEGA!');
       break;

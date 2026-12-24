@@ -799,7 +799,7 @@ export const TEST_LEVEL: LevelDef = {
   apartments: [1540],
   eltrain: [1820],
   snack: [320],
-  comic: [{ x: 30, page: 'allOut' }, { x: 90, page: 'squish' }, { x: 150, page: 'eat' }, { x: 210, page: 'crush' }, { x: 265 }],
+  comic: [{ x: 25, page: 'allOut' }, { x: 70, page: 'lineBroken' }, { x: 115, page: 'squish' }, { x: 160, page: 'eat' }, { x: 205, page: 'crush' }, { x: 250 }],
   armyLines: [{ x: 2240, tanks: 2, rifles: 4, rockets: 2 }],
   clutter: CITY_CLUTTER,
   hotdogs: 1,

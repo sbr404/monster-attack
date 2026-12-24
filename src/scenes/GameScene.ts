@@ -292,11 +292,12 @@ export class GameScene extends Phaser.Scene {
       traffic: this.traffic,
       destruction: this.destruction,
     });
-    const comics = (this.def.comic ?? []).map((d) => new ComicSpot(this, d.x, d.page));
+    const comics = (this.def.comic ?? []).map((d, i) => new ComicSpot(this, d.x, d.page, i % 2 === 1));
     this.registry.set('comic', null); // (so the first page is a change UIScene hears)
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;
-      const spot = comics.find((k) => Math.abs(k.x - x) < k.reach + r);
+      // (the nearest marker in reach)
+      const spot = comics.filter((k) => Math.abs(k.x - x) < k.reach + r).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
       if (spot) {
         showComic(this.registry, comicPage(this.monster.def, this.textures, spot.next(), randomScream, this.destruction.buildingAt(this.monster.x)?.style ?? this.destruction.buildings.find((b) => !b.leveled)?.style));
         this.hitStop.trigger(ComicTuning.hitStop);

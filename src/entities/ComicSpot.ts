@@ -15,9 +15,12 @@ export class ComicSpot {
     scene: Phaser.Scene,
     readonly x: number,
     private page?: ComicOccasion,
+    high = false,
   ) {
-    scene.add.rectangle(x, GROUND_Y - 9, 2, 18, P.steel).setOrigin(0.5, 0.5).setDepth(Depth.props);
-    scene.add.bitmapText(x, GROUND_Y - 24, 'font', page ? `${page.replace(/([A-Z])/g, " $1").toUpperCase()} COMIC` : 'COMIC').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.props);
+    // (`high`: the label a row up, so close markers' labels don't overlap)
+    const h = high ? 26 : 18;
+    scene.add.rectangle(x, GROUND_Y - h / 2, 2, h, P.steel).setOrigin(0.5, 0.5).setDepth(Depth.props);
+    scene.add.bitmapText(x, GROUND_Y - h - 6, 'font', page ? `${page.replace(/([A-Z])/g, " $1").toUpperCase()} COMIC` : 'COMIC').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.props);
   }
 
   next(): ComicOccasion {

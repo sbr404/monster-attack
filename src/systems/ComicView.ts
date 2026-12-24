@@ -3,7 +3,7 @@ import { Assets } from '../assets/AssetLoader';
 import { comicPanel, comicShape, type Pt } from '../assets/art/comic';
 import { FONT_CELL_H } from '../assets/art/font';
 import { makeLabel, SHOUT_FONT } from '../assets/art/shout';
-import { COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
+import { ARMY_VARIANT, COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
 import { makeSirenGlow, SIREN_GLOW } from '../assets/art/police';
 import { GRAB_HAND } from '../assets/art/stomach';
 import { tileFrame, type BuildingStyle } from '../assets/art/tiles';
@@ -274,6 +274,8 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
     parts.push(...hand(scene, c, s.handAt[0], s.handAt[1], gore));
   } else if (c.kind === 'raid') {
     parts.push(raid(scene, c.style as BuildingStyle, fx, fy, W));
+  } else if (c.kind === 'rout') {
+    parts.push(rout(scene, c.style as BuildingStyle, fx, fy, W));
   } else if (c.kind === 'stomp') {
     parts.push(...stomp(scene, c, fx, fy + T.foot.ground, gore));
   }
@@ -411,34 +413,84 @@ function bite(scene: Phaser.Scene, r: Phaser.GameObjects.Image, goreFx: Gore | n
   return [bot, top];
 }
 
-/** A street shot pasted in at a tilt (`ComicTuning.raid`): a facade in `style` over the street; a cruiser screeches
- * in from the right, then a SWAT van, lights flashing (all `scale` x); officers and SWAT jump out, guns up. */
-function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
+/** A street shot pasted in at a tilt (`ComicTuning.raid`: `scale` x, tilted, a white border): a facade in `style` over
+ * the street; `night`: a dark sky with a skyline of lit windows instead (the army's broken line). Coordinates from its middle. */
+function streetShot(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, night: boolean) {
   const R = T.raid;
   const s = R.scale;
   const w = W + 24;
   const h = R.h;
   const t = TILE * s;
-  const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, comicShape(scene, w + 4, h + 4, [[0, 0], [w + 4, 0], [w + 4, h + 4], [0, h + 4]], P.white, 2))];
+  const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, comicShape(scene, w + 4, h + 4, [[0, 0], [w + 4, 0], [w + 4, h + 4], [0, h + 4]], night ? P.purple : P.white, 2))];
   const left = -w / 2 + 2;
   const top = -h / 2 + 2;
   const ground = top + h - R.street;
-  // the facade: windows over a wall row, a door now and then on the ground floor
   const has = (f: string) => scene.textures.get('tiles').has(f);
   const tile = (type: 'wall' | 'window' | 'windowLit' | 'door') => {
     const f = tileFrame(style, type, 0);
     return has(f) ? f : tileFrame('brick', type, 0);
   };
-  const rows = Math.ceil((ground - top) / t);
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c * t < w; c++) {
-      const yy = ground - (r + 1) * t;
-      const type = r === 0 ? (c % 5 === 2 ? 'door' : 'wall') : c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall';
-      parts.push(scene.add.image(left + c * t, yy, 'tiles', Assets.frame('tiles', tile(type))).setOrigin(0).setScale(s));
+  if (night) {
+    // a skyline against the night: dark blocks of different heights, a few lit windows
+    for (let c = 0, tall = 3; c * t < w; c++) {
+      if (c % 3 === 0) tall = Phaser.Math.Between(1, Math.ceil((ground - top) / t) - 1);
+      for (let r = 0; r < tall; r++) {
+        const lit = Math.random() < 0.15;
+        const img = scene.add.image(left + c * t, ground - (r + 1) * t, 'tiles', Assets.frame('tiles', tile(lit ? 'windowLit' : 'wall'))).setOrigin(0).setScale(s);
+        img.setTint(lit ? P.yellow : P.night).setTintMode(Phaser.TintModes.FILL);
+        if (lit) img.setScale(s / 2).setPosition(img.x + t / 4, img.y + t / 4);
+        parts.push(img);
+      }
     }
+  } else {
+    // the facade: windows over a wall row, a door now and then on the ground floor
+    const rows = Math.ceil((ground - top) / t);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c * t < w; c++) {
+        const type = r === 0 ? (c % 5 === 2 ? 'door' : 'wall') : c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall';
+        parts.push(scene.add.image(left + c * t, ground - (r + 1) * t, 'tiles', Assets.frame('tiles', tile(type))).setOrigin(0).setScale(s));
+      }
+  }
   // the street
   for (let sx = left; sx < left + w; sx += 32 * s) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0).setScale(s));
   const shot = scene.add.container(Math.round(x), Math.round(y + R.dy), parts).setAngle(R.tilt);
+  return { shot, s, left, w, ground };
+}
+
+/** The army's line broken (`ComicTuning.rout`), a night street shot: the bunker in ruins, soldiers running off to the
+ * right, tanks rolling away after them. */
+function rout(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
+  const R = T.rout;
+  const { shot, s, left, w, ground } = streetShot(scene, style, x, y, W, true);
+  const feet = ground + T.raid.lane;
+  shot.add(scene.add.image(left + R.bunker, feet - 2 * s, 'bunker', Assets.frame('bunker', 'bunker_1')).setOrigin(0.5, 1).setScale(s));
+  // tanks retreating (the hull and its barrel), off to the right
+  R.tanks.forEach((tx, i) => {
+    const hull = scene.add.image(left + tx, feet + i * 2, 'tank', Assets.frame('tank', 'drive0')).setOrigin(0.5, 1).setScale(s);
+    const gun = scene.add.image(hull.x, hull.y, 'tank', Assets.frame('tank', 'gun0')).setOrigin(0.5, 1).setScale(s);
+    shot.add([hull, gun]);
+    scene.tweens.add({ targets: [hull, gun], x: hull.x + R.tankRun, duration: (T.hold + 2 * T.beat) * 1000, ease: 'Sine.In' });
+    scene.tweens.add({ targets: [hull, gun], y: hull.y - 1, duration: 90, yoyo: true, repeat: -1 });
+  });
+  // soldiers fleeing, arms up, after the tanks
+  const sheet = `civ${ARMY_VARIANT}`;
+  for (let i = 0; i < R.soldiers; i++) {
+    const sx = left + R.from + i * ((w - R.from - 40) / R.soldiers) + Phaser.Math.Between(-6, 6);
+    const man = scene.add.image(sx, feet + Phaser.Math.Between(-2, 3), sheet, Assets.frame(sheet, 'panic0')).setOrigin(0.5, 1).setScale(s);
+    shot.add(man);
+    scene.tweens.add({ targets: man, x: sx + R.run * Phaser.Math.FloatBetween(0.8, 1.2), duration: (T.hold + 2 * T.beat) * 1000 });
+    let n = i;
+    scene.time.addEvent({ delay: 110 + i * 7, loop: true, callback: () => man.active && man.setFrame(Assets.frame(sheet, ++n % 2 ? 'panic1' : 'panic0')) });
+  }
+  Sfx.of(scene).play('rumble', { vol: 0.5 });
+  return shot;
+}
+
+/** A street shot pasted in at a tilt (`ComicTuning.raid`): a facade in `style` over the street; a cruiser screeches
+ * in from the right, then a SWAT van, lights flashing (all `scale` x); officers and SWAT jump out, guns up. */
+function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
+  const R = T.raid;
+  const { shot, s, left, w, ground } = streetShot(scene, style, x, y, W, false);
   // in from the right, a cruiser then a SWAT van, braking hard; their lights wash red and blue over the street
   const carY = ground + R.lane;
   Sfx.of(scene).play('siren', { vol: 0.5 });
