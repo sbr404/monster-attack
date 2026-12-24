@@ -1,4 +1,8 @@
 import * as Phaser from 'phaser';
+import RAW_VERBS from '../content/verbs.txt?raw';
+
+/** What she did to the city (`src/content/verbs.txt`, one picked at random). */
+const VERBS = RAW_VERBS.split(/\r?\n/).map((l) => l.trim().toUpperCase()).filter((l) => l && !l.startsWith('#'));
 import { makeShout, ShoutSize } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
@@ -66,7 +70,7 @@ export class ResultsScene extends Phaser.Scene {
     const titleKey = makeShout(this, 'LEVEL CLEARED!', { size: ShoutSize.big, depth: 3 });
     const title = this.add.image(GAME_WIDTH / 2, 0, titleKey).setOrigin(0.5, 0).setScale(2 / RES);
     this.time.delayedCall(60, () => title.setScale(1 / RES));
-    subtitle(this, GAME_WIDTH / 2, (this.textures.get(titleKey).getSourceImage().height as number) / RES, `${giant.name} FLATTENED ${def.name}`, giant.nameColor);
+    subtitle(this, GAME_WIDTH / 2, (this.textures.get(titleKey).getSourceImage().height as number) / RES, `${giant.name} ${VERBS[(Math.random() * VERBS.length) | 0] ?? 'FLATTENED'} ${def.name}`, giant.nameColor);
     // a sandbox run is only for fun: stamped, and not saved
     if (this.sandbox) this.add.bitmapText(GAME_WIDTH / 2, 54, 'font', 'SANDBOX - NOT SAVED').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
 
