@@ -557,19 +557,15 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
   {
     id: 'monika',
     chibi: 'sprites/monika/chibi.png',
-    face: 'sprites/monika/face.png',
-    faceMouth: { x: 33, y: 44 },
+    // her portrait is the whole-head grin (the old cropped face.png is retired)
+    face: 'sprites/monika/faces/grin.png',
+    faceMouth: { x: 41, y: 44 },
     flag: 'sprites/monika/flag.png',
     reactions: {
-      // pained.png: left out; pleased moments get the grin or the laughing portrait
-      gloat: ['sprites/monika/faces/grin.png', 'sprites/monika/face.png'],
-      happy: ['sprites/monika/faces/grin.png', 'sprites/monika/face.png'],
-      angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png'],
+      gloat: 'sprites/monika/faces/grin.png',
+      happy: 'sprites/monika/faces/grin.png',
+      angry: ['sprites/monika/faces/shout.png', 'sprites/monika/faces/scream.png', 'sprites/monika/faces/pained.png'],
     },
-    // laughing (face.png) or smiling (grin.png)
-    selectFaces: ['face', 'gloat'],
-    // face.png is cut off at the top and left: mini-games show the whole head (grin.png)
-    miniFace: { mood: 'gloat', mouth: { x: 41, y: 44 } },
     skin: 'light',
     // no fist art of her own yet: borrows Maxine's (same skin tone)
     fist: { fist: 'sprites/maxine/fist.png', arm: 'sprites/maxine/arm.png', shrink: 2 },

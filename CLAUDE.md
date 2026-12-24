@@ -167,7 +167,7 @@ src/
   `SkyBarTuning`, `LunchTuning`, `GarageTuning`, `ApartmentTuning`, `ElTrainTuning` in `config/minigames.ts` (all mini-game knobs live there). Close-up face portraits: `CharacterDef.face`
   (e.g. `public/sprites/maxine/face.png`, loaded as `face_<id>`) and `CharacterDef.fist`
   (`fist.png` + `arm.png`, drawn 2x big and shrunk at load via `shrink`; Maxine, Jasiri, Fernanda and Ruòqiáng have their own,
-  Kabira borrows Jasiri's; without one, the procedural `fist_<skin>` sheet). Mini-games show `miniFace(scene, def)` (`MiniGame.ts`): `CharacterDef.miniFace` (one of her faces and its mouth, for a `face` cropped too tight: Monika's grin) else `face`. `CharacterDef.faceMouth` marks the mouth on the
+  Kabira borrows Jasiri's; without one, the procedural `fist_<skin>` sheet). Mini-games show `miniFace(scene, def)` (`MiniGame.ts`): `CharacterDef.miniFace` (one of her faces and its mouth, for a `face` cropped too tight; unused now) else `face`. `CharacterDef.faceMouth` marks the mouth on the
   portrait (Lunch Break's tongue; after each bite her El Train mouth strip chews over the face there, its mouth on `faceMouth`). Scripted mini-game moments on the street use
   `Monster.scriptPose(anim, s)` / `point(kind)` / `faceToward(x)` / `minigameSlam` (Subway Rush's winning leap and slam, `SubwayTuning.slam*`).
 - Super attacks (Q, `CharacterDef.superAttack.kind`): stomp, dash (Maxine's stampede), blast, inhale, flop (Kabira's
