@@ -412,9 +412,9 @@ export const QuirkTuning = {
    * `tugFast` s (half pulled away, half back), the tiny stretched up to `tugStretch` times longer by the last; the
    * bottom half gushes in her fist for `tugHold` s, then goes in too (`tugAfter` s per frame of the way down). */
   tugBite: 0.24,
-  tugs: 7,
-  tugSlow: 0.34,
-  tugFast: 0.16,
+  tugs: 5,
+  tugSlow: 0.5,
+  tugFast: 0.26,
   tugStretch: 1.6,
   tugHold: 0.6,
   tugAfter: 0.09,

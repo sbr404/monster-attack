@@ -3,7 +3,7 @@ import { alarmLine, busyHats, power, tr } from './notation';
 
 /**
  * Level 4's rampage (the stadium): an arena-rock anthem on a stomp-stomp-clap. E major, 120 BPM, 16 bars
- * (E E A B | E E A B | C#m A E B | C#m A B B). Layers: 0 stomp-clap and bass, 1 the chant-like lead and big
+ * (E E A B | E E A B | C#m A E B | C#m A B B). Layers: 0 stomp-clap and bass, 1 the syncopated chant hook (answered, sequenced, a bridge and a peak) and big
  * held power chords, 2 busy hats and the alarm.
  */
 
@@ -12,22 +12,26 @@ const ROOTS = ['E2', 'E2', 'A1', 'B1', 'E2', 'E2', 'A1', 'B1', 'C#2', 'A1', 'E2'
 const bass = ROOTS.map((r) => `${r} - ${r} - ${r} - ${r} - ${r} - ${r} - ${tr(r, 7)} - ${tr(r, 12)} -`);
 
 const lead = [
-  'B4 - - - B4 - G#4 - B4 - - - C#5 - B4 -',
-  'G#4 - - - E4 - - - . . . . . . . .',
-  'C#5 - - - C#5 - A4 - C#5 - - - E5 - C#5 -',
-  'B4 - - - - - - - D#5 - - - F#5 - - -',
-  'E5 - - - E5 - D5 - B4 - - - G4 - E4 -',
-  'G4 - A4 - B4 - - - D5 - B4 - - - . .',
-  'A4 - - - C#5 - - - E5 - - - D5 - C#5 -',
-  'B4 - - - A4 - G#4 - F#4 - - - D#4 - - -',
-  'E5 - - - C#5 - - - G#5 - - - E5 - - -',
-  'A5 - - - E5 - - - C#5 - - - E5 - A5 -',
-  'B5 - - - G#5 - - - E5 - - - G#5 - B5 -',
-  'A5 - - - G#5 - F#5 - D#5 - - - B4 - - -',
-  'G#5 - - - E5 - - - C#5 - - - E5 - G#5 -',
-  'A5 - - - - - - - C#6 - - - B5 - A5 -',
-  'B5 - - - - - - - - - - - D#5 - F#5 -',
-  'A5 - - - G5 - F#5 - D#5 - - - B4 - - -',
+  // the hook: a syncopated chant, answered on the way down, then the same a fourth up
+  'E5 . E5 B4 - - E5 - F#5 - G#5 - . B4 E5 -',
+  'G#5 - F#5 E5 - - B4 - . . G#4 A4 B4 - . .',
+  'C#5 . C#5 A4 - - C#5 - E5 - F#5 - . A4 C#5 -',
+  'D#5 - - - F#5 - D#5 - B4 - - - A4 - F#4 -',
+  // again, reaching higher, then a run into the turnaround
+  'E5 . E5 B4 - - E5 - F#5 - G#5 - B5 - - -',
+  'G#5 - E5 - F#5 G#5 F#5 E5 - - B4 - . . . .',
+  'A4 B4 C#5 - E5 - C#5 - A5 - - - G#5 - F#5 -',
+  'F#5 - D#5 - B4 - D#5 F#5 A5 - - - G#5 F#5 D#5 B4',
+  // the bridge: long pushed notes climbing over the minor turn
+  'C#5 - - E5 - - G#5 - - - - - F#5 - E5 -',
+  'E5 - - C#5 - - A4 - - - B4 - C#5 - E5 -',
+  'G#5 - - B5 - - G#5 - E5 - - - F#5 - G#5 -',
+  'F#5 - - - D#5 - F#5 - B5 - - - A5 - F#5 -',
+  // the peak, a stadium-sized held note, and a pickup back into the hook
+  'C#6 - - B5 - - G#5 - C#6 - B5 - G#5 - E5 -',
+  'A5 - - G#5 - - E5 - C#5 - E5 - A5 - C#6 -',
+  'B5 - - - - - - - B5 . B5 . A5 - F#5 -',
+  'D#5 - F#5 - A5 - F#5 - D#5 - B4 - F#4 G#4 A4 B4',
 ].map((bar) => bar.replace(/[A-G][#b]?\d/g, (n) => tr(n, -12)));
 
 const chords = ROOTS.map((r) => `${power(tr(r, 12))} - - - - - - - ${power(tr(r, 12))} - - - - - - -`);
