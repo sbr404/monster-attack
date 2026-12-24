@@ -719,25 +719,24 @@ YUM YUM!
 
 # ===== CUTSCENES =====
 # --- MAXINE ---
-[maxine.intro1a]
+# level 1, her own scene (`intro-1.maxine` / `outro-1.maxine` in cutscenes.ts)
+[maxine.intro1shake]
 THE SHAKE WORKED!
-WOAH, I'M HUGE!
-BEST GAINS EVER!
 
-[maxine.intro1b]
-TIME TO TEST IT!
-WARM-UP STARTS NOW!
-LET'S TRY THIS OUT!
+[maxine.intro1huge]
+I'M HUGE!
 
-[maxine.intro1c]
-FEEL THAT STOMP!
-LIGHT WEIGHT, BABY!
-SUBURBIA, WATCH OUT!
+[maxine.intro1packed]
+A PACKED DRIVE-IN?!
 
-[maxine.intro1d]
-MAXINE IS HERE!
-IT'S MAXINE TIME!
-SAY HI TO MAXINE!
+[maxine.intro1double]
+I'LL SHOW THEM A DOUBLE FEATURE!
+
+[maxine.outro1power]
+I COULD GET USED TO THAT KIND OF POWER!
+
+[maxine.outro1more]
+BUT I NEED MORE!
 
 [maxine.intro2e]
 NEED A REAL CHALLENGE!
@@ -1153,3 +1152,11 @@ TWO TICKETS, PLEASE. FOR ME AND MY APPETITE.
 [monika.drivein]
 INTERMISSION'S OVER!
 SURPRISE CAMEO!
+
+# THE TINIES' SIDE OF THE CUTSCENES: framed faces in the lower right (`face` steps with `who` in cutscenes.ts).
+# A giant's own [<id>.<key>] section replaces [cast.<key>] for her.
+[cast.intro1retiree]
+HEIDI! GET THE CAMERA!
+
+[cast.intro1ticket]
+TONIGHT'S DOUBLE FEATURE IS SOLD OUT!

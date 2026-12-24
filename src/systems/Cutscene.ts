@@ -1,8 +1,11 @@
 import * as Phaser from 'phaser';
-import { cutLines, type SayKind } from '../config/characters';
+import { castLines, cutLines, type ReactionMood, type SayKind } from '../config/characters';
+import type { CastId } from '../assets/art/cast';
+import { reactionFace } from './Reactions';
 import type { LevelDef } from '../config/levels';
 import { CardTuning } from '../config/game';
 import type { Monster } from '../entities/Monster';
+import { Assets } from '../assets/AssetLoader';
 import type { CameraFx } from './CameraFx';
 import type { InputMap } from './Input';
 import { News, type NewsSection } from './News';
@@ -24,9 +27,10 @@ export type CutStep =
   | { do: 'say'; line?: string; kind?: SayKind; text?: string; s?: number }
   /** She starts `dx` px from where she stands, outside the street if need be (to walk into the picture). */
   | { do: 'enter'; dx: number }
-  /** Her pose (`CharacterDef.cutPose`, default victory) / her laugh (`cutLaugh`, else her laugh anim, else a bounce). */
-  | { do: 'pose'; s: number }
-  | { do: 'laugh'; s: number }
+  /** Her pose (`CharacterDef.cutPose`, default victory) / her laugh (`cutLaugh`, else her laugh anim, else a bounce), held
+   *  `for` seconds (default `s`; `s: 0` with a `for` lets the next step, e.g. her line, start at once). */
+  | { do: 'pose'; s: number; for?: number }
+  | { do: 'laugh'; s: number; for?: number }
   /** She walks: `dir` -1 left / 1 right, for `s` seconds. */
   | { do: 'walk'; dir: -1 | 1; s: number }
   /** She plays an animation (`<anim>_<name>`) and holds it. */
@@ -36,6 +40,11 @@ export type CutStep =
   /** The camera looks `dx` px from her (and `zoom`), until `back`. */
   | { do: 'pan'; dx: number; dy?: number; zoom?: number; s?: number }
   | { do: 'back'; s?: number }
+  /** The camera whips over to the level's set piece (`CutsceneHost.landmark`: the drive-in, the hospital, …) and holds; `back` returns. */
+  | { do: 'setpiece'; dx?: number; zoom?: number; s?: number }
+  /** A framed face with a speech bubble: hers in the lower left (`mood`, one of her reaction faces), or a tiny's in the lower
+   *  right (`who`, a `cast` frame). `line`: her `[id.<line>]` lines, for `who` her own else `[cast.<line>]`. Stays `s` seconds. */
+  | { do: 'face'; line: string; who?: CastId; mood?: ReactionMood; s?: number }
   /** Screen shake (trauma 0..1). */
   | { do: 'shake'; trauma: number }
   /** Breaking news on the ticker. */
@@ -54,7 +63,21 @@ export interface CutsceneHost {
   input: InputMap;
   sfx: Sfx;
   level: LevelDef;
+  /** Where the level's set piece stands (x), for `setpiece`. */
+  landmark: number | null;
 }
+
+/** A framed face in a cutscene (registry 'cutFace', drawn by the HUD): `side` -1 lower left (hers), 1 lower right (a tiny's). */
+export interface CutFace {
+  id: number;
+  side: -1 | 1;
+  key: string;
+  frame?: number;
+  mood: ReactionMood;
+  text: string;
+  s: number;
+}
+let faceId = 0;
 
 /** Title cards are shown by the HUD (registry 'titleCard'). */
 export interface TitleCard {
@@ -122,10 +145,10 @@ export class Cutscene {
         monster.body.reset(monster.x + st.dx, monster.y);
         return 0;
       case 'pose':
-        monster.scriptPose(monster.def.cutPose ?? 'victory', st.s);
+        monster.scriptPose(monster.def.cutPose ?? 'victory', st.for ?? st.s);
         return st.s;
       case 'laugh':
-        monster.cutLaugh(st.s);
+        monster.cutLaugh(st.for ?? st.s);
         return st.s;
       case 'walk':
         monster.scriptAx = st.dir;
@@ -146,6 +169,31 @@ export class Cutscene {
         this.panned = false;
         cam.focus(null);
         return st.s ?? 0;
+      case 'setpiece': {
+        if (this.h.landmark === null) return 0;
+        this.panned = true;
+        sfx.play('woosh');
+        cam.focus({ x: this.h.landmark + (st.dx ?? 0), y: monster.body.y + monster.body.height / 2, zoom: st.zoom ?? 1, tilt: 0, lens: 0 });
+        return st.s ?? 1.6;
+      }
+      case 'face': {
+        const s = st.s ?? 1.8;
+        const pick = (pool: string[]) => pool[(Math.random() * pool.length) | 0] ?? '...';
+        const mood = st.mood ?? 'gloat';
+        let face: CutFace;
+        if (st.who) {
+          face = { id: ++faceId, side: 1, key: 'cast', frame: Assets.frame('cast', st.who), mood: mood === 'gloat' ? 'happy' : mood, text: pick(castLines(monster.def, st.line)), s };
+        } else {
+          const key = reactionFace(scene.textures, monster.def, mood);
+          if (!key) {
+            monster.sayText(pick(cutLines(monster.def, st.line)));
+            return s;
+          }
+          face = { id: ++faceId, side: -1, key, mood, text: pick(cutLines(monster.def, st.line)), s };
+        }
+        scene.registry.set('cutFace', face);
+        return s;
+      }
       case 'shake':
         cam.shake(st.trauma);
         return 0;
@@ -187,6 +235,7 @@ export class Cutscene {
     if (this.faded) scene.cameras.main.fadeIn(200);
     scene.registry.set('cinematic', false);
     scene.registry.set('titleCard', null);
+    scene.registry.set('cutFace', null);
     this.onDone();
   }
 }

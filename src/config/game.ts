@@ -635,6 +635,8 @@ export const SwatTuning = {
 
 /** Level 1's drive-in cinema (`systems/DriveIn`, `LevelDef.drivein`). */
 export const DriveInTuning = {
+  /** Cutscene set-piece pan: the camera centres this far right of the sign's x (on the sign with the lot behind it). */
+  signFocus: 90,
   /** She stops this many seconds as she tears through the screen; her line comes `lineAt` s in. */
   tearHold: 0.9,
   lineAt: 0.5,

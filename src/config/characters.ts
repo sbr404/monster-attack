@@ -92,6 +92,12 @@ export function cutLines(def: CharacterDef, key: string): string[] {
   return CUT_LINES[def.id]?.[key.toLowerCase()] ?? [];
 }
 
+/** A cutscene line for the tinies' side (`face` steps with `who`): her own `[id.key]` if she has one, else `[cast.key]`. */
+export function castLines(def: CharacterDef, key: string): string[] {
+  const own = cutLines(def, key);
+  return own.length ? own : (CUT_LINES.cast?.[key.toLowerCase()] ?? []);
+}
+
 /** Her lines for one quirk (`[id.quirk.<kind>]`), else her plain quirk lines. */
 export function quirkLines(def: CharacterDef, kind: QuirkKind): string[] {
   const own = QUIRK_LINES[def.id]?.[kind.toLowerCase()];

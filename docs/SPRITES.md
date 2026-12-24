@@ -136,6 +136,13 @@ See `docs/sprite-guides/particles.png`.
 Fernanda's pop quirk, the squeezed tiny's swollen head: `head0` then `head1` on every squeeze (it swells), `head2` unused.
 Drawn centred on the tiny's head. See `docs/sprite-guides/bighead.png`.
 
+## Cutscene cast: `public/sprites/cast/cast.png` (not made yet)
+
+64x64 cells in a row, one head-and-shoulders bust per tiny who talks in cutscenes (framed in the lower right, a
+speech bubble above): `retiree` (level 1's porch retiree), `ticket` (the drive-in's ticket girl). Face right-of-centre
+towards the left (she's on the left), transparent background (the frame paints stripes behind). When the PNG exists, set
+`url: 'sprites/cast/cast.png'` on the `cast` sheet in `manifest.ts`; new faces are appended to `CAST_FRAMES` (`art/cast.ts`).
+
 ## Props: `public/sprites/props/`
 
 ### `clutter.png`: 16x40 cells, 2 columns (8 rows)

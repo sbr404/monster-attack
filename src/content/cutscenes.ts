@@ -5,6 +5,15 @@ import type { CutsceneScript } from '../systems/Cutscene';
  * Steps: wait, title (the level's name card), card, say (`line`: her `[id.<line>]` lines), walk, anim, victory, pan / back,
  * shake, news, sfx, fade, enter (start off-screen), pose, laugh. See `CutStep` in `systems/Cutscene.ts`. Enter skips a cutscene.
  */
+// after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
+const OUTRO: CutsceneScript = [
+  { do: 'sfx', key: 'crumble' },
+  { do: 'pose', s: 1.1 },
+  { do: 'say', line: 'outro1', s: 1.3 },
+  { do: 'victory', s: 2.0 },
+  { do: 'wait', s: 0.6 },
+];
+
 export const CUTSCENES: Record<string, CutsceneScript> = {
   // level 4: the stampede freezes, the camera closes in, she's hungry (`[<id>.snack]`), her stomach growls, fade into Stadium Snack
   'snack-in': [
@@ -30,6 +39,25 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'say', line: 'intro1d', s: 1.3 },
     { do: 'laugh', s: 1.0 },
     { do: 'pose', s: 1.0 },
+  ],
+  // Maxine's own level 1: the quiet street, the title, she stomps in; the porch retiree spots her; whip over to the
+  // packed drive-in (the ticket girl); back to her face
+  'intro-1.maxine': [
+    { do: 'enter', dx: -160 },
+    { do: 'fade', out: false, s: 0.8 },
+    { do: 'news', section: 'level1-intro' },
+    { do: 'title', s: 2.4 },
+    { do: 'walk', dir: 1, s: 2 },
+    { do: 'say', line: 'intro1shake', s: 1.4 },
+    { do: 'pose', s: 0, for: 1.4 },
+    { do: 'say', line: 'intro1huge', s: 1.4 },
+    { do: 'face', who: 'retiree', mood: 'angry', line: 'intro1retiree', s: 2.0 },
+    { do: 'setpiece', s: 0.8 },
+    { do: 'face', who: 'ticket', mood: 'happy', line: 'intro1ticket', s: 2.4 },
+    { do: 'back', s: 0.6 },
+    { do: 'face', mood: 'gloat', line: 'intro1packed', s: 1.8 },
+    { do: 'laugh', s: 0, for: 1.8 },
+    { do: 'say', line: 'intro1double', s: 1.8 },
   ],
   'intro-2': [
     { do: 'enter', dx: -160 },
@@ -67,15 +95,19 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'say', line: 'intro4k', s: 1.4 },
     { do: 'say', line: 'intro4l', s: 1.3 },
   ],
-  // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
-  // (the results screen then comes up over the street)
-  outro: [
+  // level 1's outro: the drive-in is gone (the shared outro until a giant has her own)
+  'outro-1': OUTRO,
+  'outro-1.maxine': [
+    { do: 'news', section: 'level1-outro' },
     { do: 'sfx', key: 'crumble' },
-    { do: 'pose', s: 1.1 },
-    { do: 'say', line: 'outro1', s: 1.3 },
-    { do: 'victory', s: 2.0 },
+    { do: 'pose', s: 0, for: 1.8 },
+    { do: 'say', line: 'outro1power', s: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'outro1more', s: 2.0 },
     { do: 'wait', s: 0.6 },
   ],
+  // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
+  // (the results screen then comes up over the street)
+  outro: OUTRO,
   'outro-final': [
     { do: 'card', text: 'GRAND FINALE', sub: 'TOUCHDOWN!', s: 1.8 },
     { do: 'sfx', key: 'fanfare' },

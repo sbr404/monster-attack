@@ -632,7 +632,7 @@ export const LEVELS: LevelDef[] = [
       { id: 'goal', at: 3240, done: [], stay: true },
     ],
     intro: 'intro-1',
-    outro: 'outro',
+    outro: 'outro-1',
     map: { x: 56, y: 150 },
     forces: [],
   },

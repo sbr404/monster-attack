@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
-import type { TitleCard } from '../systems/Cutscene';
+import type { CutFace, TitleCard } from '../systems/Cutscene';
+import { FONT_CELL_H } from '../assets/art/font';
 import { Assets } from '../assets/AssetLoader';
 import { makeLabel, makeShout, SHOUT_FONT, ShoutSize } from '../assets/art/shout';
 import { subtitle } from '../systems/Panel';
@@ -159,6 +160,9 @@ export class UIScene extends Phaser.Scene {
     this.portraitBox = null;
     if (!this.registry.has('portrait')) this.registry.set('portrait', null);
     this.registry.events.on('changedata-portrait', this.onPortrait, this);
+    this.cutFaces = { [-1]: null, [1]: null };
+    this.registry.set('cutFace', null);
+    this.registry.events.on('changedata-cutFace', this.onCutFace, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
@@ -167,6 +171,7 @@ export class UIScene extends Phaser.Scene {
       this.registry.events.off('changedata-tutorial', this.onTutorial, this);
       this.registry.events.off('changedata-reaction', this.onReaction, this);
       this.registry.events.off('changedata-portrait', this.onPortrait, this);
+      this.registry.events.off('changedata-cutFace', this.onCutFace, this);
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
@@ -372,6 +377,54 @@ export class UIScene extends Phaser.Scene {
       box.setPosition(-W, at.y);
       this.tweens.add({ targets: box, x: at.x, duration: 300, ease: 'Back.Out' });
     }
+  }
+
+  // ---------------------------------------------------------------- cutscene faces
+  private cutFaces: Record<number, { box: Phaser.GameObjects.Container; W: number; id: number } | null> = {};
+
+  /** A framed face with a speech bubble over it (registry `cutFace`): hers in the lower left, a tiny's in the lower right. */
+  private onCutFace(_p: unknown, v: CutFace | null) {
+    const out = (side: number) => {
+      const c = this.cutFaces[side];
+      if (!c) return;
+      this.cutFaces[side] = null;
+      this.tweens.add({ targets: c.box, x: side < 0 ? -c.W : GAME_WIDTH + c.W, duration: 220, ease: 'Quad.In', onComplete: () => c.box.destroy() });
+    };
+    if (!v) {
+      out(-1);
+      out(1);
+      return;
+    }
+    const old = this.cutFaces[v.side];
+    const { box, W } = this.facePanel(v.key, v.mood, v.frame);
+    // the panel stands on the bottom bar (over the ticker), tilted a little towards the middle
+    const x = v.side < 0 ? 6 + W / 2 : GAME_WIDTH - 6 - W / 2;
+    const y = GAME_HEIGHT - 16 - W / 2;
+    box.setAngle(v.side * -3);
+    // the speech bubble above the frame, its tail pointing down at the face
+    const text = this.add.bitmapText(2, 2, 'fontInk', v.text).setLetterSpacing(-1).setMaxWidth(150);
+    const bw = Math.max(14, Math.ceil(text.width) + 4);
+    const bh = Math.max(FONT_CELL_H, Math.ceil(text.height)) + 3;
+    const bx = v.side < 0 ? -W / 2 + 4 : W / 2 - 4 - bw;
+    const by = -W / 2 - bh - 8;
+    const bg = this.add.nineslice(0, 0, 'bubble', 0, bw, bh, 3, 3, 3, 3).setOrigin(0);
+    const tail = this.add.image(v.side < 0 ? 10 : bw - 18, bh - 1, 'bubble', 1).setOrigin(0).setFlipX(v.side > 0);
+    const bubble = this.add.container(Math.round(bx), Math.round(by), [bg, tail, text]).setScale(0);
+    box.add(bubble);
+    this.tweens.add({ targets: bubble, scale: 1, duration: 160, delay: 150, ease: 'Back.Out' });
+    if (old) {
+      box.setPosition(x, y).setScale(1.12);
+      this.tweens.add({ targets: box, scale: 1, duration: 200, ease: 'Back.Out' });
+      old.box.destroy();
+    } else {
+      box.setPosition(v.side < 0 ? -W : GAME_WIDTH + W, y);
+      this.tweens.add({ targets: box, x, duration: 280, ease: 'Back.Out' });
+    }
+    const cur = { box, W, id: v.id };
+    this.cutFaces[v.side] = cur;
+    this.time.delayedCall(v.s * 1000, () => {
+      if (this.cutFaces[v.side] === cur) out(v.side);
+    });
   }
 
   // ---------------------------------------------------------------- tutorial popup

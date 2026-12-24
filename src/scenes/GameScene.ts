@@ -5,7 +5,7 @@ import { levelMusic } from '../content/music';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World, MusicTuning } from '../config/game';
+import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, DriveInTuning, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World, MusicTuning } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -588,9 +588,14 @@ export class GameScene extends Phaser.Scene {
 
   /** Run a cutscene (`content/cutscenes.ts`); an unknown id just calls `then`. */
   private playCutscene(id: string, then: () => void) {
-    const script = CUTSCENES[id];
+    // her own version of the scene (`intro-1.maxine`), else the shared one
+    const script = CUTSCENES[`${id}.${this.monster.def.id}`] ?? CUTSCENES[id];
     if (!script) return then();
-    this.cutscene = new Cutscene({ scene: this, monster: this.monster, cam: this.camFx, input: this.input2, sfx: this.sfx, level: this.def }, script, () => {
+    const d = this.def;
+    // the set piece: the drive-in's sign, else the level's big centerpiece (the hospital, the plant, the stadium)
+    const big = d.layout?.centerpieces?.filter((c) => c.kind !== 'statue').at(-1);
+    const landmark = d.drivein ? d.drivein.sign + DriveInTuning.signFocus : (big?.x ?? null);
+    this.cutscene = new Cutscene({ scene: this, monster: this.monster, cam: this.camFx, input: this.input2, sfx: this.sfx, level: d, landmark }, script, () => {
       this.cutscene = null;
       then();
     });

@@ -29,6 +29,7 @@ import { CHEMPLANT_FRAMES, CHEMPLANT_H, CHEMPLANT_W, drawChemplant } from './art
 import { drawStands, drawStomach, STANDS, STANDS_FRAMES, STOMACH } from './art/stomach';
 import { CENTERPIECE_FRAMES, CENTERPIECE_H, CENTERPIECE_W, drawCenterpiece } from './art/centerpiece';
 import { CLUTTER_FRAMES, HOTDOG_FRAMES, ICECREAM_FRAMES, drawClutter, drawHotdog, drawIcecream } from './art/clutter';
+import { CAST_FRAMES, CAST_SIZE, drawCast } from './art/cast';
 import type { Pen } from './Pen';
 
 const frames = (n: number) => Array.from({ length: n }, (_, i) => `f${i}`);
@@ -79,6 +80,8 @@ export const SHEETS: SheetAsset[] = [
   // police officers (a civilian sheet of their own)
   { key: `civ${COP_VARIANT}`, url: 'sprites/people/civs.png', startFrame: COP_VARIANT * CIVILIAN_FRAMES.length, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, COP) },
   { key: 'police', url: 'sprites/vehicles/police.png', frameWidth: 32, frameHeight: 16, frames: [...POLICE_FRAMES], draw: (pen, f) => drawPoliceCar(pen, f) },
+  // the tinies' framed faces in cutscenes (placeholders; `public/sprites/cast/cast.png` replaces them with `url`)
+  { key: 'cast', frameWidth: CAST_SIZE, frameHeight: CAST_SIZE, frames: [...CAST_FRAMES], draw: (pen, f) => drawCast(pen, f) },
   { key: 'bighead', url: 'sprites/effects/bighead.png', frameWidth: BIGHEAD_SIZE, frameHeight: BIGHEAD_SIZE, frames: [...BIGHEAD_FRAMES], draw: (pen, f) => drawBigHead(pen, f) },
   { key: `civ${SWAT_VARIANT}`, url: 'sprites/people/civs.png', startFrame: SWAT_VARIANT * CIVILIAN_FRAMES.length, frameWidth: 8, frameHeight: 12, frames: CIVILIAN_FRAMES, draw: (pen, f) => drawCivilian(pen, f, SWAT) },
   // the army (placeholders): soldiers (a sheet of their own: the civilian frames plus the rocket launcher), tanks, fortifications, ammo

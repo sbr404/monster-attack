@@ -68,7 +68,11 @@ src/
 - Cutscenes: `systems/Cutscene.ts` runs a script of steps (wait, title, card, say, walk, anim, victory, pan/back,
   shake, news, sfx, fade, enter (start her `dx` px off, past the street's left end; the physics world widens until the end),
   pose / laugh (`CharacterDef.cutPose` / `cutLaugh`: victory, her laugh anim, else a bounce, plus a `[id.laugh]` line);
-  `say` with `line: 'intro1a'` picks from her `[id.intro1a]` section in lines.txt, any section name that isn't a regular kind) with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
+  `say` with `line: 'intro1a'` picks from her `[id.intro1a]` section in lines.txt, any section name that isn't a regular kind;
+  `setpiece` whips the camera to the level's landmark (the drive-in sign + `DriveInTuning.signFocus`, else its last non-statue centerpiece) until `back`;
+  `face` pops up a framed face with a speech bubble (registry `cutFace`, drawn by UIScene): hers lower left (`mood`, `reactionFace`), or a tiny's
+  lower right (`who`: a frame of the `cast` sheet, `art/cast.ts` placeholders, lines `[cast.<line>]`, her own `[id.<line>]` first);
+  `pose` / `laugh` take `for` to hold the anim while the next step runs). A giant's own version of a scene is `<id>.<giant>` (`intro-1.maxine`), else the shared one with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
   stats fade out and the news ticker rides on top of the bottom bar, so `news` steps show; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
   `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
