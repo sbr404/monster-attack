@@ -285,7 +285,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     const was = this.superCharge >= need;
     this.superCharge = Math.min(need, this.superCharge + kills);
     if (!was && this.superCharge >= need) {
-      this.d.popups.comment('SUPER READY! (Q)', this.x, this.body.y - 14);
+      this.d.popups.comment('SUPER READY!', this.x, this.body.y - 14);
     }
   }
 
