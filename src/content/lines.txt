@@ -769,7 +769,7 @@ TIME TO TAKE ON THE REAL CITY!
 
 # level 4, her own scene (`intro-4.maxine` / `outro-final.maxine`)
 [maxine.intro4spotter]
-FINALLY, A REAL SPOTTER!
+FINALLY, A REAL CHALLENGE!
 
 [maxine.intro4eyes]
 TEN THOUSAND EYES ON ME!
