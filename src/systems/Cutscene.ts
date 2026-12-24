@@ -28,9 +28,9 @@ export type CutStep =
   /** She starts `dx` px from where she stands, outside the street if need be (to walk into the picture). */
   | { do: 'enter'; dx: number }
   /** Her pose (`CharacterDef.cutPose`, default victory) / her laugh (`cutLaugh`, else her laugh anim, else a bounce), held
-   *  `for` seconds (default `s`; `s: 0` with a `for` lets the next step, e.g. her line, start at once). */
+   *  `for` seconds (default `s`; `s: 0` with a `for` lets the next step, e.g. her line, start at once); a `quiet` laugh says nothing. */
   | { do: 'pose'; s: number; for?: number }
-  | { do: 'laugh'; s: number; for?: number }
+  | { do: 'laugh'; s: number; for?: number; quiet?: boolean }
   /** She walks: `dir` -1 left / 1 right, for `s` seconds. */
   | { do: 'walk'; dir: -1 | 1; s: number }
   /** She plays an animation (`<anim>_<name>`) and holds it. */
@@ -148,7 +148,7 @@ export class Cutscene {
         monster.scriptPose(monster.def.cutPose ?? 'victory', st.for ?? st.s);
         return st.s;
       case 'laugh':
-        monster.cutLaugh(st.for ?? st.s);
+        monster.cutLaugh(st.for ?? st.s, st.quiet);
         return st.s;
       case 'walk':
         monster.scriptAx = st.dir;
