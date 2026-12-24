@@ -2,6 +2,7 @@ import type * as Phaser from 'phaser';
 import { CAST_FRAMES, type CastId } from '../assets/art/cast';
 import { EL_RIDER_COUNT } from '../assets/art/eltrain';
 import { castLines, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
+import { ComicTuning } from '../config/game';
 import { reactionFace } from './Reactions';
 
 /**
@@ -15,18 +16,21 @@ export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['squish', 'eat', 'leve
 
 export type ComicContent =
   | { kind: 'face'; key: string; mood: ReactionMood }
-  | { kind: 'mouth'; key: string; frame: number; mood: ReactionMood }
+  /** Her mouth strip (`mouth_<id>`) at `frame`; `chew`: chewing (open / chomp), blood dribbling from `lip` (frame px). */
+  | { kind: 'mouth'; key: string; frame: number; mood: ReactionMood; chew?: boolean; lip?: { x: number; y: number } }
   | { kind: 'cast'; frame: number }
   | { kind: 'tiny'; rider: number }
   /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open);
-   * `palm`: open, `rider` standing on it. */
-  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean };
+   * `palm`: open, `rider` standing on it; `bite`: her teeth snap shut on it there. */
+  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean };
 
 export interface ComicBeat {
   slot?: 0 | 1;
   content?: ComicContent;
   text?: string;
   word?: string;
+  /** Seconds after the beat the word slams in (default: with it). */
+  wordAt?: number;
   /** Content arrives from the other panel (slides across the gutter). */
   from?: 0 | 1;
   /** Plays together with the beat before (no wait). */
@@ -74,15 +78,17 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       break;
     }
     case 'eat': {
-      // a tiny in her fist, her face, then the fist comes away empty and the tiny drops into her mouth
-      const f = face('gloat');
-      const mouth = textures.exists(`mouth_${def.id}`) ? `mouth_${def.id}` : null;
-      if (f)
+      // a tiny on her open palm; her grin; her teeth snap shut on it in a splatter; her bloody mouth chewing
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const key = `mouth_${def.id}`;
+      const chew: ComicContent | null =
+        def.mouth && textures.exists(key) ? { kind: 'mouth', key, frame: 1, mood: 'happy', chew: true, lip: { x: def.mouth.x, y: def.mouth.y } } : (comicFace(textures, def, 'savor') ?? face('happy'));
+      if (grin && chew)
         beats = [
-          { slot: 0, content: { kind: 'hand', rider, dark, squish: false }, text: scream() },
-          { slot: 1, content: f, text: her('eat') },
-          { slot: 0, content: { kind: 'hand', rider: -1, dark, squish: false } },
-          { slot: 1, with: true, from: 0, content: mouth ? { kind: 'mouth', key: mouth, frame: 1, mood: 'gloat' } : f, word: 'CHOMP!' },
+          { slot: 0, content: { kind: 'hand', rider, dark, squish: false, palm: true }, text: scream() },
+          { slot: 1, content: grin, text: her('eat') },
+          { slot: 0, swap: true, content: { kind: 'hand', rider, dark, squish: false, palm: true, bite: true }, word: 'CHOMP!', wordAt: biteAt() },
+          { slot: 1, swap: true, content: chew },
         ];
       break;
     }
@@ -119,6 +125,9 @@ function comicFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, 
   }
   return null;
 }
+
+/** Seconds from the bite beat to the teeth snapping shut. */
+const biteAt = () => (ComicTuning.bite.inMs + ComicTuning.bite.waitMs + ComicTuning.bite.snapMs) / 1000;
 
 export function showComic(registry: Phaser.Data.DataManager, page: ComicPage | null) {
   if (page) registry.set('comic', page);

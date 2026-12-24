@@ -185,7 +185,11 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
       }
       s.layer = layer;
     }
-    if (beat.word) slam(beat.word);
+    if (beat.word) {
+      const w = beat.word;
+      if (beat.wordAt) scene.time.delayedCall(beat.wordAt * 1000, () => back.active && slam(w));
+      else slam(w);
+    }
   };
 
   slideAll([back], x0, 160, 'Quad.Out');
@@ -221,7 +225,34 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
     const tex = scene.textures.get(c.key).getSourceImage();
     parts.push(scene.add.image(Math.round(fx), Math.round(fy + tex.height * T.faceDrop), c.key).setScale(2));
   } else if (c.kind === 'mouth') {
-    parts.push(scene.add.image(Math.round(fx), Math.round(fy), c.key, c.frame).setScale(2));
+    const m = scene.add.image(Math.round(fx), Math.round(fy), c.key, c.frame).setScale(2);
+    parts.push(m);
+    if (c.chew) {
+      // chewing, open / chomp, blood dribbling off her lip
+      let n = 0;
+      const lip = c.lip ? { x: m.x + (c.lip.x - m.width / 2) * 2, y: m.y + (c.lip.y - m.height / 2) * 2 + T.chew.lipDrop } : null;
+      scene.time.addEvent({
+        delay: T.chew.ms,
+        repeat: Math.round((T.hold * 1000) / T.chew.ms),
+        callback: () => {
+          if (!m.active) return;
+          m.setFrame(++n % 2 ? 0 : 1);
+          if (n % 2) Sfx.of(scene).play('chomp', { vol: 0.4 });
+        },
+      });
+      if (lip && gore)
+        scene.time.addEvent({
+          delay: 90,
+          repeat: Math.round((T.hold * 1000) / 90),
+          callback: () => {
+            if (!m.active || !gore.fx.fx.blitter.active) return;
+            const k = 1 / T.gore.scale;
+            const x = (lip.x + Phaser.Math.Between(-T.chew.lipW, T.chew.lipW)) * k;
+            const y = (s.box.y + lip.y) * k;
+            gore.fx.blood(x, y, T.chew.drips, 12, 0, 0.15);
+          },
+        });
+    }
   } else if (c.kind === 'cast') {
     parts.push(scene.add.image(Math.round(fx), Math.round(fy + 64 * T.faceDrop), 'cast', c.frame).setScale(2));
   } else if (c.kind === 'tiny') {
@@ -260,6 +291,7 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
     const r = scene.add.image(Math.round(fx + px * Math.cos(t) - py * Math.sin(t) + T.palmAt[0]), Math.round(cy + px * Math.sin(t) + py * Math.cos(t) + T.palmAt[1]), onPalm, c.rider).setOrigin(0.5, 1);
     parts.push(r);
     scene.tweens.add({ targets: r, x: r.x + 1, duration: 60, yoyo: true, repeat: -1 });
+    if (c.bite) parts.push(...bite(scene, r, goreFx, c.rider));
     return parts;
   }
   const tiny = `elRiders${T.handRider}`;
@@ -295,13 +327,7 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
   const ry = ch * 0.36 * k;
   gore.fx.wallHit = (x, y, tint) =>
     ((x - ox) / rx) ** 2 + ((y - oy) / ry) ** 2 < 1 && Math.random() > G.onFist ? false : (stick?.(x, y, tint) ?? false);
-  // the burst: blood every way, body parts out of the top and the ends of the fist
-  gore.blood(ox, oy - 10, G.burst, G.power, 0, 1.2);
-  gore.bloodJet(ox - cw * 0.35 * k, oy, G.burst / 4, G.power * 1.1, -1.3, 0.35);
-  gore.bloodJet(ox + cw * 0.35 * k, oy, G.burst / 4, G.power * 1.1, 1.3, 0.35);
-  for (let i = 0; i < G.gibs; i++) gore.gibs(ox + (i - (G.gibs - 1) / 2) * 7, oy - 7, c.rider % 5, i % 2 ? 0.6 : -0.6, G.power * 0.9);
-  const kb = 1 / G.bitsScale;
-  goreFx.top.bits(fx * kb, (cy - 12) * kb, ['eyeball', 'eyeball', 'bone', 'bone', 'bone', 'skull'], G.bits, G.bitsPower, G.bitsGravity);
+  splatter(goreFx, fx, cy - 10 / k, cw * 0.35, c.rider);
   // the gush out of the thumb gap: pulsing, on and on, and drips off the bottom of the fist
   const steps = Math.round((G.gush * 1000) / 30);
   let n = 0;
@@ -318,6 +344,60 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
     },
   });
   return parts;
+}
+
+/** The street's gore bursting out at (`x`, `y`, column px): blood every way, jets out both sides (`side` px out),
+ * body parts and, on the layer above, eyeballs, bones and skulls. */
+function splatter(goreFx: Gore, x: number, y: number, side: number, rider: number) {
+  const G = T.gore;
+  const k = 1 / G.scale;
+  const gore = goreFx.fx;
+  const [ox, oy] = [x * k, y * k];
+  gore.blood(ox, oy, G.burst, G.power, 0, 1.2);
+  gore.bloodJet(ox - side * k, oy + 10, G.burst / 4, G.power * 1.1, -1.3, 0.35);
+  gore.bloodJet(ox + side * k, oy + 10, G.burst / 4, G.power * 1.1, 1.3, 0.35);
+  for (let i = 0; i < G.gibs; i++) gore.gibs(ox + (i - (G.gibs - 1) / 2) * 7, oy + 3, rider % 5, i % 2 ? 0.6 : -0.6, G.power * 0.9);
+  const kb = 1 / G.bitsScale;
+  goreFx.top.bits(x * kb, (y - 2) * kb, ['eyeball', 'eyeball', 'bone', 'bone', 'bone', 'skull'], G.bits, G.bitsPower, G.bitsGravity);
+}
+
+/** Her teeth (Lunch Break's jaws, `ComicTuning.bite.scale` x) close in on the tiny on her palm (`r`), snap shut in a
+ * splatter (the tiny gone), drip, then open and pull out of the picture: the palm left empty. */
+function bite(scene: Phaser.Scene, r: Phaser.GameObjects.Image, goreFx: Gore | null, rider: number): Phaser.GameObjects.GameObject[] {
+  const B = T.bite;
+  const [x, y] = [r.x, Math.round(r.y - r.height * B.at)];
+  const jaw = (name: 'jawTop' | 'jawBot', dy: number) =>
+    scene.add.image(x, y + dy, 'office', Assets.frame('office', name)).setScale(B.scale).setOrigin(0.5, 0.5);
+  const bot = jaw('jawBot', B.open);
+  const top = jaw('jawTop', -B.open);
+  const wide = B.open * 2.2;
+  top.y = y - wide;
+  bot.y = y + wide;
+  // in, menacing; a beat; snap
+  scene.tweens.add({ targets: top, y: y - B.open, duration: B.inMs, ease: 'Quad.Out' });
+  scene.tweens.add({ targets: bot, y: y + B.open, duration: B.inMs, ease: 'Quad.Out' });
+  const snapAt = B.inMs + B.waitMs;
+  scene.tweens.add({ targets: [top, bot], y, delay: snapAt, duration: B.snapMs, ease: 'Quad.In' });
+  scene.time.delayedCall(snapAt + B.snapMs, () => {
+    if (!top.active) return;
+    r.setVisible(false);
+    Sfx.of(scene).play('chomp');
+    top.y -= 2;
+    scene.tweens.add({ targets: top, y, duration: 90, ease: 'Bounce.Out' });
+    if (goreFx?.fx.fx.blitter.active) {
+      splatter(goreFx, x, y, B.open * 1.2, rider);
+      // drips off the teeth while they hold shut
+      scene.time.addEvent({
+        delay: 60,
+        repeat: Math.round(B.holdMs / 60),
+        callback: () => goreFx.fx.fx.blitter.active && goreFx.fx.blood((x + Phaser.Math.Between(-B.open, B.open)) / T.gore.scale, (y + 8 * B.scale) / T.gore.scale, 2, 15, 0, 0.1),
+      });
+    }
+    // they open and pull out of the picture
+    scene.tweens.add({ targets: top, y: y - B.away, delay: B.holdMs, duration: B.awayMs, ease: 'Quad.In' });
+    scene.tweens.add({ targets: bot, y: y + B.away, delay: B.holdMs, duration: B.awayMs, ease: 'Quad.In' });
+  });
+  return [bot, top];
 }
 
 /** A speech bubble in a panel's corner: top-left (`left` screen x, tail down) or bottom-right (`right` column x from the screen's right, tail up). */
