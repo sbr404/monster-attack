@@ -26,6 +26,8 @@ export interface ShoutStyle {
   depth: number;
   /** Letter colour: orange (default) or red. */
   tone?: 'orange' | 'red';
+  /** Texture pixels per game pixel (default 1); at RES the plate is made at canvas resolution: draw it at 1 / res. */
+  res?: number;
 }
 
 const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
@@ -38,27 +40,28 @@ const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
  */
 export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle): string {
   const red = style.tone === 'red';
-  const key = `shout:${style.size}:${style.depth}:${red ? 'r:' : ''}${text}`;
+  const u = style.res ?? 1;
+  const key = `shout:${style.size}:${style.depth}:${u}:${red ? 'r:' : ''}${text}`;
   if (scene.textures.exists(key)) return key;
 
   // 1) letters → a hard 1-bit mask
   const m = document.createElement('canvas');
   const mc = m.getContext('2d', { willReadFrequently: true })!;
-  const font = `${style.size}px "${SHOUT_FONT}", Impact, sans-serif`;
+  const font = `${style.size * u}px "${SHOUT_FONT}", Impact, sans-serif`;
   // room between letters so their ink rims don't fuse
-  const spacing = `${Math.max(2, Math.round(style.size * 0.09))}px`;
+  const spacing = `${Math.max(2, Math.round(style.size * u * 0.09))}px`;
   const ls = mc as CanvasRenderingContext2D & { letterSpacing?: string };
   mc.font = font;
   ls.letterSpacing = spacing;
   const tw = Math.ceil(mc.measureText(text).width) + 4;
-  const th = style.size + 6;
+  const th = (style.size + 6) * u;
   m.width = tw;
   m.height = th;
   mc.font = font;
   ls.letterSpacing = spacing;
   mc.textBaseline = 'alphabetic';
   mc.fillStyle = '#fff';
-  mc.fillText(text, 2, Math.round(style.size * 0.95));
+  mc.fillText(text, 2, Math.round(style.size * u * 0.95));
   const md = mc.getImageData(0, 0, tw, th).data;
   let x0 = tw, x1 = -1, y0 = th, y1 = -1;
   const on = (x: number, y: number) => md[(y * tw + x) * 4 + 3] > 120;
@@ -73,15 +76,17 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   const letter = (x: number, y: number) => x >= 0 && y >= 0 && x < lw && y < lh && on(x + x0, y + y0);
 
   // 2) plate layout: ink edge, a riveted steel frame `F` px wide, an ink seam, the dark glass panel
-  const d = style.depth;
-  const o = style.size >= 24 ? 2 : 1; // the letters' outer ink outline
-  const F = 4;
-  const padX = Math.round(style.size * 0.4) + F;
-  const padY = Math.round(style.size * 0.2) + F;
-  const W = lw + 2 * o + padX * 2 + 2;
-  const H = lh + d + 2 * o + padY * 2 + 2;
-  const tx = 1 + padX + o; // letters' top-left on the plate
-  const ty = 1 + padY + o;
+  // (all in texture pixels: u of them a game pixel)
+  const d = style.depth * u;
+  const o = u; // the letters' outer ink outline: one game pixel
+  const F = 4 * u;
+  const padX = Math.round(style.size * 0.4) * u + F;
+  const padY = Math.round(style.size * 0.2) * u + F;
+  // (whole game pixels)
+  const W = Math.ceil((lw + 2 * o + padX * 2 + 2 * u) / u) * u;
+  const H = Math.ceil((lh + d + 2 * o + padY * 2 + 2 * u) / u) * u;
+  const tx = u + padX + o; // letters' top-left on the plate
+  const ty = u + padY + o;
 
   const out = document.createElement('canvas');
   out.width = W;
@@ -95,30 +100,33 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   };
 
   // the plate: corners cut by 2px; frame lit from above (silver top, steel bottom), a 2x2 rivet in each corner
-  const cut = (x: number, y: number) => Math.min(x, W - 1 - x) + Math.min(y, H - 1 - y) < 2;
+  // (laid out in game pixels: gx / gy, so the frame keeps its look at any `res`)
+  const gw = W / u, gh = H / u;
+  const cut = (x: number, y: number) => Math.min(x, gw - 1 - x) + Math.min(y, gh - 1 - y) < 2;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      if (cut(x, y)) continue;
-      const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1 || cut(x - 1, y) || cut(x + 1, y) || cut(x, y - 1) || cut(x, y + 1);
+      const gx = Math.floor(x / u), gy = Math.floor(y / u);
+      if (cut(gx, gy)) continue;
+      const edge = gx === 0 || gy === 0 || gx >= gw - 1 || gy >= gh - 1 || cut(gx - 1, gy) || cut(gx + 1, gy) || cut(gx, gy - 1) || cut(gx, gy + 1);
       if (edge) { put(x, y, P.ink); continue; }
-      const ix = Math.min(x, W - 1 - x), iy = Math.min(y, H - 1 - y);
-      const inFrame = ix <= F || iy <= F;
-      if (inFrame) {
-        const seam = (ix === F + 1 && iy >= F + 1) || (iy === F + 1 && ix >= F + 1);
+      const ix = Math.min(gx, Math.floor(gw) - 1 - gx), iy = Math.min(gy, Math.floor(gh) - 1 - gy);
+      const f = F / u;
+      if (ix <= f || iy <= f) {
+        const seam = (ix === f + 1 && iy >= f + 1) || (iy === f + 1 && ix >= f + 1);
         if (seam) { put(x, y, P.ink); continue; }
         // rivets: the frame's corner squares
         if (ix >= 2 && ix <= 3 && iy >= 2 && iy <= 3) {
           put(x, y, ix + iy === 4 ? P.white : ix + iy === 5 ? P.silver : P.ink);
           continue;
         }
-        put(x, y, y === 1 ? P.silver : y >= H - 2 ? P.steel : x === 1 || x === W - 2 ? P.silver : P.gray);
+        put(x, y, gy === 1 ? P.silver : gy >= gh - 2 ? P.steel : gx === 1 || gx >= gw - 2 ? P.silver : P.gray);
         continue;
       }
-      if (ix === F + 1 || iy === F + 1) { put(x, y, P.ink); continue; }
+      if (ix === f + 1 || iy === f + 1) { put(x, y, P.ink); continue; }
       // the panel: dark glass with faint diagonal glare
-      const band = (x + y * 0.6) % 44;
+      const band = (gx + gy * 0.6) % 44;
       const glare = band < 3 || (band > 5 && band < 6.5);
-      put(x, y, iy === F + 2 && y < H / 2 ? P.night : glare ? P.steel : P.slate);
+      put(x, y, iy === f + 2 && gy < gh / 2 ? P.night : glare ? P.steel : P.slate);
     }
   }
   // the letters: a bright inner rim, the face in a top-down gradient, the 3D body straight down,
@@ -137,10 +145,10 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   for (let y = -o; y <= lh + d + o; y++) {
     for (let x = -o; x <= lw + o; x++) {
       const px = tx + x, py = ty + y;
-      if (px <= F + 1 || py <= F + 1 || px >= W - F - 2 || py >= H - F - 2) continue;
+      if (px < F + 2 * u || py < F + 2 * u || px >= W - F - 2 * u || py >= H - F - 2 * u) continue;
       if (letter(x, y)) {
-        // lit from the top left: the rim runs along the strokes' top and left edges
-        const rim = !letter(x - 1, y) || !letter(x, y - 1);
+        // a bright rim all the way round the strokes
+        const rim = !letter(x - 1, y) || !letter(x + 1, y) || !letter(x, y - 1) || !letter(x, y + 1);
         put(px, py, rim ? rimCol(y / lh) : faceCol(y / lh));
         continue;
       }

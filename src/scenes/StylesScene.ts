@@ -10,7 +10,7 @@ import { soundToggle } from '../systems/SoundToggle';
 import { UiButton } from '../systems/UiButton';
 import { pixelView } from '../systems/View';
 
-const PAGES = 4;
+const PAGES = 5;
 
 /**
  * Dev tool: open the game with `?styles` (optionally `&page=N`) to see every text style and UI
@@ -28,7 +28,7 @@ export class StylesScene extends Phaser.Scene {
     pixelView(this);
     this.page = data?.page ?? Number(new URLSearchParams(location.search).get('page') ?? 1) - 1;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.night).setOrigin(0);
-    [this.fonts, this.display, this.labels, this.ui][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
+    [this.fonts, this.display, this.labels, this.ui, this.shoutSizes][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
     this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 8, 'fontPlain', `STYLES ${this.page + 1}/${PAGES}  < >`).setOrigin(1, 0).setLetterSpacing(-1).setTint(P.steel);
     this.input.keyboard?.on('keydown-RIGHT', () => this.scene.restart({ page: (this.page + 1) % PAGES }));
     this.input.keyboard?.on('keydown-LEFT', () => this.scene.restart({ page: (this.page + PAGES - 1) % PAGES }));
@@ -164,5 +164,21 @@ export class StylesScene extends Phaser.Scene {
     this.head(4, 134, 'NAV HINTS + SOUND TOGGLE');
     soundToggle(this, { x: 4, y: 144, key: false });
     navHints(this, { back: () => {}, next: () => {}, lift: 6 });
+  }
+
+  /** Page 5: shout plate sizes, made at game resolution (left) and canvas resolution (right, drawn at 1 / RES). */
+  private shoutSizes() {
+    this.head(4, 3, 'SHOUT SIZES: GAME PIXELS');
+    this.head(196, 3, 'SHOUT SIZES: CANVAS PIXELS (2X FINER)');
+    this.add.rectangle(192, 0, 1, GAME_HEIGHT, P.slate).setOrigin(0);
+    let y = [12, 12];
+    for (const size of [14, 16, 18, 20, 24]) {
+      for (const res of [1, RES]) {
+        const col = res === 1 ? 0 : 1;
+        const img = this.add.image(4 + col * 192, y[col], makeShout(this, 'RAMPAGE!', { size, depth: size >= 24 ? 3 : 2, res })).setOrigin(0).setScale(1 / res);
+        this.cap(8 + col * 192 + Math.round(img.displayWidth), y[col] + Math.round(img.displayHeight / 2) - 3, `${size}`);
+        y[col] += Math.round(img.displayHeight) + 2;
+      }
+    }
   }
 }
