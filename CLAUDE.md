@@ -208,10 +208,12 @@ src/
   tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts; a `<id>How` card in tutorial.txt then
   explains the mini-game for `TutorialTuning.explainTime` s and goes away). The lab comes in from level 3.
 - Comic pages (prototype): `systems/Comics` (`comicPage(def, textures, occasion, scream)` → registry `comic`), drawn by `systems/ComicView`
-  on the HUD: the street dims, two or three tilted comic panels slam in (her reaction face, the other side: a `cast` bust with a `[cast.comic*]`
-  line or a screaming El Train rider over the scream burst, then a big Anton word on action lines; halftone dots from `art/comic.ts`), hold and fly off; `ComicTuning`.
-  Occasions (`COMIC_OCCASIONS`): leveled, allOut, lineBroken, mega, tank, setPiece. Not hooked to gameplay yet: test them at the COMIC marker
-  in the test level (`LevelDef.comic`, `entities/ComicSpot`, F cycles through them). `?play=0` opens the test level.
+  on the HUD: a full-height column over the right of the screen (`ComicTuning.width`) slides in, two panels split by a slanted white gutter:
+  hers on top (a 2x close-up of her reaction face), the other side below (a `cast` bust 2x with a `[cast.comic*]` line, or a full-size El Train
+  rider screaming over the scream burst), each on a canvas-drawn action-line burst with halftone dots (`art/comic.ts` `comicPanel`, snapped to
+  palette colours), speech bubbles in their corners, a big Anton word slapped across the gutter; play goes on on the left. `ComicTuning`.
+  Occasions (`COMIC_OCCASIONS`): leveled, allOut, lineBroken, mega, tank, setPiece, quirk. Not hooked to gameplay yet: test them at the COMIC
+  marker in the test level (`LevelDef.comic`, `entities/ComicSpot`, F cycles through them). `?play=0` opens the test level.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks (her El Train mouth strip `mouth_<id>` chewing, open / chomp, `ReactionTuning.chewMs`, if she has one), big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`, one or more

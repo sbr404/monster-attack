@@ -353,8 +353,13 @@ export const SuperTuning = {
 };
 
 /** Levels: the city is won once this share of all its storeys is gone. */
-/** Comic pages (`systems/Comics`, drawn by `ComicView`): s between panels landing, s the page holds once the last lands, street dim (0..1), bubble text width, hit-stop frames. */
-export const ComicTuning = { stagger: 0.28, hold: 2.6, dim: 0.45, bubbleW: 120, hitStop: 4 };
+/**
+ * Comic pages (`systems/Comics`, drawn by `ComicView`): a full-height column over the right of the screen, `width` px wide,
+ * its panels `edge` px in from its left edge (white strip); the slanted gutter's y at the left and right and its width;
+ * the word's tilt (degrees); where a 2x close-up starts (share of the face from the top); s between panels sliding in,
+ * s the page holds once the word lands; bubble text width; hit-stop frames.
+ */
+export const ComicTuning = { width: 176, edge: 4, gutter: [126, 100, 6] as const, wordAngle: -7, faceTop: 0.12, stagger: 0.25, hold: 2.8, bubbleW: 110, hitStop: 4 };
 
 /** Cutscene title cards: the subtitle types on after `typeDelay` s, `typeEach` s a letter, then stays `read` s before the `fade` (s). */
 export const CardTuning = { typeDelay: 0.4, typeEach: 0.035, read: 2, fade: 0.4 };

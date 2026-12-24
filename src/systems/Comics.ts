@@ -9,8 +9,8 @@ import { reactionFace } from './Reactions';
  * (her face, the other side, a big comic word), hold, and fly off. Drawn by UIScene (registry `comic`).
  * Built from art the game already has: reaction faces, the `cast` busts, El Train riders, the scream burst.
  */
-export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece';
-export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
+export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'quirk';
+export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece', 'quirk'];
 
 export type ComicPanel =
   | { kind: 'face'; key: string; mood: ReactionMood; text: string }
@@ -38,6 +38,7 @@ const PAGES: Record<ComicOccasion, PageSpec> = {
   mega: { her: { mood: 'happy', line: 'mega' }, them: 'tiny', word: 'MEGA!' },
   tank: { her: { mood: 'gloat', line: 'laugh' }, them: { who: 'general', line: 'comicTank' }, word: 'CRUNCH!' },
   setPiece: { her: { mood: 'gloat', line: 'win' }, them: 'tiny', word: 'KER-SPLOOSH!' },
+  quirk: { her: { mood: 'happy', line: 'quirk' }, them: 'tiny', word: 'SQUISH!' },
 };
 
 let pageId = 0;
