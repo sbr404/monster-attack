@@ -1159,6 +1159,25 @@ I'LL JUST HAVE A LITTLE LOOK INSIDE...
 [monika.outro2alive]
 NO ARNOLD... BUT I FEEL SO ALIVE!
 
+# level 3, her own scene (`intro-3.monika` / `outro-3.monika`): Arnold who? A spa day at the goo plant
+[monika.intro3stomp]
+A BIG CITY! SO MANY THINGS TO STOMP!
+
+[monika.intro3guest]
+EXCUSE ME, I'M A GUEST!
+
+[monika.intro3cream]
+GREEN GOO? IT LOOKS LIKE MY FACE CARE CREAM!
+
+[monika.intro3cucumber]
+BRING THE CUCUMBER SLICES! TIME FOR SOME ME-TIME!
+
+[monika.outro3best]
+BEST VACATION EVER!
+
+[monika.outro3something]
+WAIT... WASN'T I LOOKING FOR SOMETHING? *SHRUG*
+
 [monika.intro2e]
 THIS IS ON THE BROCHURE?
 FIVE YEARS SO BORING?
