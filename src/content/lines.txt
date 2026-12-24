@@ -1178,6 +1178,25 @@ BEST VACATION EVER!
 [monika.outro3something]
 WAIT... WASN'T I LOOKING FOR SOMETHING? *SHRUG*
 
+# level 4, her own scene (`intro-4.monika` / `outro-final.monika`): football! ...and Arnold remembered
+[monika.intro4commotion]
+WHAT'S ALL THAT COMMOTION?
+
+[monika.intro4football]
+FOOTBALL! I ALWAYS WANTED TO SEE A GAME!
+
+[monika.intro4seat]
+SAVE ME A SEAT, DARLINGS!
+
+[monika.outro4tell]
+WHAT A TRIP! I CAN'T WAIT TO TELL...
+
+[monika.outro4forgot]
+ARNOLD!!! I FORGOT ARNOLD!
+
+[monika.outro4where]
+ARNOLD, ARE YOU HERE SOMEWHERE?
+
 [monika.intro2e]
 THIS IS ON THE BROCHURE?
 FIVE YEARS SO BORING?
