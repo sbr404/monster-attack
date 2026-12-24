@@ -843,6 +843,22 @@ TOO EASY. THEY DIDN'T EVEN RUN FAR.
 [jasiri.outro1bigger]
 I CAME FOR BIGGER GAME!
 
+# level 2, her own scene (`intro-2.jasiri` / `outro-2.jasiri`): sick prey, but something glows
+[jasiri.intro2weak]
+*SNIFF* *SNIFF* I SMELL... WEAKNESS.
+
+[jasiri.intro2herd]
+A HERD OF THE SICK AND LIMPING?
+
+[jasiri.intro2glow]
+TOO EASY... BUT WHAT GLOWS IN THERE?
+
+[jasiri.outro2faster]
+THIS GLOW MAKES ME FASTER!
+
+[jasiri.outro2bites]
+NOW I NEED PREY THAT BITES BACK!
+
 [jasiri.intro2e]
 ANY BIG GAME HERE?
 TOO QUIET FOR A HUNT!
