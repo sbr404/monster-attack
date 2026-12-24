@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
+import type { ComicPage } from '../systems/Comics';
+import { playComic } from '../systems/ComicView';
 import type { CutFace, TitleCard } from '../systems/Cutscene';
 import { FONT_CELL_H } from '../assets/art/font';
 import { Assets } from '../assets/AssetLoader';
@@ -163,6 +165,7 @@ export class UIScene extends Phaser.Scene {
     this.cutFaces = { [-1]: null, [1]: null };
     this.registry.set('cutFace', null);
     this.registry.events.on('changedata-cutFace', this.onCutFace, this);
+    this.registry.events.on('changedata-comic', this.onComic, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-titleCard', this.onTitleCard, this);
       this.registry.events.off('changedata-announce', this.onAnnounce, this);
@@ -172,6 +175,7 @@ export class UIScene extends Phaser.Scene {
       this.registry.events.off('changedata-reaction', this.onReaction, this);
       this.registry.events.off('changedata-portrait', this.onPortrait, this);
       this.registry.events.off('changedata-cutFace', this.onCutFace, this);
+      this.registry.events.off('changedata-comic', this.onComic, this);
     });
     this.createTicker();
     this.input.keyboard?.on('keydown-M', () => {
@@ -383,6 +387,14 @@ export class UIScene extends Phaser.Scene {
   private cutFaces: Record<number, { box: Phaser.GameObjects.Container; bubble: Phaser.GameObjects.Container; W: number; id: number } | null> = {};
 
   /** A framed face with a speech bubble over it (registry `cutFace`): hers in the lower left, a tiny's in the lower right. */
+  /** A comic page (`systems/Comics`) over everything but the dev HUD; one at a time. */
+  private comicOn = false;
+  private onComic(_p: unknown, v: ComicPage | null) {
+    if (!v || this.comicOn) return;
+    this.comicOn = true;
+    playComic(this, v, BAR_DEPTH + 10, () => (this.comicOn = false));
+  }
+
   private onCutFace(_p: unknown, v: CutFace | null) {
     const out = (side: number) => {
       const c = this.cutFaces[side];

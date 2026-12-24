@@ -1,0 +1,25 @@
+import type * as Phaser from 'phaser';
+import { Depth, GROUND_Y } from '../config/game';
+import { Palette as P } from '../config/palette';
+import { COMIC_OCCASIONS, type ComicOccasion } from '../systems/Comics';
+
+/**
+ * Temporary: a marker on the street (`LevelDef.comic`, the test level) where a stomp (F) shows the next
+ * comic page (cycling through every occasion), for trying the pages out.
+ */
+export class ComicSpot {
+  readonly reach = 18;
+  private n = 0;
+
+  constructor(
+    scene: Phaser.Scene,
+    readonly x: number,
+  ) {
+    scene.add.rectangle(x, GROUND_Y - 9, 2, 18, P.steel).setOrigin(0.5, 0.5).setDepth(Depth.props);
+    scene.add.bitmapText(x, GROUND_Y - 24, 'font', 'COMIC').setOrigin(0.5).setLetterSpacing(-1).setTint(P.yellow).setDepth(Depth.props);
+  }
+
+  next(): ComicOccasion {
+    return COMIC_OCCASIONS[this.n++ % COMIC_OCCASIONS.length];
+  }
+}

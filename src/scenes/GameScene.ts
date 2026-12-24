@@ -5,7 +5,7 @@ import { levelMusic } from '../content/music';
 import { StreetDamage } from '../systems/StreetDamage';
 import { Palette } from '../config/palette';
 import { News } from '../systems/News';
-import { ArmyTuning, CameraTuning, CenterpieceTuning, CivilianTuning, Depth, DriveInTuning, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World, MusicTuning } from '../config/game';
+import { ArmyTuning, CameraTuning, ComicTuning, CenterpieceTuning, CivilianTuning, Depth, DriveInTuning, GAME_HEIGHT, GAME_WIDTH, GROUND_Y, LabTuning, LevelTuning, MonsterTuning, RES, StadiumTuning, SwatTuning, TutorialTuning, World, MusicTuning } from '../config/game';
 import { getLevel, type LevelDef } from '../config/levels';
 import { CUTSCENES } from '../content/cutscenes';
 import { Cutscene } from '../systems/Cutscene';
@@ -45,6 +45,9 @@ import { Garage } from '../entities/Garage';
 import { ElStation } from '../entities/ElStation';
 import { Flat } from '../entities/Flat';
 import { SnackSpot } from '../entities/SnackSpot';
+import { ComicSpot } from '../entities/ComicSpot';
+import { comicPage, showComic } from '../systems/Comics';
+import { randomScream } from '../systems/Popups';
 import { StadiumSnack } from '../minigames/StadiumSnack';
 import { OfficeTower } from '../entities/OfficeTower';
 import { Barrel, type BarrelDeps } from '../entities/Barrel';
@@ -289,8 +292,16 @@ export class GameScene extends Phaser.Scene {
       traffic: this.traffic,
       destruction: this.destruction,
     });
+    const comics = (this.def.comic ?? []).map((x) => new ComicSpot(this, x));
+    this.registry.set('comic', null); // (so the first page is a change UIScene hears)
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;
+      const spot = comics.find((k) => Math.abs(k.x - x) < k.reach + r);
+      if (spot) {
+        showComic(this.registry, comicPage(this.monster.def, this.textures, spot.next(), randomScream));
+        this.hitStop.trigger(ComicTuning.hitStop);
+        return;
+      }
       const e = this.interactables.find((k) => !k.spent && Math.abs(k.x - x) < k.reach + r && (k.canTrigger?.(this.monster) ?? true));
       if (e) {
         this.runner.start(e.play());

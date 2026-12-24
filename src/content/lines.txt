@@ -1338,3 +1338,16 @@ WE... SURRENDER?
 
 [cast.outro2doctor]
 WILL SOMEONE STOP HER?!...
+
+# comic pages (`systems/Comics`): the other side's lines
+[cast.comicAllOut]
+ALL UNITS! ALL OF THEM!
+SOMEBODY CALL MY MOTHER!
+
+[cast.comicLine]
+FALL BACK! FALL BACK!
+THAT LINE WAS SUPPOSED TO HOLD!
+
+[cast.comicTank]
+SHE THREW A TANK?!
+THAT WAS A TANK!

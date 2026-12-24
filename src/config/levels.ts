@@ -134,6 +134,8 @@ export interface LevelDef {
   setPiece?: number;
   /** Stadium Snack prototype: a temporary marker at these x (F starts it; the test level only for now). */
   snack?: number[];
+  /** Temporary: COMIC markers (test level) where a stomp shows the next comic page (`entities/ComicSpot`). */
+  comic?: number[];
   /** El Train stations (an elevated train stopped over the street) at each x: the finger squisher. */
   eltrain: number[];
   /** Breakable props on the sidewalk. */
@@ -788,6 +790,7 @@ export const TEST_LEVEL: LevelDef = {
   apartments: [1420],
   eltrain: [1700],
   snack: [150],
+  comic: [90],
   armyLines: [{ x: 2120, tanks: 2, rifles: 4, rockets: 2 }],
   clutter: CITY_CLUTTER,
   hotdogs: 1,

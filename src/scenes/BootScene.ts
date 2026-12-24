@@ -20,7 +20,7 @@ export class BootScene extends Phaser.Scene {
     const params = new URLSearchParams(window.location.search);
     if (params.has('art')) this.scene.start('ArtPreview');
     else if (params.has('styles')) this.scene.start('Styles');
-    else if (params.has('play')) this.scene.start('Game', { level: Number(params.get('play')) || 1 });
+    else if (params.has('play')) this.scene.start('Game', { level: params.get('play') === '0' ? 0 : Number(params.get('play')) || 1 });
     else if (params.has('map')) this.scene.start('Map');
     else if (params.has('end')) this.scene.start('End');
     else this.scene.start('Splash');

@@ -72,7 +72,7 @@ src/
   `setpiece` whips the camera to the level's landmark (the drive-in sign + `DriveInTuning.signFocus`, else its last non-statue centerpiece) until `back`;
   `face` pops up a framed face with a speech bubble (registry `cutFace`, drawn by UIScene): hers lower left (`mood`, `reactionFace`), or a tiny's
   lower right (`who`: a frame of the `cast` sheet, `art/cast.ts` placeholders, lines `[cast.<line>]`, her own `[id.<line>]` first);
-  `pose` / `laugh` take `for` to hold the anim while the next step runs; `troops` lines up army extras (`ArmySystem.parade`, holding fire) and `retreat` sends them running: Maxine's finale). A giant's own version of a scene is `<id>.<giant>` (`intro-1.maxine`), else the shared one with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
+  `pose` / `laugh` take `for` to hold the anim while the next step runs (`anim` too); `troops` lines up army extras (`ArmySystem.parade`, holding fire) and `retreat` sends them running: Maxine's finale). A giant's own version of a scene is `<id>.<giant>` (`intro-1.maxine`), else the shared one with the giant locked and the letterbox on (registry `cinematic` = 'cut': taller bars, the HUD
   stats fade out and the news ticker rides on top of the bottom bar, so `news` steps show; mini-games set `true`). Winning a level shakes and tilts the camera for the outro (`LevelTuning.win*`); Enter skips. Scripts live in
   `content/cutscenes.ts`; title cards are drawn by the HUD (registry `titleCard`).
 - Systems talk via the typed `GameEvents` bus (`score`, `quake`, `eject`, `insider`, `kill`, `hp`, `stomp`, `busted`).
@@ -207,6 +207,11 @@ src/
   a `LevelDef.finale` level is won when the last one is out, not by % wrecked. The
   tutorial system also does the "NEW:" mini-game popups (act `mini` when one starts; a `<id>How` card in tutorial.txt then
   explains the mini-game for `TutorialTuning.explainTime` s and goes away). The lab comes in from level 3.
+- Comic pages (prototype): `systems/Comics` (`comicPage(def, textures, occasion, scream)` → registry `comic`), drawn by `systems/ComicView`
+  on the HUD: the street dims, two or three tilted comic panels slam in (her reaction face, the other side: a `cast` bust with a `[cast.comic*]`
+  line or a screaming El Train rider over the scream burst, then a big Anton word on action lines; halftone dots from `art/comic.ts`), hold and fly off; `ComicTuning`.
+  Occasions (`COMIC_OCCASIONS`): leveled, allOut, lineBroken, mega, tank, setPiece. Not hooked to gameplay yet: test them at the COMIC marker
+  in the test level (`LevelDef.comic`, `entities/ComicSpot`, F cycles through them). `?play=0` opens the test level.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
   eating streaks (her El Train mouth strip `mouth_<id>` chewing, open / chomp, `ReactionTuning.chewMs`, if she has one), big hits (`hurt` event) and low HP. Moods `gloat` / `happy` / `angry` (`CharacterDef.reactions`, one or more

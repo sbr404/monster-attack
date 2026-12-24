@@ -76,6 +76,9 @@ const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {
   icecream: 'chomp',
 };
 
+/** A random scream line (`content/screams.txt`). */
+export const randomScream = () => SCREAMS[(Math.random() * SCREAMS.length) | 0];
+
 const SCREAMS = SCREAMS_RAW.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.toUpperCase());
 
 interface Bubble {
