@@ -6,7 +6,8 @@ import { makeLabel, SHOUT_FONT } from '../assets/art/shout';
 import { ARMY_VARIANT, COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
 import { makeSirenGlow, SIREN_GLOW } from '../assets/art/police';
 import { GRAB_HAND } from '../assets/art/stomach';
-import { tileFrame, type BuildingStyle } from '../assets/art/tiles';
+import { RUBBLE_PARTS, rubbleFrame } from '../assets/art/rubble';
+import { STYLE_DEBRIS, tileFrame, type BuildingStyle } from '../assets/art/tiles';
 import { ComicTuning as T, GAME_HEIGHT, GAME_WIDTH, TILE } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { ComicContent, ComicPage } from './Comics';
@@ -202,7 +203,7 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
   slideAll([back], x0, 160, 'Quad.Out');
   let t = 60;
   page.beats.forEach((b, i) => {
-    if (i && !b.with) t += T.beat * 1000;
+    if (i && !b.with) t += (T.beat + (b.wait ?? 0)) * 1000;
     const at = t;
     scene.time.delayedCall(at, () => back.active && play(b));
   });
@@ -512,8 +513,9 @@ function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
   return shot;
 }
 
-/** Mega, stomping (`ComicTuning.mega`): a wide shot of the city, small; her huge green foot slams down out of the sky onto a
- * block, which bursts in dust and debris; the foot stays planted. */
+/** Mega, stomping (`ComicTuning.mega`): a building on the street (1x tiles, a dim skyline behind); her huge green foot
+ * slams down out of the sky onto it and obliterates it: its tiles fly every way, debris and dust burst out, and a heap of
+ * its rubble is left round the planted foot. */
 function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
   const M = T.mega;
   const w = W + 24;
@@ -522,23 +524,24 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
   const left = -w / 2 + 2;
   const ground = h / 2 - M.wideStreet;
   const has = (f: string) => scene.textures.get('tiles').has(f);
-  const tile = (type: 'wall' | 'window' | 'windowLit') => (has(tileFrame(style, type, 0)) ? tileFrame(style, type, 0) : tileFrame('brick', type, 0));
-  // the skyline: blocks of 1x tiles, a few columns each, of different heights
-  const target: Phaser.GameObjects.Image[] = [];
-  const mid = M.wideHit;
-  for (let c = 0, tall = 4, block = 0; c * TILE < w; c++) {
-    if (c % 4 === 0) {
-      tall = Phaser.Math.Between(4, 9);
-      block++;
-    }
-    const hit = Math.abs(left + c * TILE + TILE / 2 - mid) < 16;
-    for (let r = 0; r < tall; r++) {
-      const img = scene.add.image(left + c * TILE, ground - (r + 1) * TILE, 'tiles', Assets.frame('tiles', tile(r && c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall'))).setOrigin(0);
-      if (block % 2) img.setTint(P.silver);
-      parts.push(img);
-      if (hit) target.push(img);
-    }
+  const tile = (type: 'wall' | 'window' | 'windowLit' | 'door' | 'roof') => (has(tileFrame(style, type, 0)) ? tileFrame(style, type, 0) : tileFrame('brick', type, 0));
+  // a dim skyline behind
+  for (let c = 0, tall = 4; c * TILE < w; c++) {
+    if (c % 4 === 0) tall = Phaser.Math.Between(5, 10);
+    for (let r = 0; r < tall; r++)
+      parts.push(scene.add.image(left + c * TILE, ground - (r + 1) * TILE, 'tiles', Assets.frame('tiles', tile(r && c % 2 ? 'windowLit' : 'wall'))).setOrigin(0).setTint(P.slate));
   }
+  // the building: storeys of windows, a door on the ground floor, a roof
+  const mid = M.wideHit;
+  const bx = Math.round(mid - (M.cols * TILE) / 2);
+  const bricks: Phaser.GameObjects.Image[] = [];
+  for (let r = 0; r < M.rows; r++)
+    for (let c = 0; c < M.cols; c++) {
+      const type = r === M.rows - 1 ? 'roof' : r === 0 ? (c === Math.floor(M.cols / 2) ? 'door' : 'wall') : c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall';
+      const img = scene.add.image(bx + c * TILE, ground - (r + 1) * TILE, 'tiles', Assets.frame('tiles', tile(type))).setOrigin(0);
+      parts.push(img);
+      bricks.push(img);
+    }
   for (let sx = left; sx < left + w; sx += 32) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0));
   const shot = scene.add.container(Math.round(x), Math.round(y + T.raid.dy), parts).setAngle(T.raid.tilt);
   if (!scene.textures.exists('comicFoot')) return shot;
@@ -547,16 +550,44 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
   scene.tweens.add({ targets: foot, y: ground + 4, delay: M.stompWait, duration: M.stompFall, ease: 'Quad.In' });
   scene.time.delayedCall(M.stompWait + M.stompFall, () => {
     if (!foot.active) return;
-    for (const t of target) t.setVisible(false);
     Sfx.of(scene).play('stomp');
     Sfx.of(scene).play('crumble');
+    Sfx.of(scene).play('glass', { vol: 0.6 });
     foot.setScale(M.wideFoot * 1.06, M.wideFoot * 0.92);
     scene.tweens.add({ targets: foot, scaleX: M.wideFoot, scaleY: M.wideFoot, duration: 220, ease: 'Back.Out' });
-    jolt(scene, shot, 6);
+    jolt(scene, shot, 7);
+    // every tile flies off, spinning, out of the picture
+    const fly = bricks.map((b) => {
+      const dx = b.x + TILE / 2 - mid;
+      return { b, vx: dx * M.fling + Phaser.Math.Between(-30, 30), vy: -Phaser.Math.Between(40, 160), spin: Phaser.Math.Between(-12, 12) };
+    });
+    const ev = scene.time.addEvent({
+      delay: 16,
+      loop: true,
+      callback: () => {
+        if (!shot.active) return ev.remove();
+        for (const f of fly) {
+          f.vy += 6;
+          f.b.x += f.vx * 0.016;
+          f.b.y += f.vy * 0.016;
+          f.b.angle += f.spin;
+        }
+      },
+    });
+    // the heap it leaves, pushed up round her foot
+    const n = Math.ceil((M.cols * TILE) / 16) + 1;
+    for (let i = 0; i < n; i++) {
+      const part = i === 0 ? 'left' : i === n - 1 ? 'right' : RUBBLE_PARTS[1 + (i % 3)];
+      const heap = scene.add.image(bx - 8 + i * 16, ground + 30, 'rubble', Assets.frame('rubble', rubbleFrame(style, part))).setOrigin(0, 1);
+      shot.addAt(heap, shot.getIndex(foot) - 1);
+      scene.tweens.add({ targets: heap, y: ground + 4, duration: 420, ease: 'Quad.Out' });
+    }
     if (goreFx?.fx.fx.blitter.active) {
       const [gx, gy] = shotToGore(shot, mid, ground);
-      goreFx.fx.debris(gx, gy - 4, [P.brick, P.concrete, P.brickDark, P.glass], M.debris, 120);
-      goreFx.fx.dust(gx, gy, M.dust, 18, 26);
+      const colors = STYLE_DEBRIS[style] ?? [P.brick, P.concrete];
+      goreFx.fx.debris(gx, gy - 10, colors, M.debris, 140);
+      goreFx.fx.debris(gx, gy - 20, [P.glass, P.glassLight], M.debris / 2, 110);
+      goreFx.fx.dust(gx, gy, M.dust, 22, 30);
       goreFx.fx.goo(gx, gy - 2, M.goo, 110, 0, 1);
     }
   });
@@ -637,7 +668,7 @@ function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
   // in from the right, a cruiser then a SWAT van, braking hard; their lights wash red and blue over the street
   const carY = ground + R.lane;
   Sfx.of(scene).play('siren', { vol: 0.5 });
-  const arrive = (sheet: 'police' | 'riot', stop: number, delay: number, crew: number, posts: readonly number[], bar: number) => {
+  const arrive = (sheet: 'police' | 'riot', stop: number, delay: number, crew: number, posts: readonly number[], bar: number, front = false) => {
     const glow = scene.add.image(0, carY - 15 * s, makeSirenGlow(scene)).setScale(1 / SIREN_GLOW.res).setAlpha(0);
     const car = scene.add.image(left + w + 60 * s, carY, sheet, Assets.frame(sheet, 'drive0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
     shot.add([glow, car]);
@@ -661,8 +692,11 @@ function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
       const sheetOf = `civ${crew}`;
       posts.forEach((dx, i) => {
         const man = scene.add.image(car.x, carY - 2 * s, sheetOf, Assets.frame(sheetOf, 'aim0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
-        shot.addAt(man, shot.getIndex(car));
-        scene.tweens.add({ targets: man, x: car.x + dx, y: { from: carY - 10 * s, to: carY - s }, delay: i * 110, duration: 260, ease: 'Quad.Out' });
+        if (front) shot.add(man);
+        else shot.addAt(man, shot.getIndex(car));
+        // (in front: a step nearer, on the road, so they stand out against the vehicle)
+        const to = front ? carY + R.frontDrop : carY - s;
+        scene.tweens.add({ targets: man, x: car.x + dx, y: { from: carY - 10 * s, to }, delay: i * 110, duration: 260, ease: 'Quad.Out' });
         scene.time.addEvent({
           delay: 140 + i * 50,
           loop: true,
@@ -673,7 +707,7 @@ function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
     });
   };
   arrive('police', R.carStop, 0, COP_VARIANT, R.cops, 0);
-  arrive('riot', R.vanStop, R.vanMs, SWAT_VARIANT, R.swat, 3);
+  arrive('riot', R.vanStop, R.vanMs, SWAT_VARIANT, R.swat, 3, true);
   return shot;
 }
 

@@ -29,7 +29,7 @@ export type ComicContent =
   | { kind: 'rout'; style: string }
   /** Mega: her green foot on the street grows until it towers out of the picture. */
   | { kind: 'grow'; style: string }
-  /** Mega: a wide shot of the city; her huge foot slams down on a block. */
+  /** Mega: a building on the street; her huge foot slams down on it and obliterates it. */
   | { kind: 'megaStomp'; style: string }
   /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
   | { kind: 'stomp'; rider: number; stomp: boolean };
@@ -47,6 +47,8 @@ export interface ComicBeat {
   with?: boolean;
   /** Changes the panel in place (a cut with a jolt, no slide): the same shot, a moment later. */
   swap?: boolean;
+  /** Extra seconds before this beat (time to read the one before). */
+  wait?: number;
 }
 
 export interface ComicPage {
@@ -158,7 +160,7 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
           { slot: 1, content: savor, text: line(1) },
           { slot: 0, content: { kind: 'grow', style: street }, word: 'MEGA!', wordAt: (M.growAt + (M.sizes.length - 2) * M.growGap) / 1000 },
           { slot: 1, swap: true, content: grin, text: line(2) },
-          { slot: 0, content: { kind: 'megaStomp', style: street }, word: 'BOOM!', wordAt: (M.stompWait + M.stompFall) / 1000 },
+          { slot: 0, wait: M.pause, content: { kind: 'megaStomp', style: street }, word: 'BOOM!', wordAt: (M.stompWait + M.stompFall) / 1000 },
         ];
       break;
     }
