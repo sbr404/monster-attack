@@ -753,13 +753,19 @@ I CAN FEEL THE BURN. LITERALLY.
 
 # level 3, her own scene (`intro-3.maxine` / `outro-3.maxine`)
 [maxine.intro3gym]
-BIG CITY, BIGGER GYM!
+BIG CITY, MORE EXERCISE!
 
-[maxine.intro3preworkout]
-FORBIDDEN PRE-WORKOUT!
+[maxine.intro3goocorp]
+GREEN GOO CORP?
 
-[maxine.outro3green]
-GREEN IS MY COLOR.
+[maxine.intro3steroids]
+MORE STEROIDS FOR ME!
+
+[maxine.outro3great]
+THAT FELT GREAT!
+
+[maxine.outro3city]
+TIME TO TAKE ON THE REAL CITY!
 
 [maxine.intro2e]
 NEED A REAL CHALLENGE!
@@ -1194,7 +1200,7 @@ SHRINK BACK DOWN, MA'AM! THAT'S AN ORDER!
 ...AND DON'T TOUCH THE GREEN TANKS.
 
 [cast.outro3chief]
-REQUESTING... THE ARMY.
+MY GOD, SEND THE ARMY!
 
 [cast.outro2doctor]
 WILL SOMEONE STOP HER?!...

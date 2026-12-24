@@ -87,7 +87,7 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'say', line: 'intro2f', s: 1.3 },
     { do: 'laugh', s: 0.8 },
   ],
-  // Maxine's own level 3: the big city; the police chief orders her down; whip over to the glowing goo plant; back to her face
+  // Maxine's own level 3: the big city; the police chief orders her down; whip over to the glowing goo plant; back to her: more steroids
   'intro-3.maxine': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.8 },
@@ -100,8 +100,10 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'setpiece', s: 0.8 },
     { do: 'face', who: 'chief', mood: 'angry', line: 'intro3tanks', s: 2.4 },
     { do: 'back', s: 0.6 },
+    { do: 'face', mood: 'happy', line: 'intro3goocorp', s: 1.6 },
+    { do: 'laugh', s: 1.0, quiet: true },
     { do: 'laugh', s: 0, for: 2.0, quiet: true },
-    { do: 'face', mood: 'gloat', line: 'intro3preworkout', s: 2.0 },
+    { do: 'face', mood: 'gloat', line: 'intro3steroids', s: 2.0 },
   ],
   'intro-3': [
     { do: 'enter', dx: -160 },
@@ -153,7 +155,8 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'news', section: 'level3-outro' },
     { do: 'sfx', key: 'crumble' },
     { do: 'pose', s: 0, for: 2.0 },
-    { do: 'face', mood: 'happy', line: 'outro3green', s: 2.0 },
+    { do: 'face', mood: 'happy', line: 'outro3great', s: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'outro3city', s: 2.2 },
     { do: 'face', who: 'chief', mood: 'angry', line: 'outro3chief', s: 2.2 },
     { do: 'wait', s: 0.6 },
   ],
