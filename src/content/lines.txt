@@ -818,25 +818,30 @@ APPLAUD, YOU TINY ANTS!
 MAXINE RULES IT ALL!
 
 # --- JASIRI ---
-[jasiri.intro1a]
-OH, NEW HUNTING GROUNDS!
-HEHE, SO TINY HERE!
-FRESH TRACKS, I SEE!
+# level 1, her own scene (`intro-1.jasiri` / `outro-1.jasiri`): the big hunt starts
+[jasiri.intro1america]
+SO THIS IS AMERICA...
 
-[jasiri.intro1b]
-TIME FOR A LITTLE HUNT!
-RUN, LITTLE PREY!
-LET'S PLAY TAG!
+[jasiri.intro1game]
+THEY PROMISED ME THE GREATEST GAME!
 
-[jasiri.intro1c]
-SO EASY TO CATCH!
-WHOO! FAST LITTLE BUGS!
-TRY TO HIDE, HEHE!
+[jasiri.intro1retiree]
+HEIDI! THERE'S A LIONESS IN THE YARD!
 
-[jasiri.intro1d]
-JASIRI IS HERE!
-JASIRI'S GOT YOU!
-IT'S JASIRI, HEHE!
+[jasiri.intro1ticket]
+OUR SAVANNA NATURE DOCUMENTARY STARTS AT 8!
+
+[jasiri.intro1herd]
+A WHOLE HERD GATHERED IN ONE PLACE?
+
+[jasiri.intro1hunt]
+HEHE... LET THE HUNT BEGIN!
+
+[jasiri.outro1easy]
+TOO EASY. THEY DIDN'T EVEN RUN FAR.
+
+[jasiri.outro1bigger]
+I CAME FOR BIGGER GAME!
 
 [jasiri.intro2e]
 ANY BIG GAME HERE?

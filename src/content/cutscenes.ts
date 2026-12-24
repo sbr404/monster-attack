@@ -60,6 +60,33 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'face', mood: 'gloat', line: 'intro1double', s: 2.0 },
   ],
   // Maxine's own level 2: Fort Plaine bores her; whip over to the hospital (the doctor); back to her face: supplements!
+  // Jasiri's own level 1: she stalks in looking for the greatest game; the retiree; whip to the drive-in (a herd!)
+  'intro-1.jasiri': [
+    { do: 'enter', dx: -160 },
+    { do: 'fade', out: false, s: 0.8 },
+    { do: 'news', section: 'level1-intro' },
+    { do: 'title', s: 2.4 },
+    { do: 'walk', dir: 1, s: 2 },
+    { do: 'anim', name: 'crouch', s: 0, for: 1.8 },
+    { do: 'face', mood: 'happy', line: 'intro1america', s: 1.8 },
+    { do: 'pose', s: 0, for: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'intro1game', s: 1.8 },
+    { do: 'face', who: 'retiree', mood: 'angry', line: 'intro1retiree', s: 2.2 },
+    { do: 'setpiece', s: 0.8 },
+    { do: 'face', who: 'ticket', mood: 'happy', line: 'intro1ticket', s: 2.6 },
+    { do: 'back', s: 0.6 },
+    { do: 'face', mood: 'happy', line: 'intro1herd', s: 2.0 },
+    { do: 'laugh', s: 0, for: 2.0, quiet: true },
+    { do: 'face', mood: 'gloat', line: 'intro1hunt', s: 2.0 },
+  ],
+  'outro-1.jasiri': [
+    { do: 'news', section: 'level1-outro' },
+    { do: 'sfx', key: 'crumble' },
+    { do: 'pose', s: 0, for: 2.0 },
+    { do: 'face', mood: 'happy', line: 'outro1easy', s: 2.0 },
+    { do: 'face', mood: 'gloat', line: 'outro1bigger', s: 2.0 },
+    { do: 'wait', s: 0.6 },
+  ],
   'intro-2.maxine': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.8 },

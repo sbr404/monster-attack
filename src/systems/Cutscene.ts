@@ -35,7 +35,7 @@ export type CutStep =
   /** She walks: `dir` -1 left / 1 right, for `s` seconds. */
   | { do: 'walk'; dir: -1 | 1; s: number }
   /** She plays an animation (`<anim>_<name>`) and holds it. */
-  | { do: 'anim'; name: string; s: number }
+  | { do: 'anim'; name: string; s: number; for?: number }
   /** Victory jingle + her victory pose (with her win line). */
   | { do: 'victory'; s?: number }
   /** The camera looks `dx` px from her (and `zoom`), until `back`. */
@@ -161,7 +161,7 @@ export class Cutscene {
         scene.time.delayedCall(st.s * 1000, () => (monster.scriptAx = 0));
         return st.s;
       case 'anim':
-        monster.scriptPose(st.name, st.s);
+        monster.scriptPose(st.name, st.for ?? st.s);
         return st.s;
       case 'victory':
         sfx.play('victory', { vol: 0.9 });
