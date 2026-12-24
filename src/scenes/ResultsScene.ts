@@ -62,9 +62,11 @@ export class ResultsScene extends Phaser.Scene {
     const giant = getCharacter(data.result.character);
 
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.ink, 0.82).setOrigin(0);
-    const title = this.add.image(GAME_WIDTH / 2, 24, makeShout(this, 'LEVEL CLEARED!', { size: ShoutSize.big, depth: 3 })).setOrigin(0.5).setScale(2 / RES);
+    // shout plates hang from the top edge
+    const titleKey = makeShout(this, 'LEVEL CLEARED!', { size: ShoutSize.big, depth: 3 });
+    const title = this.add.image(GAME_WIDTH / 2, 0, titleKey).setOrigin(0.5, 0).setScale(2 / RES);
     this.time.delayedCall(60, () => title.setScale(1 / RES));
-    subtitle(this, GAME_WIDTH / 2, 44, `${giant.name} FLATTENED ${def.name}`, giant.nameColor);
+    subtitle(this, GAME_WIDTH / 2, (this.textures.get(titleKey).getSourceImage().height as number) / RES, `${giant.name} FLATTENED ${def.name}`, giant.nameColor);
     // a sandbox run is only for fun: stamped, and not saved
     if (this.sandbox) this.add.bitmapText(GAME_WIDTH / 2, 54, 'font', 'SANDBOX - NOT SAVED').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
 

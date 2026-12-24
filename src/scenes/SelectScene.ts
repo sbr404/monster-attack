@@ -73,7 +73,7 @@ export class SelectScene extends Phaser.Scene {
     // the title screen's street at dusk and its dimmer (public/ui/title/)
     this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
     this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
-    this.add.image(GAME_WIDTH / 2, 2, makeShout(this, 'CHOOSE YOUR GIANT', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5, 0).setScale(1 / RES).setDepth(4);
+    this.add.image(GAME_WIDTH / 2, 0, makeShout(this, 'CHOOSE YOUR GIANT', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5, 0).setScale(1 / RES).setDepth(4);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
     this.input.keyboard?.on('keydown-C', () => {

@@ -525,15 +525,15 @@ export class UIScene extends Phaser.Scene {
     if (a.big) return this.bigBanner(a);
     // a glass plate with chunky 3D letters (bigger for bigger deals); replaces the last one
     this.shout?.destroy();
-    // up in the top strip, between the HP bar and the score, so the action stays clear
+    // hanging from the top edge, between the HP bar and the score, so the action stays clear
     const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? ShoutSize.mid : ShoutSize.small, depth: 2 });
-    const y = 22;
-    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2 / RES).setDepth(BAR_DEPTH + 1);
+    const y = 0;
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5, 0).setScale(2 / RES).setDepth(BAR_DEPTH + 1);
     this.shout = t;
     // slam in: integer scale steps, a jolt, then a 1px wobble
     this.time.delayedCall(50, () => t.active && t.setScale(1 / RES).setY(y + 3));
     this.time.delayedCall(90, () => t.active && t.setY(y));
-    const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => t.active && (t.y = y + (t.y === y ? -1 : 0)) });
+    const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => t.active && (t.y = y + (t.y === y ? 1 : 0)) });
     this.time.delayedCall(900 + a.weight * 900, () => {
       wobble.remove();
       if (!t.active) return;
@@ -551,13 +551,13 @@ export class UIScene extends Phaser.Scene {
     this.cardTimer?.remove();
     this.cardTimer = null;
     if (!c) return;
-    const y = 62;
+    const y = 0; // hanging from the top edge
     const key = makeShout(this, c.text, { size: ShoutSize.big, depth: 3 });
-    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2 / RES);
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5, 0).setScale(2 / RES).setDepth(BAR_DEPTH + 1);
     this.time.delayedCall(60, () => t.active && t.setScale(1 / RES));
     this.card.push(t);
     if (c.sub) {
-      const [plate, sub] = subtitle(this, GAME_WIDTH / 2, y + Math.round((this.textures.get(key).getSourceImage().height as number) / RES / 2), c.sub, P.peach);
+      const [plate, sub] = subtitle(this, GAME_WIDTH / 2, y + Math.round((this.textures.get(key).getSourceImage().height as number) / RES), c.sub, P.peach, BAR_DEPTH + 1);
       sub.setText('');
       this.card.push(plate, sub);
       let n = 0;

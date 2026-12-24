@@ -87,7 +87,7 @@ export class EndScene extends Phaser.Scene {
     giant.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.time.delayedCall(1800, play));
 
     // --- the words, and the totals
-    const title = this.add.image(GAME_WIDTH / 2, 20, makeShout(this, 'THE END', { size: ShoutSize.big, depth: 3, tone: 'red' })).setOrigin(0.5).setScale(2 / RES);
+    const title = this.add.image(GAME_WIDTH / 2, 0, makeShout(this, 'THE END', { size: ShoutSize.big, depth: 3, tone: 'red' })).setOrigin(0.5, 0).setScale(2 / RES);
     this.time.delayedCall(80, () => title.setScale(1 / RES));
 
     const px = 214;
