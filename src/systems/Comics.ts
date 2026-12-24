@@ -10,8 +10,8 @@ import { reactionFace } from './Reactions';
  * out; with `from` the other slot, it comes from that panel's side, as if moving across), may say a line and may
  * slam a big word across the gutter. Drawn by `ComicView` (registry `comic`).
  */
-export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'crush' | 'eat';
-export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['crush', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
+export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'squish' | 'eat';
+export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['squish', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
 
 export type ComicContent =
   | { kind: 'face'; key: string; mood: ReactionMood }
@@ -60,7 +60,7 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
   };
   let beats: ComicBeat[] | null = null;
   switch (occasion) {
-    case 'crush': {
+    case 'squish': {
       // a tiny on her open palm; her grin; the fist closes in a splatter; her face goes blissful
       const grin = comicFace(textures, def, 'grin') ?? face('gloat');
       const savor = comicFace(textures, def, 'savor') ?? face('happy');

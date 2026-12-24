@@ -242,7 +242,7 @@ export interface CharacterDef {
    */
   reactions?: Partial<Record<ReactionMood, string | string[]>>;
   /** Comic pages (`systems/Comics`): which of her reaction faces (file name in `faces/`, no extension) is her wicked grin
-   * and which her blissful one (the crush page); else a gloat / happy face. */
+   * and which her blissful one (the squish comic); else a gloat / happy face. */
   comicFaces?: { grin: string; savor: string };
   /** The select screen's portrait: a random one of these ('face' = `face`, a mood = her faces for it). Default: gloat and happy. */
   selectFaces?: ('face' | ReactionMood)[];

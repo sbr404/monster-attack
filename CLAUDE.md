@@ -215,8 +215,8 @@ src/
   Content: her face (2x close-up), her mouth strip (`mouth_<id>`), a `cast` bust (2x, `[cast.comic*]` lines), a screaming El Train rider over
   the scream burst, her hand (`grabHandSrc` at 1x, centred on its panel: a tiny on her open palm (`palm`) or on the fist; squished: the fist flipped thumb up and tilted (`fistTilt`) while the street's particle gore (its own `ParticleSystem`s + `Effects`, drawn `ComicTuning.gore.scale` x over the column, stains sticking to the top panel) bursts out with a long gush from the thumb gap; or empty and open). Her grin / blissful faces: `CharacterDef.comicFaces` (file names in `faces/`). Panel backgrounds:
   canvas-drawn action-line bursts with halftone dots (`art/comic.ts` `comicPanel`, snapped to palette colours; colours by content). `ComicTuning`.
-  Occasions (`COMIC_OCCASIONS`): crush (the user's storyboard: tiny on her palm, her grin, the fist closes in a splatter, her face goes blissful), eat (hand, face, empty hand + mouth chomp), leveled, allOut, lineBroken, mega, tank,
-  setPiece. Not hooked to gameplay yet: test them at the markers at the test level's start (`LevelDef.comic`, `entities/ComicSpot`: CRUSH plays that page, COMIC cycles
+  Occasions (`COMIC_OCCASIONS`): squish ("squish comic", the user's storyboard: tiny on her palm, her grin, the fist closes in a splatter, her face goes blissful), eat (hand, face, empty hand + mouth chomp), leveled, allOut, lineBroken, mega, tank,
+  setPiece. Not hooked to gameplay yet: test them at the markers at the test level's start (`LevelDef.comic`, `entities/ComicSpot`: SQUISH COMIC plays that page, COMIC cycles
   through them all). `?play=0` opens the test level.
 - Reaction shots: `systems/Reactions` pops her framed face up in the HUD's lower left (registry `reaction`, drawn by
   UIScene) on big moments: mini-game won / lost (always), building leveled, bus busted, combo tiers (`combo` event),
