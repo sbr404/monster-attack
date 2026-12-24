@@ -655,6 +655,25 @@ export class Effects {
     }
   }
 
+  /** A burst of body bits (`n` of each frame) every way, tumbling. */
+  bits(x: number, y: number, frames: readonly ParticleFrame[], n: number, power = 150, gravity = 400) {
+    for (const frame of frames)
+      for (let i = 0; i < n; i++) {
+        this.fx.emit({
+          frame,
+          x: x + rand(-3, 3),
+          y: y + rand(-3, 3),
+          vx: rand(-1, 1) * power,
+          vy: -rand(0.3, 1.3) * power,
+          gravity,
+          bounce: 0.4,
+          life: rand(6, 10),
+          ground: GroundMode.Bounce,
+          anim: Anim.Tumble,
+        });
+      }
+  }
+
   /** Crunched vehicle: metal bits in its colours, glass, bouncing wheels. */
   metal(x: number, y: number, colors: readonly number[], count = 18, power = 140, wheels = 2) {
     this.sfx?.play('crunch', { x, vol: Math.min(1, 0.4 + count / 30) });
