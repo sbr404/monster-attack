@@ -159,7 +159,6 @@ export class LevelEnd {
       duration: 700,
       ease: 'Quad.easeIn',
       onComplete: () => {
-        this.popups.word('timber', cx + 40, GROUND_Y - 30);
         this.fx.sfx?.play('crumble', { x: cx + 40 });
         this.fx.dustWave(cx + 50, GROUND_Y, 120, 50);
         this.fx.debris(cx + 50, GROUND_Y - 6, [P.navy, P.yellow, P.white, P.steel], 24, 140, 1);

@@ -32,7 +32,6 @@ const WORDS = {
   ping: ['PING!', '*TWINKLE*'],
   burp: ['BUUURP!', 'BURP!', 'URRRP!'],
   /** Street clutter. */
-  timber: ['TIMBER!'],
   clang: ['CLANG!', 'KLONK!', 'BONK!', 'DONG!'],
   /** Shells, rockets, a tank going up. */
   boom: ['KABOOM!', 'BLAM!', 'KA-BLAM!', 'BOOM!'],
@@ -62,7 +61,7 @@ export const TextStyle = {
 } as const;
 
 const SQUEALS: PopupKind[] = ['scream', 'held', 'throw'];
-const COMMENTS: PopupKind[] = ['perfect', 'good', 'timber', 'mustard', 'icecream', 'yum'];
+const COMMENTS: PopupKind[] = ['perfect', 'good', 'mustard', 'icecream', 'yum'];
 
 /** Words that come with a sound effect. */
 const WORD_SFX: Partial<Record<PopupKind, SfxKey>> = {

@@ -433,7 +433,6 @@ export class PropSystem {
 
   /** The pine keels over along the street and flattens whoever is under it. */
   private timber(p: Prop, dir: number) {
-    this.popups.word('timber', p.x, GROUND_Y - 46);
     const log = this.scene.add.image(p.x, GROUND_Y + 1, 'clutter', frame('pine', false)).setOrigin(0.5, 1).setDepth(Depth.props + 0.5);
     p.log = log;
     this.scene.tweens.add({
