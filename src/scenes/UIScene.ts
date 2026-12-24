@@ -380,7 +380,7 @@ export class UIScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- cutscene faces
-  private cutFaces: Record<number, { box: Phaser.GameObjects.Container; W: number; id: number } | null> = {};
+  private cutFaces: Record<number, { box: Phaser.GameObjects.Container; bubble: Phaser.GameObjects.Container; W: number; id: number } | null> = {};
 
   /** A framed face with a speech bubble over it (registry `cutFace`): hers in the lower left, a tiny's in the lower right. */
   private onCutFace(_p: unknown, v: CutFace | null) {
@@ -388,6 +388,7 @@ export class UIScene extends Phaser.Scene {
       const c = this.cutFaces[side];
       if (!c) return;
       this.cutFaces[side] = null;
+      c.bubble.destroy();
       this.tweens.add({ targets: c.box, x: side < 0 ? -c.W : GAME_WIDTH + c.W, duration: 220, ease: 'Quad.In', onComplete: () => c.box.destroy() });
     };
     if (!v) {
@@ -401,26 +402,26 @@ export class UIScene extends Phaser.Scene {
     const x = v.side < 0 ? 6 + W / 2 : GAME_WIDTH - 6 - W / 2;
     const y = GAME_HEIGHT - 16 - W / 2;
     box.setAngle(v.side * -3);
-    // the speech bubble above the frame, its tail pointing down at the face
+    // the speech bubble above the frame (straight, not tilted with it), its tail pointing down at the face
     const text = this.add.bitmapText(2, 2, 'fontInk', v.text).setLetterSpacing(-1).setMaxWidth(150);
     const bw = Math.max(14, Math.ceil(text.width) + 4);
     const bh = Math.max(FONT_CELL_H, Math.ceil(text.height)) + 3;
-    const bx = v.side < 0 ? -W / 2 + 4 : W / 2 - 4 - bw;
-    const by = -W / 2 - bh - 8;
+    const bx = v.side < 0 ? x - W / 2 + 2 : x + W / 2 - 2 - bw;
+    const by = y - W / 2 - bh - 7;
     const bg = this.add.nineslice(0, 0, 'bubble', 0, bw, bh, 3, 3, 3, 3).setOrigin(0);
     const tail = this.add.image(v.side < 0 ? 10 : bw - 18, bh - 1, 'bubble', 1).setOrigin(0).setFlipX(v.side > 0);
-    const bubble = this.add.container(Math.round(bx), Math.round(by), [bg, tail, text]).setScale(0);
-    box.add(bubble);
-    this.tweens.add({ targets: bubble, scale: 1, duration: 160, delay: 150, ease: 'Back.Out' });
+    const bubble = this.add.container(Math.round(bx), Math.round(by), [bg, tail, text]).setDepth(BAR_DEPTH + 3).setVisible(false);
+    this.time.delayedCall(old ? 60 : 260, () => bubble.active && bubble.setVisible(true));
     if (old) {
       box.setPosition(x, y).setScale(1.12);
       this.tweens.add({ targets: box, scale: 1, duration: 200, ease: 'Back.Out' });
       old.box.destroy();
+      old.bubble.destroy();
     } else {
       box.setPosition(v.side < 0 ? -W : GAME_WIDTH + W, y);
       this.tweens.add({ targets: box, x, duration: 280, ease: 'Back.Out' });
     }
-    const cur = { box, W, id: v.id };
+    const cur = { box, bubble, W, id: v.id };
     this.cutFaces[v.side] = cur;
     this.time.delayedCall(v.s * 1000, () => {
       if (this.cutFaces[v.side] === cur) out(v.side);
