@@ -5,58 +5,102 @@ import { castLines, type CharacterDef, type ReactionMood, type SayKind } from '.
 import { reactionFace } from './Reactions';
 
 /**
- * Comic pages: for a big moment, two or three slanted panels slam onto the screen one after another
- * (her face, the other side, a big comic word), hold, and fly off. Drawn by UIScene (registry `comic`).
- * Built from art the game already has: reaction faces, the `cast` busts, El Train riders, the scream burst.
+ * Comic pages: for a big moment, a full-height column of two panels (top, bottom: slots 0 and 1) slides in over the
+ * right of the screen and plays a few beats: each beat puts new content into a panel (it slides in, the old slides
+ * out; with `from` the other slot, it comes from that panel's side, as if moving across), may say a line and may
+ * slam a big word across the gutter. Drawn by `ComicView` (registry `comic`).
  */
-export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'quirk';
-export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece', 'quirk'];
+export type ComicOccasion = 'leveled' | 'allOut' | 'lineBroken' | 'mega' | 'tank' | 'setPiece' | 'quirk' | 'eat';
+export const COMIC_OCCASIONS: readonly ComicOccasion[] = ['quirk', 'eat', 'leveled', 'allOut', 'lineBroken', 'mega', 'tank', 'setPiece'];
 
-export type ComicPanel =
-  | { kind: 'face'; key: string; mood: ReactionMood; text: string }
-  | { kind: 'cast'; frame: number; mood: ReactionMood; text: string }
-  | { kind: 'tiny'; rider: number; text: string }
-  | { kind: 'word'; text: string };
+export type ComicContent =
+  | { kind: 'face'; key: string; mood: ReactionMood }
+  | { kind: 'mouth'; key: string; frame: number; mood: ReactionMood }
+  | { kind: 'cast'; frame: number }
+  | { kind: 'tiny'; rider: number }
+  /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open). */
+  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean };
+
+export interface ComicBeat {
+  slot?: 0 | 1;
+  content?: ComicContent;
+  text?: string;
+  word?: string;
+  /** Content arrives from the other panel (slides across the gutter). */
+  from?: 0 | 1;
+  /** Plays together with the beat before (no wait). */
+  with?: boolean;
+}
 
 export interface ComicPage {
   id: number;
-  panels: ComicPanel[];
+  beats: ComicBeat[];
 }
-
-interface PageSpec {
-  /** Her face: mood, and her line (`SayKind`, or a section of lines.txt). */
-  her: { mood: ReactionMood; line: SayKind };
-  /** The other side: a cast bust with a `[cast.<line>]` line, or a screaming tiny. */
-  them: { who: CastId; line: string } | 'tiny';
-  word: string;
-}
-
-const PAGES: Record<ComicOccasion, PageSpec> = {
-  leveled: { her: { mood: 'gloat', line: 'laugh' }, them: 'tiny', word: 'KA-BOOM!' },
-  allOut: { her: { mood: 'gloat', line: 'laugh' }, them: { who: 'chief', line: 'comicAllOut' }, word: 'ALL OUT!' },
-  lineBroken: { her: { mood: 'happy', line: 'laugh' }, them: { who: 'general', line: 'comicLine' }, word: 'LINE BROKEN!' },
-  mega: { her: { mood: 'happy', line: 'mega' }, them: 'tiny', word: 'MEGA!' },
-  tank: { her: { mood: 'gloat', line: 'laugh' }, them: { who: 'general', line: 'comicTank' }, word: 'CRUNCH!' },
-  setPiece: { her: { mood: 'gloat', line: 'win' }, them: 'tiny', word: 'KER-SPLOOSH!' },
-  quirk: { her: { mood: 'happy', line: 'quirk' }, them: 'tiny', word: 'SQUISH!' },
-};
 
 let pageId = 0;
-const pick = <T>(a: readonly T[]): T => a[(Math.random() * a.length) | 0];
+const pick = <T>(a: readonly T[]): T | undefined => (a.length ? a[(Math.random() * a.length) | 0] : undefined);
 
+/** Builds the page for an occasion from her faces, lines and the cast. Null if she has no face to show. */
 export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureManager, occasion: ComicOccasion, scream: () => string): ComicPage | null {
-  const spec = PAGES[occasion];
-  const key = reactionFace(textures, def, spec.her.mood);
-  if (!key) return null;
-  const herLines = def.lines[spec.her.line] ?? [];
-  const panels: ComicPanel[] = [{ kind: 'face', key, mood: spec.her.mood, text: herLines.length ? pick(herLines) : '' }];
-  if (spec.them === 'tiny') panels.push({ kind: 'tiny', rider: (Math.random() * EL_RIDER_COUNT) | 0, text: scream() });
-  else {
-    const lines = castLines(def, spec.them.line);
-    panels.push({ kind: 'cast', frame: CAST_FRAMES.indexOf(spec.them.who), mood: 'angry', text: lines.length ? pick(lines) : '' });
+  const face = (mood: ReactionMood): ComicContent | null => {
+    const key = reactionFace(textures, def, mood);
+    return key ? { kind: 'face', key, mood } : null;
+  };
+  const her = (line: SayKind) => pick(def.lines[line] ?? []);
+  const cast = (who: CastId, line: string): ComicBeat => ({ slot: 1, content: { kind: 'cast', frame: CAST_FRAMES.indexOf(who) }, text: pick(castLines(def, line)) });
+  const tiny = (): ComicBeat => ({ slot: 1, content: { kind: 'tiny', rider: (Math.random() * EL_RIDER_COUNT) | 0 }, text: scream() });
+  const dark = def.skin === 'dark';
+  const rider = (Math.random() * EL_RIDER_COUNT) | 0;
+  const standard = (mood: ReactionMood, line: SayKind, them: ComicBeat, word: string): ComicBeat[] | null => {
+    const f = face(mood);
+    return f ? [{ slot: 0, content: f, text: her(line) }, them, { word }] : null;
+  };
+  let beats: ComicBeat[] | null = null;
+  switch (occasion) {
+    case 'quirk': {
+      // a tiny in her fist, her face, the fist closes
+      const f = face('happy');
+      if (f)
+        beats = [
+          { slot: 0, content: { kind: 'hand', rider, dark, squish: false }, text: scream() },
+          { slot: 1, content: f, text: her('squeeze') },
+          { slot: 0, content: { kind: 'hand', rider, dark, squish: true }, word: 'SQUISH!' },
+        ];
+      break;
+    }
+    case 'eat': {
+      // a tiny in her fist, her face, then the fist comes away empty and the tiny drops into her mouth
+      const f = face('gloat');
+      const mouth = textures.exists(`mouth_${def.id}`) ? `mouth_${def.id}` : null;
+      if (f)
+        beats = [
+          { slot: 0, content: { kind: 'hand', rider, dark, squish: false }, text: scream() },
+          { slot: 1, content: f, text: her('eat') },
+          { slot: 0, content: { kind: 'hand', rider: -1, dark, squish: false } },
+          { slot: 1, with: true, from: 0, content: mouth ? { kind: 'mouth', key: mouth, frame: 1, mood: 'gloat' } : f, word: 'CHOMP!' },
+        ];
+      break;
+    }
+    case 'leveled':
+      beats = standard('gloat', 'laugh', tiny(), 'KA-BOOM!');
+      break;
+    case 'allOut':
+      beats = standard('gloat', 'laugh', cast('chief', 'comicAllOut'), 'ALL OUT!');
+      break;
+    case 'lineBroken':
+      beats = standard('happy', 'laugh', cast('general', 'comicLine'), 'LINE BROKEN!');
+      break;
+    case 'mega':
+      beats = standard('happy', 'mega', tiny(), 'MEGA!');
+      break;
+    case 'tank':
+      beats = standard('gloat', 'laugh', cast('general', 'comicTank'), 'CRUNCH!');
+      break;
+    case 'setPiece':
+      beats = standard('gloat', 'win', tiny(), 'KER-SPLOOSH!');
+      break;
   }
-  panels.push({ kind: 'word', text: spec.word });
-  return { id: ++pageId, panels };
+  return beats ? { id: ++pageId, beats } : null;
 }
 
 export function showComic(registry: Phaser.Data.DataManager, page: ComicPage | null) {

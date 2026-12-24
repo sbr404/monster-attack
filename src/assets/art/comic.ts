@@ -85,4 +85,30 @@ function snap(c: CanvasRenderingContext2D, w: number, h: number, colours: number
   c.putImageData(img, 0, 0);
 }
 
+/** A plain filled polygon (`fill` null: just the border) with an ink border `ink` px wide inside it (the column's white back, masks, panel frames). */
+export function comicShape(scene: Phaser.Scene, w: number, h: number, poly: readonly Pt[], fill: number | null, ink: number): string {
+  const key = `comicShape:${w}x${h}:${poly.join(';')}:${fill}:${ink}`;
+  if (scene.textures.exists(key)) return key;
+  const t = scene.textures.createCanvas(key, w, h)!;
+  const c = t.getContext();
+  c.save();
+  c.beginPath();
+  poly.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+  c.clip();
+  if (fill !== null) {
+    c.fillStyle = hex(fill);
+    c.fillRect(0, 0, w, h);
+  }
+  if (ink) {
+    c.lineWidth = ink * 2;
+    c.strokeStyle = hex(P.ink);
+    c.stroke();
+  }
+  c.restore();
+  snap(c, w, h, fill === null ? [P.ink] : [fill, P.ink]);
+  t.refresh();
+  return key;
+}
+
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
