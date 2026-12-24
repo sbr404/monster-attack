@@ -3,6 +3,7 @@ import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
 import { makeLabel, makeShout, SHOUT_FONT, ShoutSize } from '../assets/art/shout';
+import { subtitle } from '../systems/Panel';
 import { getCharacter } from '../config/characters';
 import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
@@ -556,8 +557,9 @@ export class UIScene extends Phaser.Scene {
     this.time.delayedCall(60, () => t.active && t.setScale(1 / RES));
     this.card.push(t);
     if (c.sub) {
-      const sub = this.add.bitmapText(GAME_WIDTH / 2, y + 19, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
-      this.card.push(sub);
+      const [plate, sub] = subtitle(this, GAME_WIDTH / 2, y + Math.round((this.textures.get(key).getSourceImage().height as number) / RES / 2), c.sub, P.peach);
+      sub.setText('');
+      this.card.push(plate, sub);
       let n = 0;
       // the line types on once the name has landed
       this.cardTimer = this.time.delayedCall(400, () => {

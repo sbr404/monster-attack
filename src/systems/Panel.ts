@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { Palette as P } from '../config/palette';
 
 /**
  * UI containers from `ui/panels.png` (texture `panels`): two frame styles, `high` (hazard stripes, for the flashy panels)
@@ -63,4 +64,41 @@ export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   corner('bl', false, true);
   corner('br', true, true);
   return c;
+}
+
+/**
+ * A subtitle under a shout plate (LEVEL CLEARED!, THE END, cutscene title cards): one line of `font` in `color` on a
+ * small dark backplate (ink edge, a steel lip along the top, the corners cut), centred on `x`, its top at `y`.
+ * The plate is sized for `text`; the returned text can be set shorter (typed on) and grows into it.
+ */
+export function subtitle(scene: Phaser.Scene, x: number, y: number, text: string, color: number, depth = 0): [Phaser.GameObjects.Image, Phaser.GameObjects.BitmapText] {
+  const t = scene.add.bitmapText(x, y + SUB_PAD, 'font', text).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(color).setDepth(depth + 0.1);
+  const w = Math.ceil(t.width) + SUB_PAD * 4;
+  const h = Math.ceil(t.height) + SUB_PAD * 2;
+  const plate = scene.add.image(x, y, subPlate(scene, w, h)).setOrigin(0.5, 0).setDepth(depth);
+  return [plate, t];
+}
+
+const SUB_PAD = 3;
+
+/** The subtitle backplate texture, w x h game px (cached per size). */
+function subPlate(scene: Phaser.Scene, w: number, h: number): string {
+  const key = `subplate:${w}x${h}`;
+  if (scene.textures.exists(key)) return key;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  const hex = (v: number) => `#${v.toString(16).padStart(6, '0')}`;
+  const fill = (col: number, x: number, y: number, ww: number, hh: number) => {
+    g.fillStyle = hex(col);
+    g.fillRect(x, y, ww, hh);
+  };
+  // ink body with the corners cut, then the dark fill and a steel lip along the top
+  fill(P.ink, 1, 0, w - 2, h);
+  fill(P.ink, 0, 1, w, h - 2);
+  fill(P.night, 1, 1, w - 2, h - 2);
+  fill(P.steel, 2, 1, w - 4, 1);
+  scene.textures.addCanvas(key, c);
+  return key;
 }

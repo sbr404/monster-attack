@@ -11,7 +11,7 @@ import type { LevelResult, ResultKey } from '../systems/Progress';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { soundToggle } from '../systems/SoundToggle';
 import { wipe } from './WipeScene';
-import { panel } from '../systems/Panel';
+import { panel, subtitle } from '../systems/Panel';
 
 
 
@@ -64,7 +64,7 @@ export class ResultsScene extends Phaser.Scene {
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.ink, 0.82).setOrigin(0);
     const title = this.add.image(GAME_WIDTH / 2, 24, makeShout(this, 'LEVEL CLEARED!', { size: ShoutSize.big, depth: 3 })).setOrigin(0.5).setScale(2 / RES);
     this.time.delayedCall(60, () => title.setScale(1 / RES));
-    this.add.bitmapText(GAME_WIDTH / 2, 46, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
+    subtitle(this, GAME_WIDTH / 2, 44, `${giant.name} FLATTENED ${def.name}`, giant.nameColor);
     // a sandbox run is only for fun: stamped, and not saved
     if (this.sandbox) this.add.bitmapText(GAME_WIDTH / 2, 54, 'font', 'SANDBOX - NOT SAVED').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
 

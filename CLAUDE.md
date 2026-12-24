@@ -298,7 +298,7 @@ src/
   Sound button: `soundToggle(scene)` (`systems/SoundToggle`, `public/ui/sound.png`: speaker on / muted, 36x36 each at a quarter size) in the top left corner of the menu screens (title, select, map, results, game over, end); click or M mutes / unmutes everything (`key: false` over a level, whose HUD owns M).
   Panels: `panel(scene, x, y, w, h, kind)` (`systems/Panel`, `public/ui/panels.png` at half size: 8 frame tiles + fill per style;
   `high` with hazard stripes for the flashy ones (select info, results, game over, end), `default` plain (map info, controls);
-  keep content `PANEL_INSET` in from the edge).
+  keep content `PANEL_INSET` in from the edge). The line under a shout plate (results, end, cutscene title cards) goes on a small dark backplate: `subtitle(scene, x, y, text, colour)` (`systems/Panel`).
   Screen transitions: `wipe(scene, fn)` (`scenes/WipeScene`, launched by Boot, always on top): ink bands with red ends slide in
   from the left (staggered, a slanted edge), `fn` switches scenes underneath, the bands slide off to the right. Use it for
   every menu screen switch (and Esc out of a level).

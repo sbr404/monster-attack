@@ -15,7 +15,7 @@ import { formatStat, RESULT_ROWS } from './ResultsScene';
 import { pixelView } from '../systems/View';import { navHints } from '../systems/NavHints';
 import { soundToggle } from '../systems/SoundToggle';
 import { wipe } from './WipeScene';
-import { panel } from '../systems/Panel';
+import { panel, subtitle } from '../systems/Panel';
 
 
 
@@ -89,7 +89,7 @@ export class EndScene extends Phaser.Scene {
     // --- the words, and the totals
     const title = this.add.image(GAME_WIDTH / 2, 20, makeShout(this, 'THE END', { size: ShoutSize.big, depth: 3, tone: 'red' })).setOrigin(0.5).setScale(2 / RES);
     this.time.delayedCall(80, () => title.setScale(1 / RES));
-    this.add.bitmapText(GAME_WIDTH / 2, 41, 'font', `${def.name} RULES THE RUINS`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor);
+    subtitle(this, GAME_WIDTH / 2, 39, `${def.name} RULES THE RUINS`, def.nameColor);
 
     const px = 214;
     const py = 60;
