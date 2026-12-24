@@ -572,17 +572,22 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
     foot.setScale(M.wideFoot * 1.06, M.wideFoot * 0.92);
     scene.tweens.add({ targets: foot, scaleX: M.wideFoot, scaleY: M.wideFoot, duration: 220, ease: 'Back.Out' });
     jolt(scene, shot, 7);
-    // the ones still under her foot are pulped: flat, in a burst of blood
-    for (const c of crowd)
-      if (Math.abs(c.man.x - mid) < M.squash) {
+    // the shock wave: everyone on the street bursts, the nearest first; those under her foot are left flat
+    for (const c of crowd) {
+      const d = Math.abs(c.man.x - mid);
+      scene.time.delayedCall(d * M.burstMs, () => {
+        if (!c.man.active) return;
         scene.tweens.killTweensOf(c.man);
-        c.man.setFrame(Assets.frame(c.sheet, 'flat'));
+        if (d < M.squash) c.man.setFrame(Assets.frame(c.sheet, 'flat'));
+        else c.man.setVisible(false);
         if (goreFx?.fx.fx.blitter.active) {
-          const [gx, gy] = shotToGore(shot, c.man.x, c.man.y - 2);
-          goreFx.fx.blood(gx, gy, 30, 90, 0, 1);
-          goreFx.top.bits(gx * (T.gore.scale / T.gore.bitsScale), gy * (T.gore.scale / T.gore.bitsScale), ['bone', 'skull'], 1, T.gore.bitsPower, T.gore.bitsGravity);
+          const [gx, gy] = shotToGore(shot, c.man.x, c.man.y - 4);
+          goreFx.fx.blood(gx, gy, M.burstBlood, 90, 0, 1);
+          if (Math.random() < 0.5) goreFx.fx.gibs(gx, gy, Number(c.sheet.slice(3)), c.dir * 0.5, 80);
+          goreFx.top.bits(gx * (T.gore.scale / T.gore.bitsScale), gy * (T.gore.scale / T.gore.bitsScale), ['bone', 'skull', 'eyeball'], 1, T.gore.bitsPower, T.gore.bitsGravity);
         }
-      }
+      });
+    }
     if (goreFx) Sfx.of(scene).play('squish');
     // every tile flies off, spinning, out of the picture
     const fly = bricks.map((b) => {
