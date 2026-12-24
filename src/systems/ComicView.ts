@@ -110,11 +110,15 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
   drops.wallHit = (lx, ly, tint) => {
     const x = lx * T.gore.scale;
     const y = ly * T.gore.scale;
-    if (y > gl + ((gr - gl) * x) / W - gw || x < lean(y) + e) return false;
-    // a splat on the panel that runs down it and drops off (`gore.run`)
+    const line = gl + ((gr - gl) * x) / W;
+    const below = y > line + gw;
+    if ((!below && y > line - gw) || x < lean(y) + e) return false;
+    // a splat on the panel that runs down it (`gore.run`): in the top panel onto the divider, in the bottom one out of the frame
     const [g0, g1] = T.gore.run;
-    // (it runs straight down, onto the divider)
-    decals.emit({ frame: Math.random() < 0.6 ? 'splatS' : 'splatM', x: lx, y: ly, vy: Phaser.Math.Between(4, 14), gravity: Phaser.Math.Between(g0, g1), tint, life: 8, ground: GroundMode.Splat, floorY: ledge(lx) });
+    const frame = Math.random() < 0.6 ? 'splatS' : 'splatM';
+    const run = { frame, x: lx, y: ly, vy: Phaser.Math.Between(4, 14), gravity: Phaser.Math.Between(g0, g1), tint } as const;
+    if (below) decals.emit({ ...run, life: 4, fade: true, ground: GroundMode.Die, floorY: H + 80 });
+    else decals.emit({ ...run, life: 8, ground: GroundMode.Splat, floorY: ledge(lx) });
     return true;
   };
   // keep the masks on their panels while they slide; run the gore

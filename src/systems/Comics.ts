@@ -95,15 +95,15 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       break;
     }
     case 'crush': {
-      // a tiny alone, trembling; her grin; her foot slams down on it in a splatter; her face goes blissful
+      // her grin (top); a tiny alone, trembling (bottom); her foot slams down on it in a splatter; her face goes blissful
       const grin = comicFace(textures, def, 'grin') ?? face('gloat');
       const savor = comicFace(textures, def, 'savor') ?? face('happy');
       if (grin && savor)
         beats = [
-          { slot: 0, content: { kind: 'stomp', rider, stomp: false }, text: scream() },
-          { slot: 1, content: grin, text: her('laugh') },
-          { slot: 0, swap: true, content: { kind: 'stomp', rider, stomp: true }, word: 'CRUNCH!', wordAt: (ComicTuning.foot.waitMs + ComicTuning.foot.fallMs) / 1000 },
-          { slot: 1, swap: true, content: savor },
+          { slot: 0, content: grin, text: her('laugh') },
+          { slot: 1, content: { kind: 'stomp', rider, stomp: false }, text: scream() },
+          { slot: 1, swap: true, content: { kind: 'stomp', rider, stomp: true }, word: 'CRUNCH!', wordAt: (ComicTuning.foot.waitMs + ComicTuning.foot.fallMs) / 1000 },
+          { slot: 0, swap: true, content: savor },
         ];
       break;
     }
