@@ -120,8 +120,7 @@ export class StylesScene extends Phaser.Scene {
     };
     label('FORTY-FOOT FURY', 6, P.orange, 'splash title');
     label('BUS-TED!  PERFECT!', 5, P.yellow, 'comment popups (4 when long)');
-    label('MAXINE', 4, P.pink, 'select screen name');
-    label('MAXINE DEFEATED!', 3, P.bloodLight, 'game over headline');
+    label('MAXINE DEFEATED!', 4, P.pink, 'names: select screen, game over (her colour)');
     label('START GAME', 2, P.white, 'button labels');
 
     this.head(220, 3, 'DISPLAY TIER: RED BAND (ANTON)');
