@@ -11,8 +11,8 @@ export const Controls = {
   throw: ['R', 'U'],
   super: ['Q'],
   stomp: ['F', 'L'],
-  /** The one button every mini-game uses. */
-  mini: ['F'],
+  /** The one button every mini-game uses (she is locked in them, so SPACE does not jump). */
+  mini: ['F', 'SPACE'],
   grow: ['G'],
   mute: ['M'],
   menu: ['ESC'],
