@@ -1143,6 +1143,22 @@ NO SIGHT OF ARNOLD.
 [monika.outro1fun]
 ...BUT THAT WAS FUN!
 
+# level 2, her own scene (`intro-2.monika` / `outro-2.monika`): still looking, getting distracted
+[monika.intro2arnold]
+ARNOLD? ...ARNOLD?
+
+[monika.intro2cute]
+OH, WHAT A CUTE LITTLE TOWN!
+
+[monika.intro2sick]
+A HOSPITAL! MAYBE HE'S SICK FROM THE FOOD TOO!
+
+[monika.intro2look]
+I'LL JUST HAVE A LITTLE LOOK INSIDE...
+
+[monika.outro2alive]
+NO ARNOLD... BUT I FEEL SO ALIVE!
+
 [monika.intro2e]
 THIS IS ON THE BROCHURE?
 FIVE YEARS SO BORING?
