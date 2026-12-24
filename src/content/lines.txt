@@ -738,6 +738,16 @@ I COULD GET USED TO THAT KIND OF POWER!
 [maxine.outro1more]
 BUT I NEED MORE!
 
+# level 2, her own scene (`intro-2.maxine` / `outro-2.maxine`)
+[maxine.intro2bored]
+SNOOZEVILLE, SERIOUSLY?
+
+[maxine.intro2basement]
+BASEMENT SUPPLEMENTS? I'M IN!
+
+[maxine.outro2burn]
+I CAN FEEL THE BURN. LITERALLY.
+
 [maxine.intro2e]
 NEED A REAL CHALLENGE!
 WHERE'S THE HEAVY STUFF?
@@ -1160,3 +1170,9 @@ HEIDI! GET THE CAMERA!
 
 [cast.intro1ticket]
 TONIGHT'S DOUBLE FEATURE IS SOLD OUT!
+
+[cast.intro2doctor]
+THE ISOTOPES ARE PERFECTLY SAFE... IN THE BASEMENT.
+
+[cast.outro2doctor]
+SHE ATE THE WHOLE VAULT...

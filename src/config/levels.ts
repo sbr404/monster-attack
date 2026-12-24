@@ -666,7 +666,7 @@ export const LEVELS: LevelDef[] = [
       { id: 'newBar', at: 2040, done: ['mini'] },
     ],
     intro: 'intro-2',
-    outro: 'outro',
+    outro: 'outro-2',
     map: { x: 146, y: 104 },
     forces: [{ kind: 'police', max: 3 }],
   },

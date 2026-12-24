@@ -59,6 +59,21 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'laugh', s: 0, for: 2.0, quiet: true },
     { do: 'face', mood: 'gloat', line: 'intro1double', s: 2.0 },
   ],
+  // Maxine's own level 2: Fort Plaine bores her; whip over to the hospital (the doctor and his basement); back to her face
+  'intro-2.maxine': [
+    { do: 'enter', dx: -160 },
+    { do: 'fade', out: false, s: 0.8 },
+    { do: 'news', section: 'level2-intro' },
+    { do: 'title', s: 2.4 },
+    { do: 'walk', dir: 1, s: 2 },
+    { do: 'pose', s: 0, for: 1.8 },
+    { do: 'face', mood: 'gloat', line: 'intro2bored', s: 1.8 },
+    { do: 'setpiece', s: 0.8 },
+    { do: 'face', who: 'doctor', mood: 'happy', line: 'intro2doctor', s: 2.6 },
+    { do: 'back', s: 0.6 },
+    { do: 'laugh', s: 0, for: 2.0, quiet: true },
+    { do: 'face', mood: 'happy', line: 'intro2basement', s: 2.0 },
+  ],
   'intro-2': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.6 },
@@ -103,6 +118,16 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'pose', s: 0, for: 2.0 },
     { do: 'face', mood: 'happy', line: 'outro1power', s: 2.0 },
     { do: 'face', mood: 'gloat', line: 'outro1more', s: 2.0 },
+    { do: 'wait', s: 0.6 },
+  ],
+  // level 2's outro: the hospital is down, she drank the isotopes
+  'outro-2': OUTRO,
+  'outro-2.maxine': [
+    { do: 'news', section: 'level2-outro' },
+    { do: 'sfx', key: 'crumble' },
+    { do: 'pose', s: 0, for: 2.0 },
+    { do: 'face', mood: 'happy', line: 'outro2burn', s: 2.0 },
+    { do: 'face', who: 'doctor', mood: 'angry', line: 'outro2doctor', s: 2.0 },
     { do: 'wait', s: 0.6 },
   ],
   // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
