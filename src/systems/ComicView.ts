@@ -275,7 +275,7 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
   } else if (c.kind === 'raid') {
     parts.push(raid(scene, c.style as BuildingStyle, fx, fy, W));
   } else if (c.kind === 'rout') {
-    parts.push(rout(scene, c.style as BuildingStyle, fx, fy, W));
+    parts.push(rout(scene, c.style as BuildingStyle, fx, fy, W, gore));
   } else if (c.kind === 'stomp') {
     parts.push(...stomp(scene, c, fx, fy + T.foot.ground, gore));
   }
@@ -459,7 +459,7 @@ function streetShot(scene: Phaser.Scene, style: BuildingStyle, x: number, y: num
 
 /** The army's line broken (`ComicTuning.rout`), a night street shot: the bunker in ruins, soldiers running off to the
  * right, tanks rolling away after them. */
-function rout(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
+function rout(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
   const R = T.rout;
   const { shot, s, left, w, ground } = streetShot(scene, style, x, y, W, true);
   const feet = ground + T.raid.lane;
@@ -471,6 +471,43 @@ function rout(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
     shot.add([hull, gun]);
     scene.tweens.add({ targets: [hull, gun], x: hull.x + R.tankRun, duration: (T.hold + 2 * T.beat) * 1000, ease: 'Sine.In' });
     scene.tweens.add({ targets: [hull, gun], y: hull.y - 1, duration: 90, yoyo: true, repeat: -1 });
+  });
+  // one tank turned to face her: it blows up and stays there, a burning wreck
+  const hull = scene.add.image(left + R.wreck, feet + 1, 'tank', Assets.frame('tank', 'drive0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
+  const gun = scene.add.image(hull.x, hull.y, 'tank', Assets.frame('tank', 'gun0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
+  shot.add([hull, gun]);
+  const blob = (bx: number, by: number, tint: number, scale: number, rise: number, ms: number, delay = 0) => {
+    const b = scene.add.image(bx, by, makeSirenGlow(scene)).setTint(tint).setBlendMode('ADD').setScale(scale / SIREN_GLOW.res);
+    shot.add(b);
+    scene.tweens.add({ targets: b, y: by - rise, scale: (scale * 2) / SIREN_GLOW.res, alpha: 0, delay, duration: ms, ease: 'Quad.Out', onComplete: () => b.destroy() });
+  };
+  scene.time.delayedCall(R.boomMs, () => {
+    if (!hull.active) return;
+    hull.setFrame(Assets.frame('tank', 'crumpled'));
+    // the turret pops off, spinning
+    scene.tweens.add({ targets: gun, y: gun.y - 40, angle: -260, x: gun.x - 14, duration: 420, ease: 'Quad.Out', yoyo: true, onComplete: () => gun.setVisible(false) });
+    const by = hull.y - 8 * s;
+    blob(hull.x, by, P.orange, 0.9, 10, 520);
+    for (let i = 0; i < 8; i++) blob(hull.x + Phaser.Math.Between(-24, 24), by + Phaser.Math.Between(-8, 8), i < 3 ? P.yellow : P.orange, 0.3, 30, 700, i * 30);
+    const layer = shot.parentContainer;
+    if (layer) scene.tweens.add({ targets: layer, x: { from: 4, to: 0 }, duration: 260, ease: 'Bounce.Out' });
+    if (goreFx?.fx.fx.blitter.active) {
+      // (gore px: column px / its scale, through the shot's tilt)
+      const a = Phaser.Math.DegToRad(shot.angle);
+      const [lx, ly] = [hull.x, by];
+      const k = 1 / T.gore.scale;
+      goreFx.fx.explosion((shot.x + lx * Math.cos(a) - ly * Math.sin(a)) * k, (shot.y + lx * Math.sin(a) + ly * Math.cos(a)) * k, 1.4);
+    } else Sfx.of(scene).play('boom');
+    // it burns on
+    scene.time.addEvent({
+      delay: 140,
+      loop: true,
+      callback: () => {
+        if (!hull.active) return;
+        blob(hull.x + Phaser.Math.Between(-10, 10), by + 4, Math.random() < 0.5 ? P.orange : P.yellow, 0.22, 22, 500);
+        blob(hull.x + Phaser.Math.Between(-8, 8), by - 10, P.slate, 0.3, 40, 1100);
+      },
+    });
   });
   // soldiers fleeing, arms up, after the tanks
   const sheet = `civ${ARMY_VARIANT}`;
