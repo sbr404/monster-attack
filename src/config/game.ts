@@ -359,7 +359,7 @@ export const SuperTuning = {
  * the left and right and its width; the word's tilt (share of the gutter's slope); a 2x close-up's drop (share of the face's
  * height below the panel's middle); her hand in the top panel (px in from its left edge; its bottom this far below the gutter, cut off by it), the held tiny's size (`elRiders<n>`) and how far its feet sit below the fist's top; s between beats; s the page holds after the last; bubble text width; hit-stop frames.
  */
-export const ComicTuning = { width: 176, lean: 14, edge: 4, gutter: [156, 76, 6] as const, wordTilt: 0.7, faceDrop: 0.12, handX: 66, handDrop: 28, handRider: 3, handPoke: 20, beat: 0.6, hold: 2.4, bubbleW: 110, hitStop: 4 };
+export const ComicTuning = { width: 176, lean: 14, edge: 4, gutter: [142, 102, 6] as const, wordTilt: 0.7, faceDrop: 0.12, handX: 66, handDrop: 28, handRider: 3, handPoke: 20, beat: 0.6, hold: 2.4, bubbleW: 110, hitStop: 4 };
 
 /** Cutscene title cards: the subtitle types on after `typeDelay` s, `typeEach` s a letter, then stays `read` s before the `fade` (s). */
 export const CardTuning = { typeDelay: 0.4, typeEach: 0.035, read: 2, fade: 0.4 };
