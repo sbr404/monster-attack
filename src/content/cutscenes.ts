@@ -59,7 +59,7 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'laugh', s: 0, for: 2.0, quiet: true },
     { do: 'face', mood: 'gloat', line: 'intro1double', s: 2.0 },
   ],
-  // Maxine's own level 2: Fort Plaine bores her; whip over to the hospital (the doctor and his basement); back to her face
+  // Maxine's own level 2: Fort Plaine bores her; whip over to the hospital (the doctor); back to her face: supplements!
   'intro-2.maxine': [
     { do: 'enter', dx: -160 },
     { do: 'fade', out: false, s: 0.8 },
@@ -71,8 +71,9 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'setpiece', s: 0.8 },
     { do: 'face', who: 'doctor', mood: 'happy', line: 'intro2doctor', s: 2.6 },
     { do: 'back', s: 0.6 },
-    { do: 'laugh', s: 0, for: 2.0, quiet: true },
-    { do: 'face', mood: 'happy', line: 'intro2basement', s: 2.0 },
+    { do: 'laugh', s: 0, for: 1.6, quiet: true },
+    { do: 'face', mood: 'happy', line: 'intro2hospital', s: 1.6 },
+    { do: 'face', mood: 'gloat', line: 'intro2supplements', s: 2.4 },
   ],
   'intro-2': [
     { do: 'enter', dx: -160 },
