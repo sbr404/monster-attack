@@ -8,6 +8,8 @@ import { ComicTuning as T, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { ComicContent, ComicPage } from './Comics';
 import { Sfx } from './audio/Sfx';
+import { Effects } from './particles/Effects';
+import { ParticleSystem } from './particles/ParticleSystem';
 
 /** Panel colours (base, action lines, dots): hers by mood, everything else sand with dark lines. */
 const MOOD_SET = {
@@ -72,9 +74,32 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
     makeSlot(topPoly, topFocus, [topFocus[0], topFocus[1] + GRAB_HAND.cell.h * (GRAB_HAND.grip.y - 0.5)], 'tl', depth + 2),
     makeSlot(botPoly, [Math.round((e + W) * 0.56), botMid], [Math.round((e + W) * 0.56), botMid + GRAB_HAND.cell.h * (GRAB_HAND.grip.y - 0.5)], 'br', depth + 1),
   ];
-  // keep the masks on their panels while they slide
-  const sync = () => {
+  // the street's gore over the whole column (above the panels, under the word), splats sticking to the top panel
+  // drawn `gore.scale` x big (a close-up), so its coordinates are column px / scale
+  const goreBox = scene.add.container(x0, 0).setDepth(depth + 3).setScale(T.gore.scale);
+  const goreMask = scene.make.image({ x: x0, y: 0, key: comicShape(scene, W + 4, H + 4, backPoly, P.white, 0) }, false).setOrigin(0);
+  goreBox.enableFilters();
+  goreBox.filters?.internal.addMask(goreMask, false, scene.cameras.main, 'world');
+  const decals = new ParticleSystem(scene, T.gore.decals, 0);
+  const drops = new ParticleSystem(scene, T.gore.drops, 0);
+  goreBox.add([decals.blitter, drops.blitter]);
+  const gore = new Effects(scene, drops, decals);
+  gore.sfx = sfx;
+  drops.floorAt = () => H + 80; // nothing to land on: out of the picture
+  drops.wallHit = (lx, ly, tint) => {
+    const x = lx * T.gore.scale;
+    const y = ly * T.gore.scale;
+    if (y > gl + ((gr - gl) * x) / W - gw || x < lean(y) + e) return false;
+    decals.splat(lx, ly, tint);
+    return true;
+  };
+  // keep the masks on their panels while they slide; run the gore
+  const sync = (_t: number, delta: number) => {
     for (const s of slots) s.mask.x = s.box.x;
+    goreMask.x = goreBox.x;
+    if (!drops.blitter.active) return; // (one last call can come in the frame it slid out)
+    drops.update(delta / 1000);
+    decals.update(delta / 1000);
   };
   scene.events.on(Phaser.Scenes.Events.UPDATE, sync);
   const slideAll = (targets: Phaser.GameObjects.GameObject[], x: number, ms: number, ease: string, onComplete?: () => void) =>
@@ -104,7 +129,7 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
   const play = (beat: ComicPage['beats'][number]) => {
     if (beat.content !== undefined && beat.slot !== undefined) {
       const s = slots[beat.slot];
-      const layer = panelLayer(scene, s, beat.content, W, H);
+      const layer = panelLayer(scene, s, beat.content, W, H, gore);
       s.talk?.destroy();
       s.talk = null;
       if (beat.text) {
@@ -148,18 +173,19 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
     sfx.play('woosh');
     word?.destroy();
     for (const s of slots) s.talk?.destroy();
-    const all = [back, ...frames, ...slots.map((s) => s.box)];
+    const all = [back, ...frames, ...slots.map((s) => s.box), goreBox];
     slideAll(all, GAME_WIDTH + 8, 200, 'Quad.In', () => {
       scene.events.off(Phaser.Scenes.Events.UPDATE, sync);
       for (const o of all) o.destroy();
       for (const s of slots) s.mask.destroy();
+      goreMask.destroy();
       done();
     });
   });
 }
 
 /** One panel's content: its burst background (colours by content) and the picture about the panel's focus. */
-function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H: number): Phaser.GameObjects.Container {
+function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H: number, gore: Effects | null): Phaser.GameObjects.Container {
   const set = c.kind === 'face' || c.kind === 'mouth' ? MOOD_SET[c.mood] : c.kind === 'hand' ? HAND_SET : SAND_SET;
   const [fx, fy] = s.focus;
   const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, comicPanel(scene, W + 4, H + 4, s.poly, s.focus, set[0], set[1], set[2])).setOrigin(0)];
@@ -180,21 +206,23 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
       scene.tweens.add({ targets: r, x: r.x + 1, duration: 70, yoyo: true, repeat: -1 });
     }
   } else if (c.kind === 'hand') {
-    parts.push(...hand(scene, c, s.handAt[0], s.handAt[1]));
+    parts.push(...hand(scene, c, s.handAt[0], s.handAt[1], gore));
   }
   return scene.add.container(0, 0, parts);
 }
 
-/** Her hand at 1x (`grabHandSrc`): a tiny's top half poking out of the fist, kicking; squished: the fist clenches, blood and bits fly. */
-function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, fx: number, hy: number): Phaser.GameObjects.GameObject[] {
+/** Her hand at 1x (`grabHandSrc`): a tiny on her open palm or poking out of the fist; squished: the fist (thumb up, as
+ * the palm-up hand closed) clenches and the street's gore (`gore`) bursts out, with a long gush out of the thumb gap. */
+function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, fx: number, hy: number, gore: Effects | null): Phaser.GameObjects.GameObject[] {
   const parts: Phaser.GameObjects.GameObject[] = [];
   const { w: cw, h: ch } = GRAB_HAND.cell;
   const open = c.rider < 0 || !!c.palm;
-  const frame = GRAB_HAND.frames.indexOf(`${open ? 'open' : 'fist'}_${c.dark ? 'dark' : 'light'}` as (typeof GRAB_HAND.frames)[number]);
-  const tiny = `elRiders${T.handRider}`;
-  const hand = scene.textures.exists('grabHandSrc')
-    ? scene.add.image(Math.round(fx - cw / 2 - frame * cw), Math.round(hy - ch * GRAB_HAND.grip.y), 'grabHandSrc').setOrigin(0).setCrop(frame * cw, 0, cw, ch)
-    : null;
+  const name = `${open ? 'open' : 'fist'}_${c.dark ? 'dark' : 'light'}` as (typeof GRAB_HAND.frames)[number];
+  const src = scene.textures.exists('grabHandSrc') ? scene.textures.get('grabHandSrc') : null;
+  if (src && !src.has(name)) GRAB_HAND.frames.forEach((f, i) => src.add(f, 0, i * cw, 0, cw, ch));
+  // centred on the cell's middle (the palm's grip point at `hy`)
+  const cy = Math.round(hy - ch * GRAB_HAND.grip.y + ch / 2);
+  const hand = src ? scene.add.image(Math.round(fx), cy, 'grabHandSrc', name) : null;
   const onPalm = `elRiders${T.palmRider}`;
   if (c.palm && c.rider >= 0 && scene.textures.exists(onPalm)) {
     // standing on her open palm, cowering and shaking
@@ -204,6 +232,7 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
     scene.tweens.add({ targets: r, x: r.x + 1, duration: 60, yoyo: true, repeat: -1 });
     return parts;
   }
+  const tiny = `elRiders${T.handRider}`;
   if (!open && !c.squish && scene.textures.exists(tiny)) {
     // the tiny pokes out above: drop the pair so it stays centred
     hy += T.heldDrop;
@@ -213,30 +242,48 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
     parts.push(r);
     scene.tweens.add({ targets: r, angle: { from: -7, to: 7 }, duration: 160, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
-  if (hand) {
-    const img = hand;
-    parts.push(img);
-    if (c.squish) {
-      // the clench: a squash, then blood and bits burst out of the fist
-      const ox = img.x;
-      img.setScale(1.08, 0.86).setX(ox - cw * 0.04);
-      scene.tweens.add({ targets: img, scaleX: 1, scaleY: 1, x: ox, duration: 220, ease: 'Back.Out' });
-      for (let i = 0; i < 6; i++)
-        parts.push(scene.add.image(fx + (i - 2.5) * 16, hy - 40 + (i % 3) * 10, 'particles', Assets.frame('particles', i % 2 ? 'splatL' : 'splatM')).setScale(3).setTint(i % 2 ? P.blood : P.bloodLight).setAngle(i * 70));
-      const bits = ['drop', 'drop', 'drop', 'drop', 'drop', 'drop', 'gibHead', 'bone', 'gibArm', 'eyeball', 'gibLeg', 'drop'] as const;
-      bits.forEach((b, i) => {
-        const tint = b === 'drop';
-        const p = scene.add.image(fx, hy - 10, 'particles', Assets.frame('particles', b)).setScale(tint ? 3 : 2);
-        if (tint) p.setTint(i % 2 ? P.blood : P.bloodLight);
-        parts.push(p);
-        const a = -Math.PI / 2 + (i - bits.length / 2) * 0.35;
-        const v = 60 + (i % 3) * 25;
-        scene.tweens.add({ targets: p, x: fx + Math.cos(a) * v, duration: 700, ease: 'Linear' });
-        scene.tweens.add({ targets: p, y: { from: hy - 10, to: hy - 10 + Math.sin(a) * v * 0.9 }, duration: 350, yoyo: true, ease: 'Quad.Out', onComplete: () => p.setY(p.y + 60) });
-        scene.tweens.add({ targets: p, angle: 360 * (i % 2 ? 1 : -1), duration: 700 });
-      });
-    }
-  }
+  if (!hand) return parts;
+  parts.push(hand);
+  if (!c.squish) return parts;
+  // the palm-up hand closed: thumb on top, tilted (the storyboard)
+  hand.setFlipY(true).setAngle(T.fistTilt);
+  hand.setScale(1.1, 0.85);
+  scene.tweens.add({ targets: hand, scaleX: 1, scaleY: 1, duration: 220, ease: 'Back.Out' });
+  if (!gore) return parts;
+  // (gore coordinates: column px / its scale)
+  const k = 1 / T.gore.scale;
+  const a = Phaser.Math.DegToRad(T.fistTilt);
+  const [tx, ty] = [T.thumbGap[0], -T.thumbGap[1]];
+  const gap = { x: (fx + tx * Math.cos(a) - ty * Math.sin(a)) * k, y: (cy + tx * Math.sin(a) + ty * Math.cos(a)) * k };
+  const ox = fx * k;
+  const oy = cy * k;
+  const G = T.gore;
+  // only a few stains stick on the fist itself (it stays readable)
+  const stick = gore.fx.wallHit;
+  const rx = cw * 0.4 * k;
+  const ry = ch * 0.36 * k;
+  gore.fx.wallHit = (x, y, tint) =>
+    ((x - ox) / rx) ** 2 + ((y - oy) / ry) ** 2 < 1 && Math.random() > G.onFist ? false : (stick?.(x, y, tint) ?? false);
+  // the burst: blood every way, body parts out of the top and the ends of the fist
+  gore.blood(ox, oy - 10, G.burst, G.power, 0, 1.2);
+  gore.bloodJet(ox - cw * 0.35 * k, oy, G.burst / 4, G.power * 1.1, -1.3, 0.35);
+  gore.bloodJet(ox + cw * 0.35 * k, oy, G.burst / 4, G.power * 1.1, 1.3, 0.35);
+  for (let i = 0; i < G.gibs; i++) gore.gibs(ox + (i - (G.gibs - 1) / 2) * 7, oy - 7, c.rider % 5, i % 2 ? 0.6 : -0.6, G.power * 0.9);
+  // the gush out of the thumb gap: pulsing, on and on, and drips off the bottom of the fist
+  const steps = Math.round((G.gush * 1000) / 30);
+  let n = 0;
+  scene.time.addEvent({
+    delay: 30,
+    repeat: steps,
+    callback: () => {
+      if (!gore.fx.blitter.active) return; // the page is gone
+      n++;
+      const pulse = 0.75 + 0.35 * Math.sin(n * 0.7);
+      const fade = Math.min(1, (steps - n) / (steps * 0.3));
+      gore.bloodJet(gap.x, gap.y, Math.ceil(G.jet * fade), G.jetPower * pulse * (0.6 + 0.4 * fade), G.jetAngle, 0.14);
+      if (n % 4 === 0) gore.blood(ox + Phaser.Math.Between(-15, 15), oy + ch * 0.32 * k, 2, 20, 0, 0.1);
+    },
+  });
   return parts;
 }
 
