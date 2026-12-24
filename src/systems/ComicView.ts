@@ -3,8 +3,11 @@ import { Assets } from '../assets/AssetLoader';
 import { comicPanel, comicShape, type Pt } from '../assets/art/comic';
 import { FONT_CELL_H } from '../assets/art/font';
 import { makeLabel, SHOUT_FONT } from '../assets/art/shout';
+import { COP_VARIANT } from '../assets/art/civilian';
+import { makeSirenGlow, SIREN_GLOW } from '../assets/art/police';
 import { GRAB_HAND } from '../assets/art/stomach';
-import { ComicTuning as T, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { tileFrame, type BuildingStyle } from '../assets/art/tiles';
+import { ComicTuning as T, GAME_HEIGHT, GAME_WIDTH, TILE } from '../config/game';
 import { Palette as P } from '../config/palette';
 import type { ComicContent, ComicPage } from './Comics';
 import { Sfx } from './audio/Sfx';
@@ -269,6 +272,8 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
     }
   } else if (c.kind === 'hand') {
     parts.push(...hand(scene, c, s.handAt[0], s.handAt[1], gore));
+  } else if (c.kind === 'raid') {
+    parts.push(raid(scene, c.style as BuildingStyle, fx, fy, W));
   } else if (c.kind === 'stomp') {
     parts.push(...stomp(scene, c, fx, fy + T.foot.ground, gore));
   }
@@ -404,6 +409,72 @@ function bite(scene: Phaser.Scene, r: Phaser.GameObjects.Image, goreFx: Gore | n
     scene.tweens.add({ targets: bot, y: y + B.away, delay: B.holdMs, duration: B.awayMs, ease: 'Quad.In' });
   });
   return [bot, top];
+}
+
+/** A street shot pasted in at a tilt (`ComicTuning.raid`): a facade in `style` over the street; a cruiser screeches
+ * in from the left with its lights flashing (all `scale` x) and two officers jump out, pistols up. */
+function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
+  const R = T.raid;
+  const s = R.scale;
+  const w = W + 24;
+  const h = R.h;
+  const t = TILE * s;
+  const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, comicShape(scene, w + 4, h + 4, [[0, 0], [w + 4, 0], [w + 4, h + 4], [0, h + 4]], P.white, 2))];
+  const left = -w / 2 + 2;
+  const top = -h / 2 + 2;
+  const ground = top + h - R.street;
+  // the facade: windows over a wall row, a door now and then on the ground floor
+  const has = (f: string) => scene.textures.get('tiles').has(f);
+  const tile = (type: 'wall' | 'window' | 'windowLit' | 'door') => {
+    const f = tileFrame(style, type, 0);
+    return has(f) ? f : tileFrame('brick', type, 0);
+  };
+  const rows = Math.ceil((ground - top) / t);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c * t < w; c++) {
+      const yy = ground - (r + 1) * t;
+      const type = r === 0 ? (c % 5 === 2 ? 'door' : 'wall') : c % 2 ? (Math.random() < 0.3 ? 'windowLit' : 'window') : 'wall';
+      parts.push(scene.add.image(left + c * t, yy, 'tiles', Assets.frame('tiles', tile(type))).setOrigin(0).setScale(s));
+    }
+  // the street
+  for (let sx = left; sx < left + w; sx += 32 * s) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0).setScale(s));
+  const shot = scene.add.container(Math.round(x), Math.round(y + R.dy), parts).setAngle(R.tilt);
+  // the cruiser: in from the left, braking hard; the lights wash red and blue over the street
+  const carY = ground + R.lane;
+  const glow = scene.add.image(0, carY - 15 * s, makeSirenGlow(scene)).setScale(1 / SIREN_GLOW.res).setAlpha(0);
+  const car = scene.add.image(left - 70, carY, 'police', Assets.frame('police', 'drive0')).setOrigin(0.5, 1).setScale(s);
+  shot.add([glow, car]);
+  Sfx.of(scene).play('siren', { vol: 0.5 });
+  let blue = false;
+  scene.time.addEvent({
+    delay: R.flashMs,
+    repeat: Math.round(((T.hold + 2 * T.beat) * 1000) / R.flashMs),
+    callback: () => {
+      if (!car.active) return;
+      blue = !blue;
+      glow.setPosition(car.x + (blue ? 4 : -4) * s, carY - 15 * s).setTint(blue ? P.glass : P.bloodLight).setAlpha(0.55);
+    },
+  });
+  scene.tweens.add({ targets: car, x: R.stopX, delay: R.inMs, duration: R.driveMs, ease: 'Cubic.Out' });
+  scene.time.delayedCall(R.inMs + R.driveMs * 0.6, () => car.active && Sfx.of(scene).play('honk', { vol: 0.5 }));
+  scene.time.delayedCall(R.inMs + R.driveMs, () => {
+    if (!car.active) return;
+    // it rocks forward on its springs as it stops
+    scene.tweens.add({ targets: car, angle: { from: 4, to: 0 }, duration: 260, ease: 'Bounce.Out' });
+    // the officers jump out and take aim
+    R.cops.forEach((dx, i) => {
+      const cop = scene.add.image(car.x, carY - 2 * s, `civ${COP_VARIANT}`, Assets.frame(`civ${COP_VARIANT}`, 'aim0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
+      shot.addAt(cop, shot.getIndex(car));
+      scene.tweens.add({ targets: cop, x: car.x + dx, y: { from: carY - 10 * s, to: carY - s }, delay: i * 120, duration: 260, ease: 'Quad.Out' });
+      scene.time.addEvent({
+        delay: 140 + i * 50,
+        loop: true,
+        callback: () => cop.active && cop.setFrame(Assets.frame(`civ${COP_VARIANT}`, Math.random() < 0.4 ? 'aim1' : 'aim0')),
+      });
+    });
+    Sfx.of(scene).play('shot', { vol: 0.4 });
+  });
+  return shot;
 }
 
 /** A tiny standing alone (feet at `gy`), trembling; with `stomp` her bare foot (`comicFoot`) comes down out of the

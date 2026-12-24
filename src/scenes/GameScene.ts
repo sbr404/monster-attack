@@ -298,7 +298,7 @@ export class GameScene extends Phaser.Scene {
       if (this.runner.active) return;
       const spot = comics.find((k) => Math.abs(k.x - x) < k.reach + r);
       if (spot) {
-        showComic(this.registry, comicPage(this.monster.def, this.textures, spot.next(), randomScream));
+        showComic(this.registry, comicPage(this.monster.def, this.textures, spot.next(), randomScream, this.destruction.buildingAt(this.monster.x)?.style ?? this.destruction.buildings.find((b) => !b.leveled)?.style));
         this.hitStop.trigger(ComicTuning.hitStop);
         return;
       }

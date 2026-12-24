@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { CAST_FRAMES, type CastId } from '../assets/art/cast';
 import { EL_RIDER_COUNT } from '../assets/art/eltrain';
-import { castLines, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
+import { castLines, cutLines, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
 import { ComicTuning } from '../config/game';
 import { reactionFace } from './Reactions';
 
@@ -23,6 +23,8 @@ export type ComicContent =
   /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open);
    * `palm`: open, `rider` standing on it; `bite`: her teeth snap shut on it there. */
   | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean }
+  /** A tilted street shot (facade in `style`): a police cruiser screeches in, lights flashing, and its officers jump out. */
+  | { kind: 'raid'; style: string }
   /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
   | { kind: 'stomp'; rider: number; stomp: boolean };
 
@@ -50,7 +52,8 @@ let pageId = 0;
 const pick = <T>(a: readonly T[]): T | undefined => (a.length ? a[(Math.random() * a.length) | 0] : undefined);
 
 /** Builds the page for an occasion from her faces, lines and the cast. Null if she has no face to show. */
-export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureManager, occasion: ComicOccasion, scream: () => string): ComicPage | null {
+/** `street`: the building style around her (the All Out page's street shot). */
+export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureManager, occasion: ComicOccasion, scream: () => string, street = 'brick'): ComicPage | null {
   const face = (mood: ReactionMood): ComicContent | null => {
     const key = reactionFace(textures, def, mood);
     return key ? { kind: 'face', key, mood } : null;
@@ -110,9 +113,20 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
     case 'leveled':
       beats = standard('gloat', 'laugh', tiny(), 'KA-BOOM!');
       break;
-    case 'allOut':
-      beats = standard('gloat', 'laugh', cast('chief', 'comicAllOut'), 'ALL OUT!');
+    case 'allOut': {
+      // the chief calls all units (bottom); she laughs (top); a cruiser screeches in (bottom); her grin, ready (top)
+      const grin = comicFace(textures, def, 'grin') ?? face('gloat');
+      const savor = comicFace(textures, def, 'savor') ?? face('happy');
+      const line = (n: number) => pick(cutLines(def, `comicAllOut${n}`)) ?? her('laugh');
+      if (grin && savor)
+        beats = [
+          cast('chief', 'comicAllOut'),
+          { slot: 0, content: savor, text: line(1) },
+          { slot: 1, content: { kind: 'raid', style: street }, word: 'ALL OUT!', wordAt: (ComicTuning.raid.inMs + ComicTuning.raid.driveMs) / 1000 },
+          { slot: 0, swap: true, content: grin, text: line(2) },
+        ];
       break;
+    }
     case 'lineBroken':
       beats = standard('happy', 'laugh', cast('general', 'comicLine'), 'LINE BROKEN!');
       break;

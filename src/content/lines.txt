@@ -1351,3 +1351,64 @@ THAT LINE WAS SUPPOSED TO HOLD!
 [cast.comicTank]
 SHE THREW A TANK?!
 THAT WAS A TANK!
+
+# All Out comic: her laughing face (1), then her grin as the cruisers pull up (2)
+[maxine.comicAllOut1]
+ALL OF THEM? FOR LITTLE OLD ME?
+AWW, A WELCOME PARTY!
+CALL YOUR FRIENDS TOO!
+
+[maxine.comicAllOut2]
+COME TO MAMA!
+MORE TOYS!
+LINE UP, TINIES!
+
+[jasiri.comicAllOut1]
+FINALLY, A WARM-UP!
+THAT'S ALL YOU GOT?
+CUTE LITTLE SIRENS!
+
+[jasiri.comicAllOut2]
+ROUND TWO!
+BRING IT!
+WHO'S FIRST?
+
+[monika.comicAllOut1]
+OH, THEY BROUGHT FRIENDS!
+SO MANY LITTLE HATS!
+HOW SWEET OF THEM!
+
+[monika.comicAllOut2]
+FRESH DELIVERY!
+LUNCH IS SERVED!
+STAND STILL, PLEASE!
+
+[fernanda.comicAllOut1]
+A PARADE? FOR ME?
+MORE GUESTS!
+OBRIGADA, SENHORES!
+
+[fernanda.comicAllOut2]
+LET'S DANCE!
+JOIN THE PARTY!
+EVERYBODY IN!
+
+[ruoqiang.comicAllOut1]
+MORE TEST SUBJECTS!
+FASCINATING RESPONSE!
+THE CONTROL GROUP ARRIVES!
+
+[ruoqiang.comicAllOut2]
+HOLD STILL FOR SCIENCE!
+BEGIN TRIAL TWO!
+DATA, COME TO ME!
+
+[kabira.comicAllOut1]
+HEE HEE! VISITORS!
+SO MANY SNACKS!
+OOH, SHINY LIGHTS!
+
+[kabira.comicAllOut2]
+FOUND YOU!
+TAG, YOU'RE IT!
+CRUNCHY ONES!
