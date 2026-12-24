@@ -494,14 +494,17 @@ function megaGlow(scene: Phaser.Scene, foot: Phaser.GameObjects.Image): Phaser.G
  * towers out of the picture, goo splashing round it. */
 function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
   const M = T.mega;
-  const { shot, left, ground } = streetShot(scene, style, x, y, W, false);
+  const { shot, left, ground } = streetShot(scene, style, x, y + M.growDy, W, false);
   if (!scene.textures.exists('comicFoot')) return shot;
   const foot = scene.add.image(left + M.footX, ground + M.sole, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.sizes[0]).setTint(P.monsterLight);
-  shot.add([megaGlow(scene, foot), foot]);
+  // the street caves in under her, the crater growing with the foot
+  const crater = scene.add.image(foot.x, ground + M.sole, 'streetDamage', Assets.frame('streetDamage', 'craterBig')).setOrigin(0.5, 0.4).setScale(M.sizes[0] * M.crater);
+  shot.add([crater, megaGlow(scene, foot), foot]);
   M.sizes.slice(1).forEach((size, i) => {
     scene.time.delayedCall(M.growAt + i * M.growGap, () => {
       if (!foot.active) return;
       scene.tweens.add({ targets: foot, scale: size, duration: 220, ease: 'Back.Out' });
+      scene.tweens.add({ targets: crater, scale: size * M.crater, duration: 260, ease: 'Quad.Out' });
       Sfx.of(scene).play(i === M.sizes.length - 2 ? 'mutate' : 'rumble', { vol: 0.6 });
       jolt(scene, shot, 3 + i * 2);
       if (goreFx?.fx.fx.blitter.active) {
@@ -545,6 +548,19 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
   for (let sx = left; sx < left + w; sx += 32) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0));
   const shot = scene.add.container(Math.round(x), Math.round(y + T.raid.dy), parts).setAngle(T.raid.tilt);
   if (!scene.textures.exists('comicFoot')) return shot;
+  // a crowd on the street, running from the building (squealing) as her shadow comes over it
+  const crowd: { man: Phaser.GameObjects.Image; sheet: string; dir: number }[] = [];
+  for (let i = 0; i < M.crowd; i++) {
+    const sheet = `civ${i % 5}`;
+    const px = mid + Phaser.Math.Between(-M.crowdSpread, M.crowdSpread);
+    const dir = px < mid ? -1 : 1;
+    const man = scene.add.image(px, ground + Phaser.Math.Between(4, 12), sheet, Assets.frame(sheet, 'panic0')).setOrigin(0.5, 1).setFlipX(dir < 0);
+    shot.add(man);
+    crowd.push({ man, sheet, dir });
+    scene.tweens.add({ targets: man, x: px + dir * Phaser.Math.Between(M.flee[0], M.flee[1]), duration: (T.hold + T.beat) * 1000 });
+    let n = i;
+    scene.time.addEvent({ delay: 90 + (i % 4) * 10, loop: true, callback: () => man.active && man.frame.name !== String(Assets.frame(sheet, 'flat')) && man.setFrame(Assets.frame(sheet, ++n % 2 ? 'panic1' : 'panic0')) });
+  }
   const foot = scene.add.image(mid, -h, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.wideFoot).setTint(P.monsterLight);
   shot.add([megaGlow(scene, foot), foot]);
   scene.tweens.add({ targets: foot, y: ground + 4, delay: M.stompWait, duration: M.stompFall, ease: 'Quad.In' });
@@ -556,6 +572,18 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
     foot.setScale(M.wideFoot * 1.06, M.wideFoot * 0.92);
     scene.tweens.add({ targets: foot, scaleX: M.wideFoot, scaleY: M.wideFoot, duration: 220, ease: 'Back.Out' });
     jolt(scene, shot, 7);
+    // the ones still under her foot are pulped: flat, in a burst of blood
+    for (const c of crowd)
+      if (Math.abs(c.man.x - mid) < M.squash) {
+        scene.tweens.killTweensOf(c.man);
+        c.man.setFrame(Assets.frame(c.sheet, 'flat'));
+        if (goreFx?.fx.fx.blitter.active) {
+          const [gx, gy] = shotToGore(shot, c.man.x, c.man.y - 2);
+          goreFx.fx.blood(gx, gy, 30, 90, 0, 1);
+          goreFx.top.bits(gx * (T.gore.scale / T.gore.bitsScale), gy * (T.gore.scale / T.gore.bitsScale), ['bone', 'skull'], 1, T.gore.bitsPower, T.gore.bitsGravity);
+        }
+      }
+    if (goreFx) Sfx.of(scene).play('squish');
     // every tile flies off, spinning, out of the picture
     const fly = bricks.map((b) => {
       const dx = b.x + TILE / 2 - mid;
