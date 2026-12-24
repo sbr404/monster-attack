@@ -99,15 +99,22 @@ export function playComic(scene: Phaser.Scene, page: ComicPage, depth: number, d
   const gore: Gore = { fx: new Effects(scene, drops, decals), top: new Effects(scene, bits, decals) };
   gore.fx.sfx = sfx;
   bits.floorAt = () => H + 80;
-  drops.floorAt = () => H + 80; // nothing to land on: out of the picture
-  decals.floorAt = () => H + 80;
+  // the top of the divider (gore px): some of what's falling above it lands and pools there, the rest drops out of the picture
+  const S = T.gore.scale;
+  const ledge = (lx: number) => (gl + ((gr - gl) * lx * S) / W - gw / 2) / S;
+  drops.floorAt = (x, y, ground) => (ground !== GroundMode.None && y < ledge(x) && Math.random() < T.gore.onLedge ? ledge(x) : H + 80);
+  drops.onSplat = (x, y, tint) => {
+    if (y < H / S) decals.splat(x, ledge(x), tint);
+    return true;
+  };
   drops.wallHit = (lx, ly, tint) => {
     const x = lx * T.gore.scale;
     const y = ly * T.gore.scale;
     if (y > gl + ((gr - gl) * x) / W - gw || x < lean(y) + e) return false;
     // a splat on the panel that runs down it and drops off (`gore.run`)
     const [g0, g1] = T.gore.run;
-    decals.emit({ frame: Math.random() < 0.6 ? 'splatS' : 'splatM', x: lx, y: ly, vy: Phaser.Math.Between(4, 14), gravity: Phaser.Math.Between(g0, g1), tint, life: 5, fade: true, ground: GroundMode.Die });
+    // (it runs straight down, onto the divider)
+    decals.emit({ frame: Math.random() < 0.6 ? 'splatS' : 'splatM', x: lx, y: ly, vy: Phaser.Math.Between(4, 14), gravity: Phaser.Math.Between(g0, g1), tint, life: 8, ground: GroundMode.Splat, floorY: ledge(lx) });
     return true;
   };
   // keep the masks on their panels while they slide; run the gore
