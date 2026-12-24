@@ -60,7 +60,7 @@ src/
   mini-game building near the start (one zone each, `labAt`); nothing is saved and Esc / winning go back to the title. Every level starts from zero; `systems/Progress.ts` saves unlocked
   levels and results in localStorage, `systems/LevelStats.ts` counts the results-screen stats (events `leveled`,
   `wrecked`, `minigame`). The map background is `MAP_IMAGE` (`public/ui/map.png`, placeholder art) (384x216 PNG; the bottom 44 px sit
-  under the info panel). Title → Select (`SelectScene`: one giant at a time on the street, page dots and A / D below her (switching: she walks off to the right, the next walks in from the left; footfalls thud and jolt the screen, and on arrival she says a `[id.select]` line from lines.txt), her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, `MapTuning`), stat stars and bio; the pick is
+  under the info panel). Title → Select (`SelectScene`: one giant at a time on the street, page dots and A / D below her (switching: she walks off to the right, the next walks in from the left; footfalls thud and jolt the screen, and on arrival she says a `[id.select]` line from lines.txt), her framed face (a random one of `CharacterDef.selectFaces`, else her gloat / happy faces) with her flag pinned to it (`CharacterDef.flag`, 15x10 `public/sprites/<id>/flag.png`, drawn 1:1; her chibi `CharacterDef.chibi`, `public/sprites/<id>/chibi.png`, stands on the map's current node at half size, breathing (`MapTuning.chibiSquash`), `MapTuning`), stat stars and bio; the pick is
   saved as `Progress.character`; dev: C adds the hidden giants to the line-up, unmarked) → Map.
 - Sandbox: on the map, a won level offers a SANDBOX toggle (T or click, top right, saved as `Progress.sandbox`); `Game` gets `{ sandbox }`
   (registry `sandbox`, `Monster.sandbox`): HP never drops (hits still knock her about, no hunger), the HUD says SANDBOX in place of the HP bar,
@@ -266,7 +266,7 @@ src/
   (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down (defense lines still standing fade away: `ArmySystem.withdraw`),
   the next touch bursts it (`fx.breach`: staggered blasts, a smoke cloud, the wreck smoking on; `LevelEndTuning.blasts` / `smoke` / `smokeLinger`); walking up to `LevelDef.setPiece` (a placeholder spot, test level) wins.
   Level 1 ends at the drive-in (`LevelDef.drivein`, `systems/DriveIn`, sheet `drivein` from `art/drivein.ts`, `DriveInTuning`): the big "PINES DRIVE-IN" sign is the gate
-  (it topples when she bursts through), then the back of the screen, which she walks through (a short beat, `[id.drivein]` line); behind it the lot, parked cars
+  (it topples when she bursts through), then the back of the screen, which she walks through (a short beat, `[id.drivein]` line); behind it the lot, parked cars (no taxis)
   walled in by the `cars` blocker at its far end (it never breaks; `World.spawnEnd` keeps street traffic and people out of the lot). Then the lot panics: cars drive back and forth,
   bump (`crashHits`) and crash head-on (`TrafficSystem.wreck`), people pile out and run around in the lot; HUD `CARS LEFT` (registry `carsLeft`); all wrecked wins.
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;

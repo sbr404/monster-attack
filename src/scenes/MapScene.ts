@@ -118,6 +118,11 @@ export class MapScene extends Phaser.Scene {
       this.add.bitmapText(0, -25, 'fontPlain', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
     ];
     this.marker = this.add.container(0, 0, pin);
+    // idle: she breathes, squashing down and stretching back up from her feet
+    if (chibi) {
+      const k = MapTuning.chibiScale, q = MapTuning.chibiSquash;
+      this.tweens.add({ targets: chibi, scaleY: k * (1 - q), scaleX: k * (1 + q), duration: MapTuning.chibiBreathMs, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    }
 
     // --- what's selected
     // bottom panel: name & tagline, the story, then best time & high score; Back / Proceed in the corners

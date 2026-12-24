@@ -756,6 +756,9 @@ export const FlopTuning = {
 export const MapTuning = {
   /** Her chibi's scale (0.5: drawn 1:1 on the 2x canvas). */
   chibiScale: 0.5,
+  /** Her chibi's idle breathing: squashed by `chibiSquash` of her height (and as much wider), each way in `chibiBreathMs`. */
+  chibiSquash: 0.05,
+  chibiBreathMs: 650,
   /** Where her feet stand, from the marker's origin (6 px above the node's centre): on top of the node. */
   chibiFeet: 1,
 };

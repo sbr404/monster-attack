@@ -3,6 +3,9 @@ import { Assets } from '../assets/AssetLoader';
 import { DRIVEIN_H, DRIVEIN_W } from '../assets/art/drivein';
 import { SIREN_GLOW, makeSirenGlow } from '../assets/art/police';
 import { CAR_MODELS } from '../assets/art/vehicles';
+
+/** Moviegoers' own cars: no taxis in the lot. */
+const LOT_MODELS = CAR_MODELS.filter((m) => m !== 'taxi' && m !== 'cab');
 import { cutLines } from '../config/characters';
 import { Depth, DriveInTuning as T, GROUND_Y } from '../config/game';
 import type { LevelDef } from '../config/levels';
@@ -67,7 +70,7 @@ export class DriveIn {
     const to = this.x1 - 170;
     for (let i = 0; i < d.cars; i++) {
       const x = from + ((to - from) * (i + 0.5)) / d.cars + Phaser.Math.Between(-3, 3);
-      const v = traffic.spawn(CAR_MODELS[(Math.random() * CAR_MODELS.length) | 0], x, -1);
+      const v = traffic.spawn(LOT_MODELS[(Math.random() * LOT_MODELS.length) | 0], x, -1);
       v.speed = 0;
       v.reacted = true;
       v.setDepth(Depth.vehicles - (i % 2) * 0.02);
