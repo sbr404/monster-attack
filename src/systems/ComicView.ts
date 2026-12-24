@@ -3,7 +3,7 @@ import { Assets } from '../assets/AssetLoader';
 import { comicPanel, comicShape, type Pt } from '../assets/art/comic';
 import { FONT_CELL_H } from '../assets/art/font';
 import { makeLabel, SHOUT_FONT } from '../assets/art/shout';
-import { COP_VARIANT } from '../assets/art/civilian';
+import { COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
 import { makeSirenGlow, SIREN_GLOW } from '../assets/art/police';
 import { GRAB_HAND } from '../assets/art/stomach';
 import { tileFrame, type BuildingStyle } from '../assets/art/tiles';
@@ -412,7 +412,7 @@ function bite(scene: Phaser.Scene, r: Phaser.GameObjects.Image, goreFx: Gore | n
 }
 
 /** A street shot pasted in at a tilt (`ComicTuning.raid`): a facade in `style` over the street; a cruiser screeches
- * in from the left with its lights flashing (all `scale` x) and two officers jump out, pistols up. */
+ * in from the right, then a SWAT van, lights flashing (all `scale` x); officers and SWAT jump out, guns up. */
 function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number): Phaser.GameObjects.Container {
   const R = T.raid;
   const s = R.scale;
@@ -439,41 +439,46 @@ function raid(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
   // the street
   for (let sx = left; sx < left + w; sx += 32 * s) parts.push(scene.add.image(sx, ground, 'street', 0).setOrigin(0).setScale(s));
   const shot = scene.add.container(Math.round(x), Math.round(y + R.dy), parts).setAngle(R.tilt);
-  // the cruiser: in from the left, braking hard; the lights wash red and blue over the street
+  // in from the right, a cruiser then a SWAT van, braking hard; their lights wash red and blue over the street
   const carY = ground + R.lane;
-  const glow = scene.add.image(0, carY - 15 * s, makeSirenGlow(scene)).setScale(1 / SIREN_GLOW.res).setAlpha(0);
-  const car = scene.add.image(left - 70, carY, 'police', Assets.frame('police', 'drive0')).setOrigin(0.5, 1).setScale(s);
-  shot.add([glow, car]);
   Sfx.of(scene).play('siren', { vol: 0.5 });
-  let blue = false;
-  scene.time.addEvent({
-    delay: R.flashMs,
-    repeat: Math.round(((T.hold + 2 * T.beat) * 1000) / R.flashMs),
-    callback: () => {
-      if (!car.active) return;
-      blue = !blue;
-      glow.setPosition(car.x + (blue ? 4 : -4) * s, carY - 15 * s).setTint(blue ? P.glass : P.bloodLight).setAlpha(0.55);
-    },
-  });
-  scene.tweens.add({ targets: car, x: R.stopX, delay: R.inMs, duration: R.driveMs, ease: 'Cubic.Out' });
-  scene.time.delayedCall(R.inMs + R.driveMs * 0.6, () => car.active && Sfx.of(scene).play('honk', { vol: 0.5 }));
-  scene.time.delayedCall(R.inMs + R.driveMs, () => {
-    if (!car.active) return;
-    // it rocks forward on its springs as it stops
-    scene.tweens.add({ targets: car, angle: { from: 4, to: 0 }, duration: 260, ease: 'Bounce.Out' });
-    // the officers jump out and take aim
-    R.cops.forEach((dx, i) => {
-      const cop = scene.add.image(car.x, carY - 2 * s, `civ${COP_VARIANT}`, Assets.frame(`civ${COP_VARIANT}`, 'aim0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
-      shot.addAt(cop, shot.getIndex(car));
-      scene.tweens.add({ targets: cop, x: car.x + dx, y: { from: carY - 10 * s, to: carY - s }, delay: i * 120, duration: 260, ease: 'Quad.Out' });
-      scene.time.addEvent({
-        delay: 140 + i * 50,
-        loop: true,
-        callback: () => cop.active && cop.setFrame(Assets.frame(`civ${COP_VARIANT}`, Math.random() < 0.4 ? 'aim1' : 'aim0')),
-      });
+  const arrive = (sheet: 'police' | 'riot', stop: number, delay: number, crew: number, posts: readonly number[], bar: number) => {
+    const glow = scene.add.image(0, carY - 15 * s, makeSirenGlow(scene)).setScale(1 / SIREN_GLOW.res).setAlpha(0);
+    const car = scene.add.image(left + w + 60 * s, carY, sheet, Assets.frame(sheet, 'drive0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
+    shot.add([glow, car]);
+    let blue = false;
+    scene.time.addEvent({
+      delay: R.flashMs,
+      repeat: Math.round(((T.hold + 2 * T.beat) * 1000) / R.flashMs),
+      callback: () => {
+        if (!car.active) return;
+        blue = !blue;
+        glow.setPosition(car.x - (bar + (blue ? 2 : -2)) * s, carY - 15 * s).setTint(blue ? P.glass : P.bloodLight).setAlpha(car.x < left + w ? 0.55 : 0);
+      },
     });
-    Sfx.of(scene).play('shot', { vol: 0.4 });
-  });
+    scene.tweens.add({ targets: car, x: stop, delay: R.inMs + delay, duration: R.driveMs, ease: 'Cubic.Out' });
+    scene.time.delayedCall(R.inMs + delay + R.driveMs * 0.6, () => car.active && Sfx.of(scene).play('honk', { vol: 0.4 }));
+    scene.time.delayedCall(R.inMs + delay + R.driveMs, () => {
+      if (!car.active) return;
+      // it rocks forward on its springs as it stops
+      scene.tweens.add({ targets: car, angle: { from: -4, to: 0 }, duration: 260, ease: 'Bounce.Out' });
+      // the crew jump out and take aim (at her, off to the left)
+      const sheetOf = `civ${crew}`;
+      posts.forEach((dx, i) => {
+        const man = scene.add.image(car.x, carY - 2 * s, sheetOf, Assets.frame(sheetOf, 'aim0')).setOrigin(0.5, 1).setScale(s).setFlipX(true);
+        shot.addAt(man, shot.getIndex(car));
+        scene.tweens.add({ targets: man, x: car.x + dx, y: { from: carY - 10 * s, to: carY - s }, delay: i * 110, duration: 260, ease: 'Quad.Out' });
+        scene.time.addEvent({
+          delay: 140 + i * 50,
+          loop: true,
+          callback: () => man.active && man.setFrame(Assets.frame(sheetOf, Math.random() < 0.4 ? 'aim1' : 'aim0')),
+        });
+      });
+      Sfx.of(scene).play('shot', { vol: 0.4 });
+    });
+  };
+  arrive('police', R.carStop, 0, COP_VARIANT, R.cops, 0);
+  arrive('riot', R.vanStop, R.vanMs, SWAT_VARIANT, R.swat, 3);
   return shot;
 }
 
