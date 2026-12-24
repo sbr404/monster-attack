@@ -283,7 +283,7 @@ src/
 - Ticker text lives in `src/content/news.txt` (user-editable); push events with
   `News.breaking(registry, section)`.
 - Text comes in three tiers (see `?styles`): small (1x, 2x) the Micro 5 bitmap fonts below; large (3x and up: comment popups,
-  the giant's name (4 px, her colour: select screen, game over), buttons, the splash title) VT323 via `largeLabel(scene, text, px, colour)` (`art/shout.ts`,
+  the giant's name (4 px, her colour: select screen, game over), the game over score (3), buttons, the splash title) VT323 via `largeLabel(scene, text, px, colour)` (`art/shout.ts`,
   `LARGE_FONT`; `px` canvas pixels per font pixel, sizes on its 11.1 grid, made at canvas resolution and drawn at `1 / RES` (in the
   world `1 / RES / zoom`), so every font pixel is whole canvas pixels; bold, 1 game px ink outline); display (shout plates, the red band) Anton.
   Don't add other fonts or scale the bitmap fonts past 2x.

@@ -32,7 +32,7 @@ export class GameOverScene extends Phaser.Scene {
     this.input2 = new InputMap(this);
     panel(this, 24, 70, GAME_WIDTH - 48, 82, 'high');
     this.add.image(GAME_WIDTH / 2, 80, largeLabel(this, `${data.name ?? 'THE GIANT'} DEFEATED!`, 4, getCharacter(this.registry.get('character')).nameColor)).setOrigin(0.5, 0).setScale(1 / RES);
-    this.add.bitmapText(GAME_WIDTH / 2, 104, 'font', `SCORE ${data.score ?? 0}`).setOrigin(0.5, 0).setScale(2).setLetterSpacing(-1).setTint(P.yellow);
+    this.add.image(GAME_WIDTH / 2, 102, largeLabel(this, `SCORE ${data.score ?? 0}`, 3, P.yellow)).setOrigin(0.5, 0).setScale(1 / RES);
     this.add.bitmapText(GAME_WIDTH / 2, 124, 'font', `SMASHED ${this.registry.get('kills') ?? 0}   EATEN ${this.registry.get('eaten') ?? 0}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);
     // Esc itself is handled by GameScene (back to the map); the icons do the same as the keys
     soundToggle(this, { key: false });
