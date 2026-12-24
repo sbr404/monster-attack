@@ -1118,25 +1118,30 @@ BEST HIATUS EVER, EH?
 ANYONE GOT A NAPKIN?
 
 # --- MONIKA ---
-[monika.intro1a]
-SERVUS, LITTLE TOWN!
-OH, WHAT A CUTE VIEW!
-WHOA! WHAT WAS IN THAT?
+# level 1, her own scene (`intro-1.monika` / `outro-1.monika`): bad food, and where is Arnold?
+[monika.intro1food]
+OOF... THAT CORN DOG WAS NOT RIGHT.
 
-[monika.intro1b]
-BEST HONEYMOON EVER!
-TIME FOR SIGHTSEEING!
-HONEY? ...OH WELL!
+[monika.intro1arnold]
+ARNOLD? ARNOLD, WHERE ARE YOU?
 
-[monika.intro1c]
-SO CHARMING! *STOMP*
-JUST LIKE A POSTCARD!
-DON'T MIND THE TOURIST!
+[monika.intro1retiree]
+HEIDI, THERE'S A TALKING OAK TREE!
 
-[monika.intro1d]
-MONIKA IS HERE!
-MONIKA'S ON VACATION!
-SAY HI TO MONIKA!
+[monika.intro1ticket]
+TONIGHT'S FOREIGN FILM IS NOMINATED FOR AN OSCAR!
+
+[monika.intro1movies]
+A DRIVE-IN! ARNOLD LOVES MOVIES!
+
+[monika.intro1seen]
+MAYBE SOMEONE THERE HAS SEEN HIM!
+
+[monika.outro1nosight]
+NO SIGHT OF ARNOLD.
+
+[monika.outro1fun]
+...BUT THAT WAS FUN!
 
 [monika.intro2e]
 THIS IS ON THE BROCHURE?
