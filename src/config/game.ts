@@ -353,6 +353,9 @@ export const SuperTuning = {
 };
 
 /** Levels: the city is won once this share of all its storeys is gone. */
+/** Cutscene title cards: the subtitle types on after `typeDelay` s, `typeEach` s a letter, then stays `read` s before the `fade` (s). */
+export const CardTuning = { typeDelay: 0.4, typeEach: 0.035, read: 2, fade: 0.4 };
+
 export const LevelTuning = {
   winRatio: 0.9,
   /** People killed count towards the destruction %: 1% per this many, up to `killCap` (a share, 0..1). */

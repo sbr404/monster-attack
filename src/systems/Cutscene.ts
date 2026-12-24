@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { cutLines, type SayKind } from '../config/characters';
 import type { LevelDef } from '../config/levels';
+import { CardTuning } from '../config/game';
 import type { Monster } from '../entities/Monster';
 import type { CameraFx } from './CameraFx';
 import type { InputMap } from './Input';
@@ -163,6 +164,8 @@ export class Cutscene {
   }
 
   private card(text: string, sub: string | undefined, s: number): number {
+    // long enough to read the line once it has typed on (and before it fades)
+    if (sub) s = Math.max(s, CardTuning.typeDelay + sub.length * CardTuning.typeEach + CardTuning.read + CardTuning.fade);
     this.h.scene.registry.set('titleCard', { id: ++cardId, text, sub, s } satisfies TitleCard);
     return s;
   }

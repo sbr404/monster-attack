@@ -5,7 +5,7 @@ import { Assets } from '../assets/AssetLoader';
 import { makeLabel, makeShout, SHOUT_FONT, ShoutSize } from '../assets/art/shout';
 import { subtitle } from '../systems/Panel';
 import { getCharacter } from '../config/characters';
-import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
+import { CameraTuning, CardTuning, GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
@@ -562,14 +562,14 @@ export class UIScene extends Phaser.Scene {
       this.card.push(plate, sub);
       let n = 0;
       // the line types on once the name has landed
-      this.cardTimer = this.time.delayedCall(400, () => {
-        this.cardTimer = this.time.addEvent({ delay: 35, repeat: c.sub!.length - 1, callback: () => sub.active && sub.setText(c.sub!.slice(0, ++n)) });
+      this.cardTimer = this.time.delayedCall(CardTuning.typeDelay * 1000, () => {
+        this.cardTimer = this.time.addEvent({ delay: CardTuning.typeEach * 1000, repeat: c.sub!.length - 1, callback: () => sub.active && sub.setText(c.sub!.slice(0, ++n)) });
       });
     }
     const all = [...this.card];
-    this.time.delayedCall(Math.max(0.6, c.s - 0.4) * 1000, () => {
+    this.time.delayedCall(Math.max(0.6, c.s - CardTuning.fade) * 1000, () => {
       if (!all.every((o) => o.active)) return;
-      this.tweens.add({ targets: all, alpha: 0, duration: 350 });
+      this.tweens.add({ targets: all, alpha: 0, duration: CardTuning.fade * 1000 });
     });
   }
 
