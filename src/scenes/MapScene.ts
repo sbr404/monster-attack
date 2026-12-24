@@ -97,7 +97,7 @@ export class MapScene extends Phaser.Scene {
       const { x, y } = lv.map;
       this.add.rectangle(x - 6, y - 6, 12, 12, P.ink).setOrigin(0);
       const n = this.add.rectangle(x - 5, y - 5, 10, 10, won(lv.id) ? P.monsterLight : open ? P.yellow : P.gray).setOrigin(0);
-      this.add.bitmapText(x, y + 8, 'fontPlain', open ? lv.name : '???').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(open ? P.white : P.silver);
+      this.add.bitmapText(x, y + 8, 'font', open ? lv.name : '???').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(open ? P.white : P.silver);
       this.add.bitmapText(x + 1, y - 3, 'fontPlain', String(lv.id)).setOrigin(0.5, 0).setTint(P.ink);
       n.setInteractive({ useHandCursor: open }).on('pointerdown', () => open && !this.walking && (this.sel === lv.id ? this.play() : this.select(lv.id)));
       this.nodes.push(n);
@@ -109,13 +109,13 @@ export class MapScene extends Phaser.Scene {
     const chibi = this.textures.exists(chibiKey) ? this.add.image(0, MapTuning.chibiFeet, chibiKey).setOrigin(0.5, 1).setScale(MapTuning.chibiScale) : null;
     const pin = chibi ? [
       chibi,
-      this.add.bitmapText(0, Math.round(MapTuning.chibiFeet - chibi.displayHeight - 8), 'fontPlain', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
+      this.add.bitmapText(0, Math.round(MapTuning.chibiFeet - chibi.displayHeight - 8), 'font', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
     ] : [
       this.add.rectangle(-3, -16, 7, 7, P.ink).setOrigin(0),
       this.add.rectangle(-2, -15, 5, 5, def.nameColor).setOrigin(0),
       this.add.rectangle(-1, -9, 3, 3, P.ink).setOrigin(0),
       this.add.rectangle(0, -9, 1, 3, def.nameColor).setOrigin(0),
-      this.add.bitmapText(0, -25, 'fontPlain', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
+      this.add.bitmapText(0, -25, 'font', def.name).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor),
     ];
     this.marker = this.add.container(0, 0, pin);
     // idle: she breathes, squashing down and stretching back up from her feet
@@ -129,13 +129,13 @@ export class MapScene extends Phaser.Scene {
     const top = GAME_HEIGHT - PANEL_H;
     // the frame's bottom edge hangs off the screen, so its rows all fit
     panel(this, 0, top - 6, GAME_WIDTH, PANEL_H + 6 + PANEL_INSET + 1, 'default');
-    const text = (x: number, y: number, ox: number, tint: number) => this.add.bitmapText(x, y, 'fontPlain', '').setOrigin(ox, 0).setLetterSpacing(-1).setTint(tint);
+    const text = (x: number, y: number, ox: number, tint: number) => this.add.bitmapText(x, y, 'font', '').setOrigin(ox, 0).setLetterSpacing(-1).setTint(tint);
     this.title = text(GAME_WIDTH / 2, top + 2, 0.5, P.yellow);
     this.blurb = text(GAME_WIDTH / 2, top + 12, 0.5, P.white).setCenterAlign();
     this.record = text(GAME_WIDTH / 2, GAME_HEIGHT - 10, 0.5, P.white);
     soundToggle(this);
     this.sandboxBack = this.add.rectangle(0, 0, 1, 1, P.ink, 0.75).setOrigin(1, 0);
-    this.sandboxBtn = this.add.bitmapText(GAME_WIDTH - 6, 6, 'fontPlain', '').setOrigin(1, 0).setLetterSpacing(-1).setInteractive({ useHandCursor: true });
+    this.sandboxBtn = this.add.bitmapText(GAME_WIDTH - 6, 6, 'font', '').setOrigin(1, 0).setLetterSpacing(-1).setInteractive({ useHandCursor: true });
     this.sandboxBtn.on('pointerdown', () => this.toggleSandbox());
     this.input.keyboard?.on('keydown-T', () => this.toggleSandbox());
     navHints(this, { back: () => !this.walking && wipe(this, () => this.scene.start('Title')), next: () => !this.walking && this.play(), inset: PANEL_INSET + 3 });
