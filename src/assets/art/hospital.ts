@@ -11,7 +11,7 @@ export const HOSPITAL_W = 160;
 export const HOSPITAL_H = 120;
 export const HOSPITAL_FRAMES = ['hospital_0', 'hospital_1', 'hospital_2', 'hospital_3'];
 /** The radiology wing's vault (cell px): where the glow sits and the flask comes out. */
-export const HOSPITAL_VAULT = { x: 122, y: 82 };
+export const HOSPITAL_VAULT = { x: 130, y: 88 };
 
 const G = 119; // street line
 
