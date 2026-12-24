@@ -1,10 +1,10 @@
 import * as Phaser from 'phaser';
 import { Assets } from '../assets/AssetLoader';
-import { makeShout } from '../assets/art/shout';
+import { makeShout, ShoutSize } from '../assets/art/shout';
 import { rubbleFrame } from '../assets/art/rubble';
 import { STAIN_FRAMES, tileFrame, type BuildingStyle } from '../assets/art/tiles';
 import { getCharacter } from '../config/characters';
-import { GAME_WIDTH, GROUND_Y, TILE } from '../config/game';
+import { GAME_WIDTH, GROUND_Y, RES, TILE } from '../config/game';
 import { LEVELS } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
@@ -87,12 +87,12 @@ export class EndScene extends Phaser.Scene {
     giant.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => this.time.delayedCall(1800, play));
 
     // --- the words, and the totals
-    const title = this.add.image(GAME_WIDTH / 2, 20, makeShout(this, 'THE END', { size: 30, depth: 3, tone: 'red' })).setOrigin(0.5).setScale(2);
-    this.time.delayedCall(80, () => title.setScale(1));
-    this.add.bitmapText(GAME_WIDTH / 2, 40, 'font', `${def.name} RULES THE RUINS`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor);
+    const title = this.add.image(GAME_WIDTH / 2, 20, makeShout(this, 'THE END', { size: ShoutSize.big, depth: 3, tone: 'red' })).setOrigin(0.5).setScale(2 / RES);
+    this.time.delayedCall(80, () => title.setScale(1 / RES));
+    this.add.bitmapText(GAME_WIDTH / 2, 41, 'font', `${def.name} RULES THE RUINS`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(def.nameColor);
 
     const px = 214;
-    const py = 56;
+    const py = 60;
     panel(this, px - 12, py - 10, GAME_WIDTH - px + 8, 138, 'high');
     const t = Progress.totals();
     RESULT_ROWS.forEach(([label, key], i) => {

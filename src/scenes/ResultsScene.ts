@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
-import { makeShout } from '../assets/art/shout';
+import { makeShout, ShoutSize } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { getLevel, LEVELS } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
@@ -62,9 +62,9 @@ export class ResultsScene extends Phaser.Scene {
     const giant = getCharacter(data.result.character);
 
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.ink, 0.82).setOrigin(0);
-    const title = this.add.image(GAME_WIDTH / 2, 24, makeShout(this, 'LEVEL CLEARED!', { size: 26, depth: 3 })).setOrigin(0.5).setScale(2);
-    this.time.delayedCall(60, () => title.setScale(1));
-    this.add.bitmapText(GAME_WIDTH / 2, 44, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
+    const title = this.add.image(GAME_WIDTH / 2, 24, makeShout(this, 'LEVEL CLEARED!', { size: ShoutSize.big, depth: 3 })).setOrigin(0.5).setScale(2 / RES);
+    this.time.delayedCall(60, () => title.setScale(1 / RES));
+    this.add.bitmapText(GAME_WIDTH / 2, 46, 'font', `${giant.name} FLATTENED ${def.name}`).setOrigin(0.5, 0).setLetterSpacing(-1).setTint(giant.nameColor);
     // a sandbox run is only for fun: stamped, and not saved
     if (this.sandbox) this.add.bitmapText(GAME_WIDTH / 2, 54, 'font', 'SANDBOX - NOT SAVED').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.yellow);
 

@@ -2,9 +2,9 @@ import * as Phaser from 'phaser';
 import { facePanel } from '../systems/FacePanel';
 import type { TitleCard } from '../systems/Cutscene';
 import { Assets } from '../assets/AssetLoader';
-import { makeLabel, makeShout, SHOUT_FONT } from '../assets/art/shout';
+import { makeLabel, makeShout, SHOUT_FONT, ShoutSize } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
-import { CameraTuning, GAME_HEIGHT, GAME_WIDTH } from '../config/game';
+import { CameraTuning, GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { News, type NewsItem } from '../systems/News';
 import { Sfx } from '../systems/audio/Sfx';
 import { Music } from '../systems/audio/Music';
@@ -525,12 +525,12 @@ export class UIScene extends Phaser.Scene {
     // a glass plate with chunky 3D letters (bigger for bigger deals); replaces the last one
     this.shout?.destroy();
     // up in the top strip, between the HP bar and the score, so the action stays clear
-    const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? 22 : a.weight >= 0.4 ? 20 : 18, depth: 2 });
+    const key = makeShout(this, a.text, { size: a.weight >= 0.75 ? ShoutSize.mid : ShoutSize.small, depth: 2 });
     const y = 22;
-    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2).setDepth(BAR_DEPTH + 1);
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2 / RES).setDepth(BAR_DEPTH + 1);
     this.shout = t;
     // slam in: integer scale steps, a jolt, then a 1px wobble
-    this.time.delayedCall(50, () => t.active && t.setScale(1).setY(y + 3));
+    this.time.delayedCall(50, () => t.active && t.setScale(1 / RES).setY(y + 3));
     this.time.delayedCall(90, () => t.active && t.setY(y));
     const wobble = this.time.addEvent({ delay: 90, loop: true, callback: () => t.active && (t.y = y + (t.y === y ? -1 : 0)) });
     this.time.delayedCall(900 + a.weight * 900, () => {
@@ -551,9 +551,9 @@ export class UIScene extends Phaser.Scene {
     this.cardTimer = null;
     if (!c) return;
     const y = 62;
-    const key = makeShout(this, c.text, { size: 26, depth: 3 });
-    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2);
-    this.time.delayedCall(60, () => t.active && t.setScale(1));
+    const key = makeShout(this, c.text, { size: ShoutSize.big, depth: 3 });
+    const t = this.add.image(GAME_WIDTH / 2, y, key).setOrigin(0.5).setScale(2 / RES);
+    this.time.delayedCall(60, () => t.active && t.setScale(1 / RES));
     this.card.push(t);
     if (c.sub) {
       const sub = this.add.bitmapText(GAME_WIDTH / 2, y + 19, 'font', '').setOrigin(0.5, 0).setLetterSpacing(-1).setTint(P.peach);

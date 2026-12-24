@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { Palette as P } from '../../config/palette';
+import { RES } from '../../config/game';
 
 /** The chunky display font for shout-out banners (public/fonts, SIL OFL). */
 export const SHOUT_FONT = 'Anton';
@@ -26,9 +27,12 @@ export interface ShoutStyle {
   depth: number;
   /** Letter colour: orange (default) or red. */
   tone?: 'orange' | 'red';
-  /** Texture pixels per game pixel (default 1); at RES the plate is made at canvas resolution: draw it at 1 / res. */
+  /** Texture pixels per game pixel (default RES: made at canvas resolution, draw it at 1 / RES). */
   res?: number;
 }
+
+/** The three shout plate sizes (Anton px; at canvas resolution the bright rim needs 18 and up). */
+export const ShoutSize = { small: 18, mid: 22, big: 26 } as const;
 
 const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
 
@@ -40,7 +44,7 @@ const rgb = (c: number) => [(c >> 16) & 255, (c >> 8) & 255, c & 255] as const;
  */
 export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle): string {
   const red = style.tone === 'red';
-  const u = style.res ?? 1;
+  const u = style.res ?? RES;
   const key = `shout:${style.size}:${style.depth}:${u}:${red ? 'r:' : ''}${text}`;
   if (scene.textures.exists(key)) return key;
 
@@ -81,7 +85,7 @@ export function makeShout(scene: Phaser.Scene, text: string, style: ShoutStyle):
   const o = u; // the letters' outer ink outline: one game pixel
   const F = 4 * u;
   const padX = Math.round(style.size * 0.4) * u + F;
-  const padY = Math.round(style.size * 0.2) * u + F;
+  const padY = Math.round(style.size * 0.1) * u + F;
   // (whole game pixels)
   const W = Math.ceil((lw + 2 * o + padX * 2 + 2 * u) / u) * u;
   const H = Math.ceil((lh + d + 2 * o + padY * 2 + 2 * u) / u) * u;

@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { largeLabel, makeLabel, makeShout, SHOUT_FONT } from '../assets/art/shout';
+import { largeLabel, makeLabel, makeShout, SHOUT_FONT, ShoutSize } from '../assets/art/shout';
 import { GAME_HEIGHT, GAME_WIDTH, RES } from '../config/game';
 import { TextStyle } from '../systems/Popups';
 import { Palette as P } from '../config/palette';
@@ -10,7 +10,7 @@ import { soundToggle } from '../systems/SoundToggle';
 import { UiButton } from '../systems/UiButton';
 import { pixelView } from '../systems/View';
 
-const PAGES = 5;
+const PAGES = 4;
 
 /**
  * Dev tool: open the game with `?styles` (optionally `&page=N`) to see every text style and UI
@@ -28,7 +28,7 @@ export class StylesScene extends Phaser.Scene {
     pixelView(this);
     this.page = data?.page ?? Number(new URLSearchParams(location.search).get('page') ?? 1) - 1;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, P.night).setOrigin(0);
-    [this.fonts, this.display, this.labels, this.ui, this.shoutSizes][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
+    [this.fonts, this.display, this.labels, this.ui][Phaser.Math.Clamp(this.page, 0, PAGES - 1)].call(this);
     this.add.bitmapText(GAME_WIDTH - 4, GAME_HEIGHT - 8, 'fontPlain', `STYLES ${this.page + 1}/${PAGES}  < >`).setOrigin(1, 0).setLetterSpacing(-1).setTint(P.steel);
     this.input.keyboard?.on('keydown-RIGHT', () => this.scene.restart({ page: (this.page + 1) % PAGES }));
     this.input.keyboard?.on('keydown-LEFT', () => this.scene.restart({ page: (this.page + PAGES - 1) % PAGES }));
@@ -90,21 +90,15 @@ export class StylesScene extends Phaser.Scene {
     this.head(4, 3, 'DISPLAY TIER: ANTON SHOUT PLATES (makeShout)');
     let y = 12;
     const shouts: [string, number, number, 'red' | undefined, string][] = [
-      ['CHOOSE YOUR GIANT', 16, 2, undefined, '16: select title'],
-      ['THE CAMPAIGN', 18, 2, undefined, '18: map title, small combo'],
-      ['RAMPAGE!', 20, 2, undefined, '20: combo tiers'],
-      ['MONSTROUS!', 22, 2, undefined, '22: big combo'],
-      ['LEVEL CLEARED!', 26, 3, undefined, '26: results, title cards'],
-      ['THE END', 30, 3, 'red', '30 red: end screen'],
+      ['CHOOSE YOUR GIANT', ShoutSize.small, 2, undefined, `small ${ShoutSize.small}: screen titles, combo calls`],
+      ['MONSTROUS!', ShoutSize.mid, 2, undefined, `mid ${ShoutSize.mid}: big combo calls`],
+      ['LEVEL CLEARED!', ShoutSize.big, 3, undefined, `big ${ShoutSize.big}: results, title cards`],
+      ['THE END', ShoutSize.big, 3, 'red', `big ${ShoutSize.big} red: end screen`],
     ];
     for (const [t, size, depth, tone, note] of shouts) {
-      // (the last one goes top right: no room left under the others)
-      if (tone === 'red') y = 12;
-      const x = tone === 'red' ? 250 : 4;
-      const img = this.add.image(x, y, makeShout(this, t, { size, depth, tone })).setOrigin(0);
-      if (tone === 'red') this.cap(x, y + Math.round(img.height) + 2, note);
-      else this.cap(Math.round(img.width) + 8, y + Math.round(img.height / 2) - 3, note);
-      y += Math.round(img.height) + 1;
+      const img = this.add.image(4, y, makeShout(this, t, { size, depth, tone })).setOrigin(0).setScale(1 / RES);
+      this.cap(Math.round(img.displayWidth) + 8, y + Math.round(img.displayHeight / 2) - 3, note);
+      y += Math.round(img.displayHeight) + 4;
     }
   }
 
@@ -164,21 +158,5 @@ export class StylesScene extends Phaser.Scene {
     this.head(4, 134, 'NAV HINTS + SOUND TOGGLE');
     soundToggle(this, { x: 4, y: 144, key: false });
     navHints(this, { back: () => {}, next: () => {}, lift: 6 });
-  }
-
-  /** Page 5: shout plate sizes, made at game resolution (left) and canvas resolution (right, drawn at 1 / RES). */
-  private shoutSizes() {
-    this.head(4, 3, 'SHOUT SIZES: GAME PIXELS');
-    this.head(196, 3, 'SHOUT SIZES: CANVAS PIXELS (2X FINER)');
-    this.add.rectangle(192, 0, 1, GAME_HEIGHT, P.slate).setOrigin(0);
-    let y = [12, 12];
-    for (const size of [14, 16, 18, 20, 24]) {
-      for (const res of [1, RES]) {
-        const col = res === 1 ? 0 : 1;
-        const img = this.add.image(4 + col * 192, y[col], makeShout(this, 'RAMPAGE!', { size, depth: size >= 24 ? 3 : 2, res })).setOrigin(0).setScale(1 / res);
-        this.cap(8 + col * 192 + Math.round(img.displayWidth), y[col] + Math.round(img.displayHeight / 2) - 3, `${size}`);
-        y[col] += Math.round(img.displayHeight) + 2;
-      }
-    }
   }
 }

@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { largeLabel, makeShout } from '../assets/art/shout';
+import { largeLabel, makeShout, ShoutSize } from '../assets/art/shout';
 import { CHARACTERS, PLAYABLE, STAT_KEYS, cutLines, getCharacter, type CharacterDef } from '../config/characters';
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y, RES } from '../config/game';
 import { Palette as P } from '../config/palette';
@@ -19,7 +19,7 @@ import { panel } from '../systems/Panel';
 
 
 /** The info panel on the right. */
-const PANEL = { x: 218, y: 32, w: 158, h: 158 };
+const PANEL = { x: 218, y: 40, w: 158, h: 154 };
 /** The metal frame round it (game px past the panel on each side). */
 const FRAME = 6;
 /** Where the shown giant stands (her body centre), the page dots' row and the walk in / out. */
@@ -73,7 +73,7 @@ export class SelectScene extends Phaser.Scene {
     // the title screen's street at dusk and its dimmer (public/ui/title/)
     this.add.image(0, 0, 'titleBg').setOrigin(0).setDepth(-3);
     this.add.image(0, 0, 'titleDim').setOrigin(0).setDepth(-1);
-    this.add.image(GAME_WIDTH / 2, 3, makeShout(this, 'CHOOSE YOUR GIANT', { size: 16, depth: 2 })).setOrigin(0.5, 0).setDepth(4);
+    this.add.image(GAME_WIDTH / 2, 2, makeShout(this, 'CHOOSE YOUR GIANT', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5, 0).setScale(1 / RES).setDepth(4);
 
     this.list = SelectScene.secret ? CHARACTERS : PLAYABLE;
     this.input.keyboard?.on('keydown-C', () => {

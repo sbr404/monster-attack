@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
-import { makeShout } from '../assets/art/shout';
+import { makeShout, ShoutSize } from '../assets/art/shout';
 import { getCharacter } from '../config/characters';
-import { GAME_HEIGHT, GAME_WIDTH, MapTuning } from '../config/game';
+import { GAME_HEIGHT, GAME_WIDTH, MapTuning, RES } from '../config/game';
 import { LEVELS, MAP_IMAGE } from '../config/levels';
 import { Palette as P } from '../config/palette';
 import { InputMap } from '../systems/Input';
@@ -77,7 +77,7 @@ export class MapScene extends Phaser.Scene {
     // --- background
     if (this.textures.exists('map')) this.add.image(0, 0, 'map').setOrigin(0);
     else this.placeholder();
-    this.add.image(GAME_WIDTH / 2, 16, makeShout(this, 'THE CAMPAIGN', { size: 18, depth: 2 })).setOrigin(0.5);
+    this.add.image(GAME_WIDTH / 2, 16, makeShout(this, 'THE CAMPAIGN', { size: ShoutSize.small, depth: 2 })).setOrigin(0.5).setScale(1 / RES);
 
     // --- the path: dotted line node to node (lit up to the furthest unlocked level)
     for (let i = 0; i < LEVELS.length - 1; i++) {
