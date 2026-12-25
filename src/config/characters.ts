@@ -99,6 +99,9 @@ export function castLines(def: CharacterDef, key: string): string[] {
 }
 
 /** Her lines for one quirk (`[id.quirk.<kind>]`), else her plain quirk lines. */
+/** Her skin set in the shared hand / foot art (side.png, grab.png, comic/foot.png): 0 light, 1 dark, 2 Fernanda, 3 Ruòqiáng. */
+export const toneOf = (def: CharacterDef): number => def.sideHand ?? (def.skin === 'dark' ? 1 : 0);
+
 export function quirkLines(def: CharacterDef, kind: QuirkKind): string[] {
   const own = QUIRK_LINES[def.id]?.[kind.toLowerCase()];
   return own?.length ? own : def.lines.quirk;

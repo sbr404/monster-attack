@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { toneOf } from '../config/characters';
 import { Assets } from '../assets/AssetLoader';
 import { GRAB_HAND, STANDS } from '../assets/art/stomach';
 import { Depth } from '../config/game';
@@ -135,7 +136,7 @@ export class SnackStands {
     this.ty = (A.y0 + A.y1) / 2;
     this.shadow = this.add(scene.add.image(0, 0, this.handKey, Assets.frame(this.handKey, 'shadow')).setOrigin(0.5, 45 / 48).setDepth(D.shadow).setAlpha(0.5));
     // the drawn grab hand (open / fist, by skin), else the procedural fist
-    this.grab = scene.textures.exists(GRAB_HAND.key) ? (def.skin === 'dark' ? 2 : 0) : -1;
+    this.grab = scene.textures.exists(GRAB_HAND.key) ? toneOf(def) * 2 : -1;
     this.hand = this.add(
       this.grab >= 0
         ? scene.add.image(0, 0, GRAB_HAND.key, this.grab).setOrigin(GRAB_HAND.grip.x, GRAB_HAND.grip.y).setDepth(D.hand)

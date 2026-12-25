@@ -102,6 +102,7 @@ export const GRAB_HAND = {
   key: 'grabHand',
   cell: { w: 126, h: 102 },
   shrink: 2,
-  frames: ['open_light', 'fist_light', 'open_dark', 'fist_dark'],
+  /** Open / fist per skin set (`toneOf`): light, dark, Fernanda, Ruòqiáng. */
+  frames: ['open_light', 'fist_light', 'open_dark', 'fist_dark', 'open_fernanda', 'fist_fernanda', 'open_ruoqiang', 'fist_ruoqiang'],
   grip: { x: 0.5, y: 0.6 },
 } as const;

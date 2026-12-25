@@ -120,9 +120,10 @@ fountain). `flat` is unused (squished people become the `flatPerson` particle). 
 
 ## Comic pages: `public/sprites/comic/`
 
-### `comic/foot.png`: one 128x128 image (the crush comic's foot)
-Her bare foot seen from the side, toes down, drawn 1:1; it slams down from above the panel onto a tiny. The sole sits
-95% of the way down the image (`ComicTuning.foot.sole`). A placeholder shared by every giant for now.
+### `comic/foot.png`: four 128x128 frames (the crush and Mega comics' foot)
+Her bare foot seen from the front, toes down, drawn 1:1; it slams down from above the panel onto a tiny. The sole sits
+95% of the way down the image (`ComicTuning.foot.sole`). One per skin set (`toneOf` in `characters.ts`): light (Maxine, Monika),
+dark (Jasiri, Kabira), Fernanda, Ruòqiáng. Mega tints it green.
 
 ## Effects: `public/sprites/effects/`
 
@@ -339,8 +340,9 @@ Side view of her stomach (the prototype's whole set). The physics reads its wall
 `src/assets/art/stomach.ts`, taken from `docs/sprite-guides/stomach-boundaries.svg` (black: inner wall, red: where the
 tinies drop in, green: the lowest acid level). If the drawing changes shape, redraw the SVG over it and tell Claude.
 
-### `hands/grab.png`: Stadium Snack's grab hand, 126x102 cells, 4 columns, drawn 2x (shrunk to 63x51 at load)
-`open_light`, `fist_light`, `open_dark`, `fist_dark`. It grabs at the palm, 50% across and 60% down the cell (`GRAB_HAND.grip`).
+### `hands/grab.png`: Stadium Snack's (and the comics') grab hand, 126x102 cells, 8 columns, drawn 2x (shrunk to 63x51 at load)
+Open / fist per skin set (`toneOf`): `open_light`, `fist_light` (Maxine, Monika), `open_dark`, `fist_dark` (Jasiri, Kabira),
+`open_fernanda`, `fist_fernanda`, `open_ruoqiang`, `fist_ruoqiang`. It grabs at the palm, 50% across and 60% down the cell (`GRAB_HAND.grip`).
 
 ### `stomach/stands.png`: two 192x216 frames, drawn 1:1
 The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the

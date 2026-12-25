@@ -276,9 +276,9 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
   } else if (c.kind === 'raid') {
     parts.push(raid(scene, c.style as BuildingStyle, fx, fy, W));
   } else if (c.kind === 'grow') {
-    parts.push(grow(scene, c.style as BuildingStyle, fx, fy, W, gore));
+    parts.push(grow(scene, c.style as BuildingStyle, fx, fy, W, gore, c.tone));
   } else if (c.kind === 'megaStomp') {
-    parts.push(megaStomp(scene, c.style as BuildingStyle, fx, fy, W, gore));
+    parts.push(megaStomp(scene, c.style as BuildingStyle, fx, fy, W, gore, c.tone));
   } else if (c.kind === 'rout') {
     parts.push(rout(scene, c.style as BuildingStyle, fx, fy, W, gore));
   } else if (c.kind === 'stomp') {
@@ -293,7 +293,7 @@ function hand(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'hand' }>, f
   const parts: Phaser.GameObjects.GameObject[] = [];
   const { w: cw, h: ch } = GRAB_HAND.cell;
   const open = c.rider < 0 || !!c.palm;
-  const name = `${open ? 'open' : 'fist'}_${c.dark ? 'dark' : 'light'}` as (typeof GRAB_HAND.frames)[number];
+  const name = GRAB_HAND.frames[c.tone * 2 + (open ? 0 : 1)] ?? GRAB_HAND.frames[open ? 0 : 1];
   const src = scene.textures.exists('grabHandSrc') ? scene.textures.get('grabHandSrc') : null;
   if (src && !src.has(name)) GRAB_HAND.frames.forEach((f, i) => src.add(f, 0, i * cw, 0, cw, ch));
   // centred on the cell's middle (the palm's grip point at `hy`)
@@ -492,11 +492,11 @@ function megaGlow(scene: Phaser.Scene, foot: Phaser.GameObjects.Image): Phaser.G
 
 /** Mega, growing (`ComicTuning.mega`): her foot (`comicFoot`, glowing green) on the street grows in jolting pulses until it
  * towers out of the picture, goo splashing round it. */
-function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
+function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null, tone: number): Phaser.GameObjects.Container {
   const M = T.mega;
   const { shot, left, ground } = streetShot(scene, style, x, y + M.growDy, W, false);
   if (!scene.textures.exists('comicFoot')) return shot;
-  const foot = scene.add.image(left + M.footX, ground + M.sole, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.sizes[0]).setTint(P.monsterLight);
+  const foot = scene.add.image(left + M.footX, ground + M.sole, 'comicFoot', tone).setOrigin(0.5, T.foot.sole).setScale(M.sizes[0]).setTint(P.monsterLight);
   // the street caves in under her, the crater growing with the foot
   const crater = scene.add.image(foot.x, ground + M.sole, 'streetDamage', Assets.frame('streetDamage', 'craterBig')).setOrigin(0.5, 0.4).setScale(M.sizes[0] * M.crater);
   shot.add([crater, megaGlow(scene, foot), foot]);
@@ -519,7 +519,7 @@ function grow(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W
 /** Mega, stomping (`ComicTuning.mega`): a building on the street (1x tiles, a dim skyline behind); her huge green foot
  * slams down out of the sky onto it and obliterates it: its tiles fly every way, debris and dust burst out, and a heap of
  * its rubble is left round the planted foot. */
-function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null): Phaser.GameObjects.Container {
+function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: number, W: number, goreFx: Gore | null, tone: number): Phaser.GameObjects.Container {
   const M = T.mega;
   const w = W + 24;
   const h = T.raid.h;
@@ -561,7 +561,7 @@ function megaStomp(scene: Phaser.Scene, style: BuildingStyle, x: number, y: numb
     let n = i;
     scene.time.addEvent({ delay: 90 + (i % 4) * 10, loop: true, callback: () => man.active && man.frame.name !== String(Assets.frame(sheet, 'flat')) && man.setFrame(Assets.frame(sheet, ++n % 2 ? 'panic1' : 'panic0')) });
   }
-  const foot = scene.add.image(mid, -h, 'comicFoot').setOrigin(0.5, T.foot.sole).setScale(M.wideFoot).setTint(P.monsterLight);
+  const foot = scene.add.image(mid, -h, 'comicFoot', tone).setOrigin(0.5, T.foot.sole).setScale(M.wideFoot).setTint(P.monsterLight);
   shot.add([megaGlow(scene, foot), foot]);
   scene.tweens.add({ targets: foot, y: ground + 4, delay: M.stompWait, duration: M.stompFall, ease: 'Quad.In' });
   scene.time.delayedCall(M.stompWait + M.stompFall, () => {
@@ -757,7 +757,7 @@ function stomp(scene: Phaser.Scene, c: Extract<ComicContent, { kind: 'stomp' }>,
   }
   if (!c.stomp || !scene.textures.exists('comicFoot')) return parts;
   // the sole (`F.sole` down the art) lands on the tiny's feet
-  const foot = scene.add.image(Math.round(x + F.dx), -8, 'comicFoot').setOrigin(0.5, F.sole);
+  const foot = scene.add.image(Math.round(x + F.dx), -8, 'comicFoot', c.tone).setOrigin(0.5, F.sole);
   parts.push(foot);
   scene.tweens.add({ targets: foot, y: gy + F.sink, delay: F.waitMs, duration: F.fallMs, ease: 'Quad.In' });
   scene.time.delayedCall(F.waitMs + F.fallMs, () => {

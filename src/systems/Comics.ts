@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import { CAST_FRAMES, type CastId } from '../assets/art/cast';
 import { EL_RIDER_COUNT } from '../assets/art/eltrain';
-import { castLines, cutLines, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
+import { castLines, cutLines, toneOf, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
 import { ComicTuning } from '../config/game';
 import { reactionFace } from './Reactions';
 
@@ -22,17 +22,17 @@ export type ComicContent =
   | { kind: 'tiny'; rider: number }
   /** Her hand (Stadium Snack's grab hand, 1x): `rider` held in the fist, squished (`squish`: blood), or empty (`rider` -1, open);
    * `palm`: open, `rider` standing on it; `bite`: her teeth snap shut on it there. */
-  | { kind: 'hand'; rider: number; dark: boolean; squish: boolean; palm?: boolean; bite?: boolean }
+  | { kind: 'hand'; rider: number; tone: number; squish: boolean; palm?: boolean; bite?: boolean }
   /** A tilted street shot (facade in `style`): a police cruiser screeches in, lights flashing, and its officers jump out. */
   | { kind: 'raid'; style: string }
   /** The army's line broken, a night street shot: the bunker in ruins, soldiers running off, tanks rolling away. */
   | { kind: 'rout'; style: string }
   /** Mega: her green foot on the street grows until it towers out of the picture. */
-  | { kind: 'grow'; style: string }
+  | { kind: 'grow'; style: string; tone: number }
   /** Mega: a building on the street; her huge foot slams down on it and obliterates it. */
-  | { kind: 'megaStomp'; style: string }
+  | { kind: 'megaStomp'; style: string; tone: number }
   /** A tiny alone in the panel, trembling; `stomp`: her bare foot (`comicFoot`) slams down on it. */
-  | { kind: 'stomp'; rider: number; stomp: boolean };
+  | { kind: 'stomp'; rider: number; stomp: boolean; tone: number };
 
 export interface ComicBeat {
   slot?: 0 | 1;
@@ -69,7 +69,7 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
   const her = (line: SayKind) => pick(def.lines[line] ?? []);
   const cast = (who: CastId, line: string): ComicBeat => ({ slot: 1, content: { kind: 'cast', frame: CAST_FRAMES.indexOf(who) }, text: pick(castLines(def, line)) });
   const tiny = (): ComicBeat => ({ slot: 1, content: { kind: 'tiny', rider: (Math.random() * EL_RIDER_COUNT) | 0 }, text: scream() });
-  const dark = def.skin === 'dark';
+  const tone = toneOf(def);
   const rider = (Math.random() * EL_RIDER_COUNT) | 0;
   const standard = (mood: ReactionMood, line: SayKind, them: ComicBeat, word: string): ComicBeat[] | null => {
     const f = face(mood);
@@ -83,9 +83,9 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       const savor = comicFace(textures, def, 'savor') ?? face('happy');
       if (grin && savor)
         beats = [
-          { slot: 0, content: { kind: 'hand', rider, dark, squish: false, palm: true }, text: scream() },
+          { slot: 0, content: { kind: 'hand', rider, tone, squish: false, palm: true }, text: scream() },
           { slot: 1, content: grin, text: her('squeeze') },
-          { slot: 0, swap: true, content: { kind: 'hand', rider, dark, squish: true }, word: 'SQUISH!' },
+          { slot: 0, swap: true, content: { kind: 'hand', rider, tone, squish: true }, word: 'SQUISH!' },
           { slot: 1, swap: true, content: savor },
         ];
       break;
@@ -98,9 +98,9 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
         def.mouth && textures.exists(key) ? { kind: 'mouth', key, frame: 1, mood: 'happy', chew: true, lip: { x: def.mouth.x, y: def.mouth.y } } : (comicFace(textures, def, 'savor') ?? face('happy'));
       if (grin && chew)
         beats = [
-          { slot: 0, content: { kind: 'hand', rider, dark, squish: false, palm: true }, text: scream() },
+          { slot: 0, content: { kind: 'hand', rider, tone, squish: false, palm: true }, text: scream() },
           { slot: 1, content: grin, text: her('eat') },
-          { slot: 0, swap: true, content: { kind: 'hand', rider, dark, squish: false, palm: true, bite: true }, word: 'CHOMP!', wordAt: biteAt() },
+          { slot: 0, swap: true, content: { kind: 'hand', rider, tone, squish: false, palm: true, bite: true }, word: 'CHOMP!', wordAt: biteAt() },
           { slot: 1, swap: true, content: chew },
         ];
       break;
@@ -112,8 +112,8 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       if (grin && savor)
         beats = [
           { slot: 0, content: grin, text: her('laugh') },
-          { slot: 1, content: { kind: 'stomp', rider, stomp: false }, text: scream() },
-          { slot: 1, swap: true, content: { kind: 'stomp', rider, stomp: true }, word: 'CRUNCH!', wordAt: (ComicTuning.foot.waitMs + ComicTuning.foot.fallMs) / 1000 },
+          { slot: 1, content: { kind: 'stomp', rider, stomp: false, tone: toneOf(def) }, text: scream() },
+          { slot: 1, swap: true, content: { kind: 'stomp', rider, stomp: true, tone: toneOf(def) }, word: 'CRUNCH!', wordAt: (ComicTuning.foot.waitMs + ComicTuning.foot.fallMs) / 1000 },
           { slot: 0, swap: true, content: savor },
         ];
       break;
@@ -158,9 +158,9 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       if (grin && savor)
         beats = [
           { slot: 1, content: savor, text: line(1) },
-          { slot: 0, content: { kind: 'grow', style: street }, word: 'MEGA!', wordAt: (M.growAt + (M.sizes.length - 2) * M.growGap) / 1000 },
+          { slot: 0, content: { kind: 'grow', style: street, tone: toneOf(def) }, word: 'MEGA!', wordAt: (M.growAt + (M.sizes.length - 2) * M.growGap) / 1000 },
           { slot: 1, swap: true, content: grin, text: line(2) },
-          { slot: 0, wait: M.pause, content: { kind: 'megaStomp', style: street }, word: 'BOOM!', wordAt: (M.stompWait + M.stompFall) / 1000 },
+          { slot: 0, wait: M.pause, content: { kind: 'megaStomp', style: street, tone: toneOf(def) }, word: 'BOOM!', wordAt: (M.stompWait + M.stompFall) / 1000 },
         ];
       break;
     }
