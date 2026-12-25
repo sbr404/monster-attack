@@ -392,7 +392,11 @@ export class UIScene extends Phaser.Scene {
   private onComic(_p: unknown, v: ComicPage | null) {
     if (!v || this.comicOn) return;
     this.comicOn = true;
-    playComic(this, v, BAR_DEPTH + 10, () => (this.comicOn = false));
+    this.registry.set('comicOn', true);
+    playComic(this, v, BAR_DEPTH + 10, () => {
+      this.comicOn = false;
+      this.registry.set('comicOn', false);
+    });
   }
 
   private onCutFace(_p: unknown, v: CutFace | null) {

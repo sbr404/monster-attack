@@ -25,6 +25,9 @@ export class CameraFx {
   private baseY = 0;
   private trauma = 0;
   private lookAhead = 0;
+  /** Px the view is pushed right of the giant (eased): a comic page covers the right of the screen. */
+  aside = 0;
+  private asideNow = 0;
   private focusOn: CamFocus | null = null;
   private zoom = 1;
   private tilt = 0;
@@ -146,7 +149,8 @@ export class CameraFx {
     const goalY = Math.min(this.streetY, topY - 14 + half);
     this.baseY += (goalY - this.baseY) * Math.min(1, dt * 4);
     this.lookAhead += (facing * 40 - this.lookAhead) * Math.min(1, dt * 2);
-    const goal = this.clamp(targetX + this.lookAhead - GAME_WIDTH / 2);
+    this.asideNow += (this.aside - this.asideNow) * Math.min(1, dt * 4);
+    const goal = this.clamp(targetX + this.lookAhead + this.asideNow / this.zoom - GAME_WIDTH / 2);
     this.baseX += (goal - this.baseX) * Math.min(1, dt * 6);
 
     this.applyShake(dt);

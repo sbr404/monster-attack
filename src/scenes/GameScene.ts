@@ -474,6 +474,8 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     const dt = Math.min(delta, 50) / 1000;
     this.setFrozen(this.hitStop.tick());
+    // a comic page covers the right of the screen: keep her centred in what's left
+    this.camFx.aside = this.registry.get('comicOn') ? (ComicTuning.width + ComicTuning.lean) / 2 : 0;
     this.camFx.update(dt, this.monster.x, this.monster.facing, this.monster.giga > 0 ? GROUND_Y : this.monster.body.y, this.monster.giga > 0 ? 2 : this.monster.size);
     this.placeBackdrop();
     this.dev.update(dt);
