@@ -70,6 +70,8 @@ export class SnackStands {
   private cool = 0;
   private held = 0;
   private time = 0;
+  /** The front frame's (rim, seats, stains) top in the world: `T.standsLift` above the panel's. */
+  private fy: number;
   private glows: Phaser.GameObjects.Image[] = [];
   private smoke: ParticleSystem;
   private smokeFx: Effects;
@@ -88,15 +90,21 @@ export class SnackStands {
     private swallow: (n: number) => void,
   ) {
     const S0 = STANDS.area;
-    this.area = { x0: S0.x0, x1: S0.x1, y0: S0.y0 + y0, y1: S0.y1 + y0 };
+    this.fy = y0 - T.standsLift;
+    this.area = { x0: S0.x0, x1: S0.x1, y0: S0.y0 + this.fy, y1: S0.y1 + this.fy };
     const { scene, monster } = h;
     const def = monster.def;
     const A = this.area;
     this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'back')).setOrigin(0).setDepth(D.back));
     // the floodlights' glow and the smoke rising behind her
-    this.glows = T.lights.at.map(([lx, ly]) =>
-      this.add(scene.add.image(x0 + lx, y0 + ly, makeSirenGlow(scene)).setScale(T.lights.scale / SIREN_GLOW.res).setTint(P.yellow).setBlendMode('ADD').setAlpha(T.lights.alpha).setDepth(D.glow)),
-    );
+    this.glows = T.lights.at.map(([lx, ly]) => {
+      const g = this.add(scene.add.image(x0 + lx, y0 + ly, makeSirenGlow(scene)).setScale(T.lights.scale / SIREN_GLOW.res).setTint(P.yellow).setBlendMode('ADD').setAlpha(T.lights.alpha).setDepth(D.glow));
+      // kept inside the panel: cut off where it would spill over the edges
+      const k = g.scaleX;
+      const left = Math.max(0, g.width / 2 - lx / k);
+      const right = Math.min(g.width, g.width / 2 + (STANDS.w - lx) / k);
+      return g.setCrop(left, 0, right - left, g.height);
+    });
     this.smoke = new ParticleSystem(scene, 300, D.smoke);
     this.smokeFx = new Effects(scene, this.smoke, this.smoke);
     for (let k = 0; k < 120; k++) this.puff(1 / 30); // already up when the round starts
@@ -112,11 +120,11 @@ export class SnackStands {
       this.face = this.add(scene.add.image(fx, fy, faceKey).setOrigin(0).setScale(2).setDepth(D.face));
       this.mouth = { x: fx + m.x * 2, y: mouthY };
     } else this.mouth = { x: x0 + STANDS.w / 2, y: mouthY };
-    this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'front')).setOrigin(0).setDepth(D.front));
+    this.add(scene.add.image(x0, this.fy, 'stands', Assets.frame('stands', 'front')).setOrigin(0).setDepth(D.front));
     this.stainTex = (scene.textures.exists(STAIN_KEY) ? scene.textures.get(STAIN_KEY) : scene.textures.createCanvas(STAIN_KEY, STANDS.w, STANDS.h)) as Phaser.Textures.CanvasTexture;
     this.stainTex.getContext().clearRect(0, 0, STANDS.w, STANDS.h);
     this.stainTex.refresh();
-    this.add(scene.add.image(x0, y0, STAIN_KEY).setOrigin(0).setDepth(D.stain));
+    this.add(scene.add.image(x0, this.fy, STAIN_KEY).setOrigin(0).setDepth(D.stain));
 
     // the crowd: patches of fans, the rest loose
     for (let i = 0; i < T.blobs; i++) {
@@ -443,7 +451,7 @@ export class SnackStands {
 
   /** Where a drop falling at (x, y) lands on the stands (view px). */
   floorAt(y: number): number {
-    const top = this.y0 + STANDS.rim + 8;
+    const top = this.fy + STANDS.rim + 8;
     return Math.max(top, Math.min(this.area.y1 + 4, y + 16 + Math.random() * 70));
   }
 
@@ -451,7 +459,7 @@ export class SnackStands {
   stain(x: number, y: number, tint: number) {
     const ctx = this.stainTex.getContext();
     ctx.fillStyle = `#${tint.toString(16).padStart(6, '0')}`;
-    ctx.fillRect(Math.round(x - this.x0), Math.round(y - this.y0), Math.random() < 0.3 ? 2 : 1, 1);
+    ctx.fillRect(Math.round(x - this.x0), Math.round(y - this.fy), Math.random() < 0.3 ? 2 : 1, 1);
     this.stainDirty = true;
   }
 
