@@ -393,6 +393,7 @@ export class UIScene extends Phaser.Scene {
     if (!v || this.comicOn) return;
     this.comicOn = true;
     this.registry.set('comicOn', true);
+    this.banner?.();
     playComic(this, v, BAR_DEPTH + 10, () => {
       this.comicOn = false;
       this.registry.set('comicOn', false);
@@ -644,7 +645,12 @@ export class UIScene extends Phaser.Scene {
   }
 
   /** A huge victory slab: a blood-red band slams across the screen with the text on it. */
+  /** The big red band up now (dropped when a comic page comes in). */
+  private banner: (() => void) | null = null;
+
   private bigBanner(a: Announcement) {
+    // a comic page is up: it tells the moment itself
+    if (this.comicOn) return;
     // hanging from the top edge (the ribbon's top row is empty)
     const y = BannerArt.plateY - 1;
     // display tier: Anton (white, tinted), a step down until it fits the ribbon at its widest
@@ -684,9 +690,14 @@ export class UIScene extends Phaser.Scene {
       },
     });
     const all = [band, ...edge, shadow, t];
-    this.time.delayedCall(2200, () => {
+    const drop = () => {
+      if (this.banner === drop) this.banner = null;
+      if (!t.active) return;
       pulse.remove();
-      this.tweens.add({ targets: all, alpha: 0, duration: 300, onComplete: () => all.forEach((o) => o.destroy()) });
-    });
+      this.tweens.add({ targets: all, alpha: 0, duration: 150, onComplete: () => all.forEach((o) => o.destroy()) });
+    };
+    this.banner?.();
+    this.banner = drop;
+    this.time.delayedCall(2200, drop);
   }
 }
