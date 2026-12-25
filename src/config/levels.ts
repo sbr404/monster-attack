@@ -522,15 +522,15 @@ const THE_CAPITAL: LevelLayout = {
     { x: 3602, cols: 9, floors: 10, style: 'office' },
     { x: 3684, cols: 8, floors: 9, style: 'office' },
     { x: 3758, cols: 10, floors: 10, style: 'office' },
-    // the lab
-    { x: 3860, cols: 9, floors: 5, style: 'brick' },
     // behind El Train 2
+    { x: 3860, cols: 9, floors: 8, style: 'office' },
     { x: 3945, cols: 8, floors: 8, style: 'office' },
     { x: 4020, cols: 10, floors: 9, style: 'office' },
     { x: 4110, cols: 9, floors: 10, style: 'office' },
     { x: 4192, cols: 8, floors: 8, style: 'office' },
     { x: 4266, cols: 10, floors: 9, style: 'office' },
-    { x: 4356, cols: 9, floors: 8, style: 'office' },
+    // the lab
+    { x: 4356, cols: 9, floors: 5, style: 'brick' },
     // dense towers, the parking garage
     { x: 4640, cols: 9, floors: 10, style: 'office' },
     { x: 4722, cols: 8, floors: 11, style: 'office' },
@@ -728,13 +728,13 @@ export const LEVELS: LevelDef[] = [
     seed: 'the-capital',
     zones: [CITY],
     lab: true,
-    labAt: 3860,
+    labAt: 4390,
     subway: [1000],
     bars: [2985],
     towers: [3640],
     garages: [5188],
     apartments: [],
-    eltrain: [2050, 4400],
+    eltrain: [2050, 3880],
     // the army dug in: downtown, past the government quarter, the last stand before the stadium
     armyLines: [
       { x: 1500, tanks: 1, rifles: 4, rockets: 1 },
