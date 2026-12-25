@@ -480,7 +480,7 @@ export const StomachTuning = {
   overlap: 0.25,
   gravity: 120,
   /** Acid: one press of F adds this much area (px²); it starts `acidStart` above `STOMACH.acidMin` and can drain away completely, never rising above `acidTop` (y). */
-  acidPerMash: 126,
+  acidPerMash: 189,
   /** The reflux meter: each acid press adds `refluxPerMash` (full at 1), it ebbs `refluxDecay` a second; full, no acid
    * for `refluxLock` s, then it's empty again. */
   refluxPerMash: 0.1,
