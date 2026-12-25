@@ -277,14 +277,14 @@ src/
   `isApc`, sheet `apc`, armoured like the riot van: `vanStomps`, E shakes out the crew) pull up, unload a squad (rifles, a rocket)
   that flanks her like SWAT, and fire the auto-cannon while the gunner's aboard; at ALL OUT tanks roll in from the screen's
   edges, park in range and shell her. Wrecked APCs explode like tanks. Once the first APC or tank rolls in (registry `armyIn`), the police send no more cruisers or riot vans (those in play stay).
-- Street's end (`systems/LevelEnd`, `LevelEndTuning`): `LevelDef.blocker` (`cars` / `police` / `army`, sheet `blocker`,
+- Street's end (`systems/LevelEnd`, `LevelEndTuning`): `LevelDef.blocker` (`cars` / `police` / `army` / `drivein`, sheet `blocker`,
   `art/blocker.ts`, unmanned) walls off the street's right end; `World.end` (its x until it breaks, then `width`) is where
   people, traffic and forces stay. Walking into it early: she stops, says a `[id.blocked]` line and turns back. Goal met
   (% wrecked): CITY WRECKED!, the camera pans there, she drops in from the sky in front of it, police and army stand down (defense lines still standing fade away: `ArmySystem.withdraw`),
   the next touch bursts it (`fx.breach`: staggered blasts, a smoke cloud, the wreck smoking on; `LevelEndTuning.blasts` / `smoke` / `smokeLinger`); walking up to `LevelDef.setPiece` (a placeholder spot, test level) wins.
   Level 1 ends at the drive-in (`LevelDef.drivein`, `systems/DriveIn`, sheet `drivein` from `art/drivein.ts`, `DriveInTuning`): the big "PINES DRIVE-IN" sign is the gate
   (it topples when she bursts through), then the back of the screen, which she walks through (a short beat, `[id.drivein]` line); behind it the lot, parked cars (no taxis)
-  walled in by the `cars` blocker at its far end (it never breaks; `World.spawnEnd` keeps street traffic and people out of the lot). Then the lot panics: cars drive back and forth,
+  walled in by the `drivein` blocker at its far end (it never breaks; `World.spawnEnd` keeps street traffic and people out of the lot). Then the lot panics: cars drive back and forth,
   bump (`crashHits`) and crash head-on (`TrafficSystem.wreck`), people pile out and run around in the lot; HUD `CARS LEFT` (registry `carsLeft`); all wrecked wins.
   `finale` levels have their centerpiece behind the blocker instead: level 2's hospital (`hospital` sheet, `art/hospital.ts`;
   staged, the radiology vault glows at stage 2; down: event `hospital` (patients flee, an isotope flask, a lab `Barrel` with

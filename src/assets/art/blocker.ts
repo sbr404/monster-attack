@@ -6,7 +6,7 @@ import type { Pen } from '../Pen';
  * kind, standing on the bottom edge: `cars` (a pile of wrecks, level 1), `police` (sawhorses and two empty cruisers),
  * `army` (jersey barriers, tank traps, sandbags and wire). Placeholder until `public/sprites/props/blocker.png` arrives.
  */
-export const BLOCKER_FRAMES = ['cars', 'police', 'army'] as const;
+export const BLOCKER_FRAMES = ['cars', 'police', 'army', 'drivein'] as const;
 export type BlockerKind = (typeof BLOCKER_FRAMES)[number];
 export const BLOCKER_W = 96;
 export const BLOCKER_H = 48;
@@ -32,7 +32,7 @@ function wreck(pen: Pen, x: number, y: number, w: number, body: number, dark: nu
 
 export function drawBlocker(pen: Pen, frame: string) {
   const B = BLOCKER_H;
-  if (frame === 'cars') {
+  if (frame === 'cars' || frame === 'drivein') {
     // the bottom row, a wreck on its roof on top, one more tipped against the side
     car(pen, 2, B, 40, P.brick, P.brickDark);
     car(pen, 44, B, 44, P.navy, P.night, true);

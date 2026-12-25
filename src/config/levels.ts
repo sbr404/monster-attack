@@ -603,7 +603,7 @@ export const LEVELS: LevelDef[] = [
       { kind: 'grass', from: 3290, to: 3540 },
       { kind: 'gravel', from: 3540, to: 4640 },
     ],
-    blocker: { kind: 'cars', x: 4480 },
+    blocker: { kind: 'drivein', x: 4480 },
     seed: 'sleepy-pines',
     backdrop: levelBackdrop(1, 'suburb'),
     zones: [

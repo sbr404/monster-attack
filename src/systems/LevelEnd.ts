@@ -126,7 +126,7 @@ export class LevelEnd {
     const cx = this.x + BLOCKER_W / 2;
     const y = GROUND_Y - BLOCKER_H / 2;
     const kind = this.def.blocker!.kind;
-    const colors = kind === 'cars' ? [P.brick, P.navy, P.yellow, P.glassLight, P.ink] : kind === 'police' ? [P.white, P.ink, P.orange, P.glassLight] : [P.concrete, P.steel, P.sand, P.silver];
+    const colors = kind === 'cars' || kind === 'drivein' ? [P.brick, P.navy, P.yellow, P.glassLight, P.ink] : kind === 'police' ? [P.white, P.ink, P.orange, P.glassLight] : [P.concrete, P.steel, P.sand, P.silver];
     this.fx.debris(cx, y, colors, T.debris, 220, 1);
     this.fx.breach(this.x, this.x + BLOCKER_W, BLOCKER_H, T.blasts, T.smoke, T.smokeLinger);
     this.cam.shake(0.8);

@@ -165,10 +165,10 @@ Sky High Bar's rooftop furniture, each whole then broken: `counter counterBroken
 then `door lights` (no broken versions), `chair chairBroken lounger loungerBroken plant plantBroken bucket bucketBroken
 post postBroken`. Each piece stands on the bottom edge of its cell. See `docs/sprite-guides/skybar.png`.
 
-### `blocker.png`: 96x48 cells, 3 columns
+### `blocker.png`: 96x48 cells, 4 columns
 The roadblock at each street's end (`systems/LevelEnd`), standing on the bottom edge, nobody manning it: `cars` (a pile
-of wrecks, level 1), `police` (sawhorses and two empty cruisers, level 2), `army` (jersey barriers, tank traps,
-sandbags, wire; levels 3-4). It bursts apart when she breaks through (no broken frame needed yet). See
+of wrecks), `police` (sawhorses and two empty cruisers, level 2), `army` (jersey barriers, tank traps,
+sandbags, wire; levels 3-4), `drivein` (the wall at the far end of level 1's drive-in lot; it never breaks). It bursts apart when she breaks through (no broken frame needed yet). See
 `docs/sprite-guides/blocker.png`.
 
 ### Ground: `ground/street.png`, `ground/grass.png`, `ground/gravel.png`: 32x20 tiles
