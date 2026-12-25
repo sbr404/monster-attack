@@ -286,9 +286,10 @@ export const MonsterTuning = {
   superMoodTime: 2.4,
   growDamageLevel: 5,
   growLevelLevel: 8,
-  /** Stomp (F): instant squish radius around the foot, and fling radius (px, at size 1). */
-  stompSquish: 16,
-  stompFling: 64,
+  /** Stomp (F): instant squish radius around the foot (`CharacterDef.stompFoot`), and fling radius (px, at size 1): only the
+   * shock wave's edge beyond the squish flings. */
+  stompSquish: 30,
+  stompFling: 50,
   /** Growth levels 1..`growLevels` (G + 1..9, 0 = 10) step evenly from size 1 up to this size. */
   growMaxScale: 2,
   growLevels: 10,
@@ -785,6 +786,16 @@ export const MapTuning = {
  * plants) pounds the street: a thump, a cracked print, people squished under the foot and knocked over around it,
  * cars hopping, props falling, the ground floors' windows rattling out and their facades chipping (never a collapse).
  */
+/** Footsteps (`CharacterDef.steps`): thump volume per size (capped), pitch (lower as she grows), louder sprinting; from this size on a little camera jolt per step. */
+export const StepTuning = {
+  vol: 0.16,
+  volMax: 0.5,
+  rate: 1.15,
+  sprintMul: 1.5,
+  shakeAt: 1.4,
+  shake: 0.04,
+};
+
 export const HeavyTuning = {
   /** Camera shake per step (trauma), times `sprintMul` while sprinting. */
   shake: 0.18,

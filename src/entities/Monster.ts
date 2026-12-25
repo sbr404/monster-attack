@@ -2,7 +2,7 @@ import type { StreetDamage } from '../systems/StreetDamage';
 import * as Phaser from 'phaser';
 import type { CharacterDef, FramePoint, QuirkKind, ReachBox, SayKind } from '../config/characters';
 import { quirkLines } from '../config/characters';
-import { ArmyTuning, Depth, FlopTuning, HeavyTuning, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
+import { ArmyTuning, Depth, FlopTuning, HeavyTuning, StepTuning, GROUND_Y, World, LabTuning, PropTuning, QuirkTuning, Score, SprintTuning, StompTuning, StreetTuning, SwatTuning, ThrowTuning, TILE } from '../config/game';
 import { announce } from '../systems/ComboSystem';
 import { GOO } from '../systems/particles/Effects';
 import { Barrel } from './Barrel';
@@ -748,11 +748,24 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   /** Heavy giants: a footfall when her walk reaches a frame where a foot plants. */
   private checkFootfall() {
     const h = this.def.heavy;
-    if (!h) return;
+    const plant = h?.frames ?? this.def.steps;
+    if (!plant) return;
     const walking = this.anims.currentAnim?.key === `${this.def.anim}_walk` && this.anims.isPlaying;
     const f = walking ? Number(this.frame.name) : -1;
-    if (f !== this.lastWalkFrame && walking && h.frames.includes(f) && this.body.blocked.down && !this.onRoof && Math.abs(this.body.velocity.x) > 1) this.footfall();
+    if (f !== this.lastWalkFrame && walking && plant.includes(f) && this.body.blocked.down && Math.abs(this.body.velocity.x) > 1) {
+      if (h && !this.onRoof) this.footfall();
+      else this.step();
+    }
     this.lastWalkFrame = f;
+  }
+
+  /** A footstep: a thump, louder (and a jolt, a puff of dust) the bigger she is (`StepTuning`). */
+  private step() {
+    const S = StepTuning;
+    const s = this.size * (this.sprinting ? S.sprintMul : 1);
+    this.sfx?.play('stomp', { x: this.x, vol: Math.min(S.volMax, S.vol * s), rate: S.rate * (0.9 + Math.random() * 0.2) / Math.sqrt(this.size) });
+    if (this.size >= S.shakeAt) this.d.cam.shake(S.shake * this.size);
+    if (!this.onRoof) this.d.fx.dust(this.x + this.facing * 4 * this.size, this.body.bottom, 2, 6, 4);
   }
 
   /** One heavy step: thump, print (now and then a crack), squish under the foot, knock the rest over, rattle the buildings. */
@@ -2033,7 +2046,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
 
   /** Where the stomping foot comes down. */
   private stompFoot(): { x: number; y: number } {
-    return { x: Math.round(this.x + this.facing * 6 * this.size), y: this.body.bottom };
+    return { x: Math.round(this.x + this.facing * (this.def.stompFoot ?? 6) * this.size), y: this.body.bottom };
   }
 
   private poseTime = 0;

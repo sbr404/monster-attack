@@ -178,6 +178,10 @@ export interface CharacterDef {
   lowHit?: { at: number; end: number };
   /** Stomp timing (s): when the foot comes down and when the stomp is over (default 0.22 / 0.45). */
   stompHit?: { at: number; end: number };
+  /** Walk frames (sheet frame numbers) where a foot plants: a footstep thump (`StepTuning`). Heavy giants use `heavy.frames`. */
+  steps?: number[];
+  /** Where the stomping foot lands: px in front of `centerX` in her stomp art at the impact frame (default 6). */
+  stompFoot?: number;
   canClimb: boolean;
   /** Where things are held, frame space. */
   hands: { hold: FramePoint; walk: FramePoint; mouth: FramePoint; squeeze: FramePoint; ground: FramePoint };
@@ -289,6 +293,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 128,
     feetY: 124,
     centerX: 61,
+    steps: [1, 5], // walk frames where a foot plants (feet widest apart)
+    stompFoot: 22, // the front foot at the stomp's impact frame
     body: { w: 28, h: 114 },
     anim: 'maxine',
     winPose: 'laugh',
@@ -337,6 +343,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 128,
     feetY: 124,
     centerX: 62,
+    steps: [1, 5], // walk frames where a foot plants (feet widest apart)
+    stompFoot: 8, // the front foot at the stomp's impact frame
     body: { w: 26, h: 114 },
     anim: 'ruoqiang',
     face: 'sprites/ruoqiang/face.png',
@@ -398,6 +406,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 117,
     feetY: 115,
     centerX: 30,
+    steps: [0, 4], // walk frames where a foot plants (feet widest apart)
+    stompFoot: 12, // the front foot at the stomp's impact frame
     body: { w: 26, h: 112 },
     anim: 'jasiri',
     hasPickup: true,
@@ -449,6 +459,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 126,
     feetY: 123,
     centerX: 37,
+    stompFoot: 13, // the front foot at the stomp's impact frame
     body: { w: 40, h: 120 },
     anim: 'kabira',
     hasPickup: true,
@@ -527,6 +538,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 124,
     feetY: 122,
     centerX: 33,
+    steps: [6, 13], // walk frames where a foot plants (feet widest apart)
+    stompFoot: 24, // the front foot at the stomp's impact frame
     body: { w: 32, h: 116 },
     anim: 'fernanda',
     hasPickup: true,
@@ -588,6 +601,8 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     frameHeight: 152,
     feetY: 147,
     centerX: 44,
+    steps: [0, 6], // walk frames where a foot plants (feet widest apart)
+    stompFoot: 21, // the front foot at the stomp's impact frame
     body: { w: 40, h: 140 },
     anim: 'monika',
     hasPickup: true,

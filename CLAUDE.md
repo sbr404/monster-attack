@@ -184,6 +184,8 @@ src/
 - Sprint: holding SHIFT and a direction for `SprintTuning.after` s ramps her to `topMul` times the run speed (`Monster.boost`;
   any stop, turn, jump or action drops it). Sprinting (or walking at growth `StreetTuning.printGrowth`+) pounds the street:
   each tread shakes the camera, and a sprint also tramples props and dents the buildings she brushes.
+- Footsteps: every giant thumps on the walk frames where a foot plants (`CharacterDef.steps`, measured where the feet are widest apart; `Monster.step`): louder and deeper as she grows, louder sprinting, a small jolt and a puff of dust from `StepTuning.shakeAt`; `StepTuning`.
+- Stomp (F): the foot lands at `CharacterDef.stompFoot` (px in front of `centerX`, measured off her stomp art's impact frame); everyone within `stompSquish` of it is squashed, only the ring out to `stompFling` is flung.
 - Heavy giants (`CharacterDef.heavy`, Kabira): her walk pounds the street on the walk frames where a foot plants (`Monster.checkFootfall` /
   `footfall`): a thump, a print (every `crackEvery` a crack), squished under the foot, knocked over around it (`CrowdSystem.knock`),
   cars hop (`TrafficSystem.hop`), props fall, ground-floor windows burst and facades chip (`DestructionSystem.rattle`, never a collapse); `HeavyTuning`.
