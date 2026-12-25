@@ -400,6 +400,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     announce(this.scene.registry, 'MEGA MUTATION!', 1, true);
     News.breaking(this.scene.registry, 'lab-mega');
     this.say('mega');
+    this.d.events.emitT('comicCue', 'mega');
   }
 
   /** Easter egg: a second barrel while Mega. Eight times bigger, slow motion, every step flattens the screen. */
@@ -1321,6 +1322,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.popups.text(`+${this.T.eatHeal} HP`, this.x, this.body.y - 10, P.monsterLight);
     this.d.events.emitT('score', Score.eat, mx, my - 24);
     this.d.events.emitT('kill', 1, true);
+    this.d.events.emitT('comicCue', 'eat');
     this.d.hitStop.trigger(3);
     this.d.cam.shake(0.15);
     this.squash(1.1, 0.93);
@@ -1711,6 +1713,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
         fx.gibs(hand.x, hand.y, 0, f, 70);
         fx.bloodFountain(hand.x, hand.y + 4, 250);
         popups.word('squish', hand.x, hand.y - 12);
+        this.d.events.emitT('comicCue', 'squish');
         hitStop.trigger(3);
         cam.shake(0.14);
         this.squash(1.08, 0.92);
@@ -2159,15 +2162,17 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.d.fx.dustWave(f.x, f.y, flingR * 1.4, 34);
     this.d.events.emitT('quake', f.x, f.y, 260);
     this.d.events.emitT('stomp', f.x, f.y, squishR);
+    let crushed = 0;
     for (const c of this.d.crowd.inRect(f.x - flingR, f.y - 40, flingR * 2, 42, false)) {
       const dx = c.x - f.x;
-      if (Math.abs(dx) <= squishR) this.d.crowd.squish(c);
+      if (Math.abs(dx) <= squishR) this.d.crowd.squish(c), crushed++;
       else {
         // flung away by the shock: the further, the gentler (they still land hard)
         const fall = 1 - Math.abs(dx) / flingR;
         this.d.crowd.throw(c, Math.sign(dx) * (90 + 170 * fall), -(120 + 160 * fall));
       }
     }
+    if (crushed) this.d.events.emitT('comicCue', 'crush');
     for (const v of this.d.traffic.inRect(f.x - flingR, f.y - 30, flingR * 2, 32, ['drive', 'wreck'])) {
       if (Math.abs(v.x - f.x) <= squishR + v.width / 2) this.d.traffic.stomp(v, f.x - squishR, f.x + squishR);
       else if (!v.isBus) this.d.traffic.punch(v, Math.sign(v.x - f.x) || 1, v.x);

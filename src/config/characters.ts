@@ -317,7 +317,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     portrait: { key: 'maxine_portrait', frame: 0 },
     stats: { power: 4, speed: 3, jump: 2, toughness: 3, appetite: 3 },
     bio: bioFor('maxine'),
-    quirks: ['flick', 'tear'],
+    quirks: ['flick', 'tear', 'squish'],
     tear: { grip: { x: 77, y: 44 }, left: { x: 62, y: 50 }, right: { x: 80, y: 48 } },
     lines: linesFor('maxine'),
     superAttack: { kind: 'dash', name: 'TITAN STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
@@ -371,7 +371,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     portrait: { key: 'ruoqiang_idle', frame: 0 },
     stats: { power: 1, speed: 4, jump: 3, toughness: 2, appetite: 4 },
     bio: bioFor('ruoqiang'),
-    quirks: ['juggle', 'tear'],
+    quirks: ['juggle', 'tear', 'squish'],
     // the tear on her squeeze frames (no tear anim of her own yet): at her raised fist
     tear: { grip: { x: 77, y: 29 }, left: { x: 72, y: 31 }, right: { x: 83, y: 31 } },
     lines: linesFor('ruoqiang'),
@@ -475,7 +475,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // heavy: slower, lower jumps, hits hard, gets hungry slower
     stats: { power: 4, speed: 1, jump: 1, toughness: 5, appetite: 5 },
     bio: bioFor('kabira'),
-    quirks: ['handful', 'spike'],
+    quirks: ['handful', 'spike', 'squish'],
     lines: linesFor('kabira'),
     superAttack: {
       kind: 'flop',
@@ -559,7 +559,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // a dancer: light on her feet, quick, high jumps, softer punches
     stats: { power: 2, speed: 4, jump: 4, toughness: 3, appetite: 3 },
     bio: bioFor('fernanda'),
-    quirks: ['pop', 'bubble'],
+    quirks: ['pop', 'bubble', 'squish'],
     bubble: { mouth: { x: 36, y: 22 } },
     lines: linesFor('fernanda'),
     superAttack: { kind: 'dash', name: 'SAMBA STAMPEDE!', kills: 300, anim: 'walk', reach: 90 },
@@ -616,7 +616,7 @@ const DEFS: Omit<CharacterDef, 'tuning'>[] = [
     // the tallest: strong and sturdy, slow, low jumps (placeholder stars)
     stats: { power: 4, speed: 2, jump: 2, toughness: 4, appetite: 3 },
     bio: bioFor('monika'),
-    quirks: ['tug', 'bubble'],
+    quirks: ['tug', 'bubble', 'squish'],
     // the bubble is blown from her idle pose (her lips on idle.png)
     bubble: { mouth: { x: 55, y: 28 }, idle: true },
     // speech bubbles above her head, not over her face

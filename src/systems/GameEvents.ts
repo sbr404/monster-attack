@@ -44,6 +44,8 @@ export interface GameEventMap {
   isotopes: [x: number];
   /** A tank was wrecked at x (`systems/ArmySystem`). */
   tankDown: [x: number];
+  /** A moment that may get a comic page (`systems/ComicCues`): 'squish', 'eat', 'crush', 'mega'. */
+  comicCue: [occasion: string];
   /** An army defense line was broken at x. */
   lineBroken: [x: number];
   /** Monster HP changed. */

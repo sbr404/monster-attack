@@ -47,6 +47,7 @@ import { Flat } from '../entities/Flat';
 import { SnackSpot } from '../entities/SnackSpot';
 import { ComicSpot } from '../entities/ComicSpot';
 import { comicPage, showComic } from '../systems/Comics';
+import { ComicCues } from '../systems/ComicCues';
 import { randomScream } from '../systems/Popups';
 import { StadiumSnack } from '../minigames/StadiumSnack';
 import { OfficeTower } from '../entities/OfficeTower';
@@ -294,6 +295,17 @@ export class GameScene extends Phaser.Scene {
     });
     const comics = (this.def.comic ?? []).map((d, i) => new ComicSpot(this, d.x, d.page, i % 2 === 1));
     this.registry.set('comic', null); // (so the first page is a change UIScene hears)
+    const cues = new ComicCues({
+      registry: this.registry,
+      textures: this.textures,
+      events,
+      def: this.monster.def,
+      now: () => this.time.now / 1000,
+      quiet: () => this.won || !!this.runner.active || !!this.registry.get('cinematic') || this.monster.giga > 0,
+      style: () => this.destruction.buildingAt(this.monster.x)?.style ?? this.destruction.buildings.find((b) => !b.leveled)?.style,
+      scream: randomScream,
+    });
+    this.events.once('shutdown', () => cues.destroy());
     events.onT('stomp', (x, _y, r) => {
       if (this.runner.active) return;
       // (the nearest marker in reach)
