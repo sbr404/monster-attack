@@ -96,7 +96,7 @@ export class Tutorial {
       return;
     }
     // a "NEW:" mini-game card whose building is gone (wrecked before she tried it): drop it, or never show it
-    if (s.done.includes('mini') && this.tick <= 0 && this.hooks.miniLeft && !this.hooks.miniLeft(s.id, s.at)) return this.next();
+    if (s.done.includes('mini') && this.tick <= 0 && (!T.minis || (this.hooks.miniLeft && !this.hooks.miniLeft(s.id, s.at)))) return this.next();
     if (busy) {
       if (this.shown && this.tick <= 0) this.registry.set('tutorial', null);
       return;

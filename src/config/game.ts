@@ -172,6 +172,8 @@ export const TutorialTuning = {
   explainTime: 4,
   /** A "NEW:" mini-game step goes away once no unplayed mini-game of its kind is left within this many px of its `at`. */
   miniRange: 700,
+  /** Show the "NEW:" mini-game cards (and their explainers) at all; off for now. */
+  minis: false,
   tickHold: 0.9,
   slide: 0.25,
   /** People / a car brought in for a step: this far ahead of her (px). */

@@ -150,7 +150,7 @@ src/
   Tuning `ElTrainTuning`.
 - Mini-game buildings (bars, Lunch Break towers, garages, flats) carry `Building.minigame` (their interactable): supers go
   through `DestructionSystem.superHit`, which levels other buildings but only batters these (`SuperTuning.batter` of each
-  storey's facade, no storey falls) until the mini-game is spent. A "NEW:" tutorial card goes away once no unplayed
+  storey's facade, no storey falls) until the mini-game is spent. A "NEW:" tutorial card (hidden for now: `TutorialTuning.minis` false) goes away once no unplayed
   mini-game of its kind is left near its step (`GameScene.miniLeft`, `TutorialTuning.miniRange`).
 - Mini-game sets: fake buildings via `DestructionSystem.addStage` (stainable, collapsible,
   no people/score; ignored by `buildings` queries), removed with `removeStage`.
