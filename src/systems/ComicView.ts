@@ -241,7 +241,7 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
       const lip = c.lip ? { x: m.x + (c.lip.x - m.width / 2) * 2, y: m.y + (c.lip.y - m.height / 2) * 2 + T.chew.lipDrop } : null;
       scene.time.addEvent({
         delay: T.chew.ms,
-        repeat: Math.round((T.hold * 1000) / T.chew.ms),
+        repeat: T.chew.chews * 2 - 1, // a few chomps, then it stays shut
         callback: () => {
           if (!m.active) return;
           m.setFrame(++n % 2 ? 0 : 1);
@@ -251,7 +251,7 @@ function panelLayer(scene: Phaser.Scene, s: Slot, c: ComicContent, W: number, H:
       if (lip && gore)
         scene.time.addEvent({
           delay: 90,
-          repeat: Math.round((T.hold * 1000) / 90),
+          repeat: Math.round((T.chew.chews * 2 * T.chew.ms) / 90),
           callback: () => {
             if (!m.active || !gore.fx.fx.blitter.active) return;
             const k = 1 / T.gore.scale;
