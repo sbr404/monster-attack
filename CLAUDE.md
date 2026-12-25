@@ -14,7 +14,7 @@ never reference existing monsters, games or franchises.
   `camFx.scrollX/scrollY`, never `cam.scrollX`; camera-fixed objects sit `GAME_WIDTH*(RES-1)/2` right, see `placeBackdrop`).
   Display zoom in half steps (`main.ts` `fitZoom`), `pixelArt: true`, `roundPixels: true`. `CameraFx` owns camera scroll (x follow,
   rises to keep the giant's head in view; grown past `CameraTuning.wideAt` it zooms out to `wideZoom` with the street
-  kept at the bottom, dropped by `streetDrop` so the whole street shows above the news ticker, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
+  kept at the bottom (it may show `CameraTuning.apron` px of empty street past either end of the level), dropped by `streetDrop` so the whole street shows above the news ticker, and GameScene widens the camera-fixed backdrop to match) and always writes whole pixels; never use `camera.startFollow` or Phaser's `camera.shake`.
 - **Arcade physics**: monster, civilians, vehicles (and future enemies).
 - **Matter.js**: ONLY the few large debris chunks (`DestructionSystem.spawnChunk`, max 10).
 - **Custom particle system** (`src/systems/particles`): pooled struct-of-arrays + one

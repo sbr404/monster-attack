@@ -734,6 +734,8 @@ export const TrafficTuning = {
 
 /** The follow camera. */
 export const CameraTuning = {
+  /** Px of empty street past both ends of the level, which a zoomed-out view may show. */
+  apron: 400,
   /** How dark the lens look's vignette gets at full strength. */
   vignette: 0.15,
   /** Grown past this size, the camera pulls back to `wideZoom` (street and head both in view). */

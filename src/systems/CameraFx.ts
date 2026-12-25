@@ -190,7 +190,8 @@ export class CameraFx {
 
   private clamp(x: number) {
     // zoomed out, the view is wider than the scroll suggests (it zooms around the centre)
-    const m = Math.max(0, GAME_WIDTH / (2 * this.zoom) - GAME_WIDTH / 2);
+    // (it may show up to `apron` px of the empty street past either end)
+    const m = Math.max(0, GAME_WIDTH / (2 * this.zoom) - GAME_WIDTH / 2 - CameraTuning.apron);
     return Math.max(m, Math.min(World.width - GAME_WIDTH - m, x));
   }
 }
