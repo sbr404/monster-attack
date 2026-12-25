@@ -319,6 +319,8 @@ export const ApartmentTuning = {
 };
 
 export const ElTrainTuning = {
+  /** Seconds blood stays on her face in the finale (splats and bloody lips), then it fades. */
+  faceStainLife: 0.5,
   /** The station on the street: track deck height above the street, train length (px). */
   deckY: 100,
   trainW: 150,

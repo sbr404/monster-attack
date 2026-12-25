@@ -139,7 +139,7 @@ src/
   is `public/sprites/hands/side.png` (121x67 frames, sets of three: light, dark, Fernanda, Ruòqiáng; `CharacterDef.sideHand`, else by `skin`), mirrored and drawn
   3x (no stretching). While a car is up, `ParticleSystem.floorAt` / `onSplat` land blood on its floor (into the
   pool); gibs and bones just fall out of the picture (no floor; a floor below the street kills them), and
-  `stainScreen` sticks blood to its walls. Her framed face stands in the HUD's lower left (registry `portrait`, switching on
+  `stainScreen` sticks blood to its walls (in the finale, blood on her face fades after `ElTrainTuning.faceStainLife` s). Her framed face stands in the HUD's lower left (registry `portrait`, switching on
   streaks) and comments (`[id.train]` lines). Squishes set off comic scream bursts (`Popups.scream`, `burst` sheet `public/sprites/effects/scream.png`, words in
   `src/content/screams.txt`). The finger gets bloodier a third and two thirds into each car (`side.png`: clean / a little /
   very bloody, light then dark); a bloody finger drips (`ElTrainTuning.drip`, from the finger's underside in the art) and collects scraps of clothes;

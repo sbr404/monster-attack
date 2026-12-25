@@ -1121,7 +1121,7 @@ export class ElTrain extends MiniGame {
       return true;
     }
     if (this.faceBox && this.onFace(x, y)) {
-      this.faceBox.add(img(false).setPosition(Math.round(x), Math.round(y)));
+      this.faceBox.add(this.wipeOff(img(false).setPosition(Math.round(x), Math.round(y))));
       this.stains++;
       return true;
     }
@@ -1378,9 +1378,24 @@ export class ElTrain extends MiniGame {
       const y = this.mouthY + Math.sin(a) * r * (Math.random() < 0.3 ? 1.6 : 0.8) - 2;
       if (!this.onFace(x, y)) continue;
       const big = Math.random() < 0.4;
-      face.add(this.h.scene.add.image(Math.round(x), Math.round(y), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(Math.random() < 0.6 ? P.blood : P.bloodDark));
+      face.add(this.wipeOff(this.h.scene.add.image(Math.round(x), Math.round(y), 'particles', Assets.frame('particles', big ? 'px2' : 'px1')).setTint(Math.random() < 0.6 ? P.blood : P.bloodDark)));
       this.lipStains++;
     }
+  }
+
+  /** Blood on her face doesn't stay: it fades `faceStainLife` s later. */
+  private wipeOff(img: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
+    this.h.scene.tweens.add({
+      targets: img,
+      alpha: 0,
+      delay: T.faceStainLife * 1000,
+      duration: 150,
+      onComplete: () => {
+        img.destroy();
+        this.lipStains = Math.max(0, this.lipStains - 1);
+      },
+    });
+    return img;
   }
 
   /** Is this world point on her face (not the transparent around it)? */
