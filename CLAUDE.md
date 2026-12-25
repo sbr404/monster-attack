@@ -230,7 +230,7 @@ src/
   `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile), after the `snack-in` cutscene (camera closes in, a `[id.snack]` line, the `growl` sfx, fade); won, it ends as usual (BUUURP, jingle);
   lost, `finale` mode skips its facepalm (`StomachTuning.finaleCut`); then `Stampede.clear()` and the level's outro either way. Also at a SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
-  stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it) with
+  stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it; floodlight glows and dark smoke plumes behind her face, `StomachTuning.lights` / `smoke`) with
   `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist per skin set (`toneOf`: light, dark, Fernanda, Ruòqiáng), shrunk 2x at load to
   `grabHand`; fallback `fist_<skin>`; shadow from `fist_<skin>`) steered with WASD, E grabs everyone under it (they flee from it), carries them to her mouth, bite (chewing
   `mouth_<id>` strip, blood onto the stands: `stain`) and `swallowDelay` s later they drop down the gullet. Right: her stomach

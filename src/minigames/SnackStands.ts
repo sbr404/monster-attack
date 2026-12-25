@@ -6,9 +6,12 @@ import { Depth } from '../config/game';
 import { StomachTuning as T } from '../config/minigames';
 import { Palette as P } from '../config/palette';
 import { miniFace, type MiniGameHost } from './MiniGame';
+import { makeSirenGlow, SIREN_GLOW } from '../assets/art/police';
+import { Effects } from '../systems/particles/Effects';
+import { ParticleSystem } from '../systems/particles/ParticleSystem';
 
 const BASE = Depth.monster + 8;
-const D = { back: BASE, face: BASE + 0.1, front: BASE + 0.2, stain: BASE + 0.3, fans: BASE + 0.4, shadow: BASE + 0.5, hand: Depth.particles + 0.6, carried: Depth.particles + 0.7 }; // the hand above blood and bits
+const D = { back: BASE, glow: BASE + 0.02, smoke: BASE + 0.05, face: BASE + 0.1, front: BASE + 0.2, stain: BASE + 0.3, fans: BASE + 0.4, shadow: BASE + 0.5, hand: Depth.particles + 0.6, carried: Depth.particles + 0.7 }; // the hand above blood and bits
 const STAIN_KEY = 'standsStain';
 const TINIES = ['tiny0', 'tiny1', 'tiny2', 'tiny3', 'tiny4'];
 /** The fingertips in the `fist_<skin>` frames (32x48): where the hand grabs. */
@@ -67,6 +70,10 @@ export class SnackStands {
   private cool = 0;
   private held = 0;
   private time = 0;
+  private glows: Phaser.GameObjects.Image[] = [];
+  private smoke: ParticleSystem;
+  private smokeFx: Effects;
+  private puffT = T.smoke.map(() => Math.random() * 0.1);
   /** Fans grabbed so far. */
   grabbed = 0;
 
@@ -86,6 +93,13 @@ export class SnackStands {
     const def = monster.def;
     const A = this.area;
     this.add(scene.add.image(x0, y0, 'stands', Assets.frame('stands', 'back')).setOrigin(0).setDepth(D.back));
+    // the floodlights' glow and the smoke rising behind her
+    this.glows = T.lights.at.map(([lx, ly]) =>
+      this.add(scene.add.image(x0 + lx, y0 + ly, makeSirenGlow(scene)).setScale(T.lights.scale / SIREN_GLOW.res).setTint(P.yellow).setBlendMode('ADD').setAlpha(T.lights.alpha).setDepth(D.glow)),
+    );
+    this.smoke = new ParticleSystem(scene, 300, D.smoke);
+    this.smokeFx = new Effects(scene, this.smoke, this.smoke);
+    for (let k = 0; k < 120; k++) this.puff(1 / 30); // already up when the round starts
     // her face over the far rim, mouth just above it
     const face0 = miniFace(scene, def);
     const faceKey = face0.key;
@@ -178,8 +192,20 @@ export class SnackStands {
     }
   }
 
+  /** The smoke plumes: puffs on their timers, then the particles move. */
+  private puff(dt: number) {
+    T.smoke.forEach((p, i) => {
+      if ((this.puffT[i] -= dt) > 0) return;
+      this.puffT[i] += p.every;
+      this.smokeFx.smokePuff(this.x0 + p.x, this.y0 + p.y, true, p.wind, p.rise);
+    });
+    this.smoke.update(dt);
+  }
+
   update(dt: number, ax: number, ay: number, grab: boolean) {
     this.time += dt;
+    this.puff(dt);
+    for (const g of this.glows) g.setAlpha(T.lights.alpha * (1 - Math.random() * T.lights.flicker));
     this.cool -= dt;
     this.moveHand(dt, ax, ay, grab);
     this.moveCrowd(dt);
@@ -431,6 +457,7 @@ export class SnackStands {
 
   destroy() {
     for (const o of this.objs) o.destroy();
+    this.smoke.blitter.destroy();
     this.objs = [];
     this.fans = [];
   }

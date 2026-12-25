@@ -346,8 +346,9 @@ Open / fist per skin set (`toneOf`): `open_light`, `fist_light` (Maxine, Monika)
 
 ### `stomach/stands.png`: two 192x216 frames, drawn 1:1
 The stadium's far stands for the left half: `back` (night sky, floodlight masts; drawn behind her face) and `front` (the
-far rim at y 92 and the seat tiers below it, transparent above the rim; drawn in front of her face). Fans walk over
-the area x 8-184, y 102-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs/sprite-guides/stands.png`.
+broken far rim at y 92-108 and the seat tiers below it, transparent above the rim; drawn in front of her face). The game adds
+yellow glows on the lamp heads at (10, 16) and (178, 16) and dark smoke rising from behind the rim, behind her face
+(`StomachTuning.lights` / `smoke`). Fans walk over the area x 8-184, y 110-194 (`STANDS` in `src/assets/art/stomach.ts`). See `docs/sprite-guides/stands.png`.
 
 ### Back / Proceed icons
 `public/ui/nav.png` (83x35): the Back arrow at x 0-35, the Proceed icon at x 51-82, drawn at a quarter size in the menu

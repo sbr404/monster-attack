@@ -458,6 +458,14 @@ export const ElTrainTuning = {
  * Lengths in the stomach PNG's pixels (drawn 2x), times in seconds.
  */
 export const StomachTuning = {
+  /** The stands' floodlights: yellow glows (the police lights' `sirenGlow`, this scale) on the lamp heads (px in the
+   * `stands` frame), flickering by up to `flicker` of `alpha`. */
+  lights: { at: [[10, 16], [178, 16]] as [number, number][], scale: 0.9, alpha: 1, flicker: 0.15 },
+  /** Dark smoke rising from behind the broken rim, behind her face: where (px in the frame), a puff every `every` s. */
+  smoke: [
+    { x: 40, y: 100, every: 0.05, wind: -2, rise: 16 },
+    { x: 152, y: 98, every: 0.06, wind: 2, rise: 14 },
+  ],
   /** A round (s): digest `goal` fans before it's out; `escapeMax` getting away loses it (a live one high and dry above the
    * acid for `escapeAfter` s climbs back up the gullet). */
   time: 60,

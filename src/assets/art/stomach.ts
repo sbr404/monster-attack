@@ -56,7 +56,7 @@ export const STANDS = {
   w: 192,
   h: 216,
   rim: 92,
-  area: { x0: 8, y0: 102, x1: 184, y1: 194 },
+  area: { x0: 8, y0: 110, x1: 184, y1: 194 },
 } as const;
 export const STANDS_FRAMES = ['back', 'front'] as const;
 
