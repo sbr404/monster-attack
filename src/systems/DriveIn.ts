@@ -160,10 +160,37 @@ export class DriveIn {
     const cx = this.screenX + DRIVEIN_W / 2;
     const y = GROUND_Y - DRIVEIN_H * 0.45;
     this.screen.setFrame(Assets.frame('drivein', 'screenTorn'));
-    this.fx.debris(cx, y, [P.gray, P.steel, P.brickDark, P.brick, P.sand], T.debris, 220, 1);
-    this.fx.debris(cx, y - 10, [P.white, P.silver, P.white], 20, 160, 1);
-    this.fx.dust(cx, GROUND_Y - 4, 16, 30, 26);
-    this.cam.shake(0.7);
+    // boards burst out all down the hole, canvas scraps flutter, the wiring up top sparks
+    const BOARDS = [P.gray, P.steel, P.slate, P.brickDark, P.brick, P.sand];
+    const top = GROUND_Y - DRIVEIN_H * 0.85;
+    const burst = (share: number) => {
+      for (let k = 0; k < T.bursts; k++) {
+        const by = top + ((GROUND_Y - 8 - top) * (k + 0.5)) / T.bursts;
+        this.fx.debris(cx + (Math.random() - 0.5) * 20, by, BOARDS, Math.round(T.debris * share), 260, 1);
+        this.fx.dust(cx, by, Math.round(8 * share) + 2, 18, 14);
+      }
+    };
+    burst(1);
+    this.fx.debris(cx, y - 10, [P.white, P.silver, P.white], T.canvas, 140, 1);
+    this.fx.sparks(cx, top + 6, T.sparks);
+    this.fx.dust(cx, GROUND_Y - 4, 24, 44, 30);
+    T.after.forEach((s, i) =>
+      this.scene.time.delayedCall(s * 1000, () => {
+        burst(T.afterShare);
+        this.fx.debris(cx, top + Math.random() * 40, [P.white, P.silver], Math.round(T.canvas / 3), 110, 1);
+        if (i % 2 === 0) this.fx.sparks(cx + (Math.random() - 0.5) * 16, top + Math.random() * 30, Math.round(T.sparks / 2));
+        this.cam.shake(0.35);
+        this.fx.sfx?.play(i % 2 ? 'crumble' : 'crunch', { x: cx, vol: 0.7 });
+      }),
+    );
+    // dust and smoke rolling out of the hole for a while
+    const smoke = this.scene.time.addEvent({
+      delay: T.smokeEvery * 1000,
+      repeat: Math.round(T.smokeFor / T.smokeEvery),
+      callback: () => this.fx.smokePuff(cx + (Math.random() - 0.5) * 24, top + Math.random() * (GROUND_Y - top), Math.random() < 0.5, 4, 12),
+    });
+    this.scene.events.once('shutdown', () => smoke.remove());
+    this.cam.shake(0.9);
     this.cam.lensHit(0.5);
     this.hitStop.trigger(4);
     this.popups.word('snap', cx, y - 30);
@@ -177,7 +204,15 @@ export class DriveIn {
       .setDepth(Depth.buildings + 0.5)
       .setScale(1.2 / SIREN_GLOW.res)
       .setAlpha(0.5);
-    this.scene.tweens.add({ targets: this.glow, alpha: { from: 0.25, to: 0.6 }, duration: 90, yoyo: true, repeat: -1, repeatDelay: 140 });
+    // a flash of projector light as it rips, then the flicker
+    const glow = this.glow;
+    this.scene.tweens.add({
+      targets: glow,
+      alpha: { from: 1, to: 0.4 },
+      scale: { from: 2.4 / SIREN_GLOW.res, to: 1.2 / SIREN_GLOW.res },
+      duration: 260,
+      onComplete: () => this.scene.tweens.add({ targets: glow, alpha: { from: 0.25, to: 0.6 }, duration: 90, yoyo: true, repeat: -1, repeatDelay: 140 }),
+    });
     this.scene.time.delayedCall(T.lineAt * 1000, () => {
       const own = cutLines(m.def, 'drivein');
       const pool = own.length ? own : LINES;

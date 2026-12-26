@@ -1534,3 +1534,34 @@ BIGGER AND BIGGER!
 BOOP!
 SQUISHY TOWN!
 HERE I COME!
+
+# Eat comic: her grin while the tiny sits on her palm, just before the bite
+[maxine.comicEat]
+DINNER IS SERVED!
+OPEN WIDE... FOR ME!
+YOU LOOK CRUNCHY!
+
+[jasiri.comicEat]
+PROTEIN SHAKE TIME!
+POST-WORKOUT SNACK!
+HOLD STILL, LITTLE ONE!
+
+[monika.comicEat]
+GUTEN APPETIT!
+SO TINY, SO TASTY!
+OOH, A LITTLE SNACK!
+
+[fernanda.comicEat]
+ONE BITE, CARINHO!
+TIME FOR A SNACK!
+OOH, YOU SMELL GOOD!
+
+[ruoqiang.comicEat]
+A TASTE TEST!
+FOR SCIENCE!
+LET'S SEE HOW YOU TASTE!
+
+[kabira.comicEat]
+SNACK TIME!
+YUMMY YUMMY!
+INTO THE TUMMY!

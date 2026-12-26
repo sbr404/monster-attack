@@ -95,7 +95,7 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
     { do: 'title', s: 2.4 },
     { do: 'walk', dir: 1, s: 2 },
     { do: 'face', mood: 'angry', line: 'intro1food', s: 2.0 },
-    { do: 'face', mood: 'happy', line: 'intro1arnold', s: 2.0 },
+    { do: 'face', mood: 'happy', file: 'laugh', line: 'intro1arnold', s: 2.0 },
     { do: 'face', who: 'retiree', mood: 'angry', line: 'intro1retiree', s: 2.2 },
     { do: 'setpiece', s: 0.8 },
     { do: 'face', who: 'ticket', mood: 'happy', line: 'intro1ticket', s: 2.8 },

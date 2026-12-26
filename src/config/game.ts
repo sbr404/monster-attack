@@ -656,8 +656,17 @@ export const DriveInTuning = {
   /** She stops this many seconds as she tears through the screen; her line comes `lineAt` s in. */
   tearHold: 0.9,
   lineAt: 0.5,
-  /** Debris (boards, canvas) from the hole. */
-  debris: 46,
+  /** Debris (boards, canvas) from the hole: `debris` boards per burst down its height (`bursts` rows), `canvas` white scraps,
+   * `sparks` from the torn wiring up top; then `after` more bursts `afterGap` s apart (smaller: `afterShare` of the boards),
+   * and smoke puffs from the hole every `smokeEvery` s for `smokeFor` s. */
+  debris: 34,
+  bursts: 4,
+  canvas: 40,
+  sparks: 18,
+  after: [0.12, 0.28, 0.5],
+  afterShare: 0.45,
+  smokeEvery: 0.08,
+  smokeFor: 2.4,
   /** Seconds after the tear before the lot panics. */
   panicDelay: 0.4,
   /** Share of the cars that start driving at once; one more every `startEvery` s after. */

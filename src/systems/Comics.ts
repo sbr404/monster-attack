@@ -3,7 +3,7 @@ import { CAST_FRAMES, type CastId } from '../assets/art/cast';
 import { EL_RIDER_COUNT } from '../assets/art/eltrain';
 import { castLines, cutLines, toneOf, type CharacterDef, type ReactionMood, type SayKind } from '../config/characters';
 import { ComicTuning } from '../config/game';
-import { reactionFace } from './Reactions';
+import { namedFace, reactionFace } from './Reactions';
 
 /**
  * Comic pages: for a big moment, a full-height column of two panels (top, bottom: slots 0 and 1) slides in over the
@@ -99,7 +99,7 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
       if (grin && chew)
         beats = [
           { slot: 0, content: { kind: 'hand', rider, tone, squish: false, palm: true }, text: scream() },
-          { slot: 1, content: grin, text: her('eat') },
+          { slot: 1, content: grin, text: pick(cutLines(def, 'comicEat')) ?? her('eat') },
           { slot: 0, swap: true, content: { kind: 'hand', rider, tone, squish: false, palm: true, bite: true }, word: 'CHOMP!', wordAt: biteAt() },
           { slot: 1, swap: true, content: chew },
         ];
@@ -177,13 +177,8 @@ export function comicPage(def: CharacterDef, textures: Phaser.Textures.TextureMa
 /** Her comic face for a moment (`CharacterDef.comicFaces`: a file in `faces/`, found among her reaction faces), else null. */
 function comicFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, which: 'grin' | 'savor'): ComicContent | null {
   const name = def.comicFaces?.[which];
-  if (!name) return null;
-  for (const [mood, files] of Object.entries(def.reactions ?? {}) as [ReactionMood, string | string[]][]) {
-    const n = [files].flat().findIndex((f) => f.endsWith(`/${name}.png`));
-    const key = `react_${def.id}_${mood}_${n}`;
-    if (n >= 0 && textures.exists(key)) return { kind: 'face', key, mood };
-  }
-  return null;
+  const f = name ? namedFace(textures, def, name) : null;
+  return f && { kind: 'face', ...f };
 }
 
 /** Seconds from the bite beat to the teeth snapping shut. */

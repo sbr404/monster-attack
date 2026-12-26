@@ -27,6 +27,16 @@ export function reactionFace(textures: Phaser.Textures.TextureManager, def: Char
   return textures.exists(`face_${def.id}`) ? `face_${def.id}` : null;
 }
 
+/** One of her faces by file name (`faces/<name>.png`, found among her reaction faces): its texture key, else null. */
+export function namedFace(textures: Phaser.Textures.TextureManager, def: CharacterDef, name: string): { key: string; mood: ReactionMood } | null {
+  for (const [mood, files] of Object.entries(def.reactions ?? {}) as [ReactionMood, string | string[]][]) {
+    const n = [files].flat().findIndex((f) => f.endsWith(`/${name}.png`));
+    const key = `react_${def.id}_${mood}_${n}`;
+    if (n >= 0 && textures.exists(key)) return { key, mood };
+  }
+  return null;
+}
+
 /** The select screen's portrait: a random one of `CharacterDef.selectFaces`, else as `reactionFace`. */
 export function selectFace(textures: Phaser.Textures.TextureManager, def: CharacterDef): string | null {
   const keys = (def.selectFaces ?? []).flatMap((m) =>

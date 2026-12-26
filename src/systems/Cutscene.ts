@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { castLines, cutLines, type ReactionMood, type SayKind } from '../config/characters';
 import type { CastId } from '../assets/art/cast';
-import { reactionFace } from './Reactions';
+import { namedFace, reactionFace } from './Reactions';
 import type { LevelDef } from '../config/levels';
 import { CardTuning } from '../config/game';
 import type { Monster } from '../entities/Monster';
@@ -45,7 +45,7 @@ export type CutStep =
   | { do: 'setpiece'; dx?: number; zoom?: number; s?: number }
   /** A framed face with a speech bubble: hers in the lower left (`mood`, one of her reaction faces), or a tiny's in the lower
    *  right (`who`, a `cast` frame). `line`: her `[id.<line>]` lines, for `who` her own else `[cast.<line>]`. Stays `s` seconds. */
-  | { do: 'face'; line: string; who?: CastId; mood?: ReactionMood; s?: number }
+  | { do: 'face'; line: string; who?: CastId; mood?: ReactionMood; /** one of her faces by file name (`faces/<file>.png`) */ file?: string; s?: number }
   /** Army extras (`ArmySystem.parade`): `soldiers` and `tanks` lined up between `from` and `to` px from her, facing her; `retreat` sends them running. */
   | { do: 'troops'; from: number; to: number; soldiers: number; tanks: number }
   | { do: 'retreat'; s?: number }
@@ -190,7 +190,7 @@ export class Cutscene {
         if (st.who) {
           face = { id: ++faceId, side: 1, key: 'cast', frame: Assets.frame('cast', st.who), mood: mood === 'gloat' ? 'happy' : mood, text: pick(castLines(monster.def, st.line)), s };
         } else {
-          const key = reactionFace(scene.textures, monster.def, mood);
+          const key = (st.file && namedFace(scene.textures, monster.def, st.file)?.key) || reactionFace(scene.textures, monster.def, mood);
           if (!key) {
             monster.sayText(pick(cutLines(monster.def, st.line)));
             return s;
