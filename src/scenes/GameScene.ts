@@ -68,6 +68,8 @@ export class GameScene extends Phaser.Scene {
   stampede: Stampede | null = null;
   /** Level 1's drive-in cinema: the screen she walks through and the lot behind it. */
   driveIn: DriveIn | null = null;
+  /** Level 4: Stadium Snack lost (the level is won all the same, as a FUMBLE!). */
+  private fumble = false;
   police!: PoliceSystem;
   army!: ArmySystem;
   /** The street's end: the blocker, the drop-in once the goal is met, the walk to the set piece. */
@@ -143,6 +145,7 @@ export class GameScene extends Phaser.Scene {
     this.frozen = false;
     this.won = false;
     this.finaleDone = false;
+    this.fumble = false;
     this.snack = null;
     this.snackLeadIn = false;
     this.vaultAt = null;
@@ -560,6 +563,8 @@ export class GameScene extends Phaser.Scene {
     if (this.snack.done && this.runner.active !== this.snack) {
       st.clear();
       this.finaleDone = true;
+      // lost: the level is still hers, but it's a FUMBLE! (its own beat on the street, the outro's card says so)
+      this.fumble = !this.snack.won;
     }
   }
 
@@ -617,8 +622,10 @@ export class GameScene extends Phaser.Scene {
   /** Run a cutscene (`content/cutscenes.ts`); an unknown id just calls `then`. */
   private playCutscene(id: string, then: () => void) {
     // her own version of the scene (`intro-1.maxine`), else the shared one
-    const script = CUTSCENES[`${id}.${this.monster.def.id}`] ?? CUTSCENES[id];
+    let script = CUTSCENES[`${id}.${this.monster.def.id}`] ?? CUTSCENES[id];
     if (!script) return then();
+    // a fumbled finale: its cards say so
+    if (this.fumble) script = script.map((st) => (st.do === 'card' && st.sub === 'TOUCHDOWN!' ? { ...st, sub: 'FUMBLE!' } : st));
     const d = this.def;
     // the set piece: the drive-in's sign, else the level's big centerpiece (the hospital, the plant, the stadium)
     const big = d.layout?.centerpieces?.filter((c) => c.kind !== 'statue').at(-1);
@@ -652,6 +659,13 @@ export class GameScene extends Phaser.Scene {
     if (this.won || this.monster.dead || this.runner.active || this.cutscene) return;
     this.won = true;
     this.monster.god = true; // no starving on the victory lap
+    // a fumbled finale: FUMBLE!, her facepalm, then the outro as usual
+    if (this.fumble) return this.playCutscene('fumble', () => this.outro());
+    this.outro();
+  }
+
+  /** The win's fanfare and outro, then the results. */
+  private outro() {
     this.time.delayedCall(LevelTuning.winDelay * 1000, () => {
       Music.of(this).jingle('clear', { stop: true });
       // the city is hers: the ground shakes and the camera tips over for the pose and the fanfare

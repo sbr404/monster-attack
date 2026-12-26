@@ -4,6 +4,8 @@ import type { CastId } from '../assets/art/cast';
 import { namedFace, reactionFace } from './Reactions';
 import type { LevelDef } from '../config/levels';
 import { CardTuning } from '../config/game';
+import { announce } from './ComboSystem';
+import { Music } from './audio/Music';
 import type { Monster } from '../entities/Monster';
 import { Assets } from '../assets/AssetLoader';
 import type { ArmySystem } from './ArmySystem';
@@ -36,6 +38,10 @@ export type CutStep =
   | { do: 'walk'; dir: -1 | 1; s: number }
   /** She plays an animation (`<anim>_<name>`) and holds it. */
   | { do: 'anim'; name: string; s: number; for?: number }
+  /** the big red band (`announce`, big) */
+  | { do: 'banner'; text: string; s?: number }
+  /** her lost-a-mini-game pose (`<anim>_facepalm`) with the lose jingle; waits for it */
+  | { do: 'facepalm'; s?: number }
   /** Victory jingle + her victory pose (with her win line). */
   | { do: 'victory'; s?: number }
   /** The camera looks `dx` px from her (and `zoom`), until `back`. */
@@ -84,6 +90,15 @@ export interface CutFace {
   s: number;
 }
 let faceId = 0;
+
+/** Her framed face with a line from her `[id.<line>]` section (registry 'cutFace'), outside a cutscene too (mini-games); false without a face. */
+export function showFace(scene: Phaser.Scene, def: Monster['def'], line: string, mood: ReactionMood, s: number, file?: string): boolean {
+  const key = (file && namedFace(scene.textures, def, file)?.key) || reactionFace(scene.textures, def, mood);
+  const pool = cutLines(def, line);
+  if (!key || !pool.length) return false;
+  scene.registry.set('cutFace', { id: ++faceId, side: -1, key, mood, text: pool[(Math.random() * pool.length) | 0], s } satisfies CutFace);
+  return true;
+}
 
 /** Title cards are shown by the HUD (registry 'titleCard'). */
 export interface TitleCard {
@@ -215,6 +230,13 @@ export class Cutscene {
       case 'sfx':
         sfx.play(st.key);
         return 0;
+      case 'banner':
+        announce(scene.registry, st.text, 1, true);
+        return st.s ?? 0;
+      case 'facepalm': {
+        Music.of(scene).jingle('lose');
+        return Math.max(st.s ?? 0, monster.defeatPose());
+      }
       case 'fade':
         this.faded = st.out;
         if (st.out) scene.cameras.main.fadeOut(st.s * 1000);

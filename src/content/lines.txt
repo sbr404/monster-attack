@@ -1565,3 +1565,40 @@ LET'S SEE HOW YOU TASTE!
 SNACK TIME!
 YUMMY YUMMY!
 INTO THE TUMMY!
+
+# Stadium Snack as level 4's finale: her framed face at the end, won (happy) / lost (annoyed)
+[maxine.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[maxine.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!
+
+[jasiri.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[jasiri.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!
+
+[monika.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[monika.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!
+
+[fernanda.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[fernanda.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!
+
+[ruoqiang.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[ruoqiang.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!
+
+[kabira.snackWon]
+MMMH, THAT WAS YUMMY!
+
+[kabira.snackLost]
+URGH, MY INTOLERANCES ARE ACTING UP!

@@ -227,8 +227,8 @@ src/
   (angry moments her angry one; never angry when she's pleased), else `face`. A standing framed face: registry `portrait`. Tuning
   `ReactionTuning`; none in cutscenes, only results during mini-games.
 - Stadium Snack (level 4's finale): `minigames/StadiumSnack.ts`. In level 4 `GameScene.updateSnack` starts it once
-  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile), after the `snack-in` cutscene (camera closes in, a `[id.snack]` line, the `growl` sfx, fade); won, it ends as usual (BUUURP, jingle);
-  lost, `finale` mode skips its facepalm (`StomachTuning.finaleCut`); then `Stampede.clear()` and the level's outro either way. Also at a SNACK marker
+  `StadiumTuning.snackAt` of the fans are out (`Stampede.paused` meanwhile), after the `snack-in` cutscene (camera closes in, a `[id.snack]` line, the `growl` sfx, fade); won, it ends as usual (BUUURP, jingle) plus her happy framed face with a `[id.snackWon]` line;
+  lost, her annoyed face with a `[id.snackLost]` line (`showFace` in `Cutscene.ts`; `StomachTuning.finaleLine`, then `finaleCut`); then `Stampede.clear()` and the level is won either way: lost, it's a fumble (`GameScene.fumble`): the `fumble` cutscene (FUMBLE! band (`banner` step), her facepalm (`facepalm` step, lose jingle)), then the outro with its TOUCHDOWN! card swapped for FUMBLE!. Also at a SNACK marker
   (`entities/SnackSpot`, `LevelDef.snack`, the test level only, replayable, with its own ending). Split screen. Left (`minigames/SnackStands`): the
   stands (`stands` sheet, `art/stomach.ts` `drawStands`: `back` behind her 2x face, `front` rim and seats in front of it; floodlight glows and dark smoke plumes behind her face, `StomachTuning.lights` / `smoke`) with
   `StomachTuning.fans` fans (`particles` tiny frames in one Blitter) in drifting dense patches and loose; her hand (`public/sprites/hands/grab.png`, `GRAB_HAND` in `art/stomach.ts`: open / fist per skin set (`toneOf`: light, dark, Fernanda, Ruòqiáng), shrunk 2x at load to

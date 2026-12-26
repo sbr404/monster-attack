@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { showFace } from '../systems/Cutscene';
 import { CIVILIAN_VARIANTS, COP_VARIANT, SWAT_VARIANT } from '../assets/art/civilian';
 import { STOMACH, inStomach } from '../assets/art/stomach';
 import { Assets } from '../assets/AssetLoader';
@@ -87,6 +88,8 @@ export class StadiumSnack extends MiniGame {
   private fed = 0;
   private dropIn = 0;
   private digested = 0;
+  /** Set when it ends: won (digested enough) or lost. */
+  won = false;
   private escaped = 0;
   /** The reflux meter (0..1): each acid press fills it; full, the acid is locked for `T.refluxLock` s, then it's empty again. */
   private reflux = 0;
@@ -226,9 +229,11 @@ export class StadiumSnack extends MiniGame {
 
   private end(won: boolean) {
     this.showHint(null);
+    this.won = won;
     if (this.finale && !won) {
-      // lost as the finale: no facepalm, straight back to the street for the level's outro
-      this.ending = T.finaleCut;
+      // lost as the finale: an annoyed line here, then back to the street (FUMBLE!, her facepalm, the level still won)
+      showFace(this.h.scene, this.h.monster.def, 'snackLost', 'angry', T.finaleLine);
+      this.ending = T.finaleLine + T.finaleCut;
       return;
     }
     if (won) {
@@ -237,6 +242,8 @@ export class StadiumSnack extends MiniGame {
       this.h.sfx.play('burp', { vol: 1 });
       this.h.cam.shake(0.4);
       this.victory();
+      // the finale: a satisfied line before the street
+      if (this.finale && showFace(this.h.scene, this.h.monster.def, 'snackWon', 'happy', T.finaleLine)) this.ending = Math.max(this.ending, T.finaleLine + T.finaleCut);
     } else {
       this.banner(this.escaped >= T.escapeMax ? 'INDIGESTION!' : 'TOO SLOW!', 0.7, true);
       this.ending = Math.max(1.6, this.defeat());

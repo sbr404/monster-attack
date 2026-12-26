@@ -373,6 +373,13 @@ export const CUTSCENES: Record<string, CutsceneScript> = {
   // after a won level: the jingle, her victory pose and win line, a moment to take in the ruins
   // (the results screen then comes up over the street)
   outro: OUTRO,
+  // level 4, Stadium Snack lost: back on the street, FUMBLE! and her facepalm (the outro follows)
+  fumble: [
+    { do: 'wait', s: 0.4 },
+    { do: 'banner', text: 'FUMBLE!', s: 0.3 },
+    { do: 'facepalm', s: 1.6 },
+    { do: 'wait', s: 0.6 },
+  ],
   // Maxine's finale: the card, a look back at what's left of the army, the general gives up and they run, her last word, fade to the end
   'outro-final.maxine': [
     { do: 'card', text: 'GRAND FINALE', sub: 'TOUCHDOWN!', s: 1.8 },
