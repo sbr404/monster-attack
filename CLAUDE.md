@@ -97,7 +97,7 @@ src/
   (`DestructionSystem.roofAt`) and keep falling if nothing is there.
 - When a roof goes away, `Effects.release(rect)` drops resting gore and fades decals there
   (collapses do this already), so nothing is left floating.
-- Leveled buildings leave a rubble pile (`rubble` sheet, `art/rubble.ts`).
+- Leveled buildings leave a rubble pile (`rubble` sheet, `public/sprites/buildings/rubble.png`, a row per style; `art/rubble.ts` is the fallback).
 - Ground: the `street` tile runs the whole level; `LevelDef.ground` lays `grass` / `gravel` stretches over it (32x20 tiles, `drawGrass` / `drawGravel` in `art/environment.ts`; level 1: grass by the drive-in's sign, gravel in its lot).
 - Science lab: one `lab`-style building per street (`ScienceLab`, picked in `GameScene.buildCity`).
   Every `LabTuning.hitsPerBarrel` punches a `Barrel` falls out; pick it up (E), chug it (E) for

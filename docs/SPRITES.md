@@ -51,6 +51,14 @@ every frame is labelled in `docs/sprite-guides/tiles.png`.
 - Interior tiles: upper and lower halves are mixed randomly, so any upper should fit on
   any lower.
 
+### `rubble.png`: 16x28 cells, 5 columns, one row per building style
+The heap a leveled building leaves (also the Mega comic's flattened building and the end screen's ruins), bottom-aligned
+on the street: `left` cap, `mid0` `mid1` `mid2` (picked at random along the heap) and `right` cap. Rows in the order of
+`BUILDING_STYLES` (`src/assets/art/tiles.ts`): brick, concrete, office, lab, corp, houseBlue, housePeach, houseMint,
+housePink, shop, apartment, garage, civicSand, civicGranite, civicTownHall, factoryBrick, factoryTin, factoryConcrete.
+The pieces are drawn 16 px apart, so they must tile left to right. Exported from `art/rubble.ts` (now the fallback). See
+`docs/sprite-guides/rubble.png`.
+
 ### `debris.png`: 16x16 cells, 2 columns
 One row per style (brick, concrete, office, lab, corp, the four houses, shop, apartment, garage, the three civic and three factory styles), two chunk variants each. These are the big
 tumbling chunks from collapsing floors.

@@ -13,7 +13,7 @@ import { PARTICLE_FRAMES, drawParticle } from './art/particles';
 import { DEBRIS_FRAMES, STREET_DAMAGE_FRAMES, UI_FRAMES, drawDebris, drawSky, drawClouds, drawSkyline, drawHills, drawStreet, drawStreetDamage, drawGrass, drawGravel } from './art/environment';
 import { FONT_CELL_H, FONT_CELL_W, FONT_CHARS, drawFontSheet } from './art/font';
 import { FIST_FRAMES, FIST_TONES, SKYBAR_FRAMES, drawFist, drawSkybar, type FistTone } from './art/skybar';
-import { RUBBLE_FRAMES, drawRubble } from './art/rubble';
+import { RUBBLE_FRAMES, RUBBLE_PARTS, drawRubble } from './art/rubble';
 import { KEY_FRAMES, drawKey } from './art/keys';
 import { BURST_FRAMES, BURST_H, BURST_W, drawBurst } from './art/burst';
 import { LAB_FRAMES, drawLab } from './art/lab';
@@ -170,7 +170,7 @@ export const SHEETS: SheetAsset[] = [
     columns: 4,
     draw: (pen, f) => drawCar(pen, f),
   },
-  { key: 'rubble', frameWidth: 16, frameHeight: 28, frames: RUBBLE_FRAMES, draw: (pen, f, i) => drawRubble(pen, f, i) },
+  { key: 'rubble', url: 'sprites/buildings/rubble.png', columns: RUBBLE_PARTS.length, frameWidth: 16, frameHeight: 28, frames: RUBBLE_FRAMES, draw: (pen, f, i) => drawRubble(pen, f, i) },
   { key: 'lab', url: 'sprites/props/lab.png', frameWidth: 32, frameHeight: 16, frames: [...LAB_FRAMES], draw: (pen, f) => drawLab(pen, f) },
   { key: 'garage', frameWidth: 20, frameHeight: 20, frames: [...GARAGE_FRAMES], draw: (pen, f) => drawGarage(pen, f) },
   { key: 'apartment', url: 'sprites/apartment/furniture.png', frameWidth: 56, frameHeight: 48, frames: [...APARTMENT_FRAMES], columns: 8, draw: (pen, f) => drawApartment(pen, f) },
