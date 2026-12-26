@@ -472,7 +472,7 @@ export const StomachTuning = {
    * acid for `escapeAfter` s climbs back up the gullet). */
   time: 60,
   goal: 400,
-  escapeAfter: 5,
+  escapeAfter: 8,
   escapeMax: 25,
   /** Swallowed handfuls drop in `dropRate` a second. */
   dropRate: 18,
